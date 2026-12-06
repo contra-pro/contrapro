@@ -1,0 +1,7 @@
+{
+  "canonicalMappingInnerJoinAndActiveIdentity": true,
+  "subjectViaReceiptAuthUid": true,
+  "identityHelperPureAuthUidProvenSeparately": true,
+  "rawDefinitionsExported": false,
+  "historicalSourceIdentityClaimed": false
+}

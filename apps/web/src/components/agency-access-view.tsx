@@ -20,6 +20,7 @@ export function AgencyAccessView({ locale, access, children, presentation }: { l
     {access.status==='authorized'&&children}
     {access.status==='unmapped'&&<AccountSetup locale={locale} enabled={process.env.CONTRATPRO_CANONICAL_PROVISIONING_VERIFIED==='true'&&process.env.CONTRATPRO_AUTH_ACCESS_VERIFIED==='true'}/>}
     <p><Link href={`/${locale}/app`} prefetch={false}>{copy.retry}</Link></p>
+    {access.status !== 'signed-out' && access.status !== 'unavailable' && <p><Link href={`/${locale}/auth/security`} prefetch={false}>{locale === 'ar' ? 'أمان الحساب' : 'Sécurité du compte'}</Link></p>}
     {access.status==='onboarding'&&<p><Link href={`/${locale}/app/onboarding`} prefetch={false}>{agencyManagementMessages(locale).create}</Link></p>}
     {access.status==='selection-required'&&<p><Link href={`/${locale}/app/select`} prefetch={false}>{agencyManagementMessages(locale).select}</Link></p>}
     {access.status==='signed-out'||access.status==='unavailable'?<p><Link href={`/${locale}/sign-in`} prefetch={false}>{authMessages(locale).login}</Link></p>:access.status!=='authorized'&&<SignOutForm locale={locale}/>}

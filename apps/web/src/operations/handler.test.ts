@@ -36,3 +36,15 @@ it("validates exact money, location shape and rental details before RPC",async()
  expect((await handleOperations(request("locations",{requestId:mid,rentalId:uid,revision:0,locations:{pickup:"",returnLocation:"Rabat"}}),"fr",deps)).status).toBe(422);
  expect(call).not.toHaveBeenCalled();
 });
+it("requires an explicit role delta and forwards only the server-selected agency",async()=>{
+ const input={requestId:subject,membershipId:mid,roleId:uid,revision:2};
+ for(const [action,payload] of [
+  ["member-role",input], ["member-role-set",input], ["member-role-set",{...input,enabled:"false"}],
+  ["member-role-set",{...input,enabled:true,agencyId:subject}],
+ ] as const) expect((await handleOperations(request(action,payload),"fr",deps)).status).toBe(422);
+ expect(call).not.toHaveBeenCalled();
+ for(const enabled of [true,false]){
+  expect((await handleOperations(request("member-role-set",{...input,enabled}),"fr",deps)).status).toBe(200);
+  expect(call).toHaveBeenLastCalledWith(aid,"member-role-set",{...input,enabled});
+ }
+});

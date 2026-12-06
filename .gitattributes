@@ -1,0 +1,8 @@
+# The upstream OFL text is SHA-256 pinned and contains one trailing space.
+resources/fonts/noto-sans-arabic-8b0a1d0f5983/* -text
+resources/fonts/noto-sans-arabic-8b0a1d0f5983/OFL.txt -text whitespace=-blank-at-eol
+# Migration and verification SQL hashes bind exact bytes across checkouts.
+supabase/migrations/*.sql -text
+supabase/migration-drafts/*.sql -text
+supabase/migration-candidates/**/*.sql -text
+supabase/verification/**/*.sql -text

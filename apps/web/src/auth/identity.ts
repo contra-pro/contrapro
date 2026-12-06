@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { resolveAgencyAccess, type AgencyAccess } from "../../../../packages/application/src/agency-access";
 import { AUTH_PROJECT_URL } from "./config";
+import { sessionObserverFor, observeUser, observeClaims } from "./session-observer";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function record(value: unknown): value is Record<string, unknown> {
@@ -13,9 +14,12 @@ function record(value: unknown): value is Record<string, unknown> {
 export async function verifiedSubject(client: SupabaseClient, now = Date.now()) {
   if (!Number.isFinite(now)) return null;
   const user = await client.auth.getUser();
+  const observer = sessionObserverFor(client);
+  observeUser(observer, user.data.user, user.error);
   if (user.error || !user.data.user) return null;
   const verified = await client.auth.getClaims();
   const claims: unknown = verified.data?.claims;
+  observeClaims(observer, claims, verified.error, user.data.user.id, now, `${AUTH_PROJECT_URL}/auth/v1`);
   if (verified.error || !record(claims) || typeof claims.sub !== "string" || !uuid.test(claims.sub) ||
     claims.sub !== user.data.user.id || claims.iss !== `${AUTH_PROJECT_URL}/auth/v1` ||
     claims.aud !== "authenticated" || typeof claims.exp !== "number" ||

@@ -1,4 +1,5 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { loadSupabaseFoundation } from "./fixtures/supabase-foundation";
 import { PGlite } from "@electric-sql/pglite";
 import { expect, it } from "vitest";
 
@@ -24,7 +25,7 @@ it("rental MVP: restricted RPC workflows, archives, immutable parties, drivers, 
       CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
       CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql AS $$ SELECT 'authenticated'::text $$;
       CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql AS $$ SELECT '{}'::jsonb $$; GRANT USAGE ON SCHEMA auth TO PUBLIC;`);
-    for (const file of readdirSync(new URL("supabase/migrations/", root)).sort()) await db.exec(`BEGIN; ${read(`supabase/migrations/${file}`)} COMMIT;`);
+    await loadSupabaseFoundation(db);
     await db.exec(`BEGIN; ${read("supabase/migration-drafts/20261118000800_vehicles.sql")} COMMIT;`);
     const receipt = read("supabase/migration-drafts/contratpro_0009_production_candidate_v3.sql");
     await db.exec(receipt.slice(receipt.indexOf("CREATE FUNCTION app_private.receipt_auth_uid()"), receipt.indexOf("-- Dedicated least-privilege owner:")));

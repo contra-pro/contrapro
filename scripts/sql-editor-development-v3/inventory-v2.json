@@ -1,0 +1,3190 @@
+[
+  {
+    "logical": "0013",
+    "file": "20261120001300_rental_contracts_sql_editor_dev_v2.sql",
+    "sha256": "2b4ab61925e6204dd48e359cf86a0aef5223a53091ac4cd19042444a1a4f2b8c",
+    "temporaryDeclarations": [
+      {
+        "line": 63,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 71,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 89,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 95,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 106,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 107,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      }
+    ],
+    "ctas": [],
+    "transactions": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "referencesAndPaths": [
+      {
+        "line": 5,
+        "text": "BEGIN;"
+      },
+      {
+        "line": 6,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 25,
+        "text": " FOR r IN SELECT * FROM jsonb_to_recordset('[{\"name\":\"app_private.active_membership_id\",\"args\":\"\",\"owner\":\"postgres\",\"sha256\":\"990f6f92f34fb2bcebbc3e022900843d59be81c1f4e6f7e2632a107c86d6db6a\",\"definer\":false,\"settings\":[\"search_path=pg_catalog\"],\"authenticatedExecute\":false,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"app_private.agency_owner\",\"args\":\"target uuid\",\"owner\":\"postgres\",\"sha256\":\"a695c8af95fb800437c87c620d922104a9103c43281dd959d2eb0bc212813622\",\"definer\":false,\"settings\":[\"search_path=pg_catalog, pg_temp\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"app_private.canonical_auth_user\",\"args\":\"\",\"owner\":\"postgres\",\"sha256\":\"4ac012e73f770f2aa9677a41f98c1f3ca4adfc3526b4c0b658ac0fb25775e81c\",\"definer\":false,\"settings\":[\"search_path=pg_catalog, pg_temp\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"app_private.capture_client_creation\",\"args\":\"\",\"owner\":\"contratpro_client_receipt_writer\",\"sha256\":\"c315c7edc16fda93937414d6b635684c468654d17419578d3e8bf5022f87d1b1\",\"definer\":true,\"settings\":[\"search_path=pg_catalog, pg_temp\",\"row_security=on\"],\"authenticatedExecute\":false,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"app_private.client_allowed\",\"args\":\"target uuid, capability text\",\"owner\":\"postgres\",\"sha256\":\"bab2372c2ef5148090aa8332f24a90eadcc553695dc3ea61b00e0274e67e0512\",\"definer\":false,\"settings\":[\"search_path=pg_catalog, pg_temp\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"app_private.client_guard\",\"args\":\"\",\"owner\":\"postgres\",\"sha256\":\"36095cd7718725f8769548a59ab94dd227a36ee91a21a84ae90aec9ac0689235\",\"definer\":false,\"settings\":[\"search_path=pg_catalog, pg_temp\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"app_private.client_payload\",\"args\":\"p tenancy.clients\",\"owner\":\"postgres\",\"sha256\":\"7067fccd134ee9cae27130ca1c04ab0276a03775402524a9e67528e041926514\",\"definer\":false,\"settings\":[\"search_path=pg_catalog, pg_temp\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"app_private.client_unicode_case\",\"args\":\"p text, upper_case boolean\",\"owner\":\"postgres\",\"sha256\":\"78ee2b4314840b1f433ac23b7d2bf34a97fe510a66ffb075f743c5bb75664b0b\",\"definer\":false,\"settings\":[\"search_path=pg_catalog, pg_temp\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"app_private.context_uuid\",\"args\":\"setting_name text\",\"owner\":\"postgres\",\"sha256\":\"69513abf38412404ad4f0f86b31991e53f800d0ead361d39f3deb11130380060\",\"definer\":false,\"settings\":[\"search_path=pg_catalog\"],\"authenticatedExecute\":false,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"app_private.has_permission\",\"args\":\"permission_name text\",\"owner\":\"postgres\",\"sha256\":\"0e4582e4237415f253fb85343d9a978d0ede12eda67603abf57ef4c880573c03\",\"definer\":false,\"settings\":[\"search_path=pg_catalog\"],\"authenticatedExecute\":false,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"app_private.match_client_creation\",\"args\":\"p_agency_id uuid, p_key uuid, p_normalized jsonb\",\"owner\":\"contratpro_client_receipt_writer\",\"sha256\":\"020ce87692dafe0a7b6bc87fe39b0b463e9f308a05cceeb4c269b2d473b3a953\",\"definer\":true,\"settings\":[\"search_path=pg_catalog, pg_temp\",\"row_security=on\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"app_private.normalize_client_creation\",\"args\":\"p jsonb\",\"owner\":\"postgres\",\"sha256\":\"c13556e761822554500b5b808a8ba8106bd0dfeea1b4372fb9e57166766a1a5f\",\"definer\":false,\"settings\":[\"search_path=pg_catalog, pg_temp\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"app_private.provisioning_subject\",\"args\":\"\",\"owner\":\"postgres\",\"sha256\":\"01d563b851e783eccd12c6c044d2f183fb65de16d1540b2d8b9126bb3e9d8cca\",\"definer\":true,\"settings\":[\"search_path=pg_catalog, pg_temp\",\"row_security=on\"],\"authenticatedExecute\":false,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"app_private.receipt_auth_uid\",\"args\":\"\",\"owner\":\"postgres\",\"sha256\":\"159b61ad45067f94e3076016766ea4cf150283f9ba7c95444fb2bda7b884ba87\",\"definer\":true,\"settings\":[\"search_path=pg_catalog, pg_temp\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"app_private.tenant_is_active\",\"args\":\"\",\"owner\":\"postgres\",\"sha256\":\"5de4ad3aab6f8503a253c6debc8535beb8636a889270ebe58d6ab6f087212fc1\",\"definer\":false,\"settings\":[\"search_path=pg_catalog\"],\"authenticatedExecute\":false,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"app_private.valid_agency_profile\",\"args\":\"p jsonb\",\"owner\":\"postgres\",\"sha256\":\"75a17a206afe0768513e235968f2828ecdf0a64b9d066da721215b5522a79415\",\"definer\":false,\"settings\":[\"search_path=pg_catalog\"],\"authenticatedExecute\":false,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"app_private.valid_client\",\"args\":\"p jsonb\",\"owner\":\"postgres\",\"sha256\":\"c4b54fccbd6ffd04fdf75d81f0679b41092744f5fb5866d20ac067c285760044\",\"definer\":false,\"settings\":[\"search_path=pg_catalog, pg_temp\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"app_private.valid_vehicle\",\"args\":\"p jsonb\",\"owner\":\"postgres\",\"sha256\":\"cf799cb8f9249dcea5ca6d8fb8de5b66e390b6a0eb91ab04b4b61c098fde335d\",\"definer\":false,\"settings\":[\"search_path=pg_catalog\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"app_private.vehicle_allowed\",\"args\":\"target uuid, capability text\",\"owner\":\"postgres\",\"sha256\":\"a87f5a00443ec3ce575534fca56e78ca6693f364b308ea2ef5a6e4268dc4b0be\",\"definer\":false,\"settings\":[\"search_path=pg_catalog\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"app_private.vehicle_guard\",\"args\":\"\",\"owner\":\"postgres\",\"sha256\":\"0e9d7ba6d00186a409f823a56c8e958ed3a7b866a66bede4e45f8ee185e09140\",\"definer\":false,\"settings\":[\"search_path=pg_catalog\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"app_private.vehicle_payload\",\"args\":\"p tenancy.vehicles\",\"owner\":\"postgres\",\"sha256\":\"465b0911a55c298af1674689859bcb8dc90af1b93306575d0373269308629ef8\",\"definer\":false,\"settings\":[\"search_path=pg_catalog\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"auth.jwt\",\"args\":\"\",\"owner\":\"supabase_auth_admin\",\"sha256\":\"7ce3ad8fb99f7ad5f5cd869fbd5479a6325e9444da472c26394cfa66c83b2d11\",\"definer\":false,\"settings\":[],\"authenticatedExecute\":true,\"anonExecute\":true,\"serviceExecute\":true},{\"name\":\"auth.role\",\"args\":\"\",\"owner\":\"supabase_auth_admin\",\"sha256\":\"c96a9358b02089b03f3962fd85c5f83c9d64f32240481915c0efe74398dc761b\",\"definer\":false,\"settings\":[],\"authenticatedExecute\":true,\"anonExecute\":true,\"serviceExecute\":true},{\"name\":\"auth.uid\",\"args\":\"\",\"owner\":\"supabase_auth_admin\",\"sha256\":\"7c1ff2ecbe653c9358b3115a2607db9573f88a2944ae4eca9e296a89cc5186a7\",\"definer\":false,\"settings\":[],\"authenticatedExecute\":true,\"anonExecute\":true,\"serviceExecute\":true},{\"name\":\"public.contratpro_agency_profile\",\"args\":\"p_agency_id uuid\",\"owner\":\"postgres\",\"sha256\":\"699d11b0248061e5f008a55b0b59eea9b74a886830f6781587554db035c871a0\",\"definer\":false,\"settings\":[\"search_path=pg_catalog\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"public.contratpro_auth_access\",\"args\":\"\",\"owner\":\"postgres\",\"sha256\":\"f09259a99294694f14a573006183801ac9ec9ac0aa5ce0d8457b95b6ff741e00\",\"definer\":false,\"settings\":[\"search_path=pg_catalog\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"public.contratpro_client_archive\",\"args\":\"p_agency_id uuid, p_id uuid, p_version integer\",\"owner\":\"postgres\",\"sha256\":\"23d618987caacaaa2be62071f3bc2d935c6a43a5fb339381c561a06bb3c31a10\",\"definer\":false,\"settings\":[\"search_path=pg_catalog, pg_temp\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"public.contratpro_client_create\",\"args\":\"p_agency_id uuid, p_key uuid, p_details jsonb\",\"owner\":\"postgres\",\"sha256\":\"7872c3d9a87ed273eb7c8e7952bb7d7d10b1d196f55ee38a58af70ff126f4fe6\",\"definer\":false,\"settings\":[\"search_path=pg_catalog, pg_temp\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"public.contratpro_client_creation_contract\",\"args\":\"\",\"owner\":\"postgres\",\"sha256\":\"2894154e48099c53da33892e38b54f58a10a2b8ad05813c4e91bc8f3da9a76fd\",\"definer\":false,\"settings\":[\"search_path=pg_catalog, pg_temp\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"public.contratpro_client_detail\",\"args\":\"p_agency_id uuid, p_id uuid\",\"owner\":\"postgres\",\"sha256\":\"ec8064555c49cd0ed26693a75eb88476beefa58a8e46d4f6a456172d35e5ca96\",\"definer\":false,\"settings\":[\"search_path=pg_catalog, pg_temp\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"public.contratpro_client_update\",\"args\":\"p_agency_id uuid, p_id uuid, p_version integer, p_details jsonb\",\"owner\":\"postgres\",\"sha256\":\"6531f3daf7c4c25169bd6df0cd12f1ff1aa2c77ba3e904c610db5c22c716dd84\",\"definer\":false,\"settings\":[\"search_path=pg_catalog, pg_temp\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"public.contratpro_clients_list\",\"args\":\"p_agency_id uuid, p_search text, p_type text, p_page integer, p_size integer\",\"owner\":\"postgres\",\"sha256\":\"8712d586d50cfc3425a2f471be0f43b88de73ed5afe18815e4264da828ad88ca\",\"definer\":false,\"settings\":[\"search_path=pg_catalog, pg_temp\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"public.contratpro_clients_permissions\",\"args\":\"p_agency_id uuid\",\"owner\":\"postgres\",\"sha256\":\"f26c3fdb1f82d8afc354d3295517080bca0aa7ae3e327adc2c7833f4ed642955\",\"definer\":false,\"settings\":[\"search_path=pg_catalog, pg_temp\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"public.contratpro_create_agency\",\"args\":\"p_profile jsonb, p_locale text, p_request_id uuid\",\"owner\":\"contratpro_agency_writer\",\"sha256\":\"bfd4e002f554af03870afc016c9443fe8734d99bf7f84ba66bdf088d27d37567\",\"definer\":true,\"settings\":[\"search_path=pg_catalog, pg_temp\",\"row_security=on\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"public.contratpro_provision_identity\",\"args\":\"\",\"owner\":\"contratpro_identity_writer\",\"sha256\":\"ebbe39a73877d60ae9e50b5d606e9ebe9698d7d30a25c806578301df0d83cb3b\",\"definer\":true,\"settings\":[\"search_path=pg_catalog, pg_temp\",\"row_security=on\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"public.contratpro_update_agency\",\"args\":\"p_agency_id uuid, p_profile jsonb, p_request_id uuid\",\"owner\":\"contratpro_agency_writer\",\"sha256\":\"57b4ef69068fdfe3171e77d8f32551dae39e4e8010ce0dcdf0cb8e6f28417b9c\",\"definer\":true,\"settings\":[\"search_path=pg_catalog, pg_temp\",\"row_security=on\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"public.contratpro_update_agency_settings\",\"args\":\"p_agency_id uuid, p_settings jsonb, p_request_id uuid\",\"owner\":\"contratpro_agency_writer\",\"sha256\":\"2ede7baa7416b07b417c0f5ce517a21ab466aef6122f73be0609eb9f72ba0f97\",\"definer\":true,\"settings\":[\"search_path=pg_catalog, pg_temp\",\"row_security=on\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"public.contratpro_vehicle_create\",\"args\":\"p_agency_id uuid, p_key uuid, p_details jsonb\",\"owner\":\"postgres\",\"sha256\":\"5598a8dd5866f60aaaeb9cbabd5f003a911972de61235c02496c32e4bcc403b1\",\"definer\":false,\"settings\":[\"search_path=pg_catalog\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"public.contratpro_vehicle_detail\",\"args\":\"p_agency_id uuid, p_id uuid\",\"owner\":\"postgres\",\"sha256\":\"4ef98fd8fc813ea64e389bd032bc4bd35013c07f3f2165192897a607ba5cedd1\",\"definer\":false,\"settings\":[\"search_path=pg_catalog\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"public.contratpro_vehicle_update\",\"args\":\"p_agency_id uuid, p_id uuid, p_version integer, p_details jsonb\",\"owner\":\"postgres\",\"sha256\":\"9074482638b9e119bc96a7f451069f3d6eb23144edcb68faaf5f3d742ccda11f\",\"definer\":false,\"settings\":[\"search_path=pg_catalog\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"public.contratpro_vehicles_list\",\"args\":\"p_agency_id uuid, p_page integer\",\"owner\":\"postgres\",\"sha256\":\"2246d4a07f081b7aad216fe2217e3e772a2bdc5b82c72272d5ebc63579939289\",\"definer\":false,\"settings\":[\"search_path=pg_catalog\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false},{\"name\":\"public.contratpro_vehicles_permissions\",\"args\":\"p_agency_id uuid\",\"owner\":\"postgres\",\"sha256\":\"f6f9568ef380383cb2d3212bede35d52db1510ce8bd91971f505e2d93af7d2d9\",\"definer\":false,\"settings\":[\"search_path=pg_catalog\"],\"authenticatedExecute\":true,\"anonExecute\":false,\"serviceExecute\":false}]'::jsonb) AS x(name text,args text,owner text,sha256 text,\"authenticatedExecute\" boolean,\"anonExecute\" boolean,\"serviceExecute\" boolean) LOOP"
+      },
+      {
+        "line": 63,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 64,
+        "text": " INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+      },
+      {
+        "line": 65,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 71,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 72,
+        "text": " INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+      },
+      {
+        "line": 73,
+        "text": " IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 89,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 90,
+        "text": " INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;"
+      },
+      {
+        "line": 91,
+        "text": " IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 95,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 100,
+        "text": "  EXECUTE format('INSERT INTO pg_temp.managed_preservation SELECT %L,ARRAY(SELECT attname::text FROM pg_attribute WHERE attrelid=%s AND attnum>0 AND NOT attisdropped ORDER BY attnum),encode(sha256(convert_to((%s)::text,''UTF8'')),''hex'') FROM %I.%I t',r.nspname||'.'||r.relname,r.oid,expression,r.nspname,r.relname);"
+      },
+      {
+        "line": 106,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 107,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      },
+      {
+        "line": 110,
+        "text": " IF EXISTS(SELECT 1 FROM pg_temp.d2_authority WHERE role_name=wanted) THEN RETURN;END IF;"
+      },
+      {
+        "line": 116,
+        "text": " INSERT INTO pg_temp.d2_authority VALUES(wanted,edge,"
+      },
+      {
+        "line": 122,
+        "text": "REVOKE ALL ON FUNCTION pg_temp.d2_authorize(name) FROM PUBLIC;"
+      },
+      {
+        "line": 126,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 132,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_rental_writer'::name);"
+      },
+      {
+        "line": 165,
+        "text": "LANGUAGE plpgsql VOLATILE SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 289,
+        "text": "LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 299,
+        "text": "LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 312,
+        "text": "RETURNS integer LANGUAGE plpgsql IMMUTABLE SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 325,
+        "text": "LANGUAGE plpgsql STABLE SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 350,
+        "text": "LANGUAGE plpgsql VOLATILE SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 361,
+        "text": "LANGUAGE plpgsql VOLATILE SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 367,
+        "text": "LANGUAGE plpgsql VOLATILE SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 376,
+        "text": "LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 405,
+        "text": "LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 417,
+        "text": "LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 430,
+        "text": "LANGUAGE plpgsql VOLATILE SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 511,
+        "text": "LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 515,
+        "text": "LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 519,
+        "text": "LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 523,
+        "text": "LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 527,
+        "text": "LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 531,
+        "text": "LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 592,
+        "text": "   AND p.proconfig @> ARRAY['search_path=pg_catalog, pg_temp','row_security=on']::pg_catalog.text[]"
+      },
+      {
+        "line": 638,
+        "text": " FOR r IN SELECT * FROM pg_temp.d2_authority ORDER BY role_name LOOP"
+      },
+      {
+        "line": 649,
+        "text": "DROP FUNCTION pg_temp.d2_authorize(name);"
+      },
+      {
+        "line": 654,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;"
+      },
+      {
+        "line": 657,
+        "text": " FOR r IN SELECT DISTINCT relation_name,columns_before FROM pg_temp.managed_preservation LOOP"
+      },
+      {
+        "line": 658,
+        "text": "  EXECUTE format('SELECT EXISTS((SELECT row_hash FROM pg_temp.managed_preservation WHERE relation_name=%L) EXCEPT ALL (SELECT encode(sha256(convert_to((SELECT jsonb_object_agg(e.key,e.value) FROM jsonb_each(to_jsonb(t)) e WHERE e.key=ANY($1))::text,''UTF8'')),''hex'') FROM %s t))',r.relation_name,r.relation_name::regclass) INTO missing USING r.columns_before;"
+      },
+      {
+        "line": 661,
+        "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+      },
+      {
+        "line": 688,
+        "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+      },
+      {
+        "line": 691,
+        "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+      },
+      {
+        "line": 692,
+        "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['contratpro_rental_writer']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+      },
+      {
+        "line": 700,
+        "text": "COMMIT;"
+      }
+    ]
+  },
+  {
+    "logical": "0014",
+    "file": "20261122001400_vehicle_module_sql_editor_dev_v2.sql",
+    "sha256": "d52138390a9fbd38735ca15ec21a286e3c7355f2d2e4fbd7fe250173b869a40c",
+    "temporaryDeclarations": [
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 72,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 73,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      }
+    ],
+    "ctas": [],
+    "transactions": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "referencesAndPaths": [
+      {
+        "line": 5,
+        "text": "BEGIN;"
+      },
+      {
+        "line": 6,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 30,
+        "text": " INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+      },
+      {
+        "line": 31,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 38,
+        "text": " INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+      },
+      {
+        "line": 39,
+        "text": " IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 56,
+        "text": " INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;"
+      },
+      {
+        "line": 57,
+        "text": " IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 66,
+        "text": "  EXECUTE format('INSERT INTO pg_temp.managed_preservation SELECT %L,ARRAY(SELECT attname::text FROM pg_attribute WHERE attrelid=%s AND attnum>0 AND NOT attisdropped ORDER BY attnum),encode(sha256(convert_to((%s)::text,''UTF8'')),''hex'') FROM %I.%I t',r.nspname||'.'||r.relname,r.oid,expression,r.nspname,r.relname);"
+      },
+      {
+        "line": 72,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 73,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      },
+      {
+        "line": 76,
+        "text": " IF EXISTS(SELECT 1 FROM pg_temp.d2_authority WHERE role_name=wanted) THEN RETURN;END IF;"
+      },
+      {
+        "line": 82,
+        "text": " INSERT INTO pg_temp.d2_authority VALUES(wanted,edge,"
+      },
+      {
+        "line": 88,
+        "text": "REVOKE ALL ON FUNCTION pg_temp.d2_authorize(name) FROM PUBLIC;"
+      },
+      {
+        "line": 112,
+        "text": "LANGUAGE sql STABLE SECURITY INVOKER SET search_path=pg_catalog,pg_temp AS $f$"
+      },
+      {
+        "line": 122,
+        "text": "LANGUAGE sql STABLE SECURITY INVOKER SET search_path=pg_catalog,pg_temp AS $f$"
+      },
+      {
+        "line": 128,
+        "text": "LANGUAGE plpgsql STABLE SECURITY INVOKER SET search_path=pg_catalog,pg_temp AS $f$"
+      },
+      {
+        "line": 154,
+        "text": "LANGUAGE plpgsql STABLE SECURITY INVOKER SET search_path=pg_catalog,pg_temp AS $f$"
+      },
+      {
+        "line": 162,
+        "text": "LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp AS $f$"
+      },
+      {
+        "line": 200,
+        "text": "LANGUAGE sql STABLE SECURITY INVOKER SET search_path=pg_catalog,pg_temp AS $f$"
+      },
+      {
+        "line": 208,
+        "text": "LANGUAGE plpgsql STABLE SECURITY INVOKER SET search_path=pg_catalog,pg_temp AS $f$"
+      },
+      {
+        "line": 225,
+        "text": "LANGUAGE sql STABLE SECURITY INVOKER SET search_path=pg_catalog,pg_temp AS $f$"
+      },
+      {
+        "line": 230,
+        "text": "LANGUAGE sql STABLE SECURITY INVOKER SET search_path=pg_catalog,pg_temp AS $f$"
+      },
+      {
+        "line": 236,
+        "text": "LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp AS $f$"
+      },
+      {
+        "line": 259,
+        "text": "LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp AS $f$"
+      },
+      {
+        "line": 277,
+        "text": "LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp AS $f$"
+      },
+      {
+        "line": 309,
+        "text": " FOR r IN SELECT * FROM pg_temp.d2_authority ORDER BY role_name LOOP"
+      },
+      {
+        "line": 320,
+        "text": "DROP FUNCTION pg_temp.d2_authorize(name);"
+      },
+      {
+        "line": 325,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;"
+      },
+      {
+        "line": 328,
+        "text": " FOR r IN SELECT DISTINCT relation_name,columns_before FROM pg_temp.managed_preservation LOOP"
+      },
+      {
+        "line": 329,
+        "text": "  EXECUTE format('SELECT EXISTS((SELECT row_hash FROM pg_temp.managed_preservation WHERE relation_name=%L) EXCEPT ALL (SELECT encode(sha256(convert_to((SELECT jsonb_object_agg(e.key,e.value) FROM jsonb_each(to_jsonb(t)) e WHERE e.key=ANY($1))::text,''UTF8'')),''hex'') FROM %s t))',r.relation_name,r.relation_name::regclass) INTO missing USING r.columns_before;"
+      },
+      {
+        "line": 332,
+        "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+      },
+      {
+        "line": 349,
+        "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+      },
+      {
+        "line": 352,
+        "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+      },
+      {
+        "line": 353,
+        "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+      },
+      {
+        "line": 361,
+        "text": "COMMIT;"
+      }
+    ]
+  },
+  {
+    "logical": "0015",
+    "file": "20261122001500_rental_mvp_sql_editor_dev_v2.sql",
+    "sha256": "d6ec3c9819e116aaf5018d0d6d988b1eaf6d5f52a6c07f77e4861483f2a56b3a",
+    "temporaryDeclarations": [
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 72,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 73,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      }
+    ],
+    "ctas": [],
+    "transactions": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "referencesAndPaths": [
+      {
+        "line": 5,
+        "text": "BEGIN;"
+      },
+      {
+        "line": 6,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 30,
+        "text": " INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+      },
+      {
+        "line": 31,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 38,
+        "text": " INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+      },
+      {
+        "line": 39,
+        "text": " IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 56,
+        "text": " INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;"
+      },
+      {
+        "line": 57,
+        "text": " IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 66,
+        "text": "  EXECUTE format('INSERT INTO pg_temp.managed_preservation SELECT %L,ARRAY(SELECT attname::text FROM pg_attribute WHERE attrelid=%s AND attnum>0 AND NOT attisdropped ORDER BY attnum),encode(sha256(convert_to((%s)::text,''UTF8'')),''hex'') FROM %I.%I t',r.nspname||'.'||r.relname,r.oid,expression,r.nspname,r.relname);"
+      },
+      {
+        "line": 72,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 73,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      },
+      {
+        "line": 76,
+        "text": " IF EXISTS(SELECT 1 FROM pg_temp.d2_authority WHERE role_name=wanted) THEN RETURN;END IF;"
+      },
+      {
+        "line": 82,
+        "text": " INSERT INTO pg_temp.d2_authority VALUES(wanted,edge,"
+      },
+      {
+        "line": 88,
+        "text": "REVOKE ALL ON FUNCTION pg_temp.d2_authorize(name) FROM PUBLIC;"
+      },
+      {
+        "line": 90,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_rental_writer'::name);"
+      },
+      {
+        "line": 92,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 143,
+        "text": "LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 169,
+        "text": "LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 181,
+        "text": "LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 208,
+        "text": "LANGUAGE sql STABLE SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 219,
+        "text": "LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 226,
+        "text": "LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 237,
+        "text": "LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 244,
+        "text": "LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 264,
+        "text": "LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 320,
+        "text": " FOR r IN SELECT * FROM pg_temp.d2_authority ORDER BY role_name LOOP"
+      },
+      {
+        "line": 331,
+        "text": "DROP FUNCTION pg_temp.d2_authorize(name);"
+      },
+      {
+        "line": 336,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;"
+      },
+      {
+        "line": 339,
+        "text": " FOR r IN SELECT DISTINCT relation_name,columns_before FROM pg_temp.managed_preservation LOOP"
+      },
+      {
+        "line": 340,
+        "text": "  EXECUTE format('SELECT EXISTS((SELECT row_hash FROM pg_temp.managed_preservation WHERE relation_name=%L) EXCEPT ALL (SELECT encode(sha256(convert_to((SELECT jsonb_object_agg(e.key,e.value) FROM jsonb_each(to_jsonb(t)) e WHERE e.key=ANY($1))::text,''UTF8'')),''hex'') FROM %s t))',r.relation_name,r.relation_name::regclass) INTO missing USING r.columns_before;"
+      },
+      {
+        "line": 343,
+        "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+      },
+      {
+        "line": 364,
+        "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+      },
+      {
+        "line": 367,
+        "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+      },
+      {
+        "line": 368,
+        "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+      },
+      {
+        "line": 376,
+        "text": "COMMIT;"
+      }
+    ]
+  },
+  {
+    "logical": "0016",
+    "file": "20261124001600_contract_documents_sql_editor_dev_v2.sql",
+    "sha256": "8b323674487b071a956f9ebf86e009aa9dffacbca12010d0eeecee6d3be3e71a",
+    "temporaryDeclarations": [
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 77,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 78,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      }
+    ],
+    "ctas": [],
+    "transactions": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "referencesAndPaths": [
+      {
+        "line": 5,
+        "text": "BEGIN;"
+      },
+      {
+        "line": 6,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 30,
+        "text": " INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+      },
+      {
+        "line": 31,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 38,
+        "text": " INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+      },
+      {
+        "line": 39,
+        "text": " IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 56,
+        "text": " INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;"
+      },
+      {
+        "line": 57,
+        "text": " IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 66,
+        "text": "  EXECUTE format('INSERT INTO pg_temp.managed_preservation SELECT %L,ARRAY(SELECT attname::text FROM pg_attribute WHERE attrelid=%s AND attnum>0 AND NOT attisdropped ORDER BY attnum),encode(sha256(convert_to((%s)::text,''UTF8'')),''hex'') FROM %I.%I t',r.nspname||'.'||r.relname,r.oid,expression,r.nspname,r.relname);"
+      },
+      {
+        "line": 77,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 78,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      },
+      {
+        "line": 81,
+        "text": " IF EXISTS(SELECT 1 FROM pg_temp.d2_authority WHERE role_name=wanted) THEN RETURN;END IF;"
+      },
+      {
+        "line": 87,
+        "text": " INSERT INTO pg_temp.d2_authority VALUES(wanted,edge,"
+      },
+      {
+        "line": 93,
+        "text": "REVOKE ALL ON FUNCTION pg_temp.d2_authorize(name) FROM PUBLIC;"
+      },
+      {
+        "line": 95,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_rental_writer'::name);"
+      },
+      {
+        "line": 97,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 131,
+        "text": "LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 206,
+        "text": "LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 332,
+        "text": "LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 357,
+        "text": "LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 377,
+        "text": " FOR r IN SELECT * FROM pg_temp.d2_authority ORDER BY role_name LOOP"
+      },
+      {
+        "line": 388,
+        "text": "DROP FUNCTION pg_temp.d2_authorize(name);"
+      },
+      {
+        "line": 393,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;"
+      },
+      {
+        "line": 396,
+        "text": " FOR r IN SELECT DISTINCT relation_name,columns_before FROM pg_temp.managed_preservation LOOP"
+      },
+      {
+        "line": 397,
+        "text": "  EXECUTE format('SELECT EXISTS((SELECT row_hash FROM pg_temp.managed_preservation WHERE relation_name=%L) EXCEPT ALL (SELECT encode(sha256(convert_to((SELECT jsonb_object_agg(e.key,e.value) FROM jsonb_each(to_jsonb(t)) e WHERE e.key=ANY($1))::text,''UTF8'')),''hex'') FROM %s t))',r.relation_name,r.relation_name::regclass) INTO missing USING r.columns_before;"
+      },
+      {
+        "line": 400,
+        "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+      },
+      {
+        "line": 426,
+        "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+      },
+      {
+        "line": 429,
+        "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+      },
+      {
+        "line": 430,
+        "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+      },
+      {
+        "line": 438,
+        "text": "COMMIT;"
+      }
+    ]
+  },
+  {
+    "logical": "0017",
+    "file": "20261124001700_signing_engine_sql_editor_dev_v2.sql",
+    "sha256": "157d1cd0708b016046c40b8c48587ff83a42e4a87e8ee138396d8568c7735294",
+    "temporaryDeclarations": [
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 72,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 73,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      }
+    ],
+    "ctas": [],
+    "transactions": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "referencesAndPaths": [
+      {
+        "line": 5,
+        "text": "BEGIN;"
+      },
+      {
+        "line": 6,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 30,
+        "text": " INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+      },
+      {
+        "line": 31,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 38,
+        "text": " INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+      },
+      {
+        "line": 39,
+        "text": " IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 56,
+        "text": " INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;"
+      },
+      {
+        "line": 57,
+        "text": " IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 66,
+        "text": "  EXECUTE format('INSERT INTO pg_temp.managed_preservation SELECT %L,ARRAY(SELECT attname::text FROM pg_attribute WHERE attrelid=%s AND attnum>0 AND NOT attisdropped ORDER BY attnum),encode(sha256(convert_to((%s)::text,''UTF8'')),''hex'') FROM %I.%I t',r.nspname||'.'||r.relname,r.oid,expression,r.nspname,r.relname);"
+      },
+      {
+        "line": 72,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 73,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      },
+      {
+        "line": 76,
+        "text": " IF EXISTS(SELECT 1 FROM pg_temp.d2_authority WHERE role_name=wanted) THEN RETURN;END IF;"
+      },
+      {
+        "line": 82,
+        "text": " INSERT INTO pg_temp.d2_authority VALUES(wanted,edge,"
+      },
+      {
+        "line": 88,
+        "text": "REVOKE ALL ON FUNCTION pg_temp.d2_authorize(name) FROM PUBLIC;"
+      },
+      {
+        "line": 90,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_rental_writer'::name);"
+      },
+      {
+        "line": 92,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 174,
+        "text": "CREATE FUNCTION app_private.signing_binding_immutable() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $f$"
+      },
+      {
+        "line": 188,
+        "text": "CREATE FUNCTION app_private.signing_mac(message text) RETURNS text LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 196,
+        "text": "CREATE FUNCTION app_private.signing_allowed(aid uuid) RETURNS uuid LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 203,
+        "text": "CREATE FUNCTION app_private.signing_view(s app_private.signing_sessions) RETURNS jsonb LANGUAGE sql IMMUTABLE SET search_path=pg_catalog AS $f$"
+      },
+      {
+        "line": 208,
+        "text": "CREATE FUNCTION app_private.signing_event(aid uuid,sid uuid,kind text,data jsonb) RETURNS void LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 216,
+        "text": "CREATE FUNCTION app_private.signing_transition(aid uuid,sid uuid,target text,data jsonb) RETURNS void LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 224,
+        "text": "LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 386,
+        "text": "LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 395,
+        "text": "LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 423,
+        "text": "LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 437,
+        "text": "CREATE FUNCTION app_private.signing_supersede() RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 470,
+        "text": " FOR r IN SELECT * FROM pg_temp.d2_authority ORDER BY role_name LOOP"
+      },
+      {
+        "line": 481,
+        "text": "DROP FUNCTION pg_temp.d2_authorize(name);"
+      },
+      {
+        "line": 486,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;"
+      },
+      {
+        "line": 489,
+        "text": " FOR r IN SELECT DISTINCT relation_name,columns_before FROM pg_temp.managed_preservation LOOP"
+      },
+      {
+        "line": 490,
+        "text": "  EXECUTE format('SELECT EXISTS((SELECT row_hash FROM pg_temp.managed_preservation WHERE relation_name=%L) EXCEPT ALL (SELECT encode(sha256(convert_to((SELECT jsonb_object_agg(e.key,e.value) FROM jsonb_each(to_jsonb(t)) e WHERE e.key=ANY($1))::text,''UTF8'')),''hex'') FROM %s t))',r.relation_name,r.relation_name::regclass) INTO missing USING r.columns_before;"
+      },
+      {
+        "line": 493,
+        "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+      },
+      {
+        "line": 518,
+        "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+      },
+      {
+        "line": 521,
+        "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+      },
+      {
+        "line": 522,
+        "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+      },
+      {
+        "line": 530,
+        "text": "COMMIT;"
+      }
+    ]
+  },
+  {
+    "logical": "0018",
+    "file": "20261124001800_delivery_orchestration_sql_editor_dev_v2.sql",
+    "sha256": "cfee3a2e2a5465f9c9241e79a56db66aa87bde1ebd67d9b82caeefd8096a33ec",
+    "temporaryDeclarations": [
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 72,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 73,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      }
+    ],
+    "ctas": [],
+    "transactions": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "referencesAndPaths": [
+      {
+        "line": 5,
+        "text": "BEGIN;"
+      },
+      {
+        "line": 6,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 30,
+        "text": " INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+      },
+      {
+        "line": 31,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 38,
+        "text": " INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+      },
+      {
+        "line": 39,
+        "text": " IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 56,
+        "text": " INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;"
+      },
+      {
+        "line": 57,
+        "text": " IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 66,
+        "text": "  EXECUTE format('INSERT INTO pg_temp.managed_preservation SELECT %L,ARRAY(SELECT attname::text FROM pg_attribute WHERE attrelid=%s AND attnum>0 AND NOT attisdropped ORDER BY attnum),encode(sha256(convert_to((%s)::text,''UTF8'')),''hex'') FROM %I.%I t',r.nspname||'.'||r.relname,r.oid,expression,r.nspname,r.relname);"
+      },
+      {
+        "line": 72,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 73,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      },
+      {
+        "line": 76,
+        "text": " IF EXISTS(SELECT 1 FROM pg_temp.d2_authority WHERE role_name=wanted) THEN RETURN;END IF;"
+      },
+      {
+        "line": 82,
+        "text": " INSERT INTO pg_temp.d2_authority VALUES(wanted,edge,"
+      },
+      {
+        "line": 88,
+        "text": "REVOKE ALL ON FUNCTION pg_temp.d2_authorize(name) FROM PUBLIC;"
+      },
+      {
+        "line": 90,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_rental_writer'::name);"
+      },
+      {
+        "line": 92,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 98,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_delivery_worker'::name);"
+      },
+      {
+        "line": 156,
+        "text": "CREATE FUNCTION app_private.delivery_binding_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $f$"
+      },
+      {
+        "line": 189,
+        "text": "CREATE FUNCTION app_private.delivery_mac(message text) RETURNS text LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 195,
+        "text": "CREATE FUNCTION app_private.delivery_allowed(aid uuid) RETURNS uuid LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 199,
+        "text": "CREATE FUNCTION app_private.delivery_view(j app_private.delivery_jobs) RETURNS jsonb LANGUAGE sql IMMUTABLE SET search_path=pg_catalog AS $f$"
+      },
+      {
+        "line": 203,
+        "text": "CREATE FUNCTION app_private.delivery_context(aid uuid,sid uuid) RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 214,
+        "text": "CREATE FUNCTION app_private.delivery_valid(j app_private.delivery_jobs) RETURNS boolean LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 222,
+        "text": "CREATE FUNCTION app_private.delivery_observe(jid uuid,target text,event_ref text) RETURNS void LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 231,
+        "text": "CREATE FUNCTION app_private.delivery_command(aid uuid,actor uuid,action text,p jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 360,
+        "text": "CREATE FUNCTION public.contratpro_delivery_agency(p_payload text,p_mac text) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 367,
+        "text": "CREATE FUNCTION public.contratpro_delivery_worker(p_payload text,p_mac text) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 373,
+        "text": "CREATE FUNCTION app_private.delivery_fence() RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 411,
+        "text": " FOR r IN SELECT * FROM pg_temp.d2_authority ORDER BY role_name LOOP"
+      },
+      {
+        "line": 422,
+        "text": "DROP FUNCTION pg_temp.d2_authorize(name);"
+      },
+      {
+        "line": 427,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;"
+      },
+      {
+        "line": 430,
+        "text": " FOR r IN SELECT DISTINCT relation_name,columns_before FROM pg_temp.managed_preservation LOOP"
+      },
+      {
+        "line": 431,
+        "text": "  EXECUTE format('SELECT EXISTS((SELECT row_hash FROM pg_temp.managed_preservation WHERE relation_name=%L) EXCEPT ALL (SELECT encode(sha256(convert_to((SELECT jsonb_object_agg(e.key,e.value) FROM jsonb_each(to_jsonb(t)) e WHERE e.key=ANY($1))::text,''UTF8'')),''hex'') FROM %s t))',r.relation_name,r.relation_name::regclass) INTO missing USING r.columns_before;"
+      },
+      {
+        "line": 434,
+        "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+      },
+      {
+        "line": 457,
+        "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+      },
+      {
+        "line": 460,
+        "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+      },
+      {
+        "line": 461,
+        "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['contratpro_delivery_worker']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+      },
+      {
+        "line": 469,
+        "text": "COMMIT;"
+      }
+    ]
+  },
+  {
+    "logical": "0019",
+    "file": "20261124001900_google_sheets_sql_editor_dev_v2.sql",
+    "sha256": "3085a4b90dd6c54c4a379a7030a7e1c961efd07399b877190d440a8254b496d5",
+    "temporaryDeclarations": [
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 72,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 73,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      }
+    ],
+    "ctas": [],
+    "transactions": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "referencesAndPaths": [
+      {
+        "line": 5,
+        "text": "BEGIN;"
+      },
+      {
+        "line": 6,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 30,
+        "text": " INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+      },
+      {
+        "line": 31,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 38,
+        "text": " INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+      },
+      {
+        "line": 39,
+        "text": " IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 56,
+        "text": " INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;"
+      },
+      {
+        "line": 57,
+        "text": " IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 66,
+        "text": "  EXECUTE format('INSERT INTO pg_temp.managed_preservation SELECT %L,ARRAY(SELECT attname::text FROM pg_attribute WHERE attrelid=%s AND attnum>0 AND NOT attisdropped ORDER BY attnum),encode(sha256(convert_to((%s)::text,''UTF8'')),''hex'') FROM %I.%I t',r.nspname||'.'||r.relname,r.oid,expression,r.nspname,r.relname);"
+      },
+      {
+        "line": 72,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 73,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      },
+      {
+        "line": 76,
+        "text": " IF EXISTS(SELECT 1 FROM pg_temp.d2_authority WHERE role_name=wanted) THEN RETURN;END IF;"
+      },
+      {
+        "line": 82,
+        "text": " INSERT INTO pg_temp.d2_authority VALUES(wanted,edge,"
+      },
+      {
+        "line": 88,
+        "text": "REVOKE ALL ON FUNCTION pg_temp.d2_authorize(name) FROM PUBLIC;"
+      },
+      {
+        "line": 90,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_rental_writer'::name);"
+      },
+      {
+        "line": 92,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 98,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_sheets_worker'::name);"
+      },
+      {
+        "line": 147,
+        "text": "CREATE FUNCTION app_private.sheets_source() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 197,
+        "text": "CREATE FUNCTION app_private.sheets_snapshot(aid uuid,cid uuid) RETURNS jsonb LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 213,
+        "text": "CREATE FUNCTION app_private.sheets_mac(message text) RETURNS text LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 219,
+        "text": "CREATE FUNCTION app_private.sheets_command(aid uuid,p_actor uuid,action text,p jsonb) RETURNS jsonb LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 312,
+        "text": "CREATE FUNCTION public.contratpro_sheets_agency(p_payload text,p_mac text) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 319,
+        "text": "CREATE FUNCTION public.contratpro_sheets_worker(p_payload text,p_mac text) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 351,
+        "text": " FOR r IN SELECT * FROM pg_temp.d2_authority ORDER BY role_name LOOP"
+      },
+      {
+        "line": 362,
+        "text": "DROP FUNCTION pg_temp.d2_authorize(name);"
+      },
+      {
+        "line": 367,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;"
+      },
+      {
+        "line": 370,
+        "text": " FOR r IN SELECT DISTINCT relation_name,columns_before FROM pg_temp.managed_preservation LOOP"
+      },
+      {
+        "line": 371,
+        "text": "  EXECUTE format('SELECT EXISTS((SELECT row_hash FROM pg_temp.managed_preservation WHERE relation_name=%L) EXCEPT ALL (SELECT encode(sha256(convert_to((SELECT jsonb_object_agg(e.key,e.value) FROM jsonb_each(to_jsonb(t)) e WHERE e.key=ANY($1))::text,''UTF8'')),''hex'') FROM %s t))',r.relation_name,r.relation_name::regclass) INTO missing USING r.columns_before;"
+      },
+      {
+        "line": 374,
+        "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+      },
+      {
+        "line": 398,
+        "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+      },
+      {
+        "line": 401,
+        "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+      },
+      {
+        "line": 402,
+        "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['contratpro_sheets_worker']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+      },
+      {
+        "line": 410,
+        "text": "COMMIT;"
+      }
+    ]
+  },
+  {
+    "logical": "0020",
+    "file": "20261124002000_billing_sql_editor_dev_v2.sql",
+    "sha256": "85f127f652c5fb63ff4e61717f5b5808ddadbabdf38a772a5d2a08fceab385ac",
+    "temporaryDeclarations": [
+      {
+        "line": 32,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 40,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 58,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 64,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 75,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 76,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      }
+    ],
+    "ctas": [],
+    "transactions": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "referencesAndPaths": [
+      {
+        "line": 5,
+        "text": "BEGIN;"
+      },
+      {
+        "line": 6,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 32,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 33,
+        "text": " INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+      },
+      {
+        "line": 34,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 40,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 41,
+        "text": " INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+      },
+      {
+        "line": 42,
+        "text": " IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 58,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 59,
+        "text": " INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;"
+      },
+      {
+        "line": 60,
+        "text": " IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 64,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 69,
+        "text": "  EXECUTE format('INSERT INTO pg_temp.managed_preservation SELECT %L,ARRAY(SELECT attname::text FROM pg_attribute WHERE attrelid=%s AND attnum>0 AND NOT attisdropped ORDER BY attnum),encode(sha256(convert_to((%s)::text,''UTF8'')),''hex'') FROM %I.%I t',r.nspname||'.'||r.relname,r.oid,expression,r.nspname,r.relname);"
+      },
+      {
+        "line": 75,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 76,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      },
+      {
+        "line": 79,
+        "text": " IF EXISTS(SELECT 1 FROM pg_temp.d2_authority WHERE role_name=wanted) THEN RETURN;END IF;"
+      },
+      {
+        "line": 85,
+        "text": " INSERT INTO pg_temp.d2_authority VALUES(wanted,edge,"
+      },
+      {
+        "line": 91,
+        "text": "REVOKE ALL ON FUNCTION pg_temp.d2_authorize(name) FROM PUBLIC;"
+      },
+      {
+        "line": 93,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_rental_writer'::name);"
+      },
+      {
+        "line": 95,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 101,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_billing_writer'::name);"
+      },
+      {
+        "line": 192,
+        "text": "CREATE FUNCTION app_private.billing_plan_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $f$"
+      },
+      {
+        "line": 199,
+        "text": "CREATE FUNCTION app_private.billing_member(aid uuid,capability text) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 212,
+        "text": "CREATE FUNCTION app_private.billing_reviewer_conflict(aid uuid) RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 222,
+        "text": "CREATE FUNCTION app_private.billing_admin() RETURNS uuid LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 229,
+        "text": "CREATE FUNCTION app_private.billing_access(aid uuid,feature text) RETURNS app_private.billing_subscriptions LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 242,
+        "text": "CREATE FUNCTION app_private.billing_reserve(aid uuid,metric text,logical text,units bigint) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 262,
+        "text": "CREATE FUNCTION app_private.billing_transition(aid uuid,target text,actor uuid,reason text) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 283,
+        "text": "CREATE FUNCTION app_private.billing_snapshot(aid uuid) RETURNS jsonb LANGUAGE sql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 291,
+        "text": "CREATE FUNCTION app_private.billing_catalog(p jsonb) RETURNS jsonb LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 309,
+        "text": "CREATE FUNCTION public.contratpro_billing_agency(p_agency_id uuid,p_action text,p_input jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 366,
+        "text": "CREATE FUNCTION app_private.billing_settle(aid uuid,metric text,logical text,consume boolean) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 379,
+        "text": "CREATE FUNCTION app_private.billing_refresh(aid uuid) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 394,
+        "text": "CREATE FUNCTION app_private.billing_confirm(pid uuid,actor uuid,evidence text) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 408,
+        "text": "CREATE FUNCTION public.contratpro_billing_platform(p_action text,p_input jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 466,
+        "text": "CREATE FUNCTION app_private.billing_resource() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 501,
+        "text": "CREATE FUNCTION app_private.billing_feature_write() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 512,
+        "text": "CREATE FUNCTION app_private.billing_sheets() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 519,
+        "text": "CREATE FUNCTION app_private.billing_storage() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 545,
+        "text": "CREATE FUNCTION app_private.billing_email() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 566,
+        "text": "CREATE FUNCTION app_private.billing_subscription_history() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 571,
+        "text": "CREATE FUNCTION app_private.billing_payment_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $f$"
+      },
+      {
+        "line": 600,
+        "text": "CREATE FUNCTION app_private.billing_mac(message text) RETURNS text LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 608,
+        "text": "CREATE FUNCTION public.contratpro_billing_gateway(p_payload text,p_mac text) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 685,
+        "text": " FOR r IN SELECT * FROM pg_temp.d2_authority ORDER BY role_name LOOP"
+      },
+      {
+        "line": 696,
+        "text": "DROP FUNCTION pg_temp.d2_authorize(name);"
+      },
+      {
+        "line": 701,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;"
+      },
+      {
+        "line": 704,
+        "text": " FOR r IN SELECT DISTINCT relation_name,columns_before FROM pg_temp.managed_preservation LOOP"
+      },
+      {
+        "line": 705,
+        "text": "  EXECUTE format('SELECT EXISTS((SELECT row_hash FROM pg_temp.managed_preservation WHERE relation_name=%L) EXCEPT ALL (SELECT encode(sha256(convert_to((SELECT jsonb_object_agg(e.key,e.value) FROM jsonb_each(to_jsonb(t)) e WHERE e.key=ANY($1))::text,''UTF8'')),''hex'') FROM %s t))',r.relation_name,r.relation_name::regclass) INTO missing USING r.columns_before;"
+      },
+      {
+        "line": 708,
+        "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+      },
+      {
+        "line": 738,
+        "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+      },
+      {
+        "line": 741,
+        "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+      },
+      {
+        "line": 742,
+        "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['contratpro_billing_writer']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+      },
+      {
+        "line": 750,
+        "text": "COMMIT;"
+      }
+    ]
+  },
+  {
+    "logical": "0021",
+    "file": "20261125002100_agency_rental_workflows_sql_editor_dev_v2.sql",
+    "sha256": "735488af10095d40df160f6e505f55ceac3c095bb2e3501f6dced979689c29b8",
+    "temporaryDeclarations": [
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 72,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 73,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      }
+    ],
+    "ctas": [],
+    "transactions": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "referencesAndPaths": [
+      {
+        "line": 5,
+        "text": "BEGIN;"
+      },
+      {
+        "line": 6,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 30,
+        "text": " INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+      },
+      {
+        "line": 31,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 38,
+        "text": " INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+      },
+      {
+        "line": 39,
+        "text": " IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 56,
+        "text": " INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;"
+      },
+      {
+        "line": 57,
+        "text": " IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 66,
+        "text": "  EXECUTE format('INSERT INTO pg_temp.managed_preservation SELECT %L,ARRAY(SELECT attname::text FROM pg_attribute WHERE attrelid=%s AND attnum>0 AND NOT attisdropped ORDER BY attnum),encode(sha256(convert_to((%s)::text,''UTF8'')),''hex'') FROM %I.%I t',r.nspname||'.'||r.relname,r.oid,expression,r.nspname,r.relname);"
+      },
+      {
+        "line": 72,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 73,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      },
+      {
+        "line": 76,
+        "text": " IF EXISTS(SELECT 1 FROM pg_temp.d2_authority WHERE role_name=wanted) THEN RETURN;END IF;"
+      },
+      {
+        "line": 82,
+        "text": " INSERT INTO pg_temp.d2_authority VALUES(wanted,edge,"
+      },
+      {
+        "line": 88,
+        "text": "REVOKE ALL ON FUNCTION pg_temp.d2_authorize(name) FROM PUBLIC;"
+      },
+      {
+        "line": 90,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_rental_writer'::name);"
+      },
+      {
+        "line": 91,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_delivery_worker'::name);"
+      },
+      {
+        "line": 92,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_sheets_worker'::name);"
+      },
+      {
+        "line": 94,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 100,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_a1_writer'::name);"
+      },
+      {
+        "line": 179,
+        "text": "CREATE FUNCTION app_private.a1_delivery_binding_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog AS $f$"
+      },
+      {
+        "line": 251,
+        "text": "CREATE FUNCTION app_private.a1_mac(message text) RETURNS text LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 257,
+        "text": "CREATE FUNCTION app_private.a1_member(aid uuid) RETURNS uuid LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 262,
+        "text": "CREATE FUNCTION app_private.a1_capability(aid uuid,mid uuid,cap text) RETURNS boolean LANGUAGE sql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 266,
+        "text": "CREATE FUNCTION app_private.a1_owner(aid uuid,mid uuid) RETURNS boolean LANGUAGE sql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 270,
+        "text": "CREATE FUNCTION app_private.a1_revoke_signer(aid uuid,mid uuid) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 279,
+        "text": "CREATE FUNCTION app_private.a1_payment_summary(aid uuid,rid uuid) RETURNS jsonb LANGUAGE sql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 286,
+        "text": "CREATE FUNCTION public.contratpro_a1(p_payload text,p_mac text) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 481,
+        "text": "CREATE FUNCTION public.contratpro_agency_logo_access(p_key text,p_write boolean) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 505,
+        "text": "CREATE OR REPLACE FUNCTION app_private.signing_allowed(aid uuid) RETURNS uuid LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 512,
+        "text": "CREATE FUNCTION app_private.a1_signer_selection_guard() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 522,
+        "text": "CREATE OR REPLACE FUNCTION app_private.rental_document_capture() RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 544,
+        "text": "CREATE FUNCTION app_private.a1_rental_guard() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 556,
+        "text": "CREATE FUNCTION app_private.a1_payment_sync() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 571,
+        "text": "CREATE FUNCTION app_private.sheets_snapshot(aid uuid,cid uuid) RETURNS jsonb LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 586,
+        "text": "CREATE FUNCTION app_private.a1_team_delivery_valid(j app_private.delivery_jobs) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 594,
+        "text": "CREATE FUNCTION app_private.a1_team_delivery_audit(j app_private.delivery_jobs,observation text) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 604,
+        "text": "CREATE FUNCTION app_private.delivery_view(j app_private.delivery_jobs) RETURNS jsonb LANGUAGE sql IMMUTABLE SET search_path=pg_catalog AS $f$"
+      },
+      {
+        "line": 610,
+        "text": "CREATE FUNCTION app_private.delivery_valid(j app_private.delivery_jobs) RETURNS boolean LANGUAGE sql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 616,
+        "text": "CREATE FUNCTION app_private.delivery_observe(jid uuid,target text,event_ref text) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 627,
+        "text": "CREATE FUNCTION app_private.delivery_command(aid uuid,actor uuid,action text,p jsonb) RETURNS jsonb LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 710,
+        "text": " FOR r IN SELECT * FROM pg_temp.d2_authority ORDER BY role_name LOOP"
+      },
+      {
+        "line": 721,
+        "text": "DROP FUNCTION pg_temp.d2_authorize(name);"
+      },
+      {
+        "line": 726,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;"
+      },
+      {
+        "line": 729,
+        "text": " FOR r IN SELECT DISTINCT relation_name,columns_before FROM pg_temp.managed_preservation LOOP"
+      },
+      {
+        "line": 730,
+        "text": "  EXECUTE format('SELECT EXISTS((SELECT row_hash FROM pg_temp.managed_preservation WHERE relation_name=%L) EXCEPT ALL (SELECT encode(sha256(convert_to((SELECT jsonb_object_agg(e.key,e.value) FROM jsonb_each(to_jsonb(t)) e WHERE e.key=ANY($1))::text,''UTF8'')),''hex'') FROM %s t))',r.relation_name,r.relation_name::regclass) INTO missing USING r.columns_before;"
+      },
+      {
+        "line": 733,
+        "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+      },
+      {
+        "line": 758,
+        "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+      },
+      {
+        "line": 761,
+        "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+      },
+      {
+        "line": 762,
+        "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['contratpro_a1_writer']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+      },
+      {
+        "line": 770,
+        "text": "COMMIT;"
+      }
+    ]
+  },
+  {
+    "logical": "0022",
+    "file": "20261125002200_contract_previews_clauses_sql_editor_dev_v2.sql",
+    "sha256": "9d0362168b3497748d9639ee83d461e17729d3ef2dc00fb0379a618f48aaa759",
+    "temporaryDeclarations": [
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 77,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 78,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      }
+    ],
+    "ctas": [],
+    "transactions": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "referencesAndPaths": [
+      {
+        "line": 5,
+        "text": "BEGIN;"
+      },
+      {
+        "line": 6,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 30,
+        "text": " INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+      },
+      {
+        "line": 31,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 38,
+        "text": " INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+      },
+      {
+        "line": 39,
+        "text": " IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 56,
+        "text": " INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;"
+      },
+      {
+        "line": 57,
+        "text": " IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 66,
+        "text": "  EXECUTE format('INSERT INTO pg_temp.managed_preservation SELECT %L,ARRAY(SELECT attname::text FROM pg_attribute WHERE attrelid=%s AND attnum>0 AND NOT attisdropped ORDER BY attnum),encode(sha256(convert_to((%s)::text,''UTF8'')),''hex'') FROM %I.%I t',r.nspname||'.'||r.relname,r.oid,expression,r.nspname,r.relname);"
+      },
+      {
+        "line": 77,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 78,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      },
+      {
+        "line": 81,
+        "text": " IF EXISTS(SELECT 1 FROM pg_temp.d2_authority WHERE role_name=wanted) THEN RETURN;END IF;"
+      },
+      {
+        "line": 87,
+        "text": " INSERT INTO pg_temp.d2_authority VALUES(wanted,edge,"
+      },
+      {
+        "line": 93,
+        "text": "REVOKE ALL ON FUNCTION pg_temp.d2_authorize(name) FROM PUBLIC;"
+      },
+      {
+        "line": 95,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_rental_writer'::name);"
+      },
+      {
+        "line": 96,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_billing_writer'::name);"
+      },
+      {
+        "line": 98,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 139,
+        "text": "CREATE FUNCTION app_private.a2_snapshot(aid uuid,rid uuid) RETURNS jsonb LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 157,
+        "text": "CREATE OR REPLACE FUNCTION app_private.rental_document_capture() RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 169,
+        "text": "CREATE FUNCTION app_private.a2_fingerprint(aid uuid,rid uuid) RETURNS text LANGUAGE sql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 179,
+        "text": "CREATE FUNCTION public.contratpro_documents(p_agency_id uuid,p_action text,p_input jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 300,
+        "text": "CREATE FUNCTION app_private.a2_confirmation_guard() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 319,
+        "text": "CREATE FUNCTION public.contratpro_document_object_access(p_key text,p_write boolean) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 359,
+        "text": " FOR r IN SELECT * FROM pg_temp.d2_authority ORDER BY role_name LOOP"
+      },
+      {
+        "line": 370,
+        "text": "DROP FUNCTION pg_temp.d2_authorize(name);"
+      },
+      {
+        "line": 375,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;"
+      },
+      {
+        "line": 378,
+        "text": " FOR r IN SELECT DISTINCT relation_name,columns_before FROM pg_temp.managed_preservation LOOP"
+      },
+      {
+        "line": 379,
+        "text": "  EXECUTE format('SELECT EXISTS((SELECT row_hash FROM pg_temp.managed_preservation WHERE relation_name=%L) EXCEPT ALL (SELECT encode(sha256(convert_to((SELECT jsonb_object_agg(e.key,e.value) FROM jsonb_each(to_jsonb(t)) e WHERE e.key=ANY($1))::text,''UTF8'')),''hex'') FROM %s t))',r.relation_name,r.relation_name::regclass) INTO missing USING r.columns_before;"
+      },
+      {
+        "line": 382,
+        "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+      },
+      {
+        "line": 402,
+        "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+      },
+      {
+        "line": 405,
+        "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+      },
+      {
+        "line": 406,
+        "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+      },
+      {
+        "line": 414,
+        "text": "COMMIT;"
+      }
+    ]
+  },
+  {
+    "logical": "0023",
+    "file": "20261125002300_signing_reminders_recovery_sql_editor_dev_v2.sql",
+    "sha256": "d7ad8cca44861989f578e542a5525b09d2e42fa5f0f9cb46abe72c5a4e685c37",
+    "temporaryDeclarations": [
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 72,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 73,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      }
+    ],
+    "ctas": [],
+    "transactions": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "referencesAndPaths": [
+      {
+        "line": 5,
+        "text": "BEGIN;"
+      },
+      {
+        "line": 6,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 30,
+        "text": " INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+      },
+      {
+        "line": 31,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 38,
+        "text": " INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+      },
+      {
+        "line": 39,
+        "text": " IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 56,
+        "text": " INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;"
+      },
+      {
+        "line": 57,
+        "text": " IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 66,
+        "text": "  EXECUTE format('INSERT INTO pg_temp.managed_preservation SELECT %L,ARRAY(SELECT attname::text FROM pg_attribute WHERE attrelid=%s AND attnum>0 AND NOT attisdropped ORDER BY attnum),encode(sha256(convert_to((%s)::text,''UTF8'')),''hex'') FROM %I.%I t',r.nspname||'.'||r.relname,r.oid,expression,r.nspname,r.relname);"
+      },
+      {
+        "line": 72,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 73,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      },
+      {
+        "line": 76,
+        "text": " IF EXISTS(SELECT 1 FROM pg_temp.d2_authority WHERE role_name=wanted) THEN RETURN;END IF;"
+      },
+      {
+        "line": 82,
+        "text": " INSERT INTO pg_temp.d2_authority VALUES(wanted,edge,"
+      },
+      {
+        "line": 88,
+        "text": "REVOKE ALL ON FUNCTION pg_temp.d2_authorize(name) FROM PUBLIC;"
+      },
+      {
+        "line": 90,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_rental_writer'::name);"
+      },
+      {
+        "line": 91,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_delivery_worker'::name);"
+      },
+      {
+        "line": 93,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 127,
+        "text": "CREATE FUNCTION app_private.delivery_valid(j app_private.delivery_jobs) RETURNS boolean LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 139,
+        "text": "CREATE FUNCTION app_private.delivery_command(aid uuid,actor uuid,action text,p jsonb) RETURNS jsonb LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 256,
+        "text": "CREATE FUNCTION app_private.signing_command(aid uuid,actor uuid,token text,action text,p jsonb) RETURNS jsonb LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 316,
+        "text": "CREATE OR REPLACE FUNCTION public.contratpro_delivery_agency(p_payload text,p_mac text) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 323,
+        "text": "CREATE OR REPLACE FUNCTION public.contratpro_delivery_worker(p_payload text,p_mac text) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 339,
+        "text": " FOR r IN SELECT * FROM pg_temp.d2_authority ORDER BY role_name LOOP"
+      },
+      {
+        "line": 350,
+        "text": "DROP FUNCTION pg_temp.d2_authorize(name);"
+      },
+      {
+        "line": 355,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;"
+      },
+      {
+        "line": 358,
+        "text": " FOR r IN SELECT DISTINCT relation_name,columns_before FROM pg_temp.managed_preservation LOOP"
+      },
+      {
+        "line": 359,
+        "text": "  EXECUTE format('SELECT EXISTS((SELECT row_hash FROM pg_temp.managed_preservation WHERE relation_name=%L) EXCEPT ALL (SELECT encode(sha256(convert_to((SELECT jsonb_object_agg(e.key,e.value) FROM jsonb_each(to_jsonb(t)) e WHERE e.key=ANY($1))::text,''UTF8'')),''hex'') FROM %s t))',r.relation_name,r.relation_name::regclass) INTO missing USING r.columns_before;"
+      },
+      {
+        "line": 362,
+        "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+      },
+      {
+        "line": 381,
+        "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+      },
+      {
+        "line": 384,
+        "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+      },
+      {
+        "line": 385,
+        "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+      },
+      {
+        "line": 393,
+        "text": "COMMIT;"
+      }
+    ]
+  },
+  {
+    "logical": "0024",
+    "file": "20261126002400_archive_sheets_billing_sql_editor_dev_v2.sql",
+    "sha256": "480f45024208de749dc45a4e7101f00552dd56020ccfd048c95444837ceaa68e",
+    "temporaryDeclarations": [
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 72,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 73,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      }
+    ],
+    "ctas": [],
+    "transactions": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "referencesAndPaths": [
+      {
+        "line": 5,
+        "text": "BEGIN;"
+      },
+      {
+        "line": 6,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 30,
+        "text": " INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+      },
+      {
+        "line": 31,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 38,
+        "text": " INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+      },
+      {
+        "line": 39,
+        "text": " IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 56,
+        "text": " INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;"
+      },
+      {
+        "line": 57,
+        "text": " IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 66,
+        "text": "  EXECUTE format('INSERT INTO pg_temp.managed_preservation SELECT %L,ARRAY(SELECT attname::text FROM pg_attribute WHERE attrelid=%s AND attnum>0 AND NOT attisdropped ORDER BY attnum),encode(sha256(convert_to((%s)::text,''UTF8'')),''hex'') FROM %I.%I t',r.nspname||'.'||r.relname,r.oid,expression,r.nspname,r.relname);"
+      },
+      {
+        "line": 72,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 73,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      },
+      {
+        "line": 76,
+        "text": " IF EXISTS(SELECT 1 FROM pg_temp.d2_authority WHERE role_name=wanted) THEN RETURN;END IF;"
+      },
+      {
+        "line": 82,
+        "text": " INSERT INTO pg_temp.d2_authority VALUES(wanted,edge,"
+      },
+      {
+        "line": 88,
+        "text": "REVOKE ALL ON FUNCTION pg_temp.d2_authorize(name) FROM PUBLIC;"
+      },
+      {
+        "line": 90,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_rental_writer'::name);"
+      },
+      {
+        "line": 91,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_sheets_worker'::name);"
+      },
+      {
+        "line": 92,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_billing_writer'::name);"
+      },
+      {
+        "line": 94,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 135,
+        "text": "CREATE FUNCTION public.contratpro_archive(p_agency_id uuid,p_action text,p_input jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 210,
+        "text": "CREATE FUNCTION app_private.sheets_command(aid uuid,actor uuid,action text,p jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 257,
+        "text": "CREATE FUNCTION public.contratpro_sheets_agency(p_payload text,p_mac text) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 282,
+        "text": "CREATE FUNCTION public.contratpro_billing_agency(p_agency_id uuid,p_action text,p_input jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 297,
+        "text": "CREATE FUNCTION public.contratpro_billing_platform(p_action text,p_input jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 324,
+        "text": "CREATE FUNCTION public.contratpro_billing_gateway(p_payload text,p_mac text) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 353,
+        "text": " FOR r IN SELECT * FROM pg_temp.d2_authority ORDER BY role_name LOOP"
+      },
+      {
+        "line": 364,
+        "text": "DROP FUNCTION pg_temp.d2_authorize(name);"
+      },
+      {
+        "line": 369,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;"
+      },
+      {
+        "line": 372,
+        "text": " FOR r IN SELECT DISTINCT relation_name,columns_before FROM pg_temp.managed_preservation LOOP"
+      },
+      {
+        "line": 373,
+        "text": "  EXECUTE format('SELECT EXISTS((SELECT row_hash FROM pg_temp.managed_preservation WHERE relation_name=%L) EXCEPT ALL (SELECT encode(sha256(convert_to((SELECT jsonb_object_agg(e.key,e.value) FROM jsonb_each(to_jsonb(t)) e WHERE e.key=ANY($1))::text,''UTF8'')),''hex'') FROM %s t))',r.relation_name,r.relation_name::regclass) INTO missing USING r.columns_before;"
+      },
+      {
+        "line": 376,
+        "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+      },
+      {
+        "line": 400,
+        "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+      },
+      {
+        "line": 403,
+        "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+      },
+      {
+        "line": 404,
+        "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+      },
+      {
+        "line": 412,
+        "text": "COMMIT;"
+      }
+    ]
+  },
+  {
+    "logical": "0025",
+    "file": "20261126002500_operational_readiness_sql_editor_dev_v2.sql",
+    "sha256": "2cf8cbb462040bab3b574593ced42e6a8e79191727dc9b9067bb53bffe5d72df",
+    "temporaryDeclarations": [
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 72,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 73,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      }
+    ],
+    "ctas": [],
+    "transactions": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "referencesAndPaths": [
+      {
+        "line": 5,
+        "text": "BEGIN;"
+      },
+      {
+        "line": 6,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 30,
+        "text": " INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+      },
+      {
+        "line": 31,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 38,
+        "text": " INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+      },
+      {
+        "line": 39,
+        "text": " IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 56,
+        "text": " INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;"
+      },
+      {
+        "line": 57,
+        "text": " IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 66,
+        "text": "  EXECUTE format('INSERT INTO pg_temp.managed_preservation SELECT %L,ARRAY(SELECT attname::text FROM pg_attribute WHERE attrelid=%s AND attnum>0 AND NOT attisdropped ORDER BY attnum),encode(sha256(convert_to((%s)::text,''UTF8'')),''hex'') FROM %I.%I t',r.nspname||'.'||r.relname,r.oid,expression,r.nspname,r.relname);"
+      },
+      {
+        "line": 72,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 73,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      },
+      {
+        "line": 76,
+        "text": " IF EXISTS(SELECT 1 FROM pg_temp.d2_authority WHERE role_name=wanted) THEN RETURN;END IF;"
+      },
+      {
+        "line": 82,
+        "text": " INSERT INTO pg_temp.d2_authority VALUES(wanted,edge,"
+      },
+      {
+        "line": 88,
+        "text": "REVOKE ALL ON FUNCTION pg_temp.d2_authorize(name) FROM PUBLIC;"
+      },
+      {
+        "line": 90,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_rental_writer'::name);"
+      },
+      {
+        "line": 91,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_billing_writer'::name);"
+      },
+      {
+        "line": 99,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 105,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_maintenance'::name);"
+      },
+      {
+        "line": 199,
+        "text": "CREATE FUNCTION app_private.maintenance_classify(aid uuid,k text) RETURNS text LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 213,
+        "text": "CREATE FUNCTION app_private.maintenance_reference_fence() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 233,
+        "text": "CREATE FUNCTION app_private.maintenance_confirm_fence() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 246,
+        "text": "CREATE FUNCTION public.contratpro_maintenance_storage_write(k text) RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 258,
+        "text": "CREATE FUNCTION app_private.maintenance_command(action text,p jsonb) RETURNS jsonb LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 356,
+        "text": "CREATE FUNCTION public.contratpro_maintenance_worker(payload text,mac text) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 372,
+        "text": "CREATE FUNCTION public.contratpro_maintenance_platform(action text,p jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 378,
+        "text": "CREATE FUNCTION app_private.maintenance_admin(actor uuid,action text,p jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 418,
+        "text": "CREATE FUNCTION app_private.maintenance_lifecycle() RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 437,
+        "text": "CREATE FUNCTION app_private.maintenance_expire(aid uuid,sid uuid) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 451,
+        "text": "CREATE FUNCTION app_private.maintenance_document(action text,p jsonb) RETURNS jsonb LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 500,
+        "text": " FOR r IN SELECT * FROM pg_temp.d2_authority ORDER BY role_name LOOP"
+      },
+      {
+        "line": 511,
+        "text": "DROP FUNCTION pg_temp.d2_authorize(name);"
+      },
+      {
+        "line": 516,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;"
+      },
+      {
+        "line": 519,
+        "text": " FOR r IN SELECT DISTINCT relation_name,columns_before FROM pg_temp.managed_preservation LOOP"
+      },
+      {
+        "line": 520,
+        "text": "  EXECUTE format('SELECT EXISTS((SELECT row_hash FROM pg_temp.managed_preservation WHERE relation_name=%L) EXCEPT ALL (SELECT encode(sha256(convert_to((SELECT jsonb_object_agg(e.key,e.value) FROM jsonb_each(to_jsonb(t)) e WHERE e.key=ANY($1))::text,''UTF8'')),''hex'') FROM %s t))',r.relation_name,r.relation_name::regclass) INTO missing USING r.columns_before;"
+      },
+      {
+        "line": 523,
+        "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+      },
+      {
+        "line": 551,
+        "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+      },
+      {
+        "line": 554,
+        "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+      },
+      {
+        "line": 555,
+        "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['contratpro_maintenance']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+      },
+      {
+        "line": 563,
+        "text": "COMMIT;"
+      }
+    ]
+  },
+  {
+    "logical": "0026",
+    "file": "20261126002600_navigation_capabilities_sql_editor_dev_v2.sql",
+    "sha256": "d27b98a5c0c555acf27b5e9904062124f805741448d88c3ec9ae636d9ebe13d2",
+    "temporaryDeclarations": [
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 72,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 73,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      }
+    ],
+    "ctas": [],
+    "transactions": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "referencesAndPaths": [
+      {
+        "line": 5,
+        "text": "BEGIN;"
+      },
+      {
+        "line": 6,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 30,
+        "text": " INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+      },
+      {
+        "line": 31,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 38,
+        "text": " INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+      },
+      {
+        "line": 39,
+        "text": " IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 56,
+        "text": " INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;"
+      },
+      {
+        "line": 57,
+        "text": " IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 66,
+        "text": "  EXECUTE format('INSERT INTO pg_temp.managed_preservation SELECT %L,ARRAY(SELECT attname::text FROM pg_attribute WHERE attrelid=%s AND attnum>0 AND NOT attisdropped ORDER BY attnum),encode(sha256(convert_to((%s)::text,''UTF8'')),''hex'') FROM %I.%I t',r.nspname||'.'||r.relname,r.oid,expression,r.nspname,r.relname);"
+      },
+      {
+        "line": 72,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 73,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      },
+      {
+        "line": 76,
+        "text": " IF EXISTS(SELECT 1 FROM pg_temp.d2_authority WHERE role_name=wanted) THEN RETURN;END IF;"
+      },
+      {
+        "line": 82,
+        "text": " INSERT INTO pg_temp.d2_authority VALUES(wanted,edge,"
+      },
+      {
+        "line": 88,
+        "text": "REVOKE ALL ON FUNCTION pg_temp.d2_authorize(name) FROM PUBLIC;"
+      },
+      {
+        "line": 90,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_rental_writer'::name);"
+      },
+      {
+        "line": 92,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 96,
+        "text": "CREATE FUNCTION public.contratpro_navigation(p_agency_id uuid) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 120,
+        "text": "LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 176,
+        "text": " FOR r IN SELECT * FROM pg_temp.d2_authority ORDER BY role_name LOOP"
+      },
+      {
+        "line": 187,
+        "text": "DROP FUNCTION pg_temp.d2_authorize(name);"
+      },
+      {
+        "line": 192,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;"
+      },
+      {
+        "line": 195,
+        "text": " FOR r IN SELECT DISTINCT relation_name,columns_before FROM pg_temp.managed_preservation LOOP"
+      },
+      {
+        "line": 196,
+        "text": "  EXECUTE format('SELECT EXISTS((SELECT row_hash FROM pg_temp.managed_preservation WHERE relation_name=%L) EXCEPT ALL (SELECT encode(sha256(convert_to((SELECT jsonb_object_agg(e.key,e.value) FROM jsonb_each(to_jsonb(t)) e WHERE e.key=ANY($1))::text,''UTF8'')),''hex'') FROM %s t))',r.relation_name,r.relation_name::regclass) INTO missing USING r.columns_before;"
+      },
+      {
+        "line": 199,
+        "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+      },
+      {
+        "line": 216,
+        "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+      },
+      {
+        "line": 219,
+        "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+      },
+      {
+        "line": 220,
+        "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+      },
+      {
+        "line": 228,
+        "text": "COMMIT;"
+      }
+    ]
+  },
+  {
+    "logical": "0027",
+    "file": "20261127002700_registration_onboarding_sql_editor_dev_v2.sql",
+    "sha256": "aed8589194628d7767ed8dc539dfdb63abf506cb045900c2b438477900e63192",
+    "temporaryDeclarations": [
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 72,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 73,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      }
+    ],
+    "ctas": [],
+    "transactions": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "referencesAndPaths": [
+      {
+        "line": 5,
+        "text": "BEGIN;"
+      },
+      {
+        "line": 6,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 30,
+        "text": " INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+      },
+      {
+        "line": 31,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 38,
+        "text": " INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+      },
+      {
+        "line": 39,
+        "text": " IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 56,
+        "text": " INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;"
+      },
+      {
+        "line": 57,
+        "text": " IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 66,
+        "text": "  EXECUTE format('INSERT INTO pg_temp.managed_preservation SELECT %L,ARRAY(SELECT attname::text FROM pg_attribute WHERE attrelid=%s AND attnum>0 AND NOT attisdropped ORDER BY attnum),encode(sha256(convert_to((%s)::text,''UTF8'')),''hex'') FROM %I.%I t',r.nspname||'.'||r.relname,r.oid,expression,r.nspname,r.relname);"
+      },
+      {
+        "line": 72,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 73,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      },
+      {
+        "line": 76,
+        "text": " IF EXISTS(SELECT 1 FROM pg_temp.d2_authority WHERE role_name=wanted) THEN RETURN;END IF;"
+      },
+      {
+        "line": 82,
+        "text": " INSERT INTO pg_temp.d2_authority VALUES(wanted,edge,"
+      },
+      {
+        "line": 88,
+        "text": "REVOKE ALL ON FUNCTION pg_temp.d2_authorize(name) FROM PUBLIC;"
+      },
+      {
+        "line": 90,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_rental_writer'::name);"
+      },
+      {
+        "line": 91,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_agency_writer'::name);"
+      },
+      {
+        "line": 93,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 145,
+        "text": "CREATE FUNCTION app_private.valid_personal_profile(p jsonb) RETURNS boolean LANGUAGE sql IMMUTABLE SET search_path=pg_catalog AS $f$"
+      },
+      {
+        "line": 152,
+        "text": "CREATE FUNCTION app_private.valid_onboarding(p jsonb,complete boolean) RETURNS boolean LANGUAGE plpgsql IMMUTABLE SET search_path=pg_catalog AS $f$"
+      },
+      {
+        "line": 163,
+        "text": "LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog SET row_security=on AS $f$"
+      },
+      {
+        "line": 184,
+        "text": "LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog SET row_security=on AS $f$"
+      },
+      {
+        "line": 253,
+        "text": " EXECUTE $create$CREATE OR REPLACE FUNCTION app_private.a2_snapshot(aid uuid,rid uuid) RETURNS jsonb LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 275,
+        "text": " FOR r IN SELECT * FROM pg_temp.d2_authority ORDER BY role_name LOOP"
+      },
+      {
+        "line": 286,
+        "text": "DROP FUNCTION pg_temp.d2_authorize(name);"
+      },
+      {
+        "line": 291,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;"
+      },
+      {
+        "line": 294,
+        "text": " FOR r IN SELECT DISTINCT relation_name,columns_before FROM pg_temp.managed_preservation LOOP"
+      },
+      {
+        "line": 295,
+        "text": "  EXECUTE format('SELECT EXISTS((SELECT row_hash FROM pg_temp.managed_preservation WHERE relation_name=%L) EXCEPT ALL (SELECT encode(sha256(convert_to((SELECT jsonb_object_agg(e.key,e.value) FROM jsonb_each(to_jsonb(t)) e WHERE e.key=ANY($1))::text,''UTF8'')),''hex'') FROM %s t))',r.relation_name,r.relation_name::regclass) INTO missing USING r.columns_before;"
+      },
+      {
+        "line": 298,
+        "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+      },
+      {
+        "line": 323,
+        "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+      },
+      {
+        "line": 326,
+        "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+      },
+      {
+        "line": 327,
+        "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+      },
+      {
+        "line": 335,
+        "text": "COMMIT;"
+      }
+    ]
+  },
+  {
+    "logical": "0028",
+    "file": "20261127002800_internal_signature_representation_sql_editor_dev_v2.sql",
+    "sha256": "217bc8c5fc228d9b409ad4ce539bc838d7528e78516e8e1169fd7d56c1fa028b",
+    "temporaryDeclarations": [
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 72,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 73,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      }
+    ],
+    "ctas": [],
+    "transactions": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "referencesAndPaths": [
+      {
+        "line": 5,
+        "text": "BEGIN;"
+      },
+      {
+        "line": 6,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 29,
+        "text": " CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;"
+      },
+      {
+        "line": 30,
+        "text": " INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+      },
+      {
+        "line": 31,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 37,
+        "text": " CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;"
+      },
+      {
+        "line": 38,
+        "text": " INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+      },
+      {
+        "line": 39,
+        "text": " IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 55,
+        "text": " CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;"
+      },
+      {
+        "line": 56,
+        "text": " INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;"
+      },
+      {
+        "line": 57,
+        "text": " IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;"
+      },
+      {
+        "line": 61,
+        "text": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;"
+      },
+      {
+        "line": 66,
+        "text": "  EXECUTE format('INSERT INTO pg_temp.managed_preservation SELECT %L,ARRAY(SELECT attname::text FROM pg_attribute WHERE attrelid=%s AND attnum>0 AND NOT attisdropped ORDER BY attnum),encode(sha256(convert_to((%s)::text,''UTF8'')),''hex'') FROM %I.%I t',r.nspname||'.'||r.relname,r.oid,expression,r.nspname,r.relname);"
+      },
+      {
+        "line": 72,
+        "text": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;"
+      },
+      {
+        "line": 73,
+        "text": "CREATE FUNCTION pg_temp.d2_authorize(wanted name) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp AS $d2$"
+      },
+      {
+        "line": 76,
+        "text": " IF EXISTS(SELECT 1 FROM pg_temp.d2_authority WHERE role_name=wanted) THEN RETURN;END IF;"
+      },
+      {
+        "line": 82,
+        "text": " INSERT INTO pg_temp.d2_authority VALUES(wanted,edge,"
+      },
+      {
+        "line": 88,
+        "text": "REVOKE ALL ON FUNCTION pg_temp.d2_authorize(name) FROM PUBLIC;"
+      },
+      {
+        "line": 90,
+        "text": "SELECT pg_temp.d2_authorize('contratpro_rental_writer'::name);"
+      },
+      {
+        "line": 92,
+        "text": "SET LOCAL search_path=pg_catalog,pg_temp;"
+      },
+      {
+        "line": 94,
+        "text": "CREATE FUNCTION app_private.b1_capture_valid(cap jsonb) RETURNS boolean LANGUAGE plpgsql IMMUTABLE SET search_path=pg_catalog,pg_temp AS $f$"
+      },
+      {
+        "line": 119,
+        "text": "CREATE FUNCTION app_private.signing_command(aid uuid,actor uuid,token text,action text,p jsonb) RETURNS jsonb LANGUAGE plpgsql SET search_path=pg_catalog,pg_temp SET row_security=on AS $f$"
+      },
+      {
+        "line": 135,
+        "text": " FOR r IN SELECT * FROM pg_temp.d2_authority ORDER BY role_name LOOP"
+      },
+      {
+        "line": 146,
+        "text": "DROP FUNCTION pg_temp.d2_authorize(name);"
+      },
+      {
+        "line": 151,
+        "text": " IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;"
+      },
+      {
+        "line": 154,
+        "text": " FOR r IN SELECT DISTINCT relation_name,columns_before FROM pg_temp.managed_preservation LOOP"
+      },
+      {
+        "line": 155,
+        "text": "  EXECUTE format('SELECT EXISTS((SELECT row_hash FROM pg_temp.managed_preservation WHERE relation_name=%L) EXCEPT ALL (SELECT encode(sha256(convert_to((SELECT jsonb_object_agg(e.key,e.value) FROM jsonb_each(to_jsonb(t)) e WHERE e.key=ANY($1))::text,''UTF8'')),''hex'') FROM %s t))',r.relation_name,r.relation_name::regclass) INTO missing USING r.columns_before;"
+      },
+      {
+        "line": 158,
+        "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+      },
+      {
+        "line": 175,
+        "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+      },
+      {
+        "line": 178,
+        "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+      },
+      {
+        "line": 179,
+        "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+      },
+      {
+        "line": 187,
+        "text": "COMMIT;"
+      }
+    ]
+  }
+]

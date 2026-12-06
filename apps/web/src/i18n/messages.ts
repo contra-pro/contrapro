@@ -28,7 +28,7 @@ const messages = {
     statusText: "Seule la structure de l’application est disponible. Aucune opération métier n’est activée.",
     next: "La suite",
     nextText: "Les accès, les permissions et les fonctionnalités seront ajoutés dans des étapes distinctes.",
-    footer: "ContratPro · Environnement de développement",
+    footer: "SmartRentSign · Environnement de développement",
     areas: {
       agency: {
         label: "Espace agence",
@@ -38,7 +38,7 @@ const messages = {
       platform: {
         label: "Administration plateforme",
         title: "Un espace distinct pour la plateforme.",
-        description: "La future administration de ContratPro, séparée des espaces agences. Aucun accès administrateur n’est actif.",
+        description: "La future administration de SmartRentSign, séparée des espaces agences. Aucun accès administrateur n’est actif.",
       },
       signing: {
         label: "Espace de signature",
@@ -58,7 +58,7 @@ const messages = {
     statusText: "المتاح حالياً هو هيكل التطبيق فقط. لم يتم تفعيل أي عمليات خاصة بالعمل.",
     next: "الخطوة التالية",
     nextText: "ستُضاف آليات الوصول والصلاحيات والوظائف في مراحل مستقلة.",
-    footer: "ContratPro · بيئة التطوير",
+    footer: "SmartRentSign · بيئة التطوير",
     areas: {
       agency: {
         label: "مساحة الوكالة",
@@ -68,7 +68,7 @@ const messages = {
       platform: {
         label: "إدارة المنصة",
         title: "مساحة مستقلة لإدارة المنصة.",
-        description: "الإدارة المستقبلية لمنصة ContratPro، منفصلة عن مساحات الوكالات. لا توجد صلاحيات إدارية مفعّلة.",
+        description: "الإدارة المستقبلية لمنصة SmartRentSign، منفصلة عن مساحات الوكالات. لا توجد صلاحيات إدارية مفعّلة.",
       },
       signing: {
         label: "مساحة التوقيع",

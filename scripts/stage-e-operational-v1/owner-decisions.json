@@ -1,0 +1,22 @@
+{
+  "status": "OWNER_DECISIONS_PENDING_NO_AUTOMATIC_APPROVAL",
+  "technicalPlanAndLimitsApproved": false,
+  "additiveTestAgencyRoleApproved": false,
+  "independentPlatformAdminWithRealAal2": "UNCONFIRMED",
+  "platformAdminBootstrapIfMissing": "SEPARATE_EXPLICIT_SCOPE_REQUIRED",
+  "privateGatewayGenerationAndProvisioningApproved": false,
+  "privateOperatorRouteCaAclLoggingBindings": "TO_BIND_WITHOUT_CHAT_SECRETS",
+  "serverOnlyGuestStorageAuthorityApproved": false,
+  "licensedFontAndPinnedBytes": "TO_APPROVE",
+  "docxEngine": "CHOOSE_EXISTING_CONTAINER_LIBREOFFICE_OR_REVIEWED_NATIVE_ADAPTER",
+  "docxInstallationOrContainerExecutionApproved": false,
+  "originChoice": "CHOOSE_LOCAL_CORE_OR_APPROVED_HTTPS_DEVELOPMENT",
+  "resendDomainWebhookControlledRecipientReady": false,
+  "googleOAuthDedicatedDestinationReady": false,
+  "externalAcceptanceBudgetApproved": false,
+  "secondTenantAndExistingAccountRoleFixturesApproved": false,
+  "workerFiniteRunApproved": false,
+  "cleanupOrRotationApproved": false,
+  "finalBuildStopRestartApproved": false,
+  "noNewAuthAccountOrCommercialPayment": true
+}

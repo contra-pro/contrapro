@@ -1,0 +1,834 @@
+[
+  {
+    "logical": "0013",
+    "inputV1Sha256": "58ddaf6aa5724ee2f13091ac479bdcd28f8b9e0ed4a616d20c863865cd1a31fb",
+    "derivedSha256": "2b4ab61925e6204dd48e359cf86a0aef5223a53091ac4cd19042444a1a4f2b8c",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "58ddaf6aa5724ee2f13091ac479bdcd28f8b9e0ed4a616d20c863865cd1a31fb",
+        "derivedSha256": "2b4ab61925e6204dd48e359cf86a0aef5223a53091ac4cd19042444a1a4f2b8c"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 116877,
+        "originalText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;",
+        "derivedText": "DO $sql_editor_managed_memberships$ BEGIN\n PERFORM set_config('contratpro.sql_editor_snapshot_xid',pg_current_xact_id()::text,true);\n CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;\n IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_MEMBERSHIPS_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_memberships$;",
+        "derivedStart": 116881,
+        "sourceSha256": "58ddaf6aa5724ee2f13091ac479bdcd28f8b9e0ed4a616d20c863865cd1a31fb",
+        "derivedSha256": "2b4ab61925e6204dd48e359cf86a0aef5223a53091ac4cd19042444a1a4f2b8c"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 117023,
+        "originalText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;",
+        "derivedText": "DO $sql_editor_managed_default_acl$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;\n IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_DEFAULT_ACL_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_default_acl$;",
+        "derivedStart": 117653,
+        "sourceSha256": "58ddaf6aa5724ee2f13091ac479bdcd28f8b9e0ed4a616d20c863865cd1a31fb",
+        "derivedSha256": "2b4ab61925e6204dd48e359cf86a0aef5223a53091ac4cd19042444a1a4f2b8c"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 118239,
+        "originalText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;",
+        "derivedText": "DO $sql_editor_managed_auth_count$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;\n IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_AUTH_COUNT_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_auth_count$;",
+        "derivedStart": 119537,
+        "sourceSha256": "58ddaf6aa5724ee2f13091ac479bdcd28f8b9e0ed4a616d20c863865cd1a31fb",
+        "derivedSha256": "2b4ab61925e6204dd48e359cf86a0aef5223a53091ac4cd19042444a1a4f2b8c"
+      },
+      {
+        "kind": "snapshot-visibility-assertion",
+        "originalStart": 159768,
+        "originalText": "DO $managed_preserve_post$",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;\nDO $managed_preserve_post$",
+        "derivedStart": 161638,
+        "sourceSha256": "58ddaf6aa5724ee2f13091ac479bdcd28f8b9e0ed4a616d20c863865cd1a31fb",
+        "derivedSha256": "2b4ab61925e6204dd48e359cf86a0aef5223a53091ac4cd19042444a1a4f2b8c"
+      }
+    ]
+  },
+  {
+    "logical": "0014",
+    "inputV1Sha256": "8ba902d645b41bc8fbeb64eeb36750e5b6ffd7d4ad8edc6a5baf5b42b46073a8",
+    "derivedSha256": "d52138390a9fbd38735ca15ec21a286e3c7355f2d2e4fbd7fe250173b869a40c",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "8ba902d645b41bc8fbeb64eeb36750e5b6ffd7d4ad8edc6a5baf5b42b46073a8",
+        "derivedSha256": "d52138390a9fbd38735ca15ec21a286e3c7355f2d2e4fbd7fe250173b869a40c"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 3269,
+        "originalText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;",
+        "derivedText": "DO $sql_editor_managed_memberships$ BEGIN\n PERFORM set_config('contratpro.sql_editor_snapshot_xid',pg_current_xact_id()::text,true);\n CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;\n IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_MEMBERSHIPS_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_memberships$;",
+        "derivedStart": 3273,
+        "sourceSha256": "8ba902d645b41bc8fbeb64eeb36750e5b6ffd7d4ad8edc6a5baf5b42b46073a8",
+        "derivedSha256": "d52138390a9fbd38735ca15ec21a286e3c7355f2d2e4fbd7fe250173b869a40c"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 3415,
+        "originalText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;",
+        "derivedText": "DO $sql_editor_managed_default_acl$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;\n IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_DEFAULT_ACL_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_default_acl$;",
+        "derivedStart": 4045,
+        "sourceSha256": "8ba902d645b41bc8fbeb64eeb36750e5b6ffd7d4ad8edc6a5baf5b42b46073a8",
+        "derivedSha256": "d52138390a9fbd38735ca15ec21a286e3c7355f2d2e4fbd7fe250173b869a40c"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 4648,
+        "originalText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;",
+        "derivedText": "DO $sql_editor_managed_auth_count$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;\n IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_AUTH_COUNT_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_auth_count$;",
+        "derivedStart": 5946,
+        "sourceSha256": "8ba902d645b41bc8fbeb64eeb36750e5b6ffd7d4ad8edc6a5baf5b42b46073a8",
+        "derivedSha256": "d52138390a9fbd38735ca15ec21a286e3c7355f2d2e4fbd7fe250173b869a40c"
+      },
+      {
+        "kind": "snapshot-visibility-assertion",
+        "originalStart": 24698,
+        "originalText": "DO $managed_preserve_post$",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;\nDO $managed_preserve_post$",
+        "derivedStart": 26568,
+        "sourceSha256": "8ba902d645b41bc8fbeb64eeb36750e5b6ffd7d4ad8edc6a5baf5b42b46073a8",
+        "derivedSha256": "d52138390a9fbd38735ca15ec21a286e3c7355f2d2e4fbd7fe250173b869a40c"
+      }
+    ]
+  },
+  {
+    "logical": "0015",
+    "inputV1Sha256": "08bb5759a2dfa6689b8236c8041a00f09def2d51bee64f1807ad7fcc8c81b481",
+    "derivedSha256": "d6ec3c9819e116aaf5018d0d6d988b1eaf6d5f52a6c07f77e4861483f2a56b3a",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "08bb5759a2dfa6689b8236c8041a00f09def2d51bee64f1807ad7fcc8c81b481",
+        "derivedSha256": "d6ec3c9819e116aaf5018d0d6d988b1eaf6d5f52a6c07f77e4861483f2a56b3a"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 3665,
+        "originalText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;",
+        "derivedText": "DO $sql_editor_managed_memberships$ BEGIN\n PERFORM set_config('contratpro.sql_editor_snapshot_xid',pg_current_xact_id()::text,true);\n CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;\n IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_MEMBERSHIPS_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_memberships$;",
+        "derivedStart": 3669,
+        "sourceSha256": "08bb5759a2dfa6689b8236c8041a00f09def2d51bee64f1807ad7fcc8c81b481",
+        "derivedSha256": "d6ec3c9819e116aaf5018d0d6d988b1eaf6d5f52a6c07f77e4861483f2a56b3a"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 3811,
+        "originalText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;",
+        "derivedText": "DO $sql_editor_managed_default_acl$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;\n IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_DEFAULT_ACL_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_default_acl$;",
+        "derivedStart": 4441,
+        "sourceSha256": "08bb5759a2dfa6689b8236c8041a00f09def2d51bee64f1807ad7fcc8c81b481",
+        "derivedSha256": "d6ec3c9819e116aaf5018d0d6d988b1eaf6d5f52a6c07f77e4861483f2a56b3a"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 5061,
+        "originalText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;",
+        "derivedText": "DO $sql_editor_managed_auth_count$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;\n IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_AUTH_COUNT_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_auth_count$;",
+        "derivedStart": 6359,
+        "sourceSha256": "08bb5759a2dfa6689b8236c8041a00f09def2d51bee64f1807ad7fcc8c81b481",
+        "derivedSha256": "d6ec3c9819e116aaf5018d0d6d988b1eaf6d5f52a6c07f77e4861483f2a56b3a"
+      },
+      {
+        "kind": "snapshot-visibility-assertion",
+        "originalStart": 24609,
+        "originalText": "DO $managed_preserve_post$",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;\nDO $managed_preserve_post$",
+        "derivedStart": 26479,
+        "sourceSha256": "08bb5759a2dfa6689b8236c8041a00f09def2d51bee64f1807ad7fcc8c81b481",
+        "derivedSha256": "d6ec3c9819e116aaf5018d0d6d988b1eaf6d5f52a6c07f77e4861483f2a56b3a"
+      }
+    ]
+  },
+  {
+    "logical": "0016",
+    "inputV1Sha256": "76c9b022906cda38b899801659a8b1e0917955646c976293e22bd9324ec4d94f",
+    "derivedSha256": "8b323674487b071a956f9ebf86e009aa9dffacbca12010d0eeecee6d3be3e71a",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "76c9b022906cda38b899801659a8b1e0917955646c976293e22bd9324ec4d94f",
+        "derivedSha256": "8b323674487b071a956f9ebf86e009aa9dffacbca12010d0eeecee6d3be3e71a"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 4074,
+        "originalText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;",
+        "derivedText": "DO $sql_editor_managed_memberships$ BEGIN\n PERFORM set_config('contratpro.sql_editor_snapshot_xid',pg_current_xact_id()::text,true);\n CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;\n IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_MEMBERSHIPS_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_memberships$;",
+        "derivedStart": 4078,
+        "sourceSha256": "76c9b022906cda38b899801659a8b1e0917955646c976293e22bd9324ec4d94f",
+        "derivedSha256": "8b323674487b071a956f9ebf86e009aa9dffacbca12010d0eeecee6d3be3e71a"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 4220,
+        "originalText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;",
+        "derivedText": "DO $sql_editor_managed_default_acl$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;\n IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_DEFAULT_ACL_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_default_acl$;",
+        "derivedStart": 4850,
+        "sourceSha256": "76c9b022906cda38b899801659a8b1e0917955646c976293e22bd9324ec4d94f",
+        "derivedSha256": "8b323674487b071a956f9ebf86e009aa9dffacbca12010d0eeecee6d3be3e71a"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 5487,
+        "originalText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;",
+        "derivedText": "DO $sql_editor_managed_auth_count$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;\n IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_AUTH_COUNT_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_auth_count$;",
+        "derivedStart": 6785,
+        "sourceSha256": "76c9b022906cda38b899801659a8b1e0917955646c976293e22bd9324ec4d94f",
+        "derivedSha256": "8b323674487b071a956f9ebf86e009aa9dffacbca12010d0eeecee6d3be3e71a"
+      },
+      {
+        "kind": "snapshot-visibility-assertion",
+        "originalStart": 33054,
+        "originalText": "DO $managed_preserve_post$",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;\nDO $managed_preserve_post$",
+        "derivedStart": 34924,
+        "sourceSha256": "76c9b022906cda38b899801659a8b1e0917955646c976293e22bd9324ec4d94f",
+        "derivedSha256": "8b323674487b071a956f9ebf86e009aa9dffacbca12010d0eeecee6d3be3e71a"
+      }
+    ]
+  },
+  {
+    "logical": "0017",
+    "inputV1Sha256": "e81b62298e4a3a12e3f28d53c884244172887fc2275b7c277ff5523db529a297",
+    "derivedSha256": "157d1cd0708b016046c40b8c48587ff83a42e4a87e8ee138396d8568c7735294",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "e81b62298e4a3a12e3f28d53c884244172887fc2275b7c277ff5523db529a297",
+        "derivedSha256": "157d1cd0708b016046c40b8c48587ff83a42e4a87e8ee138396d8568c7735294"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 4477,
+        "originalText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;",
+        "derivedText": "DO $sql_editor_managed_memberships$ BEGIN\n PERFORM set_config('contratpro.sql_editor_snapshot_xid',pg_current_xact_id()::text,true);\n CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;\n IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_MEMBERSHIPS_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_memberships$;",
+        "derivedStart": 4481,
+        "sourceSha256": "e81b62298e4a3a12e3f28d53c884244172887fc2275b7c277ff5523db529a297",
+        "derivedSha256": "157d1cd0708b016046c40b8c48587ff83a42e4a87e8ee138396d8568c7735294"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 4623,
+        "originalText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;",
+        "derivedText": "DO $sql_editor_managed_default_acl$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;\n IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_DEFAULT_ACL_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_default_acl$;",
+        "derivedStart": 5253,
+        "sourceSha256": "e81b62298e4a3a12e3f28d53c884244172887fc2275b7c277ff5523db529a297",
+        "derivedSha256": "157d1cd0708b016046c40b8c48587ff83a42e4a87e8ee138396d8568c7735294"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 5907,
+        "originalText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;",
+        "derivedText": "DO $sql_editor_managed_auth_count$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;\n IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_AUTH_COUNT_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_auth_count$;",
+        "derivedStart": 7205,
+        "sourceSha256": "e81b62298e4a3a12e3f28d53c884244172887fc2275b7c277ff5523db529a297",
+        "derivedSha256": "157d1cd0708b016046c40b8c48587ff83a42e4a87e8ee138396d8568c7735294"
+      },
+      {
+        "kind": "snapshot-visibility-assertion",
+        "originalStart": 48328,
+        "originalText": "DO $managed_preserve_post$",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;\nDO $managed_preserve_post$",
+        "derivedStart": 50198,
+        "sourceSha256": "e81b62298e4a3a12e3f28d53c884244172887fc2275b7c277ff5523db529a297",
+        "derivedSha256": "157d1cd0708b016046c40b8c48587ff83a42e4a87e8ee138396d8568c7735294"
+      }
+    ]
+  },
+  {
+    "logical": "0018",
+    "inputV1Sha256": "e52aca2ac8f7e9dc80452712e351cceb10f8aca41807e91311dbbad417339ded",
+    "derivedSha256": "cfee3a2e2a5465f9c9241e79a56db66aa87bde1ebd67d9b82caeefd8096a33ec",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "e52aca2ac8f7e9dc80452712e351cceb10f8aca41807e91311dbbad417339ded",
+        "derivedSha256": "cfee3a2e2a5465f9c9241e79a56db66aa87bde1ebd67d9b82caeefd8096a33ec"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 5138,
+        "originalText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;",
+        "derivedText": "DO $sql_editor_managed_memberships$ BEGIN\n PERFORM set_config('contratpro.sql_editor_snapshot_xid',pg_current_xact_id()::text,true);\n CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;\n IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_MEMBERSHIPS_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_memberships$;",
+        "derivedStart": 5142,
+        "sourceSha256": "e52aca2ac8f7e9dc80452712e351cceb10f8aca41807e91311dbbad417339ded",
+        "derivedSha256": "cfee3a2e2a5465f9c9241e79a56db66aa87bde1ebd67d9b82caeefd8096a33ec"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 5284,
+        "originalText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;",
+        "derivedText": "DO $sql_editor_managed_default_acl$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;\n IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_DEFAULT_ACL_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_default_acl$;",
+        "derivedStart": 5914,
+        "sourceSha256": "e52aca2ac8f7e9dc80452712e351cceb10f8aca41807e91311dbbad417339ded",
+        "derivedSha256": "cfee3a2e2a5465f9c9241e79a56db66aa87bde1ebd67d9b82caeefd8096a33ec"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 6585,
+        "originalText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;",
+        "derivedText": "DO $sql_editor_managed_auth_count$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;\n IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_AUTH_COUNT_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_auth_count$;",
+        "derivedStart": 7883,
+        "sourceSha256": "e52aca2ac8f7e9dc80452712e351cceb10f8aca41807e91311dbbad417339ded",
+        "derivedSha256": "cfee3a2e2a5465f9c9241e79a56db66aa87bde1ebd67d9b82caeefd8096a33ec"
+      },
+      {
+        "kind": "snapshot-visibility-assertion",
+        "originalStart": 47612,
+        "originalText": "DO $managed_preserve_post$",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;\nDO $managed_preserve_post$",
+        "derivedStart": 49482,
+        "sourceSha256": "e52aca2ac8f7e9dc80452712e351cceb10f8aca41807e91311dbbad417339ded",
+        "derivedSha256": "cfee3a2e2a5465f9c9241e79a56db66aa87bde1ebd67d9b82caeefd8096a33ec"
+      }
+    ]
+  },
+  {
+    "logical": "0019",
+    "inputV1Sha256": "95b449ecf0c978a2481f98dd3de0d38f5352874a5a69d82c418fe9e873574da9",
+    "derivedSha256": "3085a4b90dd6c54c4a379a7030a7e1c961efd07399b877190d440a8254b496d5",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "95b449ecf0c978a2481f98dd3de0d38f5352874a5a69d82c418fe9e873574da9",
+        "derivedSha256": "3085a4b90dd6c54c4a379a7030a7e1c961efd07399b877190d440a8254b496d5"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 5690,
+        "originalText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;",
+        "derivedText": "DO $sql_editor_managed_memberships$ BEGIN\n PERFORM set_config('contratpro.sql_editor_snapshot_xid',pg_current_xact_id()::text,true);\n CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;\n IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_MEMBERSHIPS_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_memberships$;",
+        "derivedStart": 5694,
+        "sourceSha256": "95b449ecf0c978a2481f98dd3de0d38f5352874a5a69d82c418fe9e873574da9",
+        "derivedSha256": "3085a4b90dd6c54c4a379a7030a7e1c961efd07399b877190d440a8254b496d5"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 5836,
+        "originalText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;",
+        "derivedText": "DO $sql_editor_managed_default_acl$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;\n IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_DEFAULT_ACL_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_default_acl$;",
+        "derivedStart": 6466,
+        "sourceSha256": "95b449ecf0c978a2481f98dd3de0d38f5352874a5a69d82c418fe9e873574da9",
+        "derivedSha256": "3085a4b90dd6c54c4a379a7030a7e1c961efd07399b877190d440a8254b496d5"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 7154,
+        "originalText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;",
+        "derivedText": "DO $sql_editor_managed_auth_count$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;\n IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_AUTH_COUNT_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_auth_count$;",
+        "derivedStart": 8452,
+        "sourceSha256": "95b449ecf0c978a2481f98dd3de0d38f5352874a5a69d82c418fe9e873574da9",
+        "derivedSha256": "3085a4b90dd6c54c4a379a7030a7e1c961efd07399b877190d440a8254b496d5"
+      },
+      {
+        "kind": "snapshot-visibility-assertion",
+        "originalStart": 40307,
+        "originalText": "DO $managed_preserve_post$",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;\nDO $managed_preserve_post$",
+        "derivedStart": 42177,
+        "sourceSha256": "95b449ecf0c978a2481f98dd3de0d38f5352874a5a69d82c418fe9e873574da9",
+        "derivedSha256": "3085a4b90dd6c54c4a379a7030a7e1c961efd07399b877190d440a8254b496d5"
+      }
+    ]
+  },
+  {
+    "logical": "0020",
+    "inputV1Sha256": "8a2937198117a3d3d222133707538ce33abaa8693194a37c37390627c996c90f",
+    "derivedSha256": "85f127f652c5fb63ff4e61717f5b5808ddadbabdf38a772a5d2a08fceab385ac",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "8a2937198117a3d3d222133707538ce33abaa8693194a37c37390627c996c90f",
+        "derivedSha256": "85f127f652c5fb63ff4e61717f5b5808ddadbabdf38a772a5d2a08fceab385ac"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 6579,
+        "originalText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;",
+        "derivedText": "DO $sql_editor_managed_memberships$ BEGIN\n PERFORM set_config('contratpro.sql_editor_snapshot_xid',pg_current_xact_id()::text,true);\n CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;\n IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_MEMBERSHIPS_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_memberships$;",
+        "derivedStart": 6583,
+        "sourceSha256": "8a2937198117a3d3d222133707538ce33abaa8693194a37c37390627c996c90f",
+        "derivedSha256": "85f127f652c5fb63ff4e61717f5b5808ddadbabdf38a772a5d2a08fceab385ac"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 6725,
+        "originalText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;",
+        "derivedText": "DO $sql_editor_managed_default_acl$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;\n IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_DEFAULT_ACL_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_default_acl$;",
+        "derivedStart": 7355,
+        "sourceSha256": "8a2937198117a3d3d222133707538ce33abaa8693194a37c37390627c996c90f",
+        "derivedSha256": "85f127f652c5fb63ff4e61717f5b5808ddadbabdf38a772a5d2a08fceab385ac"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 8060,
+        "originalText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;",
+        "derivedText": "DO $sql_editor_managed_auth_count$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;\n IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_AUTH_COUNT_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_auth_count$;",
+        "derivedStart": 9358,
+        "sourceSha256": "8a2937198117a3d3d222133707538ce33abaa8693194a37c37390627c996c90f",
+        "derivedSha256": "85f127f652c5fb63ff4e61717f5b5808ddadbabdf38a772a5d2a08fceab385ac"
+      },
+      {
+        "kind": "snapshot-visibility-assertion",
+        "originalStart": 68735,
+        "originalText": "DO $managed_preserve_post$",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;\nDO $managed_preserve_post$",
+        "derivedStart": 70605,
+        "sourceSha256": "8a2937198117a3d3d222133707538ce33abaa8693194a37c37390627c996c90f",
+        "derivedSha256": "85f127f652c5fb63ff4e61717f5b5808ddadbabdf38a772a5d2a08fceab385ac"
+      }
+    ]
+  },
+  {
+    "logical": "0021",
+    "inputV1Sha256": "b62dbae7b9c23f7292069b2c84a2b9bac6b905c7d422924dc1272985fc0cb0f1",
+    "derivedSha256": "735488af10095d40df160f6e505f55ceac3c095bb2e3501f6dced979689c29b8",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "b62dbae7b9c23f7292069b2c84a2b9bac6b905c7d422924dc1272985fc0cb0f1",
+        "derivedSha256": "735488af10095d40df160f6e505f55ceac3c095bb2e3501f6dced979689c29b8"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 7322,
+        "originalText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;",
+        "derivedText": "DO $sql_editor_managed_memberships$ BEGIN\n PERFORM set_config('contratpro.sql_editor_snapshot_xid',pg_current_xact_id()::text,true);\n CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;\n IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_MEMBERSHIPS_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_memberships$;",
+        "derivedStart": 7326,
+        "sourceSha256": "b62dbae7b9c23f7292069b2c84a2b9bac6b905c7d422924dc1272985fc0cb0f1",
+        "derivedSha256": "735488af10095d40df160f6e505f55ceac3c095bb2e3501f6dced979689c29b8"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 7468,
+        "originalText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;",
+        "derivedText": "DO $sql_editor_managed_default_acl$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;\n IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_DEFAULT_ACL_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_default_acl$;",
+        "derivedStart": 8098,
+        "sourceSha256": "b62dbae7b9c23f7292069b2c84a2b9bac6b905c7d422924dc1272985fc0cb0f1",
+        "derivedSha256": "735488af10095d40df160f6e505f55ceac3c095bb2e3501f6dced979689c29b8"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 8820,
+        "originalText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;",
+        "derivedText": "DO $sql_editor_managed_auth_count$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;\n IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_AUTH_COUNT_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_auth_count$;",
+        "derivedStart": 10118,
+        "sourceSha256": "b62dbae7b9c23f7292069b2c84a2b9bac6b905c7d422924dc1272985fc0cb0f1",
+        "derivedSha256": "735488af10095d40df160f6e505f55ceac3c095bb2e3501f6dced979689c29b8"
+      },
+      {
+        "kind": "snapshot-visibility-assertion",
+        "originalStart": 76441,
+        "originalText": "DO $managed_preserve_post$",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;\nDO $managed_preserve_post$",
+        "derivedStart": 78311,
+        "sourceSha256": "b62dbae7b9c23f7292069b2c84a2b9bac6b905c7d422924dc1272985fc0cb0f1",
+        "derivedSha256": "735488af10095d40df160f6e505f55ceac3c095bb2e3501f6dced979689c29b8"
+      }
+    ]
+  },
+  {
+    "logical": "0022",
+    "inputV1Sha256": "5b23beb54f67ae955d465b338c55bd4fd7fb723a50c39a1c94e1bf83736b4691",
+    "derivedSha256": "9d0362168b3497748d9639ee83d461e17729d3ef2dc00fb0379a618f48aaa759",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "5b23beb54f67ae955d465b338c55bd4fd7fb723a50c39a1c94e1bf83736b4691",
+        "derivedSha256": "9d0362168b3497748d9639ee83d461e17729d3ef2dc00fb0379a618f48aaa759"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 8242,
+        "originalText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;",
+        "derivedText": "DO $sql_editor_managed_memberships$ BEGIN\n PERFORM set_config('contratpro.sql_editor_snapshot_xid',pg_current_xact_id()::text,true);\n CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;\n IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_MEMBERSHIPS_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_memberships$;",
+        "derivedStart": 8246,
+        "sourceSha256": "5b23beb54f67ae955d465b338c55bd4fd7fb723a50c39a1c94e1bf83736b4691",
+        "derivedSha256": "9d0362168b3497748d9639ee83d461e17729d3ef2dc00fb0379a618f48aaa759"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 8388,
+        "originalText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;",
+        "derivedText": "DO $sql_editor_managed_default_acl$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;\n IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_DEFAULT_ACL_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_default_acl$;",
+        "derivedStart": 9018,
+        "sourceSha256": "5b23beb54f67ae955d465b338c55bd4fd7fb723a50c39a1c94e1bf83736b4691",
+        "derivedSha256": "9d0362168b3497748d9639ee83d461e17729d3ef2dc00fb0379a618f48aaa759"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 9757,
+        "originalText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;",
+        "derivedText": "DO $sql_editor_managed_auth_count$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;\n IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_AUTH_COUNT_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_auth_count$;",
+        "derivedStart": 11055,
+        "sourceSha256": "5b23beb54f67ae955d465b338c55bd4fd7fb723a50c39a1c94e1bf83736b4691",
+        "derivedSha256": "9d0362168b3497748d9639ee83d461e17729d3ef2dc00fb0379a618f48aaa759"
+      },
+      {
+        "kind": "snapshot-visibility-assertion",
+        "originalStart": 41516,
+        "originalText": "DO $managed_preserve_post$",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;\nDO $managed_preserve_post$",
+        "derivedStart": 43386,
+        "sourceSha256": "5b23beb54f67ae955d465b338c55bd4fd7fb723a50c39a1c94e1bf83736b4691",
+        "derivedSha256": "9d0362168b3497748d9639ee83d461e17729d3ef2dc00fb0379a618f48aaa759"
+      }
+    ]
+  },
+  {
+    "logical": "0023",
+    "inputV1Sha256": "3852fa482353e9728ff7d33bb2887848786b8223505410050926d7d88494e56e",
+    "derivedSha256": "d7ad8cca44861989f578e542a5525b09d2e42fa5f0f9cb46abe72c5a4e685c37",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "3852fa482353e9728ff7d33bb2887848786b8223505410050926d7d88494e56e",
+        "derivedSha256": "d7ad8cca44861989f578e542a5525b09d2e42fa5f0f9cb46abe72c5a4e685c37"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 8574,
+        "originalText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;",
+        "derivedText": "DO $sql_editor_managed_memberships$ BEGIN\n PERFORM set_config('contratpro.sql_editor_snapshot_xid',pg_current_xact_id()::text,true);\n CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;\n IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_MEMBERSHIPS_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_memberships$;",
+        "derivedStart": 8578,
+        "sourceSha256": "3852fa482353e9728ff7d33bb2887848786b8223505410050926d7d88494e56e",
+        "derivedSha256": "d7ad8cca44861989f578e542a5525b09d2e42fa5f0f9cb46abe72c5a4e685c37"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 8720,
+        "originalText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;",
+        "derivedText": "DO $sql_editor_managed_default_acl$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;\n IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_DEFAULT_ACL_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_default_acl$;",
+        "derivedStart": 9350,
+        "sourceSha256": "3852fa482353e9728ff7d33bb2887848786b8223505410050926d7d88494e56e",
+        "derivedSha256": "d7ad8cca44861989f578e542a5525b09d2e42fa5f0f9cb46abe72c5a4e685c37"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 10106,
+        "originalText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;",
+        "derivedText": "DO $sql_editor_managed_auth_count$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;\n IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_AUTH_COUNT_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_auth_count$;",
+        "derivedStart": 11404,
+        "sourceSha256": "3852fa482353e9728ff7d33bb2887848786b8223505410050926d7d88494e56e",
+        "derivedSha256": "d7ad8cca44861989f578e542a5525b09d2e42fa5f0f9cb46abe72c5a4e685c37"
+      },
+      {
+        "kind": "snapshot-visibility-assertion",
+        "originalStart": 45245,
+        "originalText": "DO $managed_preserve_post$",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;\nDO $managed_preserve_post$",
+        "derivedStart": 47115,
+        "sourceSha256": "3852fa482353e9728ff7d33bb2887848786b8223505410050926d7d88494e56e",
+        "derivedSha256": "d7ad8cca44861989f578e542a5525b09d2e42fa5f0f9cb46abe72c5a4e685c37"
+      }
+    ]
+  },
+  {
+    "logical": "0024",
+    "inputV1Sha256": "93b75689090f29a2999dfa219cb40ea11542ffded1bd8ffb83be374136c79cb3",
+    "derivedSha256": "480f45024208de749dc45a4e7101f00552dd56020ccfd048c95444837ceaa68e",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "93b75689090f29a2999dfa219cb40ea11542ffded1bd8ffb83be374136c79cb3",
+        "derivedSha256": "480f45024208de749dc45a4e7101f00552dd56020ccfd048c95444837ceaa68e"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 8785,
+        "originalText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;",
+        "derivedText": "DO $sql_editor_managed_memberships$ BEGIN\n PERFORM set_config('contratpro.sql_editor_snapshot_xid',pg_current_xact_id()::text,true);\n CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;\n IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_MEMBERSHIPS_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_memberships$;",
+        "derivedStart": 8789,
+        "sourceSha256": "93b75689090f29a2999dfa219cb40ea11542ffded1bd8ffb83be374136c79cb3",
+        "derivedSha256": "480f45024208de749dc45a4e7101f00552dd56020ccfd048c95444837ceaa68e"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 8931,
+        "originalText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;",
+        "derivedText": "DO $sql_editor_managed_default_acl$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;\n IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_DEFAULT_ACL_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_default_acl$;",
+        "derivedStart": 9561,
+        "sourceSha256": "93b75689090f29a2999dfa219cb40ea11542ffded1bd8ffb83be374136c79cb3",
+        "derivedSha256": "480f45024208de749dc45a4e7101f00552dd56020ccfd048c95444837ceaa68e"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 10334,
+        "originalText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;",
+        "derivedText": "DO $sql_editor_managed_auth_count$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;\n IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_AUTH_COUNT_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_auth_count$;",
+        "derivedStart": 11632,
+        "sourceSha256": "93b75689090f29a2999dfa219cb40ea11542ffded1bd8ffb83be374136c79cb3",
+        "derivedSha256": "480f45024208de749dc45a4e7101f00552dd56020ccfd048c95444837ceaa68e"
+      },
+      {
+        "kind": "snapshot-visibility-assertion",
+        "originalStart": 39815,
+        "originalText": "DO $managed_preserve_post$",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;\nDO $managed_preserve_post$",
+        "derivedStart": 41685,
+        "sourceSha256": "93b75689090f29a2999dfa219cb40ea11542ffded1bd8ffb83be374136c79cb3",
+        "derivedSha256": "480f45024208de749dc45a4e7101f00552dd56020ccfd048c95444837ceaa68e"
+      }
+    ]
+  },
+  {
+    "logical": "0025",
+    "inputV1Sha256": "f8b45a84b1a8f8bcef7b1859168948ec930067a1b433c8c810fd08867e40680b",
+    "derivedSha256": "2cf8cbb462040bab3b574593ced42e6a8e79191727dc9b9067bb53bffe5d72df",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "f8b45a84b1a8f8bcef7b1859168948ec930067a1b433c8c810fd08867e40680b",
+        "derivedSha256": "2cf8cbb462040bab3b574593ced42e6a8e79191727dc9b9067bb53bffe5d72df"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 9143,
+        "originalText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;",
+        "derivedText": "DO $sql_editor_managed_memberships$ BEGIN\n PERFORM set_config('contratpro.sql_editor_snapshot_xid',pg_current_xact_id()::text,true);\n CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;\n IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_MEMBERSHIPS_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_memberships$;",
+        "derivedStart": 9147,
+        "sourceSha256": "f8b45a84b1a8f8bcef7b1859168948ec930067a1b433c8c810fd08867e40680b",
+        "derivedSha256": "2cf8cbb462040bab3b574593ced42e6a8e79191727dc9b9067bb53bffe5d72df"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 9289,
+        "originalText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;",
+        "derivedText": "DO $sql_editor_managed_default_acl$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;\n IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_DEFAULT_ACL_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_default_acl$;",
+        "derivedStart": 9919,
+        "sourceSha256": "f8b45a84b1a8f8bcef7b1859168948ec930067a1b433c8c810fd08867e40680b",
+        "derivedSha256": "2cf8cbb462040bab3b574593ced42e6a8e79191727dc9b9067bb53bffe5d72df"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 10709,
+        "originalText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;",
+        "derivedText": "DO $sql_editor_managed_auth_count$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;\n IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_AUTH_COUNT_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_auth_count$;",
+        "derivedStart": 12007,
+        "sourceSha256": "f8b45a84b1a8f8bcef7b1859168948ec930067a1b433c8c810fd08867e40680b",
+        "derivedSha256": "2cf8cbb462040bab3b574593ced42e6a8e79191727dc9b9067bb53bffe5d72df"
+      },
+      {
+        "kind": "snapshot-visibility-assertion",
+        "originalStart": 57383,
+        "originalText": "DO $managed_preserve_post$",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;\nDO $managed_preserve_post$",
+        "derivedStart": 59253,
+        "sourceSha256": "f8b45a84b1a8f8bcef7b1859168948ec930067a1b433c8c810fd08867e40680b",
+        "derivedSha256": "2cf8cbb462040bab3b574593ced42e6a8e79191727dc9b9067bb53bffe5d72df"
+      }
+    ]
+  },
+  {
+    "logical": "0026",
+    "inputV1Sha256": "2f04828639ac77238835323db3e82810859348cc32a75d395ed4c531a258e864",
+    "derivedSha256": "d27b98a5c0c555acf27b5e9904062124f805741448d88c3ec9ae636d9ebe13d2",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "2f04828639ac77238835323db3e82810859348cc32a75d395ed4c531a258e864",
+        "derivedSha256": "d27b98a5c0c555acf27b5e9904062124f805741448d88c3ec9ae636d9ebe13d2"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 9986,
+        "originalText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;",
+        "derivedText": "DO $sql_editor_managed_memberships$ BEGIN\n PERFORM set_config('contratpro.sql_editor_snapshot_xid',pg_current_xact_id()::text,true);\n CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;\n IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_MEMBERSHIPS_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_memberships$;",
+        "derivedStart": 9990,
+        "sourceSha256": "2f04828639ac77238835323db3e82810859348cc32a75d395ed4c531a258e864",
+        "derivedSha256": "d27b98a5c0c555acf27b5e9904062124f805741448d88c3ec9ae636d9ebe13d2"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 10132,
+        "originalText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;",
+        "derivedText": "DO $sql_editor_managed_default_acl$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;\n IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_DEFAULT_ACL_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_default_acl$;",
+        "derivedStart": 10762,
+        "sourceSha256": "2f04828639ac77238835323db3e82810859348cc32a75d395ed4c531a258e864",
+        "derivedSha256": "d27b98a5c0c555acf27b5e9904062124f805741448d88c3ec9ae636d9ebe13d2"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 11569,
+        "originalText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;",
+        "derivedText": "DO $sql_editor_managed_auth_count$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;\n IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_AUTH_COUNT_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_auth_count$;",
+        "derivedStart": 12867,
+        "sourceSha256": "2f04828639ac77238835323db3e82810859348cc32a75d395ed4c531a258e864",
+        "derivedSha256": "d27b98a5c0c555acf27b5e9904062124f805741448d88c3ec9ae636d9ebe13d2"
+      },
+      {
+        "kind": "snapshot-visibility-assertion",
+        "originalStart": 21957,
+        "originalText": "DO $managed_preserve_post$",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;\nDO $managed_preserve_post$",
+        "derivedStart": 23827,
+        "sourceSha256": "2f04828639ac77238835323db3e82810859348cc32a75d395ed4c531a258e864",
+        "derivedSha256": "d27b98a5c0c555acf27b5e9904062124f805741448d88c3ec9ae636d9ebe13d2"
+      }
+    ]
+  },
+  {
+    "logical": "0027",
+    "inputV1Sha256": "5c2893a303cdaa6f9ca9c370033906594dff0cfde4ba5ed3ecf61b3d1c659bd8",
+    "derivedSha256": "aed8589194628d7767ed8dc539dfdb63abf506cb045900c2b438477900e63192",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "5c2893a303cdaa6f9ca9c370033906594dff0cfde4ba5ed3ecf61b3d1c659bd8",
+        "derivedSha256": "aed8589194628d7767ed8dc539dfdb63abf506cb045900c2b438477900e63192"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 10047,
+        "originalText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;",
+        "derivedText": "DO $sql_editor_managed_memberships$ BEGIN\n PERFORM set_config('contratpro.sql_editor_snapshot_xid',pg_current_xact_id()::text,true);\n CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;\n IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_MEMBERSHIPS_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_memberships$;",
+        "derivedStart": 10051,
+        "sourceSha256": "5c2893a303cdaa6f9ca9c370033906594dff0cfde4ba5ed3ecf61b3d1c659bd8",
+        "derivedSha256": "aed8589194628d7767ed8dc539dfdb63abf506cb045900c2b438477900e63192"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 10193,
+        "originalText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;",
+        "derivedText": "DO $sql_editor_managed_default_acl$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;\n IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_DEFAULT_ACL_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_default_acl$;",
+        "derivedStart": 10823,
+        "sourceSha256": "5c2893a303cdaa6f9ca9c370033906594dff0cfde4ba5ed3ecf61b3d1c659bd8",
+        "derivedSha256": "aed8589194628d7767ed8dc539dfdb63abf506cb045900c2b438477900e63192"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 11647,
+        "originalText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;",
+        "derivedText": "DO $sql_editor_managed_auth_count$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;\n IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_AUTH_COUNT_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_auth_count$;",
+        "derivedStart": 12945,
+        "sourceSha256": "5c2893a303cdaa6f9ca9c370033906594dff0cfde4ba5ed3ecf61b3d1c659bd8",
+        "derivedSha256": "aed8589194628d7767ed8dc539dfdb63abf506cb045900c2b438477900e63192"
+      },
+      {
+        "kind": "snapshot-visibility-assertion",
+        "originalStart": 36147,
+        "originalText": "DO $managed_preserve_post$",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;\nDO $managed_preserve_post$",
+        "derivedStart": 38017,
+        "sourceSha256": "5c2893a303cdaa6f9ca9c370033906594dff0cfde4ba5ed3ecf61b3d1c659bd8",
+        "derivedSha256": "aed8589194628d7767ed8dc539dfdb63abf506cb045900c2b438477900e63192"
+      }
+    ]
+  },
+  {
+    "logical": "0028",
+    "inputV1Sha256": "47b05d31525520c71b5102856da86f9531e849ab58ef832645cb6bc5c874e6ac",
+    "derivedSha256": "217bc8c5fc228d9b409ad4ce539bc838d7528e78516e8e1169fd7d56c1fa028b",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "47b05d31525520c71b5102856da86f9531e849ab58ef832645cb6bc5c874e6ac",
+        "derivedSha256": "217bc8c5fc228d9b409ad4ce539bc838d7528e78516e8e1169fd7d56c1fa028b"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 10392,
+        "originalText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;",
+        "derivedText": "DO $sql_editor_managed_memberships$ BEGIN\n PERFORM set_config('contratpro.sql_editor_snapshot_xid',pg_current_xact_id()::text,true);\n CREATE TEMP TABLE pg_temp.managed_memberships (roleid pg_catalog.oid,member pg_catalog.oid,grantor pg_catalog.oid,admin_option pg_catalog.bool,inherit_option pg_catalog.bool,set_option pg_catalog.bool) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_memberships SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;\n IF to_regclass('pg_temp.managed_memberships') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_MEMBERSHIPS_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_memberships$;",
+        "derivedStart": 10396,
+        "sourceSha256": "47b05d31525520c71b5102856da86f9531e849ab58ef832645cb6bc5c874e6ac",
+        "derivedSha256": "217bc8c5fc228d9b409ad4ce539bc838d7528e78516e8e1169fd7d56c1fa028b"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 10538,
+        "originalText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;",
+        "derivedText": "DO $sql_editor_managed_default_acl$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_default_acl (defaclrole pg_catalog.oid,defaclnamespace pg_catalog.oid,defaclobjtype pg_catalog.\"char\",acl pg_catalog.text) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_default_acl SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;\n IF to_regclass('pg_temp.managed_default_acl') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_DEFAULT_ACL_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_default_acl$;",
+        "derivedStart": 11168,
+        "sourceSha256": "47b05d31525520c71b5102856da86f9531e849ab58ef832645cb6bc5c874e6ac",
+        "derivedSha256": "217bc8c5fc228d9b409ad4ce539bc838d7528e78516e8e1169fd7d56c1fa028b"
+      },
+      {
+        "kind": "snapshot-initializer",
+        "originalStart": 12009,
+        "originalText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;",
+        "derivedText": "DO $sql_editor_managed_auth_count$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_auth_count (n pg_catalog.int8) ON COMMIT DROP;\n INSERT INTO pg_temp.managed_auth_count SELECT count(*) AS n FROM auth.users;\n IF to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN\n RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_AUTH_COUNT_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_auth_count$;",
+        "derivedStart": 13307,
+        "sourceSha256": "47b05d31525520c71b5102856da86f9531e849ab58ef832645cb6bc5c874e6ac",
+        "derivedSha256": "217bc8c5fc228d9b409ad4ce539bc838d7528e78516e8e1169fd7d56c1fa028b"
+      },
+      {
+        "kind": "snapshot-visibility-assertion",
+        "originalStart": 20672,
+        "originalText": "DO $managed_preserve_post$",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;\nDO $managed_preserve_post$",
+        "derivedStart": 22542,
+        "sourceSha256": "47b05d31525520c71b5102856da86f9531e849ab58ef832645cb6bc5c874e6ac",
+        "derivedSha256": "217bc8c5fc228d9b409ad4ce539bc838d7528e78516e8e1169fd7d56c1fa028b"
+      }
+    ]
+  }
+]

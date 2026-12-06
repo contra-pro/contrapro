@@ -1,4 +1,5 @@
 import "server-only";
+import { matchesAppOrigin } from "../auth/request-origin";
 import { readFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest,NextResponse } from "next/server";
@@ -29,7 +30,7 @@ export async function handleSigning(request:NextRequest,locale:string,guest=fals
   try {
     if(!isLocale(locale)) return json({ok:false,code:"not-found"},404);
     const origin=appOrigin(process.env.CONTRATPRO_APP_ORIGIN);
-    if(request.method!=="POST" || request.nextUrl.origin!==origin || request.headers.get("origin")!==origin) throw new SigningFault("forbidden");
+    if(request.method!=="POST" || !matchesAppOrigin(request, origin) || request.headers.get("origin")!==origin) throw new SigningFault("forbidden");
     if(process.env.CONTRATPRO_SIGNING_VERIFIED!=="true" || !/^[a-f0-9]{64}$/.test(process.env.CONTRATPRO_SIGNING_SECRET??"")) throw new SigningFault("unavailable");
     let agencyId:string|null=null;
     const config=publicAuthConfig();

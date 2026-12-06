@@ -11,7 +11,7 @@ export default async function NewClient({ params }: { params: Promise<{ locale: 
   const scope = await getClientScope();
   if (scope.status !== "ready") return <ClientGate locale={locale} scope={scope} />;
   const copy = clientMessages(locale);
-  return <AgencyWorkspace locale={locale} title={copy.createTitle}>
+  return <AgencyWorkspace locale={locale} agencyName={scope.agencyName} agencyScope={scope.agencyScope} title={copy.createTitle}>
     {scope.permissions.create ? <ClientForm key={scope.agencyId} locale={locale} permissions={scope.permissions} requestId={randomUUID()} /> : <p role="status">{copy.forbidden}</p>}
   </AgencyWorkspace>;
 }

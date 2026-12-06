@@ -1,0 +1,1 @@
+SELECT current_database() database_name,current_user effective_role,session_user session_role,current_setting('server_version_num') version,current_setting('transaction_read_only') read_only,current_setting('transaction_isolation') isolation,(SELECT array_agg(version ORDER BY version) FROM supabase_migrations.schema_migrations) versions;

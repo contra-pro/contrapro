@@ -17,7 +17,7 @@ export default async function VehicleDetails({ params }: { params: Promise<{ loc
   try { vehicle = await vehicleDetail(scope.client, scope.agencyId, vehicleId); } catch { failed = true; }
   if (!vehicle && !failed) notFound();
   const copy = vehicleMessages(locale);
-  return <AgencyWorkspace locale={locale} title={copy.details}>{vehicle ?
+  return <AgencyWorkspace locale={locale} agencyName={scope.agencyName} agencyScope={scope.agencyScope} title={copy.details}>{vehicle ?
     <VehicleDraftForm key={`${scope.agencyId}:${vehicle.id}:${vehicle.version}`} locale={locale} persistence={{ permissions: scope.permissions, initial: vehicle, requestId: randomUUID() }} /> :
     <p role="alert">{copy.unavailable}</p>}</AgencyWorkspace>;
 }

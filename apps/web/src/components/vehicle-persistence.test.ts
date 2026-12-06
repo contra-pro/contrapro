@@ -14,11 +14,12 @@ vi.mock("../vehicles/server", () => ({ getVehicleScope: vi.fn() }));
 vi.mock("../auth/session-sync", () => ({ SessionSync: () => null }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), refresh: vi.fn() }), useParams: () => ({ locale: "ar" }), notFound: () => { throw Error("NOT_FOUND"); } }));
 const id = "30000000-0000-4000-8000-000000000001", agencyId = "10000000-0000-4000-8000-000000000001";
+const workspace = { agencyName: "Synthetic agency", agencyScope: `${agencyId}:${id}` };
 const record = { category: "unspecified" as const, fuelType: "unspecified" as const, transmission: "unspecified" as const, rentalStatus: "unknown" as const, state: "active", id, version: 2, registration: "AB-123", make: "Dacia", model: "<script>unsafe</script>", year: "2026", mileage: "300" };
 const permissions = { read: true, create: true, update: true, archive: false, contractVersion: 2 };
 const rpc = vi.fn(); const client = { rpc } as unknown as SupabaseClient;
 describe("vehicle persistence FR/AR screens — injected server scope only", () => {
-  beforeEach(() => { vi.resetAllMocks(); vi.mocked(getVehicleScope).mockResolvedValue({ status: "ready", client, agencyId, permissions }); });
+  beforeEach(() => { vi.resetAllMocks(); vi.mocked(getVehicleScope).mockResolvedValue({ status: "ready", ...workspace, client, agencyId, permissions }); });
   for (const locale of ["fr", "ar"] as const) {
     const params = Promise.resolve({ locale });
     it(`${locale}: available creation reuses validated draft inputs without unsaved or premature success claims`, async () => {
@@ -28,7 +29,7 @@ describe("vehicle persistence FR/AR screens — injected server scope only", () 
       expect(html).not.toContain(vehicleMessages(locale).reviewTitle);
     });
     it(`${locale}: denied create renders no editable fields`, async () => {
-      vi.mocked(getVehicleScope).mockResolvedValue({ status: "ready", client, agencyId, permissions: { ...permissions, create: false } });
+      vi.mocked(getVehicleScope).mockResolvedValue({ status: "ready", ...workspace, client, agencyId, permissions: { ...permissions, create: false } });
       const html = renderToStaticMarkup(await NewVehicle({ params }));
       expect(html).toContain(vehicleMessages(locale).forbidden); expect(html).not.toContain('id="vehicle-registration"');
     });
@@ -42,7 +43,7 @@ describe("vehicle persistence FR/AR screens — injected server scope only", () 
     });
     it(`${locale}: list links scoped records, escapes labels, paginates and hides disallowed create`, async () => {
       rpc.mockResolvedValue({ data: { total: 21, items: [{ ...record, agencyId }] }, error: null });
-      vi.mocked(getVehicleScope).mockResolvedValue({ status: "ready", client, agencyId, permissions: { ...permissions, create: false } });
+      vi.mocked(getVehicleScope).mockResolvedValue({ status: "ready", ...workspace, client, agencyId, permissions: { ...permissions, create: false } });
       const html = renderToStaticMarkup(await VehiclesPage({ params }));
       expect(html).toContain(`/${locale}/app/vehicles/${id}`); expect(html).toContain(vehicleMessages(locale).next);
       expect(html).not.toContain(`/${locale}/app/vehicles/new`); expect(html).not.toContain("<script>unsafe");

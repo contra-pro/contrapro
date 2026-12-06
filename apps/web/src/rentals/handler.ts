@@ -1,4 +1,5 @@
 import "server-only";
+import { matchesAppOrigin } from "../auth/request-origin";
 import { NextRequest, NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CookieMethodsServer, CookieOptions } from "@supabase/ssr";
@@ -36,7 +37,7 @@ export async function handleRentals(request: NextRequest, locale: string, deps: 
   try {
     if (!isLocale(locale)) return fail("not-found", 404);
     const origin = appOrigin(deps.origin());
-    if (request.method !== "POST" || request.nextUrl.origin !== origin || request.headers.get("origin") !== origin) return fail("forbidden", 403);
+    if (request.method !== "POST" || !matchesAppOrigin(request, origin) || request.headers.get("origin") !== origin) return fail("forbidden", 403);
     if (!deps.ready()) return fail("unavailable", 503);
     let body: unknown; try { body = await readBody(request); } catch { return fail("invalid", 400); }
     if (!isRecord(body) || typeof body.action !== "string") return fail("invalid", 400);

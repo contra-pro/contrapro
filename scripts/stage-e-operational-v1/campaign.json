@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "status": "OFFLINE_PROPOSAL_NOT_AUTHORIZED_FOR_EXECUTION",
+  "projectRef": "gllsiklbvqpxzucvkehw",
+  "agencyName": "ContratPro E2 TEST 01",
+  "evidenceSha256": "ab0c9bd414931e614f99258d6fcacdfba3aba33798bbb40cae589fb31ee41d08",
+  "technicalPlan": {
+    "plan_key": "contratpro_dev_acceptance_v1",
+    "version": 1,
+    "name": "ContratPro — acceptation technique uniquement",
+    "description_fr": "Plan synthétique borné de validation, sans offre commerciale ni paiement.",
+    "description_ar": "خطة تقنية محدودة للاختبار فقط، دون عرض تجاري أو أداء.",
+    "interval": "month",
+    "amount_minor": "0",
+    "currency": "MAD",
+    "trial_days": 14,
+    "features": ["contracts", "vehicles", "team", "templates", "documents", "signatures", "email", "sheets", "storage"],
+    "limits": {"contracts":"50","vehicles":"20","team":"6","templates":"12","documents":"200","signatures":"100","email":"50","sheets":"1","storage":"268435456"}
+  },
+  "quotaInterpretation": {
+    "current": ["vehicles","team","templates","storage"],
+    "period": ["contracts","documents","signatures","email"],
+    "storageUnit": "bytes",
+    "sheets": "feature admission; existing agency_id primary key permits one current connection; numeric sheets limit is not a reservation counter",
+    "clients": "no dedicated client quota in the existing billing implementation; acceptance protocol limits synthetic clients to 12",
+    "providerBudgetIsSeparate": true
+  },
+  "targetFounderAdditivePermissions": ["billing.view","billing.manage","contracts.deliver","sheets.view","sheets.manage"],
+  "signerGrant": "existing A1 signer-grant only, separate from owner and custom-role assignment",
+  "bootstrapPolicy": "explicitly approved additive tenant role only; never member-role on sole owner, never owner wildcard or platform privilege",
+  "catalogPolicy": "existing real platform administrator with AAL2 via contratpro_billing_platform; administrative identity bootstrap requires separate approval if missing; never forge auth claims or invoke private catalog to bypass entry guard",
+  "flagsProposal": {
+    "localFunctionalConditionalTrue": ["AUTH_ACCESS","CANONICAL_PROVISIONING","AGENCY_WRITES","CLIENTS","VEHICLES","RENTALS","DOCUMENTS","A1","A2","SIGNING","DELIVERY","A3","BILLING","A4"],
+    "externalSeparateApproval": ["RESEND","SHEETS"],
+    "operationsSeparateApproval": ["A5"],
+    "keepFalse": ["STORAGE_CLEANUP"],
+    "e1SessionDiagnostics": "0",
+    "googleAuthOptional": false,
+    "commercialPayment": false,
+    "workerStartup": false
+  },
+  "fixtureBudget": {"newAuthAccounts":0,"syntheticClients":12,"syntheticVehicles":8,"rentalContracts":20,"templates":4,"signatureSessions":24,"maxProviderEmails":10,"sheetsConnectionsPerAgency":1,"googleTestFiles":1,"workerRuns":0},
+  "secondTenant": "required for real negative acceptance; creation and existing-account memberships require explicit fixture authorization, never implicit in E2 single-agency approval",
+  "executionAuthorized": false,
+  "preservedRequirements": ["E1-remaining","E2-remaining","clients-drivers","vehicles","complete-rental-ledger-lifecycle","pdf-docx-templates","clauses-custom-fields","preview-generation-storage","typed-drawn-signatures-evidence-final-pdf","email-manual-whatsapp-reminders-recovery","google-same-row-sync","billing-entitlements","team-authorized-signers-branding-settings","archives","workers-operations","cross-tenant-security","redesign-fr-ar-rtl-mobile-accessibility","production-recovery","deferred-commercial-legal"]
+}

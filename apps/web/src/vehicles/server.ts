@@ -5,7 +5,7 @@ import type { VehiclePermissions } from "../../../../packages/application/src/ve
 import { getAgencyContext } from "../server/agency-access";
 import { componentAuthClient } from "../auth/server";
 import { vehiclePermissions } from "./data";
-export type VehicleScope = { status: "ready"; agencyId: string; permissions: VehiclePermissions; client: SupabaseClient }
+export type VehicleScope = { status: "ready"; agencyId: string; agencyName: string; agencyScope: string; permissions: VehiclePermissions; client: SupabaseClient }
   | { status: "access"; access: AgencyAccess } | { status: "unavailable" | "forbidden" };
 export async function getVehicleScope(): Promise<VehicleScope> {
   try {
@@ -14,6 +14,7 @@ export async function getVehicleScope(): Promise<VehicleScope> {
     if (!context.canonical || context.canonical.userId !== context.access.userId) return { status: "forbidden" };
     if (process.env.CONTRATPRO_VEHICLES_VERIFIED !== "true") return { status: "unavailable" };
     const client = await componentAuthClient(); const permissions = await vehiclePermissions(client, context.access.agencyId);
-    return permissions.read ? { status: "ready", agencyId: context.access.agencyId, permissions, client } : { status: "forbidden" };
+    return permissions.read ? { status: "ready", agencyId: context.access.agencyId, agencyName: context.access.agencyName,
+      agencyScope: `${context.access.agencyId}:${context.access.userId}`, permissions, client } : { status: "forbidden" };
   } catch { return { status: "unavailable" }; }
 }

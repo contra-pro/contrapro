@@ -1,4 +1,5 @@
-import {readFileSync,readdirSync} from 'node:fs';import {PGlite} from '@electric-sql/pglite';import {expect,it} from 'vitest';import {parse} from 'pgsql-parser';import {parsePlPgSQL} from 'libpg-query';
+import {readFileSync} from 'node:fs';import {PGlite} from '@electric-sql/pglite';import {expect,it} from 'vitest';import {parse} from 'pgsql-parser';import {parsePlPgSQL} from 'libpg-query';
+import {loadSupabaseFoundation} from './fixtures/supabase-foundation';
 const root=new URL('../../../../',import.meta.url),read=(p:string)=>readFileSync(new URL(p,root),'utf8'),source=read('supabase/migration-drafts/20261127002700_registration_onboarding.sql');
 it('0027 is guarded, parses and contains no published legal documents or metadata authority',async()=>{expect(source).toContain("RAISE EXCEPTION 'LOCAL DESIGN ONLY");expect(source.trim()).toMatch(/ROLLBACK;$/);expect(await parse(source)).toBeDefined();expect(await parsePlPgSQL(source)).toBeDefined();expect(source).not.toContain('INSERT INTO app_private.legal_documents');expect(source).not.toContain('raw_user_meta_data');});
 it('executes self-profile, resume, atomic owner bootstrap, changed retries, legal versions and tenant denial in disposable PostgreSQL',async()=>{
@@ -6,7 +7,7 @@ it('executes self-profile, resume, atomic owner bootstrap, changed retries, lega
  const asUser=async(sql:string,args:unknown[]=[],subject=sub)=>{await db.exec('BEGIN; SET LOCAL ROLE authenticated;');try{await db.query("SELECT set_config('request.jwt.claim.sub',$1,true)",[subject]);const result=await db.query<{value:unknown}>(sql,args);await db.exec('COMMIT;');return result.rows[0]?.value;}catch(e){await db.exec('ROLLBACK;');throw e;}};
  try{
  await db.exec(`CREATE ROLE anon;CREATE ROLE authenticated;CREATE ROLE service_role;CREATE ROLE authenticator;CREATE ROLE contratpro_migration_owner NOINHERIT;CREATE ROLE contratpro_runtime NOINHERIT;CREATE ROLE contratpro_platform_runtime NOINHERIT;CREATE SCHEMA auth;CREATE TABLE auth.users(id uuid PRIMARY KEY);CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql AS $$SELECT 'authenticated'::text$$;CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql AS $$SELECT '{}'::jsonb$$;GRANT USAGE ON SCHEMA auth TO PUBLIC;`);
- for(const f of readdirSync(new URL('supabase/migrations/',root)).sort())await db.exec(`BEGIN;${read('supabase/migrations/'+f)}COMMIT;`);
+ await loadSupabaseFoundation(db);
  // Minimal existing A1 branding relation for this focused composition test. Full A1–A6 regressions run separately.
  await db.exec("CREATE TABLE app_private.agency_branding(agency_id uuid PRIMARY KEY REFERENCES tenancy.agencies(id),profile jsonb NOT NULL DEFAULT '{}',revision integer NOT NULL DEFAULT 0);ALTER TABLE app_private.agency_branding ENABLE ROW LEVEL SECURITY;ALTER TABLE app_private.agency_branding FORCE ROW LEVEL SECURITY;");
  await db.exec(source.replace(/DO \$guard\$[\s\S]*?END \$guard\$;/,'').replace(/ROLLBACK;\s*$/,'COMMIT;'));

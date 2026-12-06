@@ -27,7 +27,13 @@ describe("client server composition stays gated offline", () => {
     vi.stubEnv("CONTRATPRO_CLIENTS_VERIFIED", "true"); vi.mocked(getAgencyContext).mockResolvedValue(context);
     const rpc = vi.fn(async () => ({ data: { read: true, create: false, update: false, archive: false }, error: null }));
     vi.mocked(componentAuthClient).mockResolvedValue({ rpc } as unknown as SupabaseClient);
-    expect(await getClientScope()).toMatchObject({ status: "ready", agencyId });
+    expect(await getClientScope()).toMatchObject({ status: "ready", agencyId, agencyName: "Atlas", agencyScope: `${agencyId}:${userId}` });
     expect(rpc).toHaveBeenCalledExactlyOnceWith("contratpro_clients_permissions", { p_agency_id: agencyId });
+  });
+  it("rejects a canonical identity belonging to another user", async () => {
+    vi.stubEnv("CONTRATPRO_CLIENTS_VERIFIED", "true");
+    vi.mocked(getAgencyContext).mockResolvedValue({ ...context, canonical: { ...context.canonical, userId: agencyId } });
+    expect(await getClientScope()).toEqual({ status: "forbidden" });
+    expect(componentAuthClient).not.toHaveBeenCalled();
   });
 });

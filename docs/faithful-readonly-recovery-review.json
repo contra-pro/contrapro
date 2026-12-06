@@ -1,0 +1,46 @@
+{
+  "status": "LOCAL_REVIEW_RECOVERED",
+  "collectionVerdict": "CAPTURED_REVIEW_REQUIRED",
+  "packageHash": "8c69f2f3f740fe5dcd5997988dc302af4dc80383ee77f10717a6a37a1bce2877",
+  "originalPackageHash": "84f04d2820bcadebacc42f4c325bc2945467c1a2b7dd28b02cd1fdbb9a838702",
+  "receiptSha256": "6985782b323576d948ad4e234cc94353b88154f00c6240758e8a89a344ce5748",
+  "outputSha256": "749d7c33624c72bd30200fcbe7ed0129a353830926410003884df63eb9981427",
+  "queries": [
+    {
+      "id": "F0-binding",
+      "totalRows": 1,
+      "capturedRows": 1
+    },
+    {
+      "id": "F1-definitions",
+      "totalRows": 42,
+      "capturedRows": 42
+    },
+    {
+      "id": "F2-expressions",
+      "totalRows": 305,
+      "capturedRows": 305
+    },
+    {
+      "id": "F3-dependencies",
+      "totalRows": 83,
+      "capturedRows": 83
+    },
+    {
+      "id": "F4-effective-authority",
+      "totalRows": 41,
+      "capturedRows": 41
+    },
+    {
+      "id": "F5-provider-capabilities",
+      "totalRows": 92,
+      "capturedRows": 92
+    }
+  ],
+  "snapshotReused": true,
+  "queryBytesUnchanged": true,
+  "newRemoteExecution": false,
+  "historicalProvenance": "UNKNOWN",
+  "faithfulUpgradeAccepted": false,
+  "managedMigrationAuthorized": false
+}

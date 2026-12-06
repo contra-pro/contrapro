@@ -1,0 +1,28 @@
+{
+  "version": 2,
+  "status": "PREPARED_SINGLE_JSON_READONLY_NOT_EXECUTED",
+  "projectRef": "gllsiklbvqpxzucvkehw",
+  "sourceQuerySha256": "6885c80f2f471a9b0b7650bc1abc84f8244f80afa872a8bc1ff9c15acc048e64",
+  "ownerReportedPriorEvidence": {
+    "contract_document_bucket_count": 1,
+    "bucket_private": true,
+    "otherResultSets": "NOT_OBSERVABLE_NOT_ACCEPTED"
+  },
+  "artifacts": [
+    {
+      "file": "readiness-readonly-v2.sql",
+      "sha256": "e5e190b14572a8ec2e515967417878bac3697dae0a0b077e8ecf2258513ef160",
+      "bytes": 16899
+    },
+    {
+      "file": "query.test.mjs",
+      "sha256": "8aad044332ab9c2799e0ea93d6364edb0a40437578224a2f040cafe24b67bc55",
+      "bytes": 6766
+    },
+    {
+      "file": "package.mjs",
+      "sha256": "f5ca8da46f434ce49205918f40a61294068afb563e498b62132ac29390886d14",
+      "bytes": 1741
+    }
+  ]
+}

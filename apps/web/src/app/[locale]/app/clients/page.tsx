@@ -14,7 +14,7 @@ export default async function ClientsPage({ params }: { params: Promise<{ locale
   let page: ClientPage | null = null;
   try { page = await listClients(scope.client, scope.agencyId, defaultClientQuery); } catch { /* Fixed unavailable copy, no raw data/error. */ }
   const copy = clientMessages(locale);
-  return <AgencyWorkspace locale={locale} title={copy.title} description={copy.intro}>
+  return <AgencyWorkspace locale={locale} agencyName={scope.agencyName} agencyScope={scope.agencyScope} title={copy.title} description={copy.intro}>
     {page ? <ClientList locale={locale} initial={page} canCreate={scope.permissions.create} /> : <p role="alert">{copy.unavailable}</p>}
   </AgencyWorkspace>;
 }

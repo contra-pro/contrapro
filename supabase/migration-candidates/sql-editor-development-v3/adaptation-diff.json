@@ -1,0 +1,647 @@
+[
+  {
+    "logical": "0014",
+    "inputV2Sha256": "d52138390a9fbd38735ca15ec21a286e3c7355f2d2e4fbd7fe250173b869a40c",
+    "derivedSha256": "a8fe3f05812f698aff371e995fd3bcc54c5f9ab4ae7e0ba3b160bf6a2472be3c",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V3. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "d52138390a9fbd38735ca15ec21a286e3c7355f2d2e4fbd7fe250173b869a40c",
+        "derivedSha256": "a8fe3f05812f698aff371e995fd3bcc54c5f9ab4ae7e0ba3b160bf6a2472be3c"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 6611,
+        "originalText": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_managed_preservation$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;\n IF to_regclass('pg_temp.managed_preservation') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_PRESERVATION_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_preservation$;",
+        "derivedStart": 6611,
+        "sourceSha256": "d52138390a9fbd38735ca15ec21a286e3c7355f2d2e4fbd7fe250173b869a40c",
+        "derivedSha256": "a8fe3f05812f698aff371e995fd3bcc54c5f9ab4ae7e0ba3b160bf6a2472be3c"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 7804,
+        "originalText": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_d2_authority$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;\n IF to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_D2_AUTHORITY_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_d2_authority$;",
+        "derivedStart": 8321,
+        "sourceSha256": "d52138390a9fbd38735ca15ec21a286e3c7355f2d2e4fbd7fe250173b869a40c",
+        "derivedSha256": "a8fe3f05812f698aff371e995fd3bcc54c5f9ab4ae7e0ba3b160bf6a2472be3c"
+      },
+      {
+        "kind": "complete-lifetime-assertion",
+        "originalStart": 26568,
+        "originalText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL OR to_regclass('pg_temp.managed_preservation') IS NULL OR to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\n IF to_regprocedure('pg_temp.d2_authorize(name)') IS NOT NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_AUTHORITY_FUNCTION_NOT_REMOVED';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedStart": 27570,
+        "sourceSha256": "d52138390a9fbd38735ca15ec21a286e3c7355f2d2e4fbd7fe250173b869a40c",
+        "derivedSha256": "a8fe3f05812f698aff371e995fd3bcc54c5f9ab4ae7e0ba3b160bf6a2472be3c"
+      }
+    ]
+  },
+  {
+    "logical": "0015",
+    "inputV2Sha256": "d6ec3c9819e116aaf5018d0d6d988b1eaf6d5f52a6c07f77e4861483f2a56b3a",
+    "derivedSha256": "6cc4f28c5dc7f5b8bed8147f88c33ec340afcfabab41b9ef408825f4952d2866",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V3. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "d6ec3c9819e116aaf5018d0d6d988b1eaf6d5f52a6c07f77e4861483f2a56b3a",
+        "derivedSha256": "6cc4f28c5dc7f5b8bed8147f88c33ec340afcfabab41b9ef408825f4952d2866"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 7024,
+        "originalText": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_managed_preservation$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;\n IF to_regclass('pg_temp.managed_preservation') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_PRESERVATION_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_preservation$;",
+        "derivedStart": 7024,
+        "sourceSha256": "d6ec3c9819e116aaf5018d0d6d988b1eaf6d5f52a6c07f77e4861483f2a56b3a",
+        "derivedSha256": "6cc4f28c5dc7f5b8bed8147f88c33ec340afcfabab41b9ef408825f4952d2866"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 8217,
+        "originalText": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_d2_authority$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;\n IF to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_D2_AUTHORITY_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_d2_authority$;",
+        "derivedStart": 8734,
+        "sourceSha256": "d6ec3c9819e116aaf5018d0d6d988b1eaf6d5f52a6c07f77e4861483f2a56b3a",
+        "derivedSha256": "6cc4f28c5dc7f5b8bed8147f88c33ec340afcfabab41b9ef408825f4952d2866"
+      },
+      {
+        "kind": "complete-lifetime-assertion",
+        "originalStart": 26479,
+        "originalText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL OR to_regclass('pg_temp.managed_preservation') IS NULL OR to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\n IF to_regprocedure('pg_temp.d2_authorize(name)') IS NOT NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_AUTHORITY_FUNCTION_NOT_REMOVED';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedStart": 27481,
+        "sourceSha256": "d6ec3c9819e116aaf5018d0d6d988b1eaf6d5f52a6c07f77e4861483f2a56b3a",
+        "derivedSha256": "6cc4f28c5dc7f5b8bed8147f88c33ec340afcfabab41b9ef408825f4952d2866"
+      }
+    ]
+  },
+  {
+    "logical": "0016",
+    "inputV2Sha256": "8b323674487b071a956f9ebf86e009aa9dffacbca12010d0eeecee6d3be3e71a",
+    "derivedSha256": "995b9a10b78b1ed58cb44d7808331492813ef751f6134f1044cd542f81384db3",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V3. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "8b323674487b071a956f9ebf86e009aa9dffacbca12010d0eeecee6d3be3e71a",
+        "derivedSha256": "995b9a10b78b1ed58cb44d7808331492813ef751f6134f1044cd542f81384db3"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 7450,
+        "originalText": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_managed_preservation$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;\n IF to_regclass('pg_temp.managed_preservation') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_PRESERVATION_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_preservation$;",
+        "derivedStart": 7450,
+        "sourceSha256": "8b323674487b071a956f9ebf86e009aa9dffacbca12010d0eeecee6d3be3e71a",
+        "derivedSha256": "995b9a10b78b1ed58cb44d7808331492813ef751f6134f1044cd542f81384db3"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 9211,
+        "originalText": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_d2_authority$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;\n IF to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_D2_AUTHORITY_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_d2_authority$;",
+        "derivedStart": 9728,
+        "sourceSha256": "8b323674487b071a956f9ebf86e009aa9dffacbca12010d0eeecee6d3be3e71a",
+        "derivedSha256": "995b9a10b78b1ed58cb44d7808331492813ef751f6134f1044cd542f81384db3"
+      },
+      {
+        "kind": "complete-lifetime-assertion",
+        "originalStart": 34924,
+        "originalText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL OR to_regclass('pg_temp.managed_preservation') IS NULL OR to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\n IF to_regprocedure('pg_temp.d2_authorize(name)') IS NOT NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_AUTHORITY_FUNCTION_NOT_REMOVED';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedStart": 35926,
+        "sourceSha256": "8b323674487b071a956f9ebf86e009aa9dffacbca12010d0eeecee6d3be3e71a",
+        "derivedSha256": "995b9a10b78b1ed58cb44d7808331492813ef751f6134f1044cd542f81384db3"
+      }
+    ]
+  },
+  {
+    "logical": "0017",
+    "inputV2Sha256": "157d1cd0708b016046c40b8c48587ff83a42e4a87e8ee138396d8568c7735294",
+    "derivedSha256": "054b709d7952090c6b507737b2e4d6e205522880dcc7ee4368d99d79b5ed67ba",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V3. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "157d1cd0708b016046c40b8c48587ff83a42e4a87e8ee138396d8568c7735294",
+        "derivedSha256": "054b709d7952090c6b507737b2e4d6e205522880dcc7ee4368d99d79b5ed67ba"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 7870,
+        "originalText": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_managed_preservation$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;\n IF to_regclass('pg_temp.managed_preservation') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_PRESERVATION_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_preservation$;",
+        "derivedStart": 7870,
+        "sourceSha256": "157d1cd0708b016046c40b8c48587ff83a42e4a87e8ee138396d8568c7735294",
+        "derivedSha256": "054b709d7952090c6b507737b2e4d6e205522880dcc7ee4368d99d79b5ed67ba"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 9063,
+        "originalText": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_d2_authority$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;\n IF to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_D2_AUTHORITY_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_d2_authority$;",
+        "derivedStart": 9580,
+        "sourceSha256": "157d1cd0708b016046c40b8c48587ff83a42e4a87e8ee138396d8568c7735294",
+        "derivedSha256": "054b709d7952090c6b507737b2e4d6e205522880dcc7ee4368d99d79b5ed67ba"
+      },
+      {
+        "kind": "complete-lifetime-assertion",
+        "originalStart": 50198,
+        "originalText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL OR to_regclass('pg_temp.managed_preservation') IS NULL OR to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\n IF to_regprocedure('pg_temp.d2_authorize(name)') IS NOT NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_AUTHORITY_FUNCTION_NOT_REMOVED';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedStart": 51200,
+        "sourceSha256": "157d1cd0708b016046c40b8c48587ff83a42e4a87e8ee138396d8568c7735294",
+        "derivedSha256": "054b709d7952090c6b507737b2e4d6e205522880dcc7ee4368d99d79b5ed67ba"
+      }
+    ]
+  },
+  {
+    "logical": "0018",
+    "inputV2Sha256": "cfee3a2e2a5465f9c9241e79a56db66aa87bde1ebd67d9b82caeefd8096a33ec",
+    "derivedSha256": "2adf9f3edb0de37338c977f571653a041e35758991895ef25cdb5e338201ece9",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V3. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "cfee3a2e2a5465f9c9241e79a56db66aa87bde1ebd67d9b82caeefd8096a33ec",
+        "derivedSha256": "2adf9f3edb0de37338c977f571653a041e35758991895ef25cdb5e338201ece9"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 8548,
+        "originalText": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_managed_preservation$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;\n IF to_regclass('pg_temp.managed_preservation') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_PRESERVATION_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_preservation$;",
+        "derivedStart": 8548,
+        "sourceSha256": "cfee3a2e2a5465f9c9241e79a56db66aa87bde1ebd67d9b82caeefd8096a33ec",
+        "derivedSha256": "2adf9f3edb0de37338c977f571653a041e35758991895ef25cdb5e338201ece9"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 9741,
+        "originalText": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_d2_authority$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;\n IF to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_D2_AUTHORITY_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_d2_authority$;",
+        "derivedStart": 10258,
+        "sourceSha256": "cfee3a2e2a5465f9c9241e79a56db66aa87bde1ebd67d9b82caeefd8096a33ec",
+        "derivedSha256": "2adf9f3edb0de37338c977f571653a041e35758991895ef25cdb5e338201ece9"
+      },
+      {
+        "kind": "complete-lifetime-assertion",
+        "originalStart": 49482,
+        "originalText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL OR to_regclass('pg_temp.managed_preservation') IS NULL OR to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\n IF to_regprocedure('pg_temp.d2_authorize(name)') IS NOT NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_AUTHORITY_FUNCTION_NOT_REMOVED';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedStart": 50484,
+        "sourceSha256": "cfee3a2e2a5465f9c9241e79a56db66aa87bde1ebd67d9b82caeefd8096a33ec",
+        "derivedSha256": "2adf9f3edb0de37338c977f571653a041e35758991895ef25cdb5e338201ece9"
+      }
+    ]
+  },
+  {
+    "logical": "0019",
+    "inputV2Sha256": "3085a4b90dd6c54c4a379a7030a7e1c961efd07399b877190d440a8254b496d5",
+    "derivedSha256": "cc80b1c710d79140ca6917084716dd388ececc760566e90e073c8293eef20651",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V3. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "3085a4b90dd6c54c4a379a7030a7e1c961efd07399b877190d440a8254b496d5",
+        "derivedSha256": "cc80b1c710d79140ca6917084716dd388ececc760566e90e073c8293eef20651"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 9117,
+        "originalText": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_managed_preservation$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;\n IF to_regclass('pg_temp.managed_preservation') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_PRESERVATION_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_preservation$;",
+        "derivedStart": 9117,
+        "sourceSha256": "3085a4b90dd6c54c4a379a7030a7e1c961efd07399b877190d440a8254b496d5",
+        "derivedSha256": "cc80b1c710d79140ca6917084716dd388ececc760566e90e073c8293eef20651"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 10310,
+        "originalText": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_d2_authority$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;\n IF to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_D2_AUTHORITY_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_d2_authority$;",
+        "derivedStart": 10827,
+        "sourceSha256": "3085a4b90dd6c54c4a379a7030a7e1c961efd07399b877190d440a8254b496d5",
+        "derivedSha256": "cc80b1c710d79140ca6917084716dd388ececc760566e90e073c8293eef20651"
+      },
+      {
+        "kind": "complete-lifetime-assertion",
+        "originalStart": 42177,
+        "originalText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL OR to_regclass('pg_temp.managed_preservation') IS NULL OR to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\n IF to_regprocedure('pg_temp.d2_authorize(name)') IS NOT NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_AUTHORITY_FUNCTION_NOT_REMOVED';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedStart": 43179,
+        "sourceSha256": "3085a4b90dd6c54c4a379a7030a7e1c961efd07399b877190d440a8254b496d5",
+        "derivedSha256": "cc80b1c710d79140ca6917084716dd388ececc760566e90e073c8293eef20651"
+      }
+    ]
+  },
+  {
+    "logical": "0020",
+    "inputV2Sha256": "85f127f652c5fb63ff4e61717f5b5808ddadbabdf38a772a5d2a08fceab385ac",
+    "derivedSha256": "f91bf2b13d74cbe372d94e4609fe77b3573cfcc3491069342713e5c567a615df",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V3. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "85f127f652c5fb63ff4e61717f5b5808ddadbabdf38a772a5d2a08fceab385ac",
+        "derivedSha256": "f91bf2b13d74cbe372d94e4609fe77b3573cfcc3491069342713e5c567a615df"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 10023,
+        "originalText": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_managed_preservation$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;\n IF to_regclass('pg_temp.managed_preservation') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_PRESERVATION_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_preservation$;",
+        "derivedStart": 10023,
+        "sourceSha256": "85f127f652c5fb63ff4e61717f5b5808ddadbabdf38a772a5d2a08fceab385ac",
+        "derivedSha256": "f91bf2b13d74cbe372d94e4609fe77b3573cfcc3491069342713e5c567a615df"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 11216,
+        "originalText": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_d2_authority$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;\n IF to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_D2_AUTHORITY_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_d2_authority$;",
+        "derivedStart": 11733,
+        "sourceSha256": "85f127f652c5fb63ff4e61717f5b5808ddadbabdf38a772a5d2a08fceab385ac",
+        "derivedSha256": "f91bf2b13d74cbe372d94e4609fe77b3573cfcc3491069342713e5c567a615df"
+      },
+      {
+        "kind": "complete-lifetime-assertion",
+        "originalStart": 70605,
+        "originalText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL OR to_regclass('pg_temp.managed_preservation') IS NULL OR to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\n IF to_regprocedure('pg_temp.d2_authorize(name)') IS NOT NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_AUTHORITY_FUNCTION_NOT_REMOVED';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedStart": 71607,
+        "sourceSha256": "85f127f652c5fb63ff4e61717f5b5808ddadbabdf38a772a5d2a08fceab385ac",
+        "derivedSha256": "f91bf2b13d74cbe372d94e4609fe77b3573cfcc3491069342713e5c567a615df"
+      }
+    ]
+  },
+  {
+    "logical": "0021",
+    "inputV2Sha256": "735488af10095d40df160f6e505f55ceac3c095bb2e3501f6dced979689c29b8",
+    "derivedSha256": "ca4be9cacb881b90886d292559411c1c29027f5f9a1b2fcc80c8406035d870c9",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V3. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "735488af10095d40df160f6e505f55ceac3c095bb2e3501f6dced979689c29b8",
+        "derivedSha256": "ca4be9cacb881b90886d292559411c1c29027f5f9a1b2fcc80c8406035d870c9"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 10783,
+        "originalText": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_managed_preservation$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;\n IF to_regclass('pg_temp.managed_preservation') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_PRESERVATION_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_preservation$;",
+        "derivedStart": 10783,
+        "sourceSha256": "735488af10095d40df160f6e505f55ceac3c095bb2e3501f6dced979689c29b8",
+        "derivedSha256": "ca4be9cacb881b90886d292559411c1c29027f5f9a1b2fcc80c8406035d870c9"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 11976,
+        "originalText": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_d2_authority$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;\n IF to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_D2_AUTHORITY_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_d2_authority$;",
+        "derivedStart": 12493,
+        "sourceSha256": "735488af10095d40df160f6e505f55ceac3c095bb2e3501f6dced979689c29b8",
+        "derivedSha256": "ca4be9cacb881b90886d292559411c1c29027f5f9a1b2fcc80c8406035d870c9"
+      },
+      {
+        "kind": "complete-lifetime-assertion",
+        "originalStart": 78311,
+        "originalText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL OR to_regclass('pg_temp.managed_preservation') IS NULL OR to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\n IF to_regprocedure('pg_temp.d2_authorize(name)') IS NOT NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_AUTHORITY_FUNCTION_NOT_REMOVED';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedStart": 79313,
+        "sourceSha256": "735488af10095d40df160f6e505f55ceac3c095bb2e3501f6dced979689c29b8",
+        "derivedSha256": "ca4be9cacb881b90886d292559411c1c29027f5f9a1b2fcc80c8406035d870c9"
+      }
+    ]
+  },
+  {
+    "logical": "0022",
+    "inputV2Sha256": "9d0362168b3497748d9639ee83d461e17729d3ef2dc00fb0379a618f48aaa759",
+    "derivedSha256": "b60014f0cabb03b7f3784129ddd1a7cf5085b1f424d285cefb59fd15022bf5b7",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V3. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "9d0362168b3497748d9639ee83d461e17729d3ef2dc00fb0379a618f48aaa759",
+        "derivedSha256": "b60014f0cabb03b7f3784129ddd1a7cf5085b1f424d285cefb59fd15022bf5b7"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 11720,
+        "originalText": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_managed_preservation$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;\n IF to_regclass('pg_temp.managed_preservation') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_PRESERVATION_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_preservation$;",
+        "derivedStart": 11720,
+        "sourceSha256": "9d0362168b3497748d9639ee83d461e17729d3ef2dc00fb0379a618f48aaa759",
+        "derivedSha256": "b60014f0cabb03b7f3784129ddd1a7cf5085b1f424d285cefb59fd15022bf5b7"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 13481,
+        "originalText": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_d2_authority$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;\n IF to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_D2_AUTHORITY_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_d2_authority$;",
+        "derivedStart": 13998,
+        "sourceSha256": "9d0362168b3497748d9639ee83d461e17729d3ef2dc00fb0379a618f48aaa759",
+        "derivedSha256": "b60014f0cabb03b7f3784129ddd1a7cf5085b1f424d285cefb59fd15022bf5b7"
+      },
+      {
+        "kind": "complete-lifetime-assertion",
+        "originalStart": 43386,
+        "originalText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL OR to_regclass('pg_temp.managed_preservation') IS NULL OR to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\n IF to_regprocedure('pg_temp.d2_authorize(name)') IS NOT NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_AUTHORITY_FUNCTION_NOT_REMOVED';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedStart": 44388,
+        "sourceSha256": "9d0362168b3497748d9639ee83d461e17729d3ef2dc00fb0379a618f48aaa759",
+        "derivedSha256": "b60014f0cabb03b7f3784129ddd1a7cf5085b1f424d285cefb59fd15022bf5b7"
+      }
+    ]
+  },
+  {
+    "logical": "0023",
+    "inputV2Sha256": "d7ad8cca44861989f578e542a5525b09d2e42fa5f0f9cb46abe72c5a4e685c37",
+    "derivedSha256": "6fbb66f7a06263e57744a4c3bf236716db4242be45cd984d9920f70eebe7b738",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V3. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "d7ad8cca44861989f578e542a5525b09d2e42fa5f0f9cb46abe72c5a4e685c37",
+        "derivedSha256": "6fbb66f7a06263e57744a4c3bf236716db4242be45cd984d9920f70eebe7b738"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 12069,
+        "originalText": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_managed_preservation$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;\n IF to_regclass('pg_temp.managed_preservation') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_PRESERVATION_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_preservation$;",
+        "derivedStart": 12069,
+        "sourceSha256": "d7ad8cca44861989f578e542a5525b09d2e42fa5f0f9cb46abe72c5a4e685c37",
+        "derivedSha256": "6fbb66f7a06263e57744a4c3bf236716db4242be45cd984d9920f70eebe7b738"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 13262,
+        "originalText": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_d2_authority$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;\n IF to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_D2_AUTHORITY_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_d2_authority$;",
+        "derivedStart": 13779,
+        "sourceSha256": "d7ad8cca44861989f578e542a5525b09d2e42fa5f0f9cb46abe72c5a4e685c37",
+        "derivedSha256": "6fbb66f7a06263e57744a4c3bf236716db4242be45cd984d9920f70eebe7b738"
+      },
+      {
+        "kind": "complete-lifetime-assertion",
+        "originalStart": 47115,
+        "originalText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL OR to_regclass('pg_temp.managed_preservation') IS NULL OR to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\n IF to_regprocedure('pg_temp.d2_authorize(name)') IS NOT NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_AUTHORITY_FUNCTION_NOT_REMOVED';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedStart": 48117,
+        "sourceSha256": "d7ad8cca44861989f578e542a5525b09d2e42fa5f0f9cb46abe72c5a4e685c37",
+        "derivedSha256": "6fbb66f7a06263e57744a4c3bf236716db4242be45cd984d9920f70eebe7b738"
+      }
+    ]
+  },
+  {
+    "logical": "0024",
+    "inputV2Sha256": "480f45024208de749dc45a4e7101f00552dd56020ccfd048c95444837ceaa68e",
+    "derivedSha256": "3cfa4a61307a9d0dc952628c74a9cb9dd7ce31f5e7e9d03f3922f2b678e59a0c",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V3. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "480f45024208de749dc45a4e7101f00552dd56020ccfd048c95444837ceaa68e",
+        "derivedSha256": "3cfa4a61307a9d0dc952628c74a9cb9dd7ce31f5e7e9d03f3922f2b678e59a0c"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 12297,
+        "originalText": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_managed_preservation$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;\n IF to_regclass('pg_temp.managed_preservation') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_PRESERVATION_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_preservation$;",
+        "derivedStart": 12297,
+        "sourceSha256": "480f45024208de749dc45a4e7101f00552dd56020ccfd048c95444837ceaa68e",
+        "derivedSha256": "3cfa4a61307a9d0dc952628c74a9cb9dd7ce31f5e7e9d03f3922f2b678e59a0c"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 13490,
+        "originalText": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_d2_authority$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;\n IF to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_D2_AUTHORITY_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_d2_authority$;",
+        "derivedStart": 14007,
+        "sourceSha256": "480f45024208de749dc45a4e7101f00552dd56020ccfd048c95444837ceaa68e",
+        "derivedSha256": "3cfa4a61307a9d0dc952628c74a9cb9dd7ce31f5e7e9d03f3922f2b678e59a0c"
+      },
+      {
+        "kind": "complete-lifetime-assertion",
+        "originalStart": 41685,
+        "originalText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL OR to_regclass('pg_temp.managed_preservation') IS NULL OR to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\n IF to_regprocedure('pg_temp.d2_authorize(name)') IS NOT NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_AUTHORITY_FUNCTION_NOT_REMOVED';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedStart": 42687,
+        "sourceSha256": "480f45024208de749dc45a4e7101f00552dd56020ccfd048c95444837ceaa68e",
+        "derivedSha256": "3cfa4a61307a9d0dc952628c74a9cb9dd7ce31f5e7e9d03f3922f2b678e59a0c"
+      }
+    ]
+  },
+  {
+    "logical": "0025",
+    "inputV2Sha256": "2cf8cbb462040bab3b574593ced42e6a8e79191727dc9b9067bb53bffe5d72df",
+    "derivedSha256": "f6fcb281193b24031bc1c2eb94842e839341aaba2732a6e06645242db6ac3c2d",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V3. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "2cf8cbb462040bab3b574593ced42e6a8e79191727dc9b9067bb53bffe5d72df",
+        "derivedSha256": "f6fcb281193b24031bc1c2eb94842e839341aaba2732a6e06645242db6ac3c2d"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 12672,
+        "originalText": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_managed_preservation$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;\n IF to_regclass('pg_temp.managed_preservation') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_PRESERVATION_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_preservation$;",
+        "derivedStart": 12672,
+        "sourceSha256": "2cf8cbb462040bab3b574593ced42e6a8e79191727dc9b9067bb53bffe5d72df",
+        "derivedSha256": "f6fcb281193b24031bc1c2eb94842e839341aaba2732a6e06645242db6ac3c2d"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 13865,
+        "originalText": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_d2_authority$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;\n IF to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_D2_AUTHORITY_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_d2_authority$;",
+        "derivedStart": 14382,
+        "sourceSha256": "2cf8cbb462040bab3b574593ced42e6a8e79191727dc9b9067bb53bffe5d72df",
+        "derivedSha256": "f6fcb281193b24031bc1c2eb94842e839341aaba2732a6e06645242db6ac3c2d"
+      },
+      {
+        "kind": "complete-lifetime-assertion",
+        "originalStart": 59253,
+        "originalText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL OR to_regclass('pg_temp.managed_preservation') IS NULL OR to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\n IF to_regprocedure('pg_temp.d2_authorize(name)') IS NOT NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_AUTHORITY_FUNCTION_NOT_REMOVED';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedStart": 60255,
+        "sourceSha256": "2cf8cbb462040bab3b574593ced42e6a8e79191727dc9b9067bb53bffe5d72df",
+        "derivedSha256": "f6fcb281193b24031bc1c2eb94842e839341aaba2732a6e06645242db6ac3c2d"
+      }
+    ]
+  },
+  {
+    "logical": "0026",
+    "inputV2Sha256": "d27b98a5c0c555acf27b5e9904062124f805741448d88c3ec9ae636d9ebe13d2",
+    "derivedSha256": "22247febca439100bc10d07cfc07b26b3d1481bcfa885eeab9ba43a8657335c5",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V3. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "d27b98a5c0c555acf27b5e9904062124f805741448d88c3ec9ae636d9ebe13d2",
+        "derivedSha256": "22247febca439100bc10d07cfc07b26b3d1481bcfa885eeab9ba43a8657335c5"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 13532,
+        "originalText": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_managed_preservation$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;\n IF to_regclass('pg_temp.managed_preservation') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_PRESERVATION_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_preservation$;",
+        "derivedStart": 13532,
+        "sourceSha256": "d27b98a5c0c555acf27b5e9904062124f805741448d88c3ec9ae636d9ebe13d2",
+        "derivedSha256": "22247febca439100bc10d07cfc07b26b3d1481bcfa885eeab9ba43a8657335c5"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 14725,
+        "originalText": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_d2_authority$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;\n IF to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_D2_AUTHORITY_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_d2_authority$;",
+        "derivedStart": 15242,
+        "sourceSha256": "d27b98a5c0c555acf27b5e9904062124f805741448d88c3ec9ae636d9ebe13d2",
+        "derivedSha256": "22247febca439100bc10d07cfc07b26b3d1481bcfa885eeab9ba43a8657335c5"
+      },
+      {
+        "kind": "complete-lifetime-assertion",
+        "originalStart": 23827,
+        "originalText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL OR to_regclass('pg_temp.managed_preservation') IS NULL OR to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\n IF to_regprocedure('pg_temp.d2_authorize(name)') IS NOT NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_AUTHORITY_FUNCTION_NOT_REMOVED';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedStart": 24829,
+        "sourceSha256": "d27b98a5c0c555acf27b5e9904062124f805741448d88c3ec9ae636d9ebe13d2",
+        "derivedSha256": "22247febca439100bc10d07cfc07b26b3d1481bcfa885eeab9ba43a8657335c5"
+      }
+    ]
+  },
+  {
+    "logical": "0027",
+    "inputV2Sha256": "aed8589194628d7767ed8dc539dfdb63abf506cb045900c2b438477900e63192",
+    "derivedSha256": "4c736d58e7f0753e42b5122cd1657794b2b7e225d552ba038440eba13c9e67cb",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V3. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "aed8589194628d7767ed8dc539dfdb63abf506cb045900c2b438477900e63192",
+        "derivedSha256": "4c736d58e7f0753e42b5122cd1657794b2b7e225d552ba038440eba13c9e67cb"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 13610,
+        "originalText": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_managed_preservation$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;\n IF to_regclass('pg_temp.managed_preservation') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_PRESERVATION_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_preservation$;",
+        "derivedStart": 13610,
+        "sourceSha256": "aed8589194628d7767ed8dc539dfdb63abf506cb045900c2b438477900e63192",
+        "derivedSha256": "4c736d58e7f0753e42b5122cd1657794b2b7e225d552ba038440eba13c9e67cb"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 14803,
+        "originalText": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_d2_authority$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;\n IF to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_D2_AUTHORITY_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_d2_authority$;",
+        "derivedStart": 15320,
+        "sourceSha256": "aed8589194628d7767ed8dc539dfdb63abf506cb045900c2b438477900e63192",
+        "derivedSha256": "4c736d58e7f0753e42b5122cd1657794b2b7e225d552ba038440eba13c9e67cb"
+      },
+      {
+        "kind": "complete-lifetime-assertion",
+        "originalStart": 38017,
+        "originalText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL OR to_regclass('pg_temp.managed_preservation') IS NULL OR to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\n IF to_regprocedure('pg_temp.d2_authorize(name)') IS NOT NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_AUTHORITY_FUNCTION_NOT_REMOVED';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedStart": 39019,
+        "sourceSha256": "aed8589194628d7767ed8dc539dfdb63abf506cb045900c2b438477900e63192",
+        "derivedSha256": "4c736d58e7f0753e42b5122cd1657794b2b7e225d552ba038440eba13c9e67cb"
+      }
+    ]
+  },
+  {
+    "logical": "0028",
+    "inputV2Sha256": "217bc8c5fc228d9b409ad4ce539bc838d7528e78516e8e1169fd7d56c1fa028b",
+    "derivedSha256": "4f77a2709ca8d5f34773e63b4b0c69df4001cd23f9892b38cc6ccebd34b347a0",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- SQL EDITOR DEVELOPMENT ADAPTER V2. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V3. OWNER MANUAL CONTINUATION ONLY AFTER CHECKPOINT.",
+        "derivedStart": 0,
+        "sourceSha256": "217bc8c5fc228d9b409ad4ce539bc838d7528e78516e8e1169fd7d56c1fa028b",
+        "derivedSha256": "4f77a2709ca8d5f34773e63b4b0c69df4001cd23f9892b38cc6ccebd34b347a0"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 13972,
+        "originalText": "CREATE TEMP TABLE managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_managed_preservation$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.managed_preservation(relation_name text, columns_before text[], row_hash text) ON COMMIT DROP;\n IF to_regclass('pg_temp.managed_preservation') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_MANAGED_PRESERVATION_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_managed_preservation$;",
+        "derivedStart": 13972,
+        "sourceSha256": "217bc8c5fc228d9b409ad4ce539bc838d7528e78516e8e1169fd7d56c1fa028b",
+        "derivedSha256": "4f77a2709ca8d5f34773e63b4b0c69df4001cd23f9892b38cc6ccebd34b347a0"
+      },
+      {
+        "kind": "temporary-table-declaration",
+        "originalStart": 15165,
+        "originalText": "CREATE TEMP TABLE d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;",
+        "derivedText": "DO $sql_editor_d2_authority$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n CREATE TEMP TABLE pg_temp.d2_authority(role_name name PRIMARY KEY, own_edge jsonb, create_public boolean, create_private boolean) ON COMMIT DROP;\n IF to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_NOT_VISIBLE';END IF;\n EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION USING ERRCODE=SQLSTATE,MESSAGE='SQL_EDITOR_D2_AUTHORITY_INIT_FAILED: '||SQLERRM;\nEND $sql_editor_d2_authority$;",
+        "derivedStart": 15682,
+        "sourceSha256": "217bc8c5fc228d9b409ad4ce539bc838d7528e78516e8e1169fd7d56c1fa028b",
+        "derivedSha256": "4f77a2709ca8d5f34773e63b4b0c69df4001cd23f9892b38cc6ccebd34b347a0"
+      },
+      {
+        "kind": "complete-lifetime-assertion",
+        "originalStart": 22542,
+        "originalText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedText": "DO $sql_editor_snapshots_ready$ BEGIN\n IF current_setting('contratpro.sql_editor_snapshot_xid',true) IS DISTINCT FROM pg_current_xact_id()::text THEN RAISE EXCEPTION 'SQL_EDITOR_SNAPSHOT_TRANSACTION_CHANGED';END IF;\n IF to_regclass('pg_temp.managed_memberships') IS NULL OR to_regclass('pg_temp.managed_default_acl') IS NULL OR to_regclass('pg_temp.managed_auth_count') IS NULL OR to_regclass('pg_temp.managed_preservation') IS NULL OR to_regclass('pg_temp.d2_authority') IS NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_STATE_LOST_BEFORE_POSTCONDITIONS';END IF;\n IF to_regprocedure('pg_temp.d2_authorize(name)') IS NOT NULL THEN RAISE EXCEPTION 'SQL_EDITOR_TEMP_AUTHORITY_FUNCTION_NOT_REMOVED';END IF;\nEND $sql_editor_snapshots_ready$;",
+        "derivedStart": 23544,
+        "sourceSha256": "217bc8c5fc228d9b409ad4ce539bc838d7528e78516e8e1169fd7d56c1fa028b",
+        "derivedSha256": "4f77a2709ca8d5f34773e63b4b0c69df4001cd23f9892b38cc6ccebd34b347a0"
+      }
+    ]
+  }
+]

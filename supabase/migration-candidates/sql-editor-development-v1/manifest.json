@@ -1,0 +1,769 @@
+{
+  "version": 1,
+  "projectRef": "gllsiklbvqpxzucvkehw",
+  "executionChannel": "Supabase Dashboard SQL Editor, manual owner execution, development only",
+  "sourceManifestSha256": "e2e067642a1635b6c6a26d09b5a90aef118536cfa714278b66b7df6defa8af7d",
+  "sourceBaselineSha256": "de735e3d272d2640e443176ccd9b5a670599c2a9f4d16067f58e40643ba47703",
+  "decision": {
+    "path": "scripts/sql-editor-development-v1/decision.json",
+    "sha256": "f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3"
+  },
+  "historicalProvenance": {
+    "0008": "UNKNOWN",
+    "0009": "UNKNOWN"
+  },
+  "sourceCandidatesUnchanged": true,
+  "sourceBusinessSqlBytePreserved": true,
+  "developmentRecoveryGateSupersededByOwner": true,
+  "productionRecoveryQualificationRequired": true,
+  "managedRecoveryProven": false,
+  "faithfulUpgradeAccepted": false,
+  "remoteExecutionPerformed": false,
+  "preflight": {
+    "file": "00a-initial-readonly.sql",
+    "sha256": "629caad165bc2a06baf87622d18f63a2733b023d1ddda2bc0f42ace071a77c51",
+    "bytes": 2558
+  },
+  "semanticPreflight": {
+    "file": "00b-semantic-readonly.sql",
+    "sha256": "39bab5f82844ab55f324b316229be67116b0a547f06ee9c4ea04a980e2a8a529",
+    "bytes": 117692
+  },
+  "adaptationDiff": {
+    "file": "adaptation-diff.json",
+    "sha256": "c6d5a35f5312ef7e09fa897f6f69be483d5d02ba5a787587bc663a54d781152d",
+    "bytes": 81635
+  },
+  "offlineReview": {
+    "file": "offline-review.json",
+    "sha256": "2612f246cadfc12555bfe1dd9a6e1b53c21b225c581b7931c185473258607bcd",
+    "bytes": 18946
+  },
+  "tooling": [
+    {
+      "path": "scripts/sql-editor-development-v1/adapter.mjs",
+      "sha256": "a1a5d23360722e22a29918d1004103d95b3e2db58272d1133e8a5bab80c8e11a"
+    },
+    {
+      "path": "scripts/sql-editor-development-v1/adapter.test.mjs",
+      "sha256": "4c12c608131826a64696751f209444de117ea0b21ba401b42bfd12409c1927fd"
+    },
+    {
+      "path": "scripts/sql-editor-development-v1/build.mjs",
+      "sha256": "fae58fb81db36f3b598ed6a35794a4906ad0578f48afd4ed6beee28cfd357b25"
+    },
+    {
+      "path": "scripts/sql-editor-development-v1/decision.json",
+      "sha256": "f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3"
+    },
+    {
+      "path": "scripts/sql-editor-development-v1/inspect.mjs",
+      "sha256": "18bddce20338de76f1afd7fd9bc2c7e6e3c96e0c48a711b697058a82acba6643"
+    }
+  ],
+  "migrations": [
+    {
+      "file": "20261120001300_rental_contracts_sql_editor_dev_v1.sql",
+      "sha256": "58ddaf6aa5724ee2f13091ac479bdcd28f8b9e0ed4a616d20c863865cd1a31fb",
+      "bytes": 166385,
+      "logical": "0013",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261120001300_rental_contracts_managed_v1.sql",
+      "sourceSha256": "4fa01fb3fe71c7eb1bb9885d5f664bae58a36ffcd5c7083b559a40caadbc2a5a",
+      "nativeCandidateSha256": "0dfae4a706db5a570d24688f3124b440589de7d622668479f72735b072fb0dbc",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200"
+      ],
+      "historyVersion": "20261120001300",
+      "authorityRoles": [
+        "contratpro_rental_writer"
+      ],
+      "newRoles": [
+        "contratpro_rental_writer"
+      ],
+      "verification": {
+        "file": "verify-0013-readonly.sql",
+        "sha256": "fbf34dcef5f2625267d24ec3230dc8402c57e7095d3280c7a6459e379838acbe",
+        "bytes": 8914
+      },
+      "status": "PREPARED_MANUAL_ONLY_FRESH_PREFLIGHT_REQUIRED"
+    },
+    {
+      "file": "20261122001400_vehicle_module_sql_editor_dev_v1.sql",
+      "sha256": "8ba902d645b41bc8fbeb64eeb36750e5b6ffd7d4ad8edc6a5baf5b42b46073a8",
+      "bytes": 28675,
+      "logical": "0014",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261122001400_vehicle_module_managed_v1.sql",
+      "sourceSha256": "65d3a80636e8c6a2ca9ad82755b878e8a53bdb61fc8ffd7dbe962154ccec2c46",
+      "nativeCandidateSha256": "4db5d4da254f6d856003977357dee3a833916ebeecf4cf60578247516eab19f1",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300"
+      ],
+      "historyVersion": "20261122001400",
+      "authorityRoles": [],
+      "newRoles": [],
+      "verification": {
+        "file": "verify-0014-readonly.sql",
+        "sha256": "d447a3793527f0e755e51ad810b9de9a311b603a128550c4b88617b78c2efc72",
+        "bytes": 11807
+      },
+      "status": "PREPARED_MANUAL_ONLY_FRESH_PREFLIGHT_REQUIRED"
+    },
+    {
+      "file": "20261122001500_rental_mvp_sql_editor_dev_v1.sql",
+      "sha256": "08bb5759a2dfa6689b8236c8041a00f09def2d51bee64f1807ad7fcc8c81b481",
+      "bytes": 29759,
+      "logical": "0015",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261122001500_rental_mvp_managed_v1.sql",
+      "sourceSha256": "46dd0c78ed78fe4b7d15827adaf604c025058a1d5034ef930e3334165028c992",
+      "nativeCandidateSha256": "5c7e6b75b5dee492a497b755649305422c32c77adb7a351a6468b901a905ba48",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400"
+      ],
+      "historyVersion": "20261122001500",
+      "authorityRoles": [
+        "contratpro_rental_writer"
+      ],
+      "newRoles": [],
+      "verification": {
+        "file": "verify-0015-readonly.sql",
+        "sha256": "e2f771dbdcbb482a1f7174e039ab1b1c6e08d7f6f07fcf7e1f243646d1a14827",
+        "bytes": 15189
+      },
+      "status": "PREPARED_MANUAL_ONLY_FRESH_PREFLIGHT_REQUIRED"
+    },
+    {
+      "file": "20261124001600_contract_documents_sql_editor_dev_v1.sql",
+      "sha256": "76c9b022906cda38b899801659a8b1e0917955646c976293e22bd9324ec4d94f",
+      "bytes": 39165,
+      "logical": "0016",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261124001600_contract_documents_managed_v1.sql",
+      "sourceSha256": "c8742eb27c7b94843fade0e0512115c5e8a11264f3421e1bea6ef2b30bacc526",
+      "nativeCandidateSha256": "44bb26a1a418b854f2af3f6da7c8e2b1386589d1568c0b577918d3a9f490e9e1",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500"
+      ],
+      "historyVersion": "20261124001600",
+      "authorityRoles": [
+        "contratpro_rental_writer"
+      ],
+      "newRoles": [],
+      "verification": {
+        "file": "verify-0016-readonly.sql",
+        "sha256": "5f23aabbe6d6bb5aac0835c35d893474f025656c6e14e51e581cbda199bee936",
+        "bytes": 18055
+      },
+      "status": "PREPARED_MANUAL_ONLY_FRESH_PREFLIGHT_REQUIRED"
+    },
+    {
+      "file": "20261124001700_signing_engine_sql_editor_dev_v1.sql",
+      "sha256": "e81b62298e4a3a12e3f28d53c884244172887fc2275b7c277ff5523db529a297",
+      "bytes": 54553,
+      "logical": "0017",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261124001700_signing_engine_managed_v1.sql",
+      "sourceSha256": "f4630967052eab67694d21248fe374ca5e7f2dc55b6cb8fa358a5d8b64344de1",
+      "nativeCandidateSha256": "34b516974ac9ecd184c2ad09201b5a3da0712757ccf0089980d2612973659fde",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500",
+        "20261124001600"
+      ],
+      "historyVersion": "20261124001700",
+      "authorityRoles": [
+        "contratpro_rental_writer"
+      ],
+      "newRoles": [],
+      "verification": {
+        "file": "verify-0017-readonly.sql",
+        "sha256": "e2f3486ee66fddc5a766d97aa80ed4fd6fd9738a20a30ccde4559ad2e5ac6bc0",
+        "bytes": 22570
+      },
+      "status": "PREPARED_MANUAL_ONLY_FRESH_PREFLIGHT_REQUIRED"
+    },
+    {
+      "file": "20261124001800_delivery_orchestration_sql_editor_dev_v1.sql",
+      "sha256": "e52aca2ac8f7e9dc80452712e351cceb10f8aca41807e91311dbbad417339ded",
+      "bytes": 53217,
+      "logical": "0018",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261124001800_delivery_orchestration_managed_v1.sql",
+      "sourceSha256": "c1d2450c9e940ebfe95ae65c64a1ca376dea3fd12e0ba5a8d5f6eba9168f026b",
+      "nativeCandidateSha256": "0d29be55d312939aa15a05d806b5f5db2fd310450d93c5304193d557ef7bd4d5",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500",
+        "20261124001600",
+        "20261124001700"
+      ],
+      "historyVersion": "20261124001800",
+      "authorityRoles": [
+        "contratpro_rental_writer",
+        "contratpro_delivery_worker"
+      ],
+      "newRoles": [
+        "contratpro_delivery_worker"
+      ],
+      "verification": {
+        "file": "verify-0018-readonly.sql",
+        "sha256": "877fbba3613431c86a448b3a087884ab39a9d67949035c7ace9f4345e88a7411",
+        "bytes": 26806
+      },
+      "status": "PREPARED_MANUAL_ONLY_FRESH_PREFLIGHT_REQUIRED"
+    },
+    {
+      "file": "20261124001900_google_sheets_sql_editor_dev_v1.sql",
+      "sha256": "95b449ecf0c978a2481f98dd3de0d38f5352874a5a69d82c418fe9e873574da9",
+      "bytes": 45954,
+      "logical": "0019",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261124001900_google_sheets_managed_v1.sql",
+      "sourceSha256": "d806814f546cf45ba8849d5883939f5a5a376529cd5d110abd4e0a9286cbaaec",
+      "nativeCandidateSha256": "5072505849b0adb32cf876b560b070b89d08c36cb5dc44c9b5d2a4b69808047c",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500",
+        "20261124001600",
+        "20261124001700",
+        "20261124001800"
+      ],
+      "historyVersion": "20261124001900",
+      "authorityRoles": [
+        "contratpro_rental_writer",
+        "contratpro_sheets_worker"
+      ],
+      "newRoles": [
+        "contratpro_sheets_worker"
+      ],
+      "verification": {
+        "file": "verify-0019-readonly.sql",
+        "sha256": "8594711cfd1fc1807ebfee0739a25acf213f4118f627622cee405d718e845fe1",
+        "bytes": 30029
+      },
+      "status": "PREPARED_MANUAL_ONLY_FRESH_PREFLIGHT_REQUIRED"
+    },
+    {
+      "file": "20261124002000_billing_sql_editor_dev_v1.sql",
+      "sha256": "8a2937198117a3d3d222133707538ce33abaa8693194a37c37390627c996c90f",
+      "bytes": 76320,
+      "logical": "0020",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261124002000_billing_managed_v1.sql",
+      "sourceSha256": "f2a45b33e41d6175f858fcbebff8cf4ced50e642399d7a244bebaa1605dc316a",
+      "nativeCandidateSha256": "05e13cd92e7724f58c9dc703aa08093c9c9d582a76b46ebc345e29e371740517",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500",
+        "20261124001600",
+        "20261124001700",
+        "20261124001800",
+        "20261124001900"
+      ],
+      "historyVersion": "20261124002000",
+      "authorityRoles": [
+        "contratpro_rental_writer",
+        "contratpro_billing_writer"
+      ],
+      "newRoles": [
+        "contratpro_billing_writer"
+      ],
+      "verification": {
+        "file": "verify-0020-readonly.sql",
+        "sha256": "df29cd8b9659e7ce239f1f3d8db134f9fc266a8e819ca9b343b0f314a2a54fc5",
+        "bytes": 38618
+      },
+      "status": "PREPARED_MANUAL_ONLY_FRESH_PREFLIGHT_REQUIRED"
+    },
+    {
+      "file": "20261125002100_agency_rental_workflows_sql_editor_dev_v1.sql",
+      "sha256": "b62dbae7b9c23f7292069b2c84a2b9bac6b905c7d422924dc1272985fc0cb0f1",
+      "bytes": 83079,
+      "logical": "0021",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261125002100_agency_rental_workflows_managed_v1.sql",
+      "sourceSha256": "c0cafb6f456f4b47b58373e19cf7ea0dbbf447c49c5a3cf6e03e2a24c87f6277",
+      "nativeCandidateSha256": "2e06f515c826a83b495b9b13963e485eb5702f29dc091b4a265f9a5650074f1a",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500",
+        "20261124001600",
+        "20261124001700",
+        "20261124001800",
+        "20261124001900",
+        "20261124002000"
+      ],
+      "historyVersion": "20261125002100",
+      "authorityRoles": [
+        "contratpro_rental_writer",
+        "contratpro_delivery_worker",
+        "contratpro_sheets_worker",
+        "contratpro_a1_writer"
+      ],
+      "newRoles": [
+        "contratpro_a1_writer"
+      ],
+      "verification": {
+        "file": "verify-0021-readonly.sql",
+        "sha256": "56ea84070e79db5cc307114a919d4a82ff3eeca6963c9c146fc0ba2d7aae1d8c",
+        "bytes": 45224
+      },
+      "status": "PREPARED_MANUAL_ONLY_FRESH_PREFLIGHT_REQUIRED"
+    },
+    {
+      "file": "20261125002200_contract_previews_clauses_sql_editor_dev_v1.sql",
+      "sha256": "5b23beb54f67ae955d465b338c55bd4fd7fb723a50c39a1c94e1bf83736b4691",
+      "bytes": 46462,
+      "logical": "0022",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261125002200_contract_previews_clauses_managed_v1.sql",
+      "sourceSha256": "558a28519fbfbbf74cf09c2807740d484bd88cda864390c7f52a2495bf330929",
+      "nativeCandidateSha256": "79e76a53dc94f52ae2ab324af366c461a37b916702316610e312c88df795093f",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500",
+        "20261124001600",
+        "20261124001700",
+        "20261124001800",
+        "20261124001900",
+        "20261124002000",
+        "20261125002100"
+      ],
+      "historyVersion": "20261125002200",
+      "authorityRoles": [
+        "contratpro_rental_writer",
+        "contratpro_billing_writer"
+      ],
+      "newRoles": [],
+      "verification": {
+        "file": "verify-0022-readonly.sql",
+        "sha256": "469fea212800673a42ea5b2256a3b403367e445d7e47edcae81513b2c80012f5",
+        "bytes": 47325
+      },
+      "status": "PREPARED_MANUAL_ONLY_FRESH_PREFLIGHT_REQUIRED"
+    },
+    {
+      "file": "20261125002300_signing_reminders_recovery_sql_editor_dev_v1.sql",
+      "sha256": "3852fa482353e9728ff7d33bb2887848786b8223505410050926d7d88494e56e",
+      "bytes": 49959,
+      "logical": "0023",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261125002300_signing_reminders_recovery_managed_v1.sql",
+      "sourceSha256": "9f2406cfa2e4b286fd189983ec4e685d7e3370a10a7d658804ab47e8ef84cf6d",
+      "nativeCandidateSha256": "5b2ffede568697c0466a4947606d1961aaf2acff5eeb85174872a302a8432ef9",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500",
+        "20261124001600",
+        "20261124001700",
+        "20261124001800",
+        "20261124001900",
+        "20261124002000",
+        "20261125002100",
+        "20261125002200"
+      ],
+      "historyVersion": "20261125002300",
+      "authorityRoles": [
+        "contratpro_rental_writer",
+        "contratpro_delivery_worker"
+      ],
+      "newRoles": [],
+      "verification": {
+        "file": "verify-0023-readonly.sql",
+        "sha256": "804b541a603d33419dea287f4c3a0d99fc984a98aeb193812bec04d7b63c8dc5",
+        "bytes": 48724
+      },
+      "status": "PREPARED_MANUAL_ONLY_FRESH_PREFLIGHT_REQUIRED"
+    },
+    {
+      "file": "20261126002400_archive_sheets_billing_sql_editor_dev_v1.sql",
+      "sha256": "93b75689090f29a2999dfa219cb40ea11542ffded1bd8ffb83be374136c79cb3",
+      "bytes": 45883,
+      "logical": "0024",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261126002400_archive_sheets_billing_managed_v1.sql",
+      "sourceSha256": "447ebad6812f95e6f50aadf3ca275becc51e7b23a04a403020c8c06e90bca1fe",
+      "nativeCandidateSha256": "09e88c9c217b9bfab056719853e783a96dff9c6061890463b2e37446db29535d",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500",
+        "20261124001600",
+        "20261124001700",
+        "20261124001800",
+        "20261124001900",
+        "20261124002000",
+        "20261125002100",
+        "20261125002200",
+        "20261125002300"
+      ],
+      "historyVersion": "20261126002400",
+      "authorityRoles": [
+        "contratpro_rental_writer",
+        "contratpro_sheets_worker",
+        "contratpro_billing_writer"
+      ],
+      "newRoles": [],
+      "verification": {
+        "file": "verify-0024-readonly.sql",
+        "sha256": "e08bc0f7a5cd0fa641b434e3ae355cbfb018edfad47ce51fb1eb0fac32bce219",
+        "bytes": 52014
+      },
+      "status": "PREPARED_MANUAL_ONLY_FRESH_PREFLIGHT_REQUIRED"
+    },
+    {
+      "file": "20261126002500_operational_readiness_sql_editor_dev_v1.sql",
+      "sha256": "f8b45a84b1a8f8bcef7b1859168948ec930067a1b433c8c810fd08867e40680b",
+      "bytes": 64328,
+      "logical": "0025",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261126002500_operational_readiness_managed_v1.sql",
+      "sourceSha256": "09de8499d3ccef679c6cb0eab3d0ce2e206da51b15fefb793738be264e689761",
+      "nativeCandidateSha256": "bb73b93306b76b9564458ef3afd8e18e6d64cd655a99228603999eae1672d070",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500",
+        "20261124001600",
+        "20261124001700",
+        "20261124001800",
+        "20261124001900",
+        "20261124002000",
+        "20261125002100",
+        "20261125002200",
+        "20261125002300",
+        "20261126002400"
+      ],
+      "historyVersion": "20261126002500",
+      "authorityRoles": [
+        "contratpro_rental_writer",
+        "contratpro_billing_writer",
+        "contratpro_maintenance"
+      ],
+      "newRoles": [
+        "contratpro_maintenance"
+      ],
+      "verification": {
+        "file": "verify-0025-readonly.sql",
+        "sha256": "cc7ff86b7ecf6a31bb593c08444f5f9be59bbaafdeb4b4bb8eb9c6c628c1389d",
+        "bytes": 57469
+      },
+      "status": "PREPARED_MANUAL_ONLY_FRESH_PREFLIGHT_REQUIRED"
+    },
+    {
+      "file": "20261126002600_navigation_capabilities_sql_editor_dev_v1.sql",
+      "sha256": "2f04828639ac77238835323db3e82810859348cc32a75d395ed4c531a258e864",
+      "bytes": 25823,
+      "logical": "0026",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261126002600_navigation_capabilities_managed_v1.sql",
+      "sourceSha256": "83f5f9db80937156d2154e3afd3f3eca910f4152aaf6ccb9c1788004ea599da9",
+      "nativeCandidateSha256": "881c0901f4634159b73d5e59cc298a4b77e01585df0aa49c6c5b4f7018017c3f",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500",
+        "20261124001600",
+        "20261124001700",
+        "20261124001800",
+        "20261124001900",
+        "20261124002000",
+        "20261125002100",
+        "20261125002200",
+        "20261125002300",
+        "20261126002400",
+        "20261126002500"
+      ],
+      "historyVersion": "20261126002600",
+      "authorityRoles": [
+        "contratpro_rental_writer"
+      ],
+      "newRoles": [],
+      "verification": {
+        "file": "verify-0026-readonly.sql",
+        "sha256": "d2d6c73954c00f253c89d7274f926ab0ee2cb5a7c27923d8723bf5fe33a7715a",
+        "bytes": 57954
+      },
+      "status": "PREPARED_MANUAL_ONLY_FRESH_PREFLIGHT_REQUIRED"
+    },
+    {
+      "file": "20261127002700_registration_onboarding_sql_editor_dev_v1.sql",
+      "sha256": "5c2893a303cdaa6f9ca9c370033906594dff0cfde4ba5ed3ecf61b3d1c659bd8",
+      "bytes": 42201,
+      "logical": "0027",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261127002700_registration_onboarding_managed_v1.sql",
+      "sourceSha256": "c26d174ac9ae1bdb959f84aeac8184260d43ddc4e6c5eb55e7733e661fd40042",
+      "nativeCandidateSha256": "f4fb00bfaadaf5036da8eb67745f34e3495c9dd80317e063ee701c7358b971ed",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500",
+        "20261124001600",
+        "20261124001700",
+        "20261124001800",
+        "20261124001900",
+        "20261124002000",
+        "20261125002100",
+        "20261125002200",
+        "20261125002300",
+        "20261126002400",
+        "20261126002500",
+        "20261126002600"
+      ],
+      "historyVersion": "20261127002700",
+      "authorityRoles": [
+        "contratpro_rental_writer",
+        "contratpro_agency_writer"
+      ],
+      "newRoles": [],
+      "verification": {
+        "file": "verify-0027-readonly.sql",
+        "sha256": "43cc2d4a177b1c561ca0f448c4a4909ac680d380fac1aa5e062e030c4238d2dc",
+        "bytes": 60911
+      },
+      "status": "PREPARED_MANUAL_ONLY_FRESH_PREFLIGHT_REQUIRED"
+    },
+    {
+      "file": "20261127002800_internal_signature_representation_sql_editor_dev_v1.sql",
+      "sha256": "47b05d31525520c71b5102856da86f9531e849ab58ef832645cb6bc5c874e6ac",
+      "bytes": 24694,
+      "logical": "0028",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261127002800_internal_signature_representation_managed_v1.sql",
+      "sourceSha256": "1401de285dc85c8429962cce3ddbf86639b984399910cd784783437a62c846ff",
+      "nativeCandidateSha256": "991416ece4c2dab45f6ac4f71eb3245872a74ace480bd882da58cbf17a7c1332",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500",
+        "20261124001600",
+        "20261124001700",
+        "20261124001800",
+        "20261124001900",
+        "20261124002000",
+        "20261125002100",
+        "20261125002200",
+        "20261125002300",
+        "20261126002400",
+        "20261126002500",
+        "20261126002600",
+        "20261127002700"
+      ],
+      "historyVersion": "20261127002800",
+      "authorityRoles": [
+        "contratpro_rental_writer"
+      ],
+      "newRoles": [],
+      "verification": {
+        "file": "verify-0028-readonly.sql",
+        "sha256": "6bfacc0f2d844d45b919df05d754a556fd2eba318e37bf0bdcd61e3bbbbaae45",
+        "bytes": 61416
+      },
+      "status": "PREPARED_MANUAL_ONLY_FRESH_PREFLIGHT_REQUIRED"
+    }
+  ]
+}

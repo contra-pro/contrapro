@@ -1,0 +1,1778 @@
+[
+  {
+    "logical": "0013",
+    "snapshots": [
+      {
+        "name": "managed_memberships",
+        "columns": [
+          [
+            "roleid",
+            "oid"
+          ],
+          [
+            "member",
+            "oid"
+          ],
+          [
+            "grantor",
+            "oid"
+          ],
+          [
+            "admin_option",
+            "bool"
+          ],
+          [
+            "inherit_option",
+            "bool"
+          ],
+          [
+            "set_option",
+            "bool"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+        ],
+        "v1References": [
+          {
+            "line": 666,
+            "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+          },
+          {
+            "line": 667,
+            "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['contratpro_rental_writer']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_memberships ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_default_acl",
+        "columns": [
+          [
+            "defaclrole",
+            "oid"
+          ],
+          [
+            "defaclnamespace",
+            "oid"
+          ],
+          [
+            "defaclobjtype",
+            "\"char\""
+          ],
+          [
+            "acl",
+            "text"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+        ],
+        "v1References": [
+          {
+            "line": 663,
+            "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_default_acl ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_auth_count",
+        "columns": [
+          [
+            "n",
+            "int8"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;"
+        ],
+        "v1References": [
+          {
+            "line": 636,
+            "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_auth_count ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      }
+    ],
+    "transaction": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "searchPathUnchanged": true,
+    "securityAndPreservationAssertionsUnchanged": true,
+    "serverFailureMechanismProven": false
+  },
+  {
+    "logical": "0014",
+    "snapshots": [
+      {
+        "name": "managed_memberships",
+        "columns": [
+          [
+            "roleid",
+            "oid"
+          ],
+          [
+            "member",
+            "oid"
+          ],
+          [
+            "grantor",
+            "oid"
+          ],
+          [
+            "admin_option",
+            "bool"
+          ],
+          [
+            "inherit_option",
+            "bool"
+          ],
+          [
+            "set_option",
+            "bool"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+        ],
+        "v1References": [
+          {
+            "line": 327,
+            "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+          },
+          {
+            "line": 328,
+            "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_memberships ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_default_acl",
+        "columns": [
+          [
+            "defaclrole",
+            "oid"
+          ],
+          [
+            "defaclnamespace",
+            "oid"
+          ],
+          [
+            "defaclobjtype",
+            "\"char\""
+          ],
+          [
+            "acl",
+            "text"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+        ],
+        "v1References": [
+          {
+            "line": 324,
+            "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_default_acl ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_auth_count",
+        "columns": [
+          [
+            "n",
+            "int8"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;"
+        ],
+        "v1References": [
+          {
+            "line": 307,
+            "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_auth_count ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      }
+    ],
+    "transaction": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "searchPathUnchanged": true,
+    "securityAndPreservationAssertionsUnchanged": true,
+    "serverFailureMechanismProven": false
+  },
+  {
+    "logical": "0015",
+    "snapshots": [
+      {
+        "name": "managed_memberships",
+        "columns": [
+          [
+            "roleid",
+            "oid"
+          ],
+          [
+            "member",
+            "oid"
+          ],
+          [
+            "grantor",
+            "oid"
+          ],
+          [
+            "admin_option",
+            "bool"
+          ],
+          [
+            "inherit_option",
+            "bool"
+          ],
+          [
+            "set_option",
+            "bool"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+        ],
+        "v1References": [
+          {
+            "line": 342,
+            "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+          },
+          {
+            "line": 343,
+            "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_memberships ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_default_acl",
+        "columns": [
+          [
+            "defaclrole",
+            "oid"
+          ],
+          [
+            "defaclnamespace",
+            "oid"
+          ],
+          [
+            "defaclobjtype",
+            "\"char\""
+          ],
+          [
+            "acl",
+            "text"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+        ],
+        "v1References": [
+          {
+            "line": 339,
+            "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_default_acl ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_auth_count",
+        "columns": [
+          [
+            "n",
+            "int8"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;"
+        ],
+        "v1References": [
+          {
+            "line": 318,
+            "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_auth_count ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      }
+    ],
+    "transaction": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "searchPathUnchanged": true,
+    "securityAndPreservationAssertionsUnchanged": true,
+    "serverFailureMechanismProven": false
+  },
+  {
+    "logical": "0016",
+    "snapshots": [
+      {
+        "name": "managed_memberships",
+        "columns": [
+          [
+            "roleid",
+            "oid"
+          ],
+          [
+            "member",
+            "oid"
+          ],
+          [
+            "grantor",
+            "oid"
+          ],
+          [
+            "admin_option",
+            "bool"
+          ],
+          [
+            "inherit_option",
+            "bool"
+          ],
+          [
+            "set_option",
+            "bool"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+        ],
+        "v1References": [
+          {
+            "line": 404,
+            "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+          },
+          {
+            "line": 405,
+            "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_memberships ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_default_acl",
+        "columns": [
+          [
+            "defaclrole",
+            "oid"
+          ],
+          [
+            "defaclnamespace",
+            "oid"
+          ],
+          [
+            "defaclobjtype",
+            "\"char\""
+          ],
+          [
+            "acl",
+            "text"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+        ],
+        "v1References": [
+          {
+            "line": 401,
+            "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_default_acl ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_auth_count",
+        "columns": [
+          [
+            "n",
+            "int8"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;"
+        ],
+        "v1References": [
+          {
+            "line": 375,
+            "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_auth_count ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      }
+    ],
+    "transaction": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "searchPathUnchanged": true,
+    "securityAndPreservationAssertionsUnchanged": true,
+    "serverFailureMechanismProven": false
+  },
+  {
+    "logical": "0017",
+    "snapshots": [
+      {
+        "name": "managed_memberships",
+        "columns": [
+          [
+            "roleid",
+            "oid"
+          ],
+          [
+            "member",
+            "oid"
+          ],
+          [
+            "grantor",
+            "oid"
+          ],
+          [
+            "admin_option",
+            "bool"
+          ],
+          [
+            "inherit_option",
+            "bool"
+          ],
+          [
+            "set_option",
+            "bool"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+        ],
+        "v1References": [
+          {
+            "line": 496,
+            "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+          },
+          {
+            "line": 497,
+            "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_memberships ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_default_acl",
+        "columns": [
+          [
+            "defaclrole",
+            "oid"
+          ],
+          [
+            "defaclnamespace",
+            "oid"
+          ],
+          [
+            "defaclobjtype",
+            "\"char\""
+          ],
+          [
+            "acl",
+            "text"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+        ],
+        "v1References": [
+          {
+            "line": 493,
+            "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_default_acl ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_auth_count",
+        "columns": [
+          [
+            "n",
+            "int8"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;"
+        ],
+        "v1References": [
+          {
+            "line": 468,
+            "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_auth_count ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      }
+    ],
+    "transaction": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "searchPathUnchanged": true,
+    "securityAndPreservationAssertionsUnchanged": true,
+    "serverFailureMechanismProven": false
+  },
+  {
+    "logical": "0018",
+    "snapshots": [
+      {
+        "name": "managed_memberships",
+        "columns": [
+          [
+            "roleid",
+            "oid"
+          ],
+          [
+            "member",
+            "oid"
+          ],
+          [
+            "grantor",
+            "oid"
+          ],
+          [
+            "admin_option",
+            "bool"
+          ],
+          [
+            "inherit_option",
+            "bool"
+          ],
+          [
+            "set_option",
+            "bool"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+        ],
+        "v1References": [
+          {
+            "line": 435,
+            "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+          },
+          {
+            "line": 436,
+            "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['contratpro_delivery_worker']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_memberships ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_default_acl",
+        "columns": [
+          [
+            "defaclrole",
+            "oid"
+          ],
+          [
+            "defaclnamespace",
+            "oid"
+          ],
+          [
+            "defaclobjtype",
+            "\"char\""
+          ],
+          [
+            "acl",
+            "text"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+        ],
+        "v1References": [
+          {
+            "line": 432,
+            "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_default_acl ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_auth_count",
+        "columns": [
+          [
+            "n",
+            "int8"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;"
+        ],
+        "v1References": [
+          {
+            "line": 409,
+            "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_auth_count ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      }
+    ],
+    "transaction": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "searchPathUnchanged": true,
+    "securityAndPreservationAssertionsUnchanged": true,
+    "serverFailureMechanismProven": false
+  },
+  {
+    "logical": "0019",
+    "snapshots": [
+      {
+        "name": "managed_memberships",
+        "columns": [
+          [
+            "roleid",
+            "oid"
+          ],
+          [
+            "member",
+            "oid"
+          ],
+          [
+            "grantor",
+            "oid"
+          ],
+          [
+            "admin_option",
+            "bool"
+          ],
+          [
+            "inherit_option",
+            "bool"
+          ],
+          [
+            "set_option",
+            "bool"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+        ],
+        "v1References": [
+          {
+            "line": 376,
+            "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+          },
+          {
+            "line": 377,
+            "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['contratpro_sheets_worker']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_memberships ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_default_acl",
+        "columns": [
+          [
+            "defaclrole",
+            "oid"
+          ],
+          [
+            "defaclnamespace",
+            "oid"
+          ],
+          [
+            "defaclobjtype",
+            "\"char\""
+          ],
+          [
+            "acl",
+            "text"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+        ],
+        "v1References": [
+          {
+            "line": 373,
+            "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_default_acl ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_auth_count",
+        "columns": [
+          [
+            "n",
+            "int8"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;"
+        ],
+        "v1References": [
+          {
+            "line": 349,
+            "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_auth_count ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      }
+    ],
+    "transaction": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "searchPathUnchanged": true,
+    "securityAndPreservationAssertionsUnchanged": true,
+    "serverFailureMechanismProven": false
+  },
+  {
+    "logical": "0020",
+    "snapshots": [
+      {
+        "name": "managed_memberships",
+        "columns": [
+          [
+            "roleid",
+            "oid"
+          ],
+          [
+            "member",
+            "oid"
+          ],
+          [
+            "grantor",
+            "oid"
+          ],
+          [
+            "admin_option",
+            "bool"
+          ],
+          [
+            "inherit_option",
+            "bool"
+          ],
+          [
+            "set_option",
+            "bool"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+        ],
+        "v1References": [
+          {
+            "line": 716,
+            "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+          },
+          {
+            "line": 717,
+            "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['contratpro_billing_writer']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_memberships ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_default_acl",
+        "columns": [
+          [
+            "defaclrole",
+            "oid"
+          ],
+          [
+            "defaclnamespace",
+            "oid"
+          ],
+          [
+            "defaclobjtype",
+            "\"char\""
+          ],
+          [
+            "acl",
+            "text"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+        ],
+        "v1References": [
+          {
+            "line": 713,
+            "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_default_acl ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_auth_count",
+        "columns": [
+          [
+            "n",
+            "int8"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;"
+        ],
+        "v1References": [
+          {
+            "line": 683,
+            "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_auth_count ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      }
+    ],
+    "transaction": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "searchPathUnchanged": true,
+    "securityAndPreservationAssertionsUnchanged": true,
+    "serverFailureMechanismProven": false
+  },
+  {
+    "logical": "0021",
+    "snapshots": [
+      {
+        "name": "managed_memberships",
+        "columns": [
+          [
+            "roleid",
+            "oid"
+          ],
+          [
+            "member",
+            "oid"
+          ],
+          [
+            "grantor",
+            "oid"
+          ],
+          [
+            "admin_option",
+            "bool"
+          ],
+          [
+            "inherit_option",
+            "bool"
+          ],
+          [
+            "set_option",
+            "bool"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+        ],
+        "v1References": [
+          {
+            "line": 736,
+            "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+          },
+          {
+            "line": 737,
+            "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['contratpro_a1_writer']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_memberships ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_default_acl",
+        "columns": [
+          [
+            "defaclrole",
+            "oid"
+          ],
+          [
+            "defaclnamespace",
+            "oid"
+          ],
+          [
+            "defaclobjtype",
+            "\"char\""
+          ],
+          [
+            "acl",
+            "text"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+        ],
+        "v1References": [
+          {
+            "line": 733,
+            "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_default_acl ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_auth_count",
+        "columns": [
+          [
+            "n",
+            "int8"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;"
+        ],
+        "v1References": [
+          {
+            "line": 708,
+            "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_auth_count ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      }
+    ],
+    "transaction": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "searchPathUnchanged": true,
+    "securityAndPreservationAssertionsUnchanged": true,
+    "serverFailureMechanismProven": false
+  },
+  {
+    "logical": "0022",
+    "snapshots": [
+      {
+        "name": "managed_memberships",
+        "columns": [
+          [
+            "roleid",
+            "oid"
+          ],
+          [
+            "member",
+            "oid"
+          ],
+          [
+            "grantor",
+            "oid"
+          ],
+          [
+            "admin_option",
+            "bool"
+          ],
+          [
+            "inherit_option",
+            "bool"
+          ],
+          [
+            "set_option",
+            "bool"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+        ],
+        "v1References": [
+          {
+            "line": 380,
+            "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+          },
+          {
+            "line": 381,
+            "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_memberships ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_default_acl",
+        "columns": [
+          [
+            "defaclrole",
+            "oid"
+          ],
+          [
+            "defaclnamespace",
+            "oid"
+          ],
+          [
+            "defaclobjtype",
+            "\"char\""
+          ],
+          [
+            "acl",
+            "text"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+        ],
+        "v1References": [
+          {
+            "line": 377,
+            "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_default_acl ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_auth_count",
+        "columns": [
+          [
+            "n",
+            "int8"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;"
+        ],
+        "v1References": [
+          {
+            "line": 357,
+            "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_auth_count ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      }
+    ],
+    "transaction": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "searchPathUnchanged": true,
+    "securityAndPreservationAssertionsUnchanged": true,
+    "serverFailureMechanismProven": false
+  },
+  {
+    "logical": "0023",
+    "snapshots": [
+      {
+        "name": "managed_memberships",
+        "columns": [
+          [
+            "roleid",
+            "oid"
+          ],
+          [
+            "member",
+            "oid"
+          ],
+          [
+            "grantor",
+            "oid"
+          ],
+          [
+            "admin_option",
+            "bool"
+          ],
+          [
+            "inherit_option",
+            "bool"
+          ],
+          [
+            "set_option",
+            "bool"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+        ],
+        "v1References": [
+          {
+            "line": 359,
+            "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+          },
+          {
+            "line": 360,
+            "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_memberships ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_default_acl",
+        "columns": [
+          [
+            "defaclrole",
+            "oid"
+          ],
+          [
+            "defaclnamespace",
+            "oid"
+          ],
+          [
+            "defaclobjtype",
+            "\"char\""
+          ],
+          [
+            "acl",
+            "text"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+        ],
+        "v1References": [
+          {
+            "line": 356,
+            "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_default_acl ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_auth_count",
+        "columns": [
+          [
+            "n",
+            "int8"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;"
+        ],
+        "v1References": [
+          {
+            "line": 337,
+            "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_auth_count ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      }
+    ],
+    "transaction": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "searchPathUnchanged": true,
+    "securityAndPreservationAssertionsUnchanged": true,
+    "serverFailureMechanismProven": false
+  },
+  {
+    "logical": "0024",
+    "snapshots": [
+      {
+        "name": "managed_memberships",
+        "columns": [
+          [
+            "roleid",
+            "oid"
+          ],
+          [
+            "member",
+            "oid"
+          ],
+          [
+            "grantor",
+            "oid"
+          ],
+          [
+            "admin_option",
+            "bool"
+          ],
+          [
+            "inherit_option",
+            "bool"
+          ],
+          [
+            "set_option",
+            "bool"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+        ],
+        "v1References": [
+          {
+            "line": 378,
+            "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+          },
+          {
+            "line": 379,
+            "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_memberships ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_default_acl",
+        "columns": [
+          [
+            "defaclrole",
+            "oid"
+          ],
+          [
+            "defaclnamespace",
+            "oid"
+          ],
+          [
+            "defaclobjtype",
+            "\"char\""
+          ],
+          [
+            "acl",
+            "text"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+        ],
+        "v1References": [
+          {
+            "line": 375,
+            "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_default_acl ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_auth_count",
+        "columns": [
+          [
+            "n",
+            "int8"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;"
+        ],
+        "v1References": [
+          {
+            "line": 351,
+            "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_auth_count ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      }
+    ],
+    "transaction": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "searchPathUnchanged": true,
+    "securityAndPreservationAssertionsUnchanged": true,
+    "serverFailureMechanismProven": false
+  },
+  {
+    "logical": "0025",
+    "snapshots": [
+      {
+        "name": "managed_memberships",
+        "columns": [
+          [
+            "roleid",
+            "oid"
+          ],
+          [
+            "member",
+            "oid"
+          ],
+          [
+            "grantor",
+            "oid"
+          ],
+          [
+            "admin_option",
+            "bool"
+          ],
+          [
+            "inherit_option",
+            "bool"
+          ],
+          [
+            "set_option",
+            "bool"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+        ],
+        "v1References": [
+          {
+            "line": 529,
+            "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+          },
+          {
+            "line": 530,
+            "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['contratpro_maintenance']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_memberships ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_default_acl",
+        "columns": [
+          [
+            "defaclrole",
+            "oid"
+          ],
+          [
+            "defaclnamespace",
+            "oid"
+          ],
+          [
+            "defaclobjtype",
+            "\"char\""
+          ],
+          [
+            "acl",
+            "text"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+        ],
+        "v1References": [
+          {
+            "line": 526,
+            "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_default_acl ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_auth_count",
+        "columns": [
+          [
+            "n",
+            "int8"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;"
+        ],
+        "v1References": [
+          {
+            "line": 498,
+            "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_auth_count ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      }
+    ],
+    "transaction": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "searchPathUnchanged": true,
+    "securityAndPreservationAssertionsUnchanged": true,
+    "serverFailureMechanismProven": false
+  },
+  {
+    "logical": "0026",
+    "snapshots": [
+      {
+        "name": "managed_memberships",
+        "columns": [
+          [
+            "roleid",
+            "oid"
+          ],
+          [
+            "member",
+            "oid"
+          ],
+          [
+            "grantor",
+            "oid"
+          ],
+          [
+            "admin_option",
+            "bool"
+          ],
+          [
+            "inherit_option",
+            "bool"
+          ],
+          [
+            "set_option",
+            "bool"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+        ],
+        "v1References": [
+          {
+            "line": 194,
+            "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+          },
+          {
+            "line": 195,
+            "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_memberships ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_default_acl",
+        "columns": [
+          [
+            "defaclrole",
+            "oid"
+          ],
+          [
+            "defaclnamespace",
+            "oid"
+          ],
+          [
+            "defaclobjtype",
+            "\"char\""
+          ],
+          [
+            "acl",
+            "text"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+        ],
+        "v1References": [
+          {
+            "line": 191,
+            "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_default_acl ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_auth_count",
+        "columns": [
+          [
+            "n",
+            "int8"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;"
+        ],
+        "v1References": [
+          {
+            "line": 174,
+            "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_auth_count ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      }
+    ],
+    "transaction": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "searchPathUnchanged": true,
+    "securityAndPreservationAssertionsUnchanged": true,
+    "serverFailureMechanismProven": false
+  },
+  {
+    "logical": "0027",
+    "snapshots": [
+      {
+        "name": "managed_memberships",
+        "columns": [
+          [
+            "roleid",
+            "oid"
+          ],
+          [
+            "member",
+            "oid"
+          ],
+          [
+            "grantor",
+            "oid"
+          ],
+          [
+            "admin_option",
+            "bool"
+          ],
+          [
+            "inherit_option",
+            "bool"
+          ],
+          [
+            "set_option",
+            "bool"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+        ],
+        "v1References": [
+          {
+            "line": 301,
+            "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+          },
+          {
+            "line": 302,
+            "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_memberships ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_default_acl",
+        "columns": [
+          [
+            "defaclrole",
+            "oid"
+          ],
+          [
+            "defaclnamespace",
+            "oid"
+          ],
+          [
+            "defaclobjtype",
+            "\"char\""
+          ],
+          [
+            "acl",
+            "text"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+        ],
+        "v1References": [
+          {
+            "line": 298,
+            "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_default_acl ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_auth_count",
+        "columns": [
+          [
+            "n",
+            "int8"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;"
+        ],
+        "v1References": [
+          {
+            "line": 273,
+            "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_auth_count ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      }
+    ],
+    "transaction": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "searchPathUnchanged": true,
+    "securityAndPreservationAssertionsUnchanged": true,
+    "serverFailureMechanismProven": false
+  },
+  {
+    "logical": "0028",
+    "snapshots": [
+      {
+        "name": "managed_memberships",
+        "columns": [
+          [
+            "roleid",
+            "oid"
+          ],
+          [
+            "member",
+            "oid"
+          ],
+          [
+            "grantor",
+            "oid"
+          ],
+          [
+            "admin_option",
+            "bool"
+          ],
+          [
+            "inherit_option",
+            "bool"
+          ],
+          [
+            "set_option",
+            "bool"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members;"
+        ],
+        "v1References": [
+          {
+            "line": 153,
+            "text": " IF EXISTS(SELECT * FROM pg_temp.managed_memberships EXCEPT SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members) THEN RAISE EXCEPTION 'Managed previous grantor edge changed';END IF;"
+          },
+          {
+            "line": 154,
+            "text": " IF EXISTS(SELECT roleid,member,grantor,admin_option,inherit_option,set_option FROM pg_auth_members WHERE roleid NOT IN (SELECT oid FROM pg_roles WHERE rolname=ANY(ARRAY['']::text[])) EXCEPT SELECT * FROM pg_temp.managed_memberships) THEN RAISE EXCEPTION 'Managed unexpected membership edge';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_memberships ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_default_acl",
+        "columns": [
+          [
+            "defaclrole",
+            "oid"
+          ],
+          [
+            "defaclnamespace",
+            "oid"
+          ],
+          [
+            "defaclobjtype",
+            "\"char\""
+          ],
+          [
+            "acl",
+            "text"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text acl FROM pg_default_acl;"
+        ],
+        "v1References": [
+          {
+            "line": 150,
+            "text": " IF EXISTS((SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl EXCEPT SELECT * FROM pg_temp.managed_default_acl) UNION ALL (SELECT * FROM pg_temp.managed_default_acl EXCEPT SELECT defaclrole,defaclnamespace,defaclobjtype,defaclacl::text FROM pg_default_acl)) THEN RAISE EXCEPTION 'Managed exact default ACL restoration failed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_default_acl ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      },
+      {
+        "name": "managed_auth_count",
+        "columns": [
+          [
+            "n",
+            "int8"
+          ]
+        ],
+        "sourceCreate": [
+          "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS SELECT count(*) AS n FROM auth.users;"
+        ],
+        "v1References": [
+          {
+            "line": 133,
+            "text": " IF (SELECT count(*) FROM auth.users) IS DISTINCT FROM (SELECT n FROM pg_temp.managed_auth_count) THEN RAISE EXCEPTION 'Managed Auth user cardinality changed';END IF;"
+          }
+        ],
+        "v2Creation": "explicit typed CREATE TEMP TABLE pg_temp.managed_auth_count ON COMMIT DROP followed by original SELECT INSERT in same DO",
+        "sameCapturePosition": true,
+        "onCommitDropRetained": true
+      }
+    ],
+    "transaction": [
+      "TRANS_STMT_BEGIN",
+      "TRANS_STMT_COMMIT"
+    ],
+    "searchPathUnchanged": true,
+    "securityAndPreservationAssertionsUnchanged": true,
+    "serverFailureMechanismProven": false
+  }
+]

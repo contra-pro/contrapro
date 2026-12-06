@@ -3,6 +3,16 @@ import { expect,it,vi } from "vitest";
 import { ResendAdapter,authenticateResend,correlatedJob } from "./resend";
 import type { Material } from "./model";
 const m:Material={version:1,locale:"fr",agencyName:"Agence",recipient:"client@example.test",replyTo:"agency@example.test",purpose:"invitation",link:"https://app.example.test/fr/sign#token=private",code:null,expiresAt:"2030-01-01",reference:"CTR-1"};
+it("preserves the branded sender and validates its underlying mailbox before transport", async () => {
+ const from = "SmartRentSign <notifications@mail.smartrentsign.com>";
+ const send = vi.fn<typeof fetch>(async () => Response.json({ id: "fixture" }));
+ const adapter = (sender: string) => new ResendAdapter({ enabled: true, apiKey: "re_fixture", from: sender }, send);
+ expect((await adapter(from).send("job", m)).state).toBe("accepted");
+ expect(JSON.parse(String(send.mock.calls[0]?.[1]?.body)).from).toBe(from);
+ await expect(adapter("SmartRentSign <sender@resend.dev>").send("job", m)).rejects.toThrow("unavailable");
+ await expect(adapter(from + "\r\nBcc:other@example.test").send("job", m)).rejects.toThrow("invalid");
+ expect(send).toHaveBeenCalledTimes(1);
+});
 it("accepts only one exact job correlation tag and never guesses from recipient data",()=>{
  const id="11111111-1111-4111-8111-111111111111";
  expect(correlatedJob([{name:"delivery_job",value:id}])).toBe(id);expect(correlatedJob({delivery_job:id})).toBe(id);

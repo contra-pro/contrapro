@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAgencyAccess, supabaseAgencyContext, verifiedSubject } from "./identity";
 import { AUTH_PROJECT_URL, appOrigin, validatePublicConfig } from "./config";
+import { createSessionObserver, bindSessionObserver } from "./session-observer";
 
 const sub = "10000000-0000-4000-8000-000000000001";
 const internal = "20000000-0000-4000-8000-000000000001";
@@ -16,6 +17,17 @@ function fixture(rows: unknown = [row]) {
   return { auth, rpc, client: { auth, rpc } as unknown as SupabaseClient };
 }
 describe("verified Supabase identity and canonical mapping — no live transport", () => {
+  it("passive E1 diagnostics preserve valid/expired decisions and never expose subject/claims", async () => {
+    const lines: string[] = [], f = fixture();
+    const observer = createSessionObserver({ NODE_ENV: "production", CONTRATPRO_E1_SESSION_DIAGNOSTICS: "1", CONTRATPRO_APP_ORIGIN: "http://localhost:3000", NEXT_PUBLIC_SUPABASE_URL: AUTH_PROJECT_URL }, line => lines.push(line));
+    bindSessionObserver(f.client, observer);
+    expect((await supabaseAgencyAccess(f.client, true, () => 1000)).status).toBe("authorized");
+    f.auth.getClaims.mockResolvedValue({ data: { claims: { ...claims, exp: 1 } }, error: null });
+    expect((await supabaseAgencyAccess(f.client, true, () => 1000)).status).toBe("signed-out");
+    expect(f.rpc).toHaveBeenCalledTimes(1);
+    expect(lines.map(line => JSON.parse(line)).filter(line => line.event === "get-claims").map(line => line.claimsAccepted)).toEqual([true, false]);
+    expect(lines.join()).not.toContain(sub); expect(lines.join()).not.toContain(AUTH_PROJECT_URL);
+  });
   it("missing server-validated user means signed-out and never performs a mapping lookup", async () => {
     const f = fixture(); f.auth.getUser.mockResolvedValue({ data: { user: null }, error: null });
     expect(await supabaseAgencyAccess(f.client, true, () => 1000)).toEqual({ status: "signed-out" });

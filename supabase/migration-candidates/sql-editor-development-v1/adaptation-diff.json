@@ -1,0 +1,834 @@
+[
+  {
+    "logical": "0013",
+    "sourceSha256": "4fa01fb3fe71c7eb1bb9885d5f664bae58a36ffcd5c7083b559a40caadbc2a5a",
+    "derivedSha256": "58ddaf6aa5724ee2f13091ac479bdcd28f8b9e0ed4a616d20c863865cd1a31fb",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- MANAGED CURRENT-STATE CANDIDATE V1. PREPARED OFFLINE; EXECUTION NOT AUTHORIZED.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.\n-- Original source comments below retain their historical meaning; see the new decision/manifest.",
+        "derivedStart": 0,
+        "sourceSha256": "4fa01fb3fe71c7eb1bb9885d5f664bae58a36ffcd5c7083b559a40caadbc2a5a",
+        "derivedSha256": "58ddaf6aa5724ee2f13091ac479bdcd28f8b9e0ed4a616d20c863865cd1a31fb"
+      },
+      {
+        "kind": "target-channel",
+        "originalStart": 494,
+        "originalText": "DO $managed_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres' OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.managed_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.managed_baseline_sha256',true) IS DISTINCT FROM 'de735e3d272d2640e443176ccd9b5a670599c2a9f4d16067f58e40643ba47703'\n OR current_setting('contratpro.managed_mode',true) NOT IN ('faithful-acceptance','managed-development')\n OR COALESCE(current_setting('contratpro.managed_mode',true),'')=''\n OR current_setting('contratpro.managed_client_tls',true) IS DISTINCT FROM 'verify-full'\n OR COALESCE(current_setting('contratpro.managed_recovery_receipt',true),'') !~ '^[a-f0-9]{64}$'\n THEN RAISE EXCEPTION 'Managed exact target/baseline/recoverability authorization binding required';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $managed_target$;",
+        "derivedText": "SET LOCAL contratpro.dev_project_ref='gllsiklbvqpxzucvkehw';\nSET LOCAL contratpro.dev_execution_channel='supabase-sql-editor-development';\nSET LOCAL contratpro.dev_risk_decision_sha256='f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3';\nDO $sql_editor_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres'\n OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.dev_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.dev_execution_channel',true) IS DISTINCT FROM 'supabase-sql-editor-development'\n OR current_setting('contratpro.dev_risk_decision_sha256',true) IS DISTINCT FROM 'f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3'\n THEN RAISE EXCEPTION 'SQL Editor development target/owner-decision binding mismatch';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $sql_editor_target$;",
+        "derivedStart": 592,
+        "sourceSha256": "4fa01fb3fe71c7eb1bb9885d5f664bae58a36ffcd5c7083b559a40caadbc2a5a",
+        "derivedSha256": "58ddaf6aa5724ee2f13091ac479bdcd28f8b9e0ed4a616d20c863865cd1a31fb"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 116783,
+        "originalText": "CREATE TEMP TABLE managed_memberships AS ",
+        "derivedText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS ",
+        "derivedStart": 116877,
+        "sourceSha256": "4fa01fb3fe71c7eb1bb9885d5f664bae58a36ffcd5c7083b559a40caadbc2a5a",
+        "derivedSha256": "58ddaf6aa5724ee2f13091ac479bdcd28f8b9e0ed4a616d20c863865cd1a31fb"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 116914,
+        "originalText": "CREATE TEMP TABLE managed_default_acl AS ",
+        "derivedText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS ",
+        "derivedStart": 117023,
+        "sourceSha256": "4fa01fb3fe71c7eb1bb9885d5f664bae58a36ffcd5c7083b559a40caadbc2a5a",
+        "derivedSha256": "58ddaf6aa5724ee2f13091ac479bdcd28f8b9e0ed4a616d20c863865cd1a31fb"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 118115,
+        "originalText": "CREATE TEMP TABLE managed_auth_count AS ",
+        "derivedText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS ",
+        "derivedStart": 118239,
+        "sourceSha256": "4fa01fb3fe71c7eb1bb9885d5f664bae58a36ffcd5c7083b559a40caadbc2a5a",
+        "derivedSha256": "58ddaf6aa5724ee2f13091ac479bdcd28f8b9e0ed4a616d20c863865cd1a31fb"
+      }
+    ]
+  },
+  {
+    "logical": "0014",
+    "sourceSha256": "65d3a80636e8c6a2ca9ad82755b878e8a53bdb61fc8ffd7dbe962154ccec2c46",
+    "derivedSha256": "8ba902d645b41bc8fbeb64eeb36750e5b6ffd7d4ad8edc6a5baf5b42b46073a8",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- MANAGED CURRENT-STATE CANDIDATE V1. PREPARED OFFLINE; EXECUTION NOT AUTHORIZED.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.\n-- Original source comments below retain their historical meaning; see the new decision/manifest.",
+        "derivedStart": 0,
+        "sourceSha256": "65d3a80636e8c6a2ca9ad82755b878e8a53bdb61fc8ffd7dbe962154ccec2c46",
+        "derivedSha256": "8ba902d645b41bc8fbeb64eeb36750e5b6ffd7d4ad8edc6a5baf5b42b46073a8"
+      },
+      {
+        "kind": "target-channel",
+        "originalStart": 492,
+        "originalText": "DO $managed_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres' OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.managed_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.managed_baseline_sha256',true) IS DISTINCT FROM 'de735e3d272d2640e443176ccd9b5a670599c2a9f4d16067f58e40643ba47703'\n OR current_setting('contratpro.managed_mode',true) NOT IN ('faithful-acceptance','managed-development')\n OR COALESCE(current_setting('contratpro.managed_mode',true),'')=''\n OR current_setting('contratpro.managed_client_tls',true) IS DISTINCT FROM 'verify-full'\n OR COALESCE(current_setting('contratpro.managed_recovery_receipt',true),'') !~ '^[a-f0-9]{64}$'\n THEN RAISE EXCEPTION 'Managed exact target/baseline/recoverability authorization binding required';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $managed_target$;",
+        "derivedText": "SET LOCAL contratpro.dev_project_ref='gllsiklbvqpxzucvkehw';\nSET LOCAL contratpro.dev_execution_channel='supabase-sql-editor-development';\nSET LOCAL contratpro.dev_risk_decision_sha256='f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3';\nDO $sql_editor_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres'\n OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.dev_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.dev_execution_channel',true) IS DISTINCT FROM 'supabase-sql-editor-development'\n OR current_setting('contratpro.dev_risk_decision_sha256',true) IS DISTINCT FROM 'f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3'\n THEN RAISE EXCEPTION 'SQL Editor development target/owner-decision binding mismatch';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $sql_editor_target$;",
+        "derivedStart": 590,
+        "sourceSha256": "65d3a80636e8c6a2ca9ad82755b878e8a53bdb61fc8ffd7dbe962154ccec2c46",
+        "derivedSha256": "8ba902d645b41bc8fbeb64eeb36750e5b6ffd7d4ad8edc6a5baf5b42b46073a8"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 3175,
+        "originalText": "CREATE TEMP TABLE managed_memberships AS ",
+        "derivedText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS ",
+        "derivedStart": 3269,
+        "sourceSha256": "65d3a80636e8c6a2ca9ad82755b878e8a53bdb61fc8ffd7dbe962154ccec2c46",
+        "derivedSha256": "8ba902d645b41bc8fbeb64eeb36750e5b6ffd7d4ad8edc6a5baf5b42b46073a8"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 3306,
+        "originalText": "CREATE TEMP TABLE managed_default_acl AS ",
+        "derivedText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS ",
+        "derivedStart": 3415,
+        "sourceSha256": "65d3a80636e8c6a2ca9ad82755b878e8a53bdb61fc8ffd7dbe962154ccec2c46",
+        "derivedSha256": "8ba902d645b41bc8fbeb64eeb36750e5b6ffd7d4ad8edc6a5baf5b42b46073a8"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 4524,
+        "originalText": "CREATE TEMP TABLE managed_auth_count AS ",
+        "derivedText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS ",
+        "derivedStart": 4648,
+        "sourceSha256": "65d3a80636e8c6a2ca9ad82755b878e8a53bdb61fc8ffd7dbe962154ccec2c46",
+        "derivedSha256": "8ba902d645b41bc8fbeb64eeb36750e5b6ffd7d4ad8edc6a5baf5b42b46073a8"
+      }
+    ]
+  },
+  {
+    "logical": "0015",
+    "sourceSha256": "46dd0c78ed78fe4b7d15827adaf604c025058a1d5034ef930e3334165028c992",
+    "derivedSha256": "08bb5759a2dfa6689b8236c8041a00f09def2d51bee64f1807ad7fcc8c81b481",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- MANAGED CURRENT-STATE CANDIDATE V1. PREPARED OFFLINE; EXECUTION NOT AUTHORIZED.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.\n-- Original source comments below retain their historical meaning; see the new decision/manifest.",
+        "derivedStart": 0,
+        "sourceSha256": "46dd0c78ed78fe4b7d15827adaf604c025058a1d5034ef930e3334165028c992",
+        "derivedSha256": "08bb5759a2dfa6689b8236c8041a00f09def2d51bee64f1807ad7fcc8c81b481"
+      },
+      {
+        "kind": "target-channel",
+        "originalStart": 488,
+        "originalText": "DO $managed_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres' OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.managed_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.managed_baseline_sha256',true) IS DISTINCT FROM 'de735e3d272d2640e443176ccd9b5a670599c2a9f4d16067f58e40643ba47703'\n OR current_setting('contratpro.managed_mode',true) NOT IN ('faithful-acceptance','managed-development')\n OR COALESCE(current_setting('contratpro.managed_mode',true),'')=''\n OR current_setting('contratpro.managed_client_tls',true) IS DISTINCT FROM 'verify-full'\n OR COALESCE(current_setting('contratpro.managed_recovery_receipt',true),'') !~ '^[a-f0-9]{64}$'\n THEN RAISE EXCEPTION 'Managed exact target/baseline/recoverability authorization binding required';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $managed_target$;",
+        "derivedText": "SET LOCAL contratpro.dev_project_ref='gllsiklbvqpxzucvkehw';\nSET LOCAL contratpro.dev_execution_channel='supabase-sql-editor-development';\nSET LOCAL contratpro.dev_risk_decision_sha256='f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3';\nDO $sql_editor_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres'\n OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.dev_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.dev_execution_channel',true) IS DISTINCT FROM 'supabase-sql-editor-development'\n OR current_setting('contratpro.dev_risk_decision_sha256',true) IS DISTINCT FROM 'f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3'\n THEN RAISE EXCEPTION 'SQL Editor development target/owner-decision binding mismatch';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $sql_editor_target$;",
+        "derivedStart": 586,
+        "sourceSha256": "46dd0c78ed78fe4b7d15827adaf604c025058a1d5034ef930e3334165028c992",
+        "derivedSha256": "08bb5759a2dfa6689b8236c8041a00f09def2d51bee64f1807ad7fcc8c81b481"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 3571,
+        "originalText": "CREATE TEMP TABLE managed_memberships AS ",
+        "derivedText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS ",
+        "derivedStart": 3665,
+        "sourceSha256": "46dd0c78ed78fe4b7d15827adaf604c025058a1d5034ef930e3334165028c992",
+        "derivedSha256": "08bb5759a2dfa6689b8236c8041a00f09def2d51bee64f1807ad7fcc8c81b481"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 3702,
+        "originalText": "CREATE TEMP TABLE managed_default_acl AS ",
+        "derivedText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS ",
+        "derivedStart": 3811,
+        "sourceSha256": "46dd0c78ed78fe4b7d15827adaf604c025058a1d5034ef930e3334165028c992",
+        "derivedSha256": "08bb5759a2dfa6689b8236c8041a00f09def2d51bee64f1807ad7fcc8c81b481"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 4937,
+        "originalText": "CREATE TEMP TABLE managed_auth_count AS ",
+        "derivedText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS ",
+        "derivedStart": 5061,
+        "sourceSha256": "46dd0c78ed78fe4b7d15827adaf604c025058a1d5034ef930e3334165028c992",
+        "derivedSha256": "08bb5759a2dfa6689b8236c8041a00f09def2d51bee64f1807ad7fcc8c81b481"
+      }
+    ]
+  },
+  {
+    "logical": "0016",
+    "sourceSha256": "c8742eb27c7b94843fade0e0512115c5e8a11264f3421e1bea6ef2b30bacc526",
+    "derivedSha256": "76c9b022906cda38b899801659a8b1e0917955646c976293e22bd9324ec4d94f",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- MANAGED CURRENT-STATE CANDIDATE V1. PREPARED OFFLINE; EXECUTION NOT AUTHORIZED.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.\n-- Original source comments below retain their historical meaning; see the new decision/manifest.",
+        "derivedStart": 0,
+        "sourceSha256": "c8742eb27c7b94843fade0e0512115c5e8a11264f3421e1bea6ef2b30bacc526",
+        "derivedSha256": "76c9b022906cda38b899801659a8b1e0917955646c976293e22bd9324ec4d94f"
+      },
+      {
+        "kind": "target-channel",
+        "originalStart": 496,
+        "originalText": "DO $managed_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres' OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.managed_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.managed_baseline_sha256',true) IS DISTINCT FROM 'de735e3d272d2640e443176ccd9b5a670599c2a9f4d16067f58e40643ba47703'\n OR current_setting('contratpro.managed_mode',true) NOT IN ('faithful-acceptance','managed-development')\n OR COALESCE(current_setting('contratpro.managed_mode',true),'')=''\n OR current_setting('contratpro.managed_client_tls',true) IS DISTINCT FROM 'verify-full'\n OR COALESCE(current_setting('contratpro.managed_recovery_receipt',true),'') !~ '^[a-f0-9]{64}$'\n THEN RAISE EXCEPTION 'Managed exact target/baseline/recoverability authorization binding required';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $managed_target$;",
+        "derivedText": "SET LOCAL contratpro.dev_project_ref='gllsiklbvqpxzucvkehw';\nSET LOCAL contratpro.dev_execution_channel='supabase-sql-editor-development';\nSET LOCAL contratpro.dev_risk_decision_sha256='f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3';\nDO $sql_editor_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres'\n OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.dev_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.dev_execution_channel',true) IS DISTINCT FROM 'supabase-sql-editor-development'\n OR current_setting('contratpro.dev_risk_decision_sha256',true) IS DISTINCT FROM 'f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3'\n THEN RAISE EXCEPTION 'SQL Editor development target/owner-decision binding mismatch';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $sql_editor_target$;",
+        "derivedStart": 594,
+        "sourceSha256": "c8742eb27c7b94843fade0e0512115c5e8a11264f3421e1bea6ef2b30bacc526",
+        "derivedSha256": "76c9b022906cda38b899801659a8b1e0917955646c976293e22bd9324ec4d94f"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 3980,
+        "originalText": "CREATE TEMP TABLE managed_memberships AS ",
+        "derivedText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS ",
+        "derivedStart": 4074,
+        "sourceSha256": "c8742eb27c7b94843fade0e0512115c5e8a11264f3421e1bea6ef2b30bacc526",
+        "derivedSha256": "76c9b022906cda38b899801659a8b1e0917955646c976293e22bd9324ec4d94f"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 4111,
+        "originalText": "CREATE TEMP TABLE managed_default_acl AS ",
+        "derivedText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS ",
+        "derivedStart": 4220,
+        "sourceSha256": "c8742eb27c7b94843fade0e0512115c5e8a11264f3421e1bea6ef2b30bacc526",
+        "derivedSha256": "76c9b022906cda38b899801659a8b1e0917955646c976293e22bd9324ec4d94f"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 5363,
+        "originalText": "CREATE TEMP TABLE managed_auth_count AS ",
+        "derivedText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS ",
+        "derivedStart": 5487,
+        "sourceSha256": "c8742eb27c7b94843fade0e0512115c5e8a11264f3421e1bea6ef2b30bacc526",
+        "derivedSha256": "76c9b022906cda38b899801659a8b1e0917955646c976293e22bd9324ec4d94f"
+      }
+    ]
+  },
+  {
+    "logical": "0017",
+    "sourceSha256": "f4630967052eab67694d21248fe374ca5e7f2dc55b6cb8fa358a5d8b64344de1",
+    "derivedSha256": "e81b62298e4a3a12e3f28d53c884244172887fc2275b7c277ff5523db529a297",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- MANAGED CURRENT-STATE CANDIDATE V1. PREPARED OFFLINE; EXECUTION NOT AUTHORIZED.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.\n-- Original source comments below retain their historical meaning; see the new decision/manifest.",
+        "derivedStart": 0,
+        "sourceSha256": "f4630967052eab67694d21248fe374ca5e7f2dc55b6cb8fa358a5d8b64344de1",
+        "derivedSha256": "e81b62298e4a3a12e3f28d53c884244172887fc2275b7c277ff5523db529a297"
+      },
+      {
+        "kind": "target-channel",
+        "originalStart": 492,
+        "originalText": "DO $managed_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres' OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.managed_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.managed_baseline_sha256',true) IS DISTINCT FROM 'de735e3d272d2640e443176ccd9b5a670599c2a9f4d16067f58e40643ba47703'\n OR current_setting('contratpro.managed_mode',true) NOT IN ('faithful-acceptance','managed-development')\n OR COALESCE(current_setting('contratpro.managed_mode',true),'')=''\n OR current_setting('contratpro.managed_client_tls',true) IS DISTINCT FROM 'verify-full'\n OR COALESCE(current_setting('contratpro.managed_recovery_receipt',true),'') !~ '^[a-f0-9]{64}$'\n THEN RAISE EXCEPTION 'Managed exact target/baseline/recoverability authorization binding required';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $managed_target$;",
+        "derivedText": "SET LOCAL contratpro.dev_project_ref='gllsiklbvqpxzucvkehw';\nSET LOCAL contratpro.dev_execution_channel='supabase-sql-editor-development';\nSET LOCAL contratpro.dev_risk_decision_sha256='f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3';\nDO $sql_editor_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres'\n OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.dev_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.dev_execution_channel',true) IS DISTINCT FROM 'supabase-sql-editor-development'\n OR current_setting('contratpro.dev_risk_decision_sha256',true) IS DISTINCT FROM 'f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3'\n THEN RAISE EXCEPTION 'SQL Editor development target/owner-decision binding mismatch';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $sql_editor_target$;",
+        "derivedStart": 590,
+        "sourceSha256": "f4630967052eab67694d21248fe374ca5e7f2dc55b6cb8fa358a5d8b64344de1",
+        "derivedSha256": "e81b62298e4a3a12e3f28d53c884244172887fc2275b7c277ff5523db529a297"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 4383,
+        "originalText": "CREATE TEMP TABLE managed_memberships AS ",
+        "derivedText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS ",
+        "derivedStart": 4477,
+        "sourceSha256": "f4630967052eab67694d21248fe374ca5e7f2dc55b6cb8fa358a5d8b64344de1",
+        "derivedSha256": "e81b62298e4a3a12e3f28d53c884244172887fc2275b7c277ff5523db529a297"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 4514,
+        "originalText": "CREATE TEMP TABLE managed_default_acl AS ",
+        "derivedText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS ",
+        "derivedStart": 4623,
+        "sourceSha256": "f4630967052eab67694d21248fe374ca5e7f2dc55b6cb8fa358a5d8b64344de1",
+        "derivedSha256": "e81b62298e4a3a12e3f28d53c884244172887fc2275b7c277ff5523db529a297"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 5783,
+        "originalText": "CREATE TEMP TABLE managed_auth_count AS ",
+        "derivedText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS ",
+        "derivedStart": 5907,
+        "sourceSha256": "f4630967052eab67694d21248fe374ca5e7f2dc55b6cb8fa358a5d8b64344de1",
+        "derivedSha256": "e81b62298e4a3a12e3f28d53c884244172887fc2275b7c277ff5523db529a297"
+      }
+    ]
+  },
+  {
+    "logical": "0018",
+    "sourceSha256": "c1d2450c9e940ebfe95ae65c64a1ca376dea3fd12e0ba5a8d5f6eba9168f026b",
+    "derivedSha256": "e52aca2ac8f7e9dc80452712e351cceb10f8aca41807e91311dbbad417339ded",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- MANAGED CURRENT-STATE CANDIDATE V1. PREPARED OFFLINE; EXECUTION NOT AUTHORIZED.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.\n-- Original source comments below retain their historical meaning; see the new decision/manifest.",
+        "derivedStart": 0,
+        "sourceSha256": "c1d2450c9e940ebfe95ae65c64a1ca376dea3fd12e0ba5a8d5f6eba9168f026b",
+        "derivedSha256": "e52aca2ac8f7e9dc80452712e351cceb10f8aca41807e91311dbbad417339ded"
+      },
+      {
+        "kind": "target-channel",
+        "originalStart": 500,
+        "originalText": "DO $managed_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres' OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.managed_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.managed_baseline_sha256',true) IS DISTINCT FROM 'de735e3d272d2640e443176ccd9b5a670599c2a9f4d16067f58e40643ba47703'\n OR current_setting('contratpro.managed_mode',true) NOT IN ('faithful-acceptance','managed-development')\n OR COALESCE(current_setting('contratpro.managed_mode',true),'')=''\n OR current_setting('contratpro.managed_client_tls',true) IS DISTINCT FROM 'verify-full'\n OR COALESCE(current_setting('contratpro.managed_recovery_receipt',true),'') !~ '^[a-f0-9]{64}$'\n THEN RAISE EXCEPTION 'Managed exact target/baseline/recoverability authorization binding required';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $managed_target$;",
+        "derivedText": "SET LOCAL contratpro.dev_project_ref='gllsiklbvqpxzucvkehw';\nSET LOCAL contratpro.dev_execution_channel='supabase-sql-editor-development';\nSET LOCAL contratpro.dev_risk_decision_sha256='f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3';\nDO $sql_editor_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres'\n OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.dev_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.dev_execution_channel',true) IS DISTINCT FROM 'supabase-sql-editor-development'\n OR current_setting('contratpro.dev_risk_decision_sha256',true) IS DISTINCT FROM 'f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3'\n THEN RAISE EXCEPTION 'SQL Editor development target/owner-decision binding mismatch';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $sql_editor_target$;",
+        "derivedStart": 598,
+        "sourceSha256": "c1d2450c9e940ebfe95ae65c64a1ca376dea3fd12e0ba5a8d5f6eba9168f026b",
+        "derivedSha256": "e52aca2ac8f7e9dc80452712e351cceb10f8aca41807e91311dbbad417339ded"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 5044,
+        "originalText": "CREATE TEMP TABLE managed_memberships AS ",
+        "derivedText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS ",
+        "derivedStart": 5138,
+        "sourceSha256": "c1d2450c9e940ebfe95ae65c64a1ca376dea3fd12e0ba5a8d5f6eba9168f026b",
+        "derivedSha256": "e52aca2ac8f7e9dc80452712e351cceb10f8aca41807e91311dbbad417339ded"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 5175,
+        "originalText": "CREATE TEMP TABLE managed_default_acl AS ",
+        "derivedText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS ",
+        "derivedStart": 5284,
+        "sourceSha256": "c1d2450c9e940ebfe95ae65c64a1ca376dea3fd12e0ba5a8d5f6eba9168f026b",
+        "derivedSha256": "e52aca2ac8f7e9dc80452712e351cceb10f8aca41807e91311dbbad417339ded"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 6461,
+        "originalText": "CREATE TEMP TABLE managed_auth_count AS ",
+        "derivedText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS ",
+        "derivedStart": 6585,
+        "sourceSha256": "c1d2450c9e940ebfe95ae65c64a1ca376dea3fd12e0ba5a8d5f6eba9168f026b",
+        "derivedSha256": "e52aca2ac8f7e9dc80452712e351cceb10f8aca41807e91311dbbad417339ded"
+      }
+    ]
+  },
+  {
+    "logical": "0019",
+    "sourceSha256": "d806814f546cf45ba8849d5883939f5a5a376529cd5d110abd4e0a9286cbaaec",
+    "derivedSha256": "95b449ecf0c978a2481f98dd3de0d38f5352874a5a69d82c418fe9e873574da9",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- MANAGED CURRENT-STATE CANDIDATE V1. PREPARED OFFLINE; EXECUTION NOT AUTHORIZED.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.\n-- Original source comments below retain their historical meaning; see the new decision/manifest.",
+        "derivedStart": 0,
+        "sourceSha256": "d806814f546cf45ba8849d5883939f5a5a376529cd5d110abd4e0a9286cbaaec",
+        "derivedSha256": "95b449ecf0c978a2481f98dd3de0d38f5352874a5a69d82c418fe9e873574da9"
+      },
+      {
+        "kind": "target-channel",
+        "originalStart": 491,
+        "originalText": "DO $managed_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres' OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.managed_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.managed_baseline_sha256',true) IS DISTINCT FROM 'de735e3d272d2640e443176ccd9b5a670599c2a9f4d16067f58e40643ba47703'\n OR current_setting('contratpro.managed_mode',true) NOT IN ('faithful-acceptance','managed-development')\n OR COALESCE(current_setting('contratpro.managed_mode',true),'')=''\n OR current_setting('contratpro.managed_client_tls',true) IS DISTINCT FROM 'verify-full'\n OR COALESCE(current_setting('contratpro.managed_recovery_receipt',true),'') !~ '^[a-f0-9]{64}$'\n THEN RAISE EXCEPTION 'Managed exact target/baseline/recoverability authorization binding required';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $managed_target$;",
+        "derivedText": "SET LOCAL contratpro.dev_project_ref='gllsiklbvqpxzucvkehw';\nSET LOCAL contratpro.dev_execution_channel='supabase-sql-editor-development';\nSET LOCAL contratpro.dev_risk_decision_sha256='f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3';\nDO $sql_editor_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres'\n OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.dev_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.dev_execution_channel',true) IS DISTINCT FROM 'supabase-sql-editor-development'\n OR current_setting('contratpro.dev_risk_decision_sha256',true) IS DISTINCT FROM 'f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3'\n THEN RAISE EXCEPTION 'SQL Editor development target/owner-decision binding mismatch';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $sql_editor_target$;",
+        "derivedStart": 589,
+        "sourceSha256": "d806814f546cf45ba8849d5883939f5a5a376529cd5d110abd4e0a9286cbaaec",
+        "derivedSha256": "95b449ecf0c978a2481f98dd3de0d38f5352874a5a69d82c418fe9e873574da9"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 5596,
+        "originalText": "CREATE TEMP TABLE managed_memberships AS ",
+        "derivedText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS ",
+        "derivedStart": 5690,
+        "sourceSha256": "d806814f546cf45ba8849d5883939f5a5a376529cd5d110abd4e0a9286cbaaec",
+        "derivedSha256": "95b449ecf0c978a2481f98dd3de0d38f5352874a5a69d82c418fe9e873574da9"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 5727,
+        "originalText": "CREATE TEMP TABLE managed_default_acl AS ",
+        "derivedText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS ",
+        "derivedStart": 5836,
+        "sourceSha256": "d806814f546cf45ba8849d5883939f5a5a376529cd5d110abd4e0a9286cbaaec",
+        "derivedSha256": "95b449ecf0c978a2481f98dd3de0d38f5352874a5a69d82c418fe9e873574da9"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 7030,
+        "originalText": "CREATE TEMP TABLE managed_auth_count AS ",
+        "derivedText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS ",
+        "derivedStart": 7154,
+        "sourceSha256": "d806814f546cf45ba8849d5883939f5a5a376529cd5d110abd4e0a9286cbaaec",
+        "derivedSha256": "95b449ecf0c978a2481f98dd3de0d38f5352874a5a69d82c418fe9e873574da9"
+      }
+    ]
+  },
+  {
+    "logical": "0020",
+    "sourceSha256": "f2a45b33e41d6175f858fcbebff8cf4ced50e642399d7a244bebaa1605dc316a",
+    "derivedSha256": "8a2937198117a3d3d222133707538ce33abaa8693194a37c37390627c996c90f",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- MANAGED CURRENT-STATE CANDIDATE V1. PREPARED OFFLINE; EXECUTION NOT AUTHORIZED.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.\n-- Original source comments below retain their historical meaning; see the new decision/manifest.",
+        "derivedStart": 0,
+        "sourceSha256": "f2a45b33e41d6175f858fcbebff8cf4ced50e642399d7a244bebaa1605dc316a",
+        "derivedSha256": "8a2937198117a3d3d222133707538ce33abaa8693194a37c37390627c996c90f"
+      },
+      {
+        "kind": "target-channel",
+        "originalStart": 485,
+        "originalText": "DO $managed_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres' OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.managed_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.managed_baseline_sha256',true) IS DISTINCT FROM 'de735e3d272d2640e443176ccd9b5a670599c2a9f4d16067f58e40643ba47703'\n OR current_setting('contratpro.managed_mode',true) NOT IN ('faithful-acceptance','managed-development')\n OR COALESCE(current_setting('contratpro.managed_mode',true),'')=''\n OR current_setting('contratpro.managed_client_tls',true) IS DISTINCT FROM 'verify-full'\n OR COALESCE(current_setting('contratpro.managed_recovery_receipt',true),'') !~ '^[a-f0-9]{64}$'\n THEN RAISE EXCEPTION 'Managed exact target/baseline/recoverability authorization binding required';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $managed_target$;",
+        "derivedText": "SET LOCAL contratpro.dev_project_ref='gllsiklbvqpxzucvkehw';\nSET LOCAL contratpro.dev_execution_channel='supabase-sql-editor-development';\nSET LOCAL contratpro.dev_risk_decision_sha256='f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3';\nDO $sql_editor_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres'\n OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.dev_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.dev_execution_channel',true) IS DISTINCT FROM 'supabase-sql-editor-development'\n OR current_setting('contratpro.dev_risk_decision_sha256',true) IS DISTINCT FROM 'f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3'\n THEN RAISE EXCEPTION 'SQL Editor development target/owner-decision binding mismatch';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $sql_editor_target$;",
+        "derivedStart": 583,
+        "sourceSha256": "f2a45b33e41d6175f858fcbebff8cf4ced50e642399d7a244bebaa1605dc316a",
+        "derivedSha256": "8a2937198117a3d3d222133707538ce33abaa8693194a37c37390627c996c90f"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 6485,
+        "originalText": "CREATE TEMP TABLE managed_memberships AS ",
+        "derivedText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS ",
+        "derivedStart": 6579,
+        "sourceSha256": "f2a45b33e41d6175f858fcbebff8cf4ced50e642399d7a244bebaa1605dc316a",
+        "derivedSha256": "8a2937198117a3d3d222133707538ce33abaa8693194a37c37390627c996c90f"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 6616,
+        "originalText": "CREATE TEMP TABLE managed_default_acl AS ",
+        "derivedText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS ",
+        "derivedStart": 6725,
+        "sourceSha256": "f2a45b33e41d6175f858fcbebff8cf4ced50e642399d7a244bebaa1605dc316a",
+        "derivedSha256": "8a2937198117a3d3d222133707538ce33abaa8693194a37c37390627c996c90f"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 7936,
+        "originalText": "CREATE TEMP TABLE managed_auth_count AS ",
+        "derivedText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS ",
+        "derivedStart": 8060,
+        "sourceSha256": "f2a45b33e41d6175f858fcbebff8cf4ced50e642399d7a244bebaa1605dc316a",
+        "derivedSha256": "8a2937198117a3d3d222133707538ce33abaa8693194a37c37390627c996c90f"
+      }
+    ]
+  },
+  {
+    "logical": "0021",
+    "sourceSha256": "c0cafb6f456f4b47b58373e19cf7ea0dbbf447c49c5a3cf6e03e2a24c87f6277",
+    "derivedSha256": "b62dbae7b9c23f7292069b2c84a2b9bac6b905c7d422924dc1272985fc0cb0f1",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- MANAGED CURRENT-STATE CANDIDATE V1. PREPARED OFFLINE; EXECUTION NOT AUTHORIZED.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.\n-- Original source comments below retain their historical meaning; see the new decision/manifest.",
+        "derivedStart": 0,
+        "sourceSha256": "c0cafb6f456f4b47b58373e19cf7ea0dbbf447c49c5a3cf6e03e2a24c87f6277",
+        "derivedSha256": "b62dbae7b9c23f7292069b2c84a2b9bac6b905c7d422924dc1272985fc0cb0f1"
+      },
+      {
+        "kind": "target-channel",
+        "originalStart": 501,
+        "originalText": "DO $managed_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres' OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.managed_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.managed_baseline_sha256',true) IS DISTINCT FROM 'de735e3d272d2640e443176ccd9b5a670599c2a9f4d16067f58e40643ba47703'\n OR current_setting('contratpro.managed_mode',true) NOT IN ('faithful-acceptance','managed-development')\n OR COALESCE(current_setting('contratpro.managed_mode',true),'')=''\n OR current_setting('contratpro.managed_client_tls',true) IS DISTINCT FROM 'verify-full'\n OR COALESCE(current_setting('contratpro.managed_recovery_receipt',true),'') !~ '^[a-f0-9]{64}$'\n THEN RAISE EXCEPTION 'Managed exact target/baseline/recoverability authorization binding required';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $managed_target$;",
+        "derivedText": "SET LOCAL contratpro.dev_project_ref='gllsiklbvqpxzucvkehw';\nSET LOCAL contratpro.dev_execution_channel='supabase-sql-editor-development';\nSET LOCAL contratpro.dev_risk_decision_sha256='f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3';\nDO $sql_editor_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres'\n OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.dev_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.dev_execution_channel',true) IS DISTINCT FROM 'supabase-sql-editor-development'\n OR current_setting('contratpro.dev_risk_decision_sha256',true) IS DISTINCT FROM 'f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3'\n THEN RAISE EXCEPTION 'SQL Editor development target/owner-decision binding mismatch';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $sql_editor_target$;",
+        "derivedStart": 599,
+        "sourceSha256": "c0cafb6f456f4b47b58373e19cf7ea0dbbf447c49c5a3cf6e03e2a24c87f6277",
+        "derivedSha256": "b62dbae7b9c23f7292069b2c84a2b9bac6b905c7d422924dc1272985fc0cb0f1"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 7228,
+        "originalText": "CREATE TEMP TABLE managed_memberships AS ",
+        "derivedText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS ",
+        "derivedStart": 7322,
+        "sourceSha256": "c0cafb6f456f4b47b58373e19cf7ea0dbbf447c49c5a3cf6e03e2a24c87f6277",
+        "derivedSha256": "b62dbae7b9c23f7292069b2c84a2b9bac6b905c7d422924dc1272985fc0cb0f1"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 7359,
+        "originalText": "CREATE TEMP TABLE managed_default_acl AS ",
+        "derivedText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS ",
+        "derivedStart": 7468,
+        "sourceSha256": "c0cafb6f456f4b47b58373e19cf7ea0dbbf447c49c5a3cf6e03e2a24c87f6277",
+        "derivedSha256": "b62dbae7b9c23f7292069b2c84a2b9bac6b905c7d422924dc1272985fc0cb0f1"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 8696,
+        "originalText": "CREATE TEMP TABLE managed_auth_count AS ",
+        "derivedText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS ",
+        "derivedStart": 8820,
+        "sourceSha256": "c0cafb6f456f4b47b58373e19cf7ea0dbbf447c49c5a3cf6e03e2a24c87f6277",
+        "derivedSha256": "b62dbae7b9c23f7292069b2c84a2b9bac6b905c7d422924dc1272985fc0cb0f1"
+      }
+    ]
+  },
+  {
+    "logical": "0022",
+    "sourceSha256": "558a28519fbfbbf74cf09c2807740d484bd88cda864390c7f52a2495bf330929",
+    "derivedSha256": "5b23beb54f67ae955d465b338c55bd4fd7fb723a50c39a1c94e1bf83736b4691",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- MANAGED CURRENT-STATE CANDIDATE V1. PREPARED OFFLINE; EXECUTION NOT AUTHORIZED.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.\n-- Original source comments below retain their historical meaning; see the new decision/manifest.",
+        "derivedStart": 0,
+        "sourceSha256": "558a28519fbfbbf74cf09c2807740d484bd88cda864390c7f52a2495bf330929",
+        "derivedSha256": "5b23beb54f67ae955d465b338c55bd4fd7fb723a50c39a1c94e1bf83736b4691"
+      },
+      {
+        "kind": "target-channel",
+        "originalStart": 503,
+        "originalText": "DO $managed_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres' OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.managed_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.managed_baseline_sha256',true) IS DISTINCT FROM 'de735e3d272d2640e443176ccd9b5a670599c2a9f4d16067f58e40643ba47703'\n OR current_setting('contratpro.managed_mode',true) NOT IN ('faithful-acceptance','managed-development')\n OR COALESCE(current_setting('contratpro.managed_mode',true),'')=''\n OR current_setting('contratpro.managed_client_tls',true) IS DISTINCT FROM 'verify-full'\n OR COALESCE(current_setting('contratpro.managed_recovery_receipt',true),'') !~ '^[a-f0-9]{64}$'\n THEN RAISE EXCEPTION 'Managed exact target/baseline/recoverability authorization binding required';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $managed_target$;",
+        "derivedText": "SET LOCAL contratpro.dev_project_ref='gllsiklbvqpxzucvkehw';\nSET LOCAL contratpro.dev_execution_channel='supabase-sql-editor-development';\nSET LOCAL contratpro.dev_risk_decision_sha256='f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3';\nDO $sql_editor_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres'\n OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.dev_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.dev_execution_channel',true) IS DISTINCT FROM 'supabase-sql-editor-development'\n OR current_setting('contratpro.dev_risk_decision_sha256',true) IS DISTINCT FROM 'f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3'\n THEN RAISE EXCEPTION 'SQL Editor development target/owner-decision binding mismatch';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $sql_editor_target$;",
+        "derivedStart": 601,
+        "sourceSha256": "558a28519fbfbbf74cf09c2807740d484bd88cda864390c7f52a2495bf330929",
+        "derivedSha256": "5b23beb54f67ae955d465b338c55bd4fd7fb723a50c39a1c94e1bf83736b4691"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 8148,
+        "originalText": "CREATE TEMP TABLE managed_memberships AS ",
+        "derivedText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS ",
+        "derivedStart": 8242,
+        "sourceSha256": "558a28519fbfbbf74cf09c2807740d484bd88cda864390c7f52a2495bf330929",
+        "derivedSha256": "5b23beb54f67ae955d465b338c55bd4fd7fb723a50c39a1c94e1bf83736b4691"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 8279,
+        "originalText": "CREATE TEMP TABLE managed_default_acl AS ",
+        "derivedText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS ",
+        "derivedStart": 8388,
+        "sourceSha256": "558a28519fbfbbf74cf09c2807740d484bd88cda864390c7f52a2495bf330929",
+        "derivedSha256": "5b23beb54f67ae955d465b338c55bd4fd7fb723a50c39a1c94e1bf83736b4691"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 9633,
+        "originalText": "CREATE TEMP TABLE managed_auth_count AS ",
+        "derivedText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS ",
+        "derivedStart": 9757,
+        "sourceSha256": "558a28519fbfbbf74cf09c2807740d484bd88cda864390c7f52a2495bf330929",
+        "derivedSha256": "5b23beb54f67ae955d465b338c55bd4fd7fb723a50c39a1c94e1bf83736b4691"
+      }
+    ]
+  },
+  {
+    "logical": "0023",
+    "sourceSha256": "9f2406cfa2e4b286fd189983ec4e685d7e3370a10a7d658804ab47e8ef84cf6d",
+    "derivedSha256": "3852fa482353e9728ff7d33bb2887848786b8223505410050926d7d88494e56e",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- MANAGED CURRENT-STATE CANDIDATE V1. PREPARED OFFLINE; EXECUTION NOT AUTHORIZED.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.\n-- Original source comments below retain their historical meaning; see the new decision/manifest.",
+        "derivedStart": 0,
+        "sourceSha256": "9f2406cfa2e4b286fd189983ec4e685d7e3370a10a7d658804ab47e8ef84cf6d",
+        "derivedSha256": "3852fa482353e9728ff7d33bb2887848786b8223505410050926d7d88494e56e"
+      },
+      {
+        "kind": "target-channel",
+        "originalStart": 504,
+        "originalText": "DO $managed_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres' OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.managed_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.managed_baseline_sha256',true) IS DISTINCT FROM 'de735e3d272d2640e443176ccd9b5a670599c2a9f4d16067f58e40643ba47703'\n OR current_setting('contratpro.managed_mode',true) NOT IN ('faithful-acceptance','managed-development')\n OR COALESCE(current_setting('contratpro.managed_mode',true),'')=''\n OR current_setting('contratpro.managed_client_tls',true) IS DISTINCT FROM 'verify-full'\n OR COALESCE(current_setting('contratpro.managed_recovery_receipt',true),'') !~ '^[a-f0-9]{64}$'\n THEN RAISE EXCEPTION 'Managed exact target/baseline/recoverability authorization binding required';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $managed_target$;",
+        "derivedText": "SET LOCAL contratpro.dev_project_ref='gllsiklbvqpxzucvkehw';\nSET LOCAL contratpro.dev_execution_channel='supabase-sql-editor-development';\nSET LOCAL contratpro.dev_risk_decision_sha256='f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3';\nDO $sql_editor_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres'\n OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.dev_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.dev_execution_channel',true) IS DISTINCT FROM 'supabase-sql-editor-development'\n OR current_setting('contratpro.dev_risk_decision_sha256',true) IS DISTINCT FROM 'f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3'\n THEN RAISE EXCEPTION 'SQL Editor development target/owner-decision binding mismatch';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $sql_editor_target$;",
+        "derivedStart": 602,
+        "sourceSha256": "9f2406cfa2e4b286fd189983ec4e685d7e3370a10a7d658804ab47e8ef84cf6d",
+        "derivedSha256": "3852fa482353e9728ff7d33bb2887848786b8223505410050926d7d88494e56e"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 8480,
+        "originalText": "CREATE TEMP TABLE managed_memberships AS ",
+        "derivedText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS ",
+        "derivedStart": 8574,
+        "sourceSha256": "9f2406cfa2e4b286fd189983ec4e685d7e3370a10a7d658804ab47e8ef84cf6d",
+        "derivedSha256": "3852fa482353e9728ff7d33bb2887848786b8223505410050926d7d88494e56e"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 8611,
+        "originalText": "CREATE TEMP TABLE managed_default_acl AS ",
+        "derivedText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS ",
+        "derivedStart": 8720,
+        "sourceSha256": "9f2406cfa2e4b286fd189983ec4e685d7e3370a10a7d658804ab47e8ef84cf6d",
+        "derivedSha256": "3852fa482353e9728ff7d33bb2887848786b8223505410050926d7d88494e56e"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 9982,
+        "originalText": "CREATE TEMP TABLE managed_auth_count AS ",
+        "derivedText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS ",
+        "derivedStart": 10106,
+        "sourceSha256": "9f2406cfa2e4b286fd189983ec4e685d7e3370a10a7d658804ab47e8ef84cf6d",
+        "derivedSha256": "3852fa482353e9728ff7d33bb2887848786b8223505410050926d7d88494e56e"
+      }
+    ]
+  },
+  {
+    "logical": "0024",
+    "sourceSha256": "447ebad6812f95e6f50aadf3ca275becc51e7b23a04a403020c8c06e90bca1fe",
+    "derivedSha256": "93b75689090f29a2999dfa219cb40ea11542ffded1bd8ffb83be374136c79cb3",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- MANAGED CURRENT-STATE CANDIDATE V1. PREPARED OFFLINE; EXECUTION NOT AUTHORIZED.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.\n-- Original source comments below retain their historical meaning; see the new decision/manifest.",
+        "derivedStart": 0,
+        "sourceSha256": "447ebad6812f95e6f50aadf3ca275becc51e7b23a04a403020c8c06e90bca1fe",
+        "derivedSha256": "93b75689090f29a2999dfa219cb40ea11542ffded1bd8ffb83be374136c79cb3"
+      },
+      {
+        "kind": "target-channel",
+        "originalStart": 500,
+        "originalText": "DO $managed_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres' OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.managed_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.managed_baseline_sha256',true) IS DISTINCT FROM 'de735e3d272d2640e443176ccd9b5a670599c2a9f4d16067f58e40643ba47703'\n OR current_setting('contratpro.managed_mode',true) NOT IN ('faithful-acceptance','managed-development')\n OR COALESCE(current_setting('contratpro.managed_mode',true),'')=''\n OR current_setting('contratpro.managed_client_tls',true) IS DISTINCT FROM 'verify-full'\n OR COALESCE(current_setting('contratpro.managed_recovery_receipt',true),'') !~ '^[a-f0-9]{64}$'\n THEN RAISE EXCEPTION 'Managed exact target/baseline/recoverability authorization binding required';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $managed_target$;",
+        "derivedText": "SET LOCAL contratpro.dev_project_ref='gllsiklbvqpxzucvkehw';\nSET LOCAL contratpro.dev_execution_channel='supabase-sql-editor-development';\nSET LOCAL contratpro.dev_risk_decision_sha256='f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3';\nDO $sql_editor_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres'\n OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.dev_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.dev_execution_channel',true) IS DISTINCT FROM 'supabase-sql-editor-development'\n OR current_setting('contratpro.dev_risk_decision_sha256',true) IS DISTINCT FROM 'f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3'\n THEN RAISE EXCEPTION 'SQL Editor development target/owner-decision binding mismatch';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $sql_editor_target$;",
+        "derivedStart": 598,
+        "sourceSha256": "447ebad6812f95e6f50aadf3ca275becc51e7b23a04a403020c8c06e90bca1fe",
+        "derivedSha256": "93b75689090f29a2999dfa219cb40ea11542ffded1bd8ffb83be374136c79cb3"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 8691,
+        "originalText": "CREATE TEMP TABLE managed_memberships AS ",
+        "derivedText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS ",
+        "derivedStart": 8785,
+        "sourceSha256": "447ebad6812f95e6f50aadf3ca275becc51e7b23a04a403020c8c06e90bca1fe",
+        "derivedSha256": "93b75689090f29a2999dfa219cb40ea11542ffded1bd8ffb83be374136c79cb3"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 8822,
+        "originalText": "CREATE TEMP TABLE managed_default_acl AS ",
+        "derivedText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS ",
+        "derivedStart": 8931,
+        "sourceSha256": "447ebad6812f95e6f50aadf3ca275becc51e7b23a04a403020c8c06e90bca1fe",
+        "derivedSha256": "93b75689090f29a2999dfa219cb40ea11542ffded1bd8ffb83be374136c79cb3"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 10210,
+        "originalText": "CREATE TEMP TABLE managed_auth_count AS ",
+        "derivedText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS ",
+        "derivedStart": 10334,
+        "sourceSha256": "447ebad6812f95e6f50aadf3ca275becc51e7b23a04a403020c8c06e90bca1fe",
+        "derivedSha256": "93b75689090f29a2999dfa219cb40ea11542ffded1bd8ffb83be374136c79cb3"
+      }
+    ]
+  },
+  {
+    "logical": "0025",
+    "sourceSha256": "09de8499d3ccef679c6cb0eab3d0ce2e206da51b15fefb793738be264e689761",
+    "derivedSha256": "f8b45a84b1a8f8bcef7b1859168948ec930067a1b433c8c810fd08867e40680b",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- MANAGED CURRENT-STATE CANDIDATE V1. PREPARED OFFLINE; EXECUTION NOT AUTHORIZED.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.\n-- Original source comments below retain their historical meaning; see the new decision/manifest.",
+        "derivedStart": 0,
+        "sourceSha256": "09de8499d3ccef679c6cb0eab3d0ce2e206da51b15fefb793738be264e689761",
+        "derivedSha256": "f8b45a84b1a8f8bcef7b1859168948ec930067a1b433c8c810fd08867e40680b"
+      },
+      {
+        "kind": "target-channel",
+        "originalStart": 499,
+        "originalText": "DO $managed_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres' OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.managed_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.managed_baseline_sha256',true) IS DISTINCT FROM 'de735e3d272d2640e443176ccd9b5a670599c2a9f4d16067f58e40643ba47703'\n OR current_setting('contratpro.managed_mode',true) NOT IN ('faithful-acceptance','managed-development')\n OR COALESCE(current_setting('contratpro.managed_mode',true),'')=''\n OR current_setting('contratpro.managed_client_tls',true) IS DISTINCT FROM 'verify-full'\n OR COALESCE(current_setting('contratpro.managed_recovery_receipt',true),'') !~ '^[a-f0-9]{64}$'\n THEN RAISE EXCEPTION 'Managed exact target/baseline/recoverability authorization binding required';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $managed_target$;",
+        "derivedText": "SET LOCAL contratpro.dev_project_ref='gllsiklbvqpxzucvkehw';\nSET LOCAL contratpro.dev_execution_channel='supabase-sql-editor-development';\nSET LOCAL contratpro.dev_risk_decision_sha256='f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3';\nDO $sql_editor_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres'\n OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.dev_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.dev_execution_channel',true) IS DISTINCT FROM 'supabase-sql-editor-development'\n OR current_setting('contratpro.dev_risk_decision_sha256',true) IS DISTINCT FROM 'f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3'\n THEN RAISE EXCEPTION 'SQL Editor development target/owner-decision binding mismatch';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $sql_editor_target$;",
+        "derivedStart": 597,
+        "sourceSha256": "09de8499d3ccef679c6cb0eab3d0ce2e206da51b15fefb793738be264e689761",
+        "derivedSha256": "f8b45a84b1a8f8bcef7b1859168948ec930067a1b433c8c810fd08867e40680b"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 9049,
+        "originalText": "CREATE TEMP TABLE managed_memberships AS ",
+        "derivedText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS ",
+        "derivedStart": 9143,
+        "sourceSha256": "09de8499d3ccef679c6cb0eab3d0ce2e206da51b15fefb793738be264e689761",
+        "derivedSha256": "f8b45a84b1a8f8bcef7b1859168948ec930067a1b433c8c810fd08867e40680b"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 9180,
+        "originalText": "CREATE TEMP TABLE managed_default_acl AS ",
+        "derivedText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS ",
+        "derivedStart": 9289,
+        "sourceSha256": "09de8499d3ccef679c6cb0eab3d0ce2e206da51b15fefb793738be264e689761",
+        "derivedSha256": "f8b45a84b1a8f8bcef7b1859168948ec930067a1b433c8c810fd08867e40680b"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 10585,
+        "originalText": "CREATE TEMP TABLE managed_auth_count AS ",
+        "derivedText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS ",
+        "derivedStart": 10709,
+        "sourceSha256": "09de8499d3ccef679c6cb0eab3d0ce2e206da51b15fefb793738be264e689761",
+        "derivedSha256": "f8b45a84b1a8f8bcef7b1859168948ec930067a1b433c8c810fd08867e40680b"
+      }
+    ]
+  },
+  {
+    "logical": "0026",
+    "sourceSha256": "83f5f9db80937156d2154e3afd3f3eca910f4152aaf6ccb9c1788004ea599da9",
+    "derivedSha256": "2f04828639ac77238835323db3e82810859348cc32a75d395ed4c531a258e864",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- MANAGED CURRENT-STATE CANDIDATE V1. PREPARED OFFLINE; EXECUTION NOT AUTHORIZED.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.\n-- Original source comments below retain their historical meaning; see the new decision/manifest.",
+        "derivedStart": 0,
+        "sourceSha256": "83f5f9db80937156d2154e3afd3f3eca910f4152aaf6ccb9c1788004ea599da9",
+        "derivedSha256": "2f04828639ac77238835323db3e82810859348cc32a75d395ed4c531a258e864"
+      },
+      {
+        "kind": "target-channel",
+        "originalStart": 501,
+        "originalText": "DO $managed_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres' OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.managed_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.managed_baseline_sha256',true) IS DISTINCT FROM 'de735e3d272d2640e443176ccd9b5a670599c2a9f4d16067f58e40643ba47703'\n OR current_setting('contratpro.managed_mode',true) NOT IN ('faithful-acceptance','managed-development')\n OR COALESCE(current_setting('contratpro.managed_mode',true),'')=''\n OR current_setting('contratpro.managed_client_tls',true) IS DISTINCT FROM 'verify-full'\n OR COALESCE(current_setting('contratpro.managed_recovery_receipt',true),'') !~ '^[a-f0-9]{64}$'\n THEN RAISE EXCEPTION 'Managed exact target/baseline/recoverability authorization binding required';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $managed_target$;",
+        "derivedText": "SET LOCAL contratpro.dev_project_ref='gllsiklbvqpxzucvkehw';\nSET LOCAL contratpro.dev_execution_channel='supabase-sql-editor-development';\nSET LOCAL contratpro.dev_risk_decision_sha256='f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3';\nDO $sql_editor_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres'\n OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.dev_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.dev_execution_channel',true) IS DISTINCT FROM 'supabase-sql-editor-development'\n OR current_setting('contratpro.dev_risk_decision_sha256',true) IS DISTINCT FROM 'f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3'\n THEN RAISE EXCEPTION 'SQL Editor development target/owner-decision binding mismatch';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $sql_editor_target$;",
+        "derivedStart": 599,
+        "sourceSha256": "83f5f9db80937156d2154e3afd3f3eca910f4152aaf6ccb9c1788004ea599da9",
+        "derivedSha256": "2f04828639ac77238835323db3e82810859348cc32a75d395ed4c531a258e864"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 9892,
+        "originalText": "CREATE TEMP TABLE managed_memberships AS ",
+        "derivedText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS ",
+        "derivedStart": 9986,
+        "sourceSha256": "83f5f9db80937156d2154e3afd3f3eca910f4152aaf6ccb9c1788004ea599da9",
+        "derivedSha256": "2f04828639ac77238835323db3e82810859348cc32a75d395ed4c531a258e864"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 10023,
+        "originalText": "CREATE TEMP TABLE managed_default_acl AS ",
+        "derivedText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS ",
+        "derivedStart": 10132,
+        "sourceSha256": "83f5f9db80937156d2154e3afd3f3eca910f4152aaf6ccb9c1788004ea599da9",
+        "derivedSha256": "2f04828639ac77238835323db3e82810859348cc32a75d395ed4c531a258e864"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 11445,
+        "originalText": "CREATE TEMP TABLE managed_auth_count AS ",
+        "derivedText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS ",
+        "derivedStart": 11569,
+        "sourceSha256": "83f5f9db80937156d2154e3afd3f3eca910f4152aaf6ccb9c1788004ea599da9",
+        "derivedSha256": "2f04828639ac77238835323db3e82810859348cc32a75d395ed4c531a258e864"
+      }
+    ]
+  },
+  {
+    "logical": "0027",
+    "sourceSha256": "c26d174ac9ae1bdb959f84aeac8184260d43ddc4e6c5eb55e7733e661fd40042",
+    "derivedSha256": "5c2893a303cdaa6f9ca9c370033906594dff0cfde4ba5ed3ecf61b3d1c659bd8",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- MANAGED CURRENT-STATE CANDIDATE V1. PREPARED OFFLINE; EXECUTION NOT AUTHORIZED.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.\n-- Original source comments below retain their historical meaning; see the new decision/manifest.",
+        "derivedStart": 0,
+        "sourceSha256": "c26d174ac9ae1bdb959f84aeac8184260d43ddc4e6c5eb55e7733e661fd40042",
+        "derivedSha256": "5c2893a303cdaa6f9ca9c370033906594dff0cfde4ba5ed3ecf61b3d1c659bd8"
+      },
+      {
+        "kind": "target-channel",
+        "originalStart": 501,
+        "originalText": "DO $managed_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres' OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.managed_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.managed_baseline_sha256',true) IS DISTINCT FROM 'de735e3d272d2640e443176ccd9b5a670599c2a9f4d16067f58e40643ba47703'\n OR current_setting('contratpro.managed_mode',true) NOT IN ('faithful-acceptance','managed-development')\n OR COALESCE(current_setting('contratpro.managed_mode',true),'')=''\n OR current_setting('contratpro.managed_client_tls',true) IS DISTINCT FROM 'verify-full'\n OR COALESCE(current_setting('contratpro.managed_recovery_receipt',true),'') !~ '^[a-f0-9]{64}$'\n THEN RAISE EXCEPTION 'Managed exact target/baseline/recoverability authorization binding required';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $managed_target$;",
+        "derivedText": "SET LOCAL contratpro.dev_project_ref='gllsiklbvqpxzucvkehw';\nSET LOCAL contratpro.dev_execution_channel='supabase-sql-editor-development';\nSET LOCAL contratpro.dev_risk_decision_sha256='f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3';\nDO $sql_editor_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres'\n OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.dev_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.dev_execution_channel',true) IS DISTINCT FROM 'supabase-sql-editor-development'\n OR current_setting('contratpro.dev_risk_decision_sha256',true) IS DISTINCT FROM 'f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3'\n THEN RAISE EXCEPTION 'SQL Editor development target/owner-decision binding mismatch';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $sql_editor_target$;",
+        "derivedStart": 599,
+        "sourceSha256": "c26d174ac9ae1bdb959f84aeac8184260d43ddc4e6c5eb55e7733e661fd40042",
+        "derivedSha256": "5c2893a303cdaa6f9ca9c370033906594dff0cfde4ba5ed3ecf61b3d1c659bd8"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 9953,
+        "originalText": "CREATE TEMP TABLE managed_memberships AS ",
+        "derivedText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS ",
+        "derivedStart": 10047,
+        "sourceSha256": "c26d174ac9ae1bdb959f84aeac8184260d43ddc4e6c5eb55e7733e661fd40042",
+        "derivedSha256": "5c2893a303cdaa6f9ca9c370033906594dff0cfde4ba5ed3ecf61b3d1c659bd8"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 10084,
+        "originalText": "CREATE TEMP TABLE managed_default_acl AS ",
+        "derivedText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS ",
+        "derivedStart": 10193,
+        "sourceSha256": "c26d174ac9ae1bdb959f84aeac8184260d43ddc4e6c5eb55e7733e661fd40042",
+        "derivedSha256": "5c2893a303cdaa6f9ca9c370033906594dff0cfde4ba5ed3ecf61b3d1c659bd8"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 11523,
+        "originalText": "CREATE TEMP TABLE managed_auth_count AS ",
+        "derivedText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS ",
+        "derivedStart": 11647,
+        "sourceSha256": "c26d174ac9ae1bdb959f84aeac8184260d43ddc4e6c5eb55e7733e661fd40042",
+        "derivedSha256": "5c2893a303cdaa6f9ca9c370033906594dff0cfde4ba5ed3ecf61b3d1c659bd8"
+      }
+    ]
+  },
+  {
+    "logical": "0028",
+    "sourceSha256": "1401de285dc85c8429962cce3ddbf86639b984399910cd784783437a62c846ff",
+    "derivedSha256": "47b05d31525520c71b5102856da86f9531e849ab58ef832645cb6bc5c874e6ac",
+    "changes": [
+      {
+        "kind": "banner",
+        "originalStart": 0,
+        "originalText": "-- MANAGED CURRENT-STATE CANDIDATE V1. PREPARED OFFLINE; EXECUTION NOT AUTHORIZED.",
+        "derivedText": "-- SQL EDITOR DEVELOPMENT ADAPTER V1. OWNER MANUAL EXECUTION ONLY AFTER PREFLIGHT.\n-- Original source comments below retain their historical meaning; see the new decision/manifest.",
+        "derivedStart": 0,
+        "sourceSha256": "1401de285dc85c8429962cce3ddbf86639b984399910cd784783437a62c846ff",
+        "derivedSha256": "47b05d31525520c71b5102856da86f9531e849ab58ef832645cb6bc5c874e6ac"
+      },
+      {
+        "kind": "target-channel",
+        "originalStart": 511,
+        "originalText": "DO $managed_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres' OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.managed_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.managed_baseline_sha256',true) IS DISTINCT FROM 'de735e3d272d2640e443176ccd9b5a670599c2a9f4d16067f58e40643ba47703'\n OR current_setting('contratpro.managed_mode',true) NOT IN ('faithful-acceptance','managed-development')\n OR COALESCE(current_setting('contratpro.managed_mode',true),'')=''\n OR current_setting('contratpro.managed_client_tls',true) IS DISTINCT FROM 'verify-full'\n OR COALESCE(current_setting('contratpro.managed_recovery_receipt',true),'') !~ '^[a-f0-9]{64}$'\n THEN RAISE EXCEPTION 'Managed exact target/baseline/recoverability authorization binding required';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $managed_target$;",
+        "derivedText": "SET LOCAL contratpro.dev_project_ref='gllsiklbvqpxzucvkehw';\nSET LOCAL contratpro.dev_execution_channel='supabase-sql-editor-development';\nSET LOCAL contratpro.dev_risk_decision_sha256='f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3';\nDO $sql_editor_target$ BEGIN\n IF current_database()<>'postgres' OR current_user<>'postgres' OR session_user<>'postgres'\n OR current_setting('server_version_num')<>'170011'\n OR current_setting('contratpro.dev_project_ref',true) IS DISTINCT FROM 'gllsiklbvqpxzucvkehw'\n OR current_setting('contratpro.dev_execution_channel',true) IS DISTINCT FROM 'supabase-sql-editor-development'\n OR current_setting('contratpro.dev_risk_decision_sha256',true) IS DISTINCT FROM 'f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3'\n THEN RAISE EXCEPTION 'SQL Editor development target/owner-decision binding mismatch';END IF;\n IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname=current_user AND NOT rolsuper AND rolbypassrls AND rolcreaterole AND rolcreatedb AND rolreplication AND rolinherit AND rolcanlogin) THEN RAISE EXCEPTION 'Managed administrative principal attributes drifted';END IF;\n IF NOT pg_try_advisory_xact_lock(1129337680,202611) THEN RAISE EXCEPTION 'Managed migration contender';END IF;\nEND $sql_editor_target$;",
+        "derivedStart": 609,
+        "sourceSha256": "1401de285dc85c8429962cce3ddbf86639b984399910cd784783437a62c846ff",
+        "derivedSha256": "47b05d31525520c71b5102856da86f9531e849ab58ef832645cb6bc5c874e6ac"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 10298,
+        "originalText": "CREATE TEMP TABLE managed_memberships AS ",
+        "derivedText": "CREATE TEMP TABLE managed_memberships ON COMMIT DROP AS ",
+        "derivedStart": 10392,
+        "sourceSha256": "1401de285dc85c8429962cce3ddbf86639b984399910cd784783437a62c846ff",
+        "derivedSha256": "47b05d31525520c71b5102856da86f9531e849ab58ef832645cb6bc5c874e6ac"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 10429,
+        "originalText": "CREATE TEMP TABLE managed_default_acl AS ",
+        "derivedText": "CREATE TEMP TABLE managed_default_acl ON COMMIT DROP AS ",
+        "derivedStart": 10538,
+        "sourceSha256": "1401de285dc85c8429962cce3ddbf86639b984399910cd784783437a62c846ff",
+        "derivedSha256": "47b05d31525520c71b5102856da86f9531e849ab58ef832645cb6bc5c874e6ac"
+      },
+      {
+        "kind": "temp-lifetime",
+        "originalStart": 11885,
+        "originalText": "CREATE TEMP TABLE managed_auth_count AS ",
+        "derivedText": "CREATE TEMP TABLE managed_auth_count ON COMMIT DROP AS ",
+        "derivedStart": 12009,
+        "sourceSha256": "1401de285dc85c8429962cce3ddbf86639b984399910cd784783437a62c846ff",
+        "derivedSha256": "47b05d31525520c71b5102856da86f9531e849ab58ef832645cb6bc5c874e6ac"
+      }
+    ]
+  }
+]

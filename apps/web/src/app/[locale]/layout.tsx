@@ -10,7 +10,7 @@ import "../auth-design.css";
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
 export const metadata: Metadata = {
-  title: {default:"ContratPro — Gestion de location automobile",template:"%s · ContratPro"},
+  title: {default:"SmartRentSign — Gestion de location automobile",template:"%s · SmartRentSign"},
   robots: { index: false, follow: false },
 };
 

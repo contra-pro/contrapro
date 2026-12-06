@@ -55,4 +55,27 @@ describe("Supabase SSR wiring — SDK factory doubles, no real fetch", () => {
     expect(response.headers.get("cache-control")).toContain("no-store");
     expect(response.headers.get("x-user-id")).toBeNull();
   });
+  it("enabled local diagnostics preserve cookie arrays, writes, headers and fetch response", async () => {
+    const log = vi.spyOn(console, "info").mockImplementation(() => {});
+    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("CONTRATPRO_E1_SESSION_DIAGNOSTICS", "1");
+    vi.stubEnv("CONTRATPRO_APP_ORIGIN", "http://localhost:3000");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://gllsiklbvqpxzucvkehw.supabase.co");
+    try {
+      const read = [{ name: "sb-gllsiklbvqpxzucvkehw-auth-token.0", value: "PRIVATE_SYNTHETIC_COOKIE" }];
+      const write = [{ name: "sb-gllsiklbvqpxzucvkehw-auth-token.0", value: "PRIVATE_SYNTHETIC_WRITE", options: { path: "/", maxAge: 34560000, secure: true } }];
+      const cacheHeaders = { "Cache-Control": "private, no-store" }, setAll = vi.fn();
+      const response = new Response("PRIVATE_SYNTHETIC_BODY", { status: 401 }), transport = vi.fn(async () => response);
+      vi.mocked(createServerClient).mockReturnValue({ auth: {} } as unknown as SupabaseClient);
+      serverAuthClient({ getAll: () => read, setAll }, transport, "proxy");
+      const options = vi.mocked(createServerClient).mock.calls[0]![2];
+      const cookies = options.cookies as CookieMethodsServer;
+      expect(await cookies.getAll()).toBe(read);
+      await cookies.setAll?.(write, cacheHeaders);
+      expect(setAll).toHaveBeenCalledExactlyOnceWith(write, cacheHeaders);
+      expect(await options.global!.fetch!("https://gllsiklbvqpxzucvkehw.supabase.co/auth/v1/user")).toBe(response);
+      expect(response.bodyUsed).toBe(false); expect(transport).toHaveBeenCalledTimes(1);
+      expect(options.cookieOptions).toMatchObject({ path: "/", sameSite: "lax", secure: true });
+      expect(JSON.stringify(log.mock.calls)).not.toContain("PRIVATE_SYNTHETIC");
+    } finally { vi.unstubAllEnvs(); log.mockRestore(); }
+  });
 });

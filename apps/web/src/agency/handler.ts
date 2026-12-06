@@ -1,4 +1,5 @@
 import "server-only";
+import { matchesAppOrigin } from "../auth/request-origin";
 import { NextRequest, NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CookieMethodsServer, CookieOptions } from "@supabase/ssr";
@@ -51,7 +52,7 @@ export async function handleAgencyAction(request: NextRequest, locale: string, d
   try {
     if (!isLocale(locale)) return failed("forbidden", 404);
     const origin = appOrigin(deps.origin());
-    if (request.method !== "POST" || request.nextUrl.origin !== origin || request.headers.get("origin") !== origin) {
+    if (request.method !== "POST" || !matchesAppOrigin(request, origin) || request.headers.get("origin") !== origin) {
       return failed("forbidden", 403);
     }
     let input: unknown;

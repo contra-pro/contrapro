@@ -14,7 +14,7 @@ export class SigningStorage implements PrivateStorage {
     const secret=process.env.CONTRATPRO_SIGNING_STORAGE_SERVICE_KEY;
     if(!secret || !(secret.startsWith("sb_secret_") || secret.split(".").length===3)) throw new SigningFault("unavailable");
     const {url}=publicAuthConfig();
-    return new SupabasePrivateStorage(createClient(url,secret,{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:(input,init)=>fetch(input,{...init,cache:"no-store",signal:AbortSignal.timeout(15000)})}}),agencyId);
+    return new SupabasePrivateStorage(createClient(url,secret,{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:(input,init)=>fetch(input,{...init,redirect:"error",cache:"no-store",signal:init?.signal?AbortSignal.any([init.signal,AbortSignal.timeout(15000)]):AbortSignal.timeout(15000)})}}),agencyId);
   }
   get(key:string) {return this.forKey(key).get(key);}
   put(key:string,bytes:Uint8Array,mime:string) {return this.forKey(key).put(key,bytes,mime);}

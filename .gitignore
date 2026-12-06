@@ -1,6 +1,7 @@
 node_modules/
 .npm-cache/
 .verification/
+/.tmp/
 .next/
 out/
 coverage/
@@ -27,3 +28,6 @@ supabase/.temp/
 docs/deployment-0007/postflight-output.txt
 # Separate artifacts for auth verification while the owner's production session runs.
 apps/web/.next-auth-polish/
+apps/web/.next-srs-dev/
+apps/web/.next-srs-recovery-dev/
+apps/web/.next-srs-team-roles-dev/

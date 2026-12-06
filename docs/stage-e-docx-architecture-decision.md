@@ -1,0 +1,55 @@
+# Décision DOCX et trace Windows
+
+Le convertisseur DOCX reste en attente d'admission. L'import Word, la personnalisation des clauses et champs, la génération PDF FR/AR, l'imbrication des glyphes arabes, l'inclusion des polices et le parcours de signature restent dans le MVP. Cette note ne change aucun moteur actif.
+
+## Constat sur Windows 10
+
+| Contrôle | Preuve |
+| --- | --- |
+| Staging | 13 770 fichiers revérifiés en 49 547 ms puis 66 056 ms, sous la limite de 75 s. |
+| Exécution | `soffice.bin` PID 16124, lancé suspendu, token LPAC vérifié avant reprise et zéro capacité. Fin après 4 434 ms avec `0xC0000022`, pic Job de 9 699 328 octets pendant cet échec. Job arrêté, aucun PDF. |
+| Ressource refusée | Inconnue. Les fenêtres de deux minutes autour des essais n'ont livré aucun événement pertinent dans Application, Code Integrity ou FirewallDiagnostics. Le canal AppLocker EXE/DLL existe et est vide. Sysmon ne fournit aucun journal local. |
+| Réseau | Winsock 10107, WinHTTP 12004, diagnostic Windows 14 sur cinq destinations, zéro envoi WinHTTP. Aucune attribution à un filtre de blocage. Le refus de démarrage du moteur ne constitue pas une preuve réseau. |
+| Accès aux outils | Jeton de session à intégrité moyenne, groupe Administrateurs utilisable uniquement pour les refus, pas de groupe Performance Log Users observé. Lecture du journal Security refusée par Windows. `wpr.exe -status`, `logman.exe query -ets` et `netsh.exe wfp capture status` bloqués avant exécution par l'allowlist lean-ctx. Aucun outil Process Monitor résolu dans cette session. |
+
+Le dossier moteur est `case-4fe9d7ae23624321a5b6c1df6fda938e`. Le dossier de sonde réseau est `case-f05b0924f4a047e6903e5ff6f38bd272`. Ils résident sous `%LOCALAPPDATA%\ContratPro-Docx-native`. Le binaire `.verification/docx-native-win10-d2b4002d5f49/WindowsDocxHost.exe` a pour SHA-256 `a0551b73e4974f92ee670f16aa8c7f086eafa51f2b444ee2b5243ab9f8bd5b0a`. L'erreur exacte en sortie est un refus d'accès à un objet. Le nom de cet objet, l'opération et le module déclencheur restent à attribuer. Le moteur Windows est **non qualifié sur l'hôte actuel**. Les données ne démontrent pas une incompatibilité générale de LibreOffice avec LPAC.
+
+## Capture unique à exécuter si Windows reste le candidat
+
+Les commandes suivantes décrivent les étapes du collecteur. Elles restent bloquées tant qu'une session propriétaire élevée et une autorisation lean-ctx de portée fixe ne sont pas disponibles. L'élévation concerne le collecteur uniquement. Le lanceur conserve son jeton standard, le processus Office son token LPAC et le Job ses limites.
+
+1. Lier le binaire et les deux fixtures par leurs hashes déjà validés. Utiliser le profil privé existant et un nouveau répertoire de capture sous `%LOCALAPPDATA%`, à ACL limitées au propriétaire et SYSTEM. Conserver les anciens fichiers et marqueurs. Armer une invocation diagnostique unique hors admission du même binaire, sans recompilation, nouveau self-test ni préparation du profil partagé. Le staging du nouveau Job reste nécessaire pour que les entrées, les sorties et les preuves des anciens Jobs demeurent séparées.
+2. Vérifier dans le collecteur `wpr.exe -status`, `wpr.exe -profiles` et `netsh.exe wfp capture status`. Si un enregistrement tiers est actif, arrêter la procédure avant toute capture. Utiliser les identifiants de profils File I/O et Registry donnés par ce Windows, en mémoire et sur une seule fenêtre bornée. Confirmer que le collecteur fournit les retours d'opération et les noms d'objets. Si ce champ manque, employer un Process Monitor signé et autorisé ou déclarer la trace insuffisante. Sources officielles [WPR](https://learn.microsoft.com/en-us/windows-hardware/test/wpt/wpr-command-line-options) et [Process Monitor pour les échecs au démarrage](https://learn.microsoft.com/en-us/troubleshoot/windows-client/shell-experience/troubleshoot-apps-start-failure-use-process-monitor).
+3. Démarrer une capture WFP dans le dossier privé avec `netsh.exe wfp capture start` et un fichier de destination explicite. Encadrer une seule reproduction FR et une seule observation réseau, avec les écouteurs IPv4/IPv6 contrôlés et les mêmes destinations synthétiques. Retenir PID, chemin, package SID, horodatages, état du token et compte d'événements perdus. Arrêter le collecteur à la sortie du Job ou à la borne maximale de 180 s. Exécuter `netsh.exe wfp capture stop` et `wpr.exe -stop <fichier.etl>` uniquement pour les sessions ouvertes par cette intervention, avec arrêt garanti même en cas d'échec.
+4. Attribuer le refus au triplet **opération, objet, statut Windows**, corrélé au PID et au module juste avant la sortie. Écarter les refus intermédiaires suivis d'un repli réussi. Côté réseau, exiger un événement WFP de blocage correspondant au package, à la destination et au filtre, ou une preuve indépendante du blocage effectif. Si l'initialisation échoue encore avant la classification, garder le diagnostic réseau « non observé ». Les traces brutes restent privées. Seul le résultat nécessaire au diagnostic est extrait. [Diagnostic WFP](https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/troubleshooting-uwp-firewall) · [Droits ETW](https://learn.microsoft.com/en-us/windows/win32/etw/controlling-event-tracing-sessions).
+5. Continuer Windows uniquement si le refus concerne une ressource fiable pouvant être fournie dans le périmètre privé du Job et si les refus réseau sont vérifiables. Si le moteur réclame un droit plus large, garder ce chemin fermé. Dans les deux cas, la capture doit apporter une décision exploitable avant tout changement de code natif.
+
+## Comparaison et décision proposée
+
+| Critère | Hôte Windows LPAC | Convertisseur conteneur Linux |
+| --- | --- | --- |
+| Faisabilité | Launch et staging prouvés. Moteur et preuve réseau bloqués. Trace privilégiée nécessaire. | Adaptateur `ContainerDocxConverter` présent, tests simulés. Le client Docker Desktop est installé, mais le pipe du moteur Linux est absent et le service Docker arrêté. Image et exécution locale non vérifiables aujourd'hui. |
+| Ressources | Au moins 2 Gio disponibles, profil Office d'environ 732 Mo et copie privée par Job. Les mesures de mémoire de l'échec ne prédisent pas la mémoire de conversion. | Limites prévues par Job de 512 Mio, 1 CPU, 64 PID, profil temporaire 128 Mio, délai 30 s. Pas de copie du runtime complet par Job. Docker Desktop ajoute une VM sur ce PC de 7,88 Gio visibles. Le pic réel de conversion et la taille de l'image restent à mesurer. |
+| Maintenabilité | Dépend des API Win32, des ACL, du comportement de démarrage LibreOffice et du build Windows. | Une seule image Linux versionnée pour la qualification et le futur VPS. Mises à jour LibreOffice, polices et base via un nouveau digest testé. |
+| Portabilité | Binaire et preuves spécifiques à Windows. | Image utilisable sur Linux de développement et sur un futur VPS Linux compatible. Vérifier l'architecture OCI, seccomp et la délégation CPU/mémoire/PID de cgroup v2 si le moteur est rootless. |
+
+**Recommandation : qualifier l'adaptateur existant sur une machine Linux de développement isolée.** Cela demande l'accord sur le lieu d'exécution et la mise à disposition d'un moteur Docker Linux avec une image locale approuvée par digest. Procéder avec les deux fixtures synthétiques existantes, puis décider l'adoption sur preuves. Le VPS de production actuel est exclu.
+
+Le contrat métier `DocxConverter.convert(bytes)` et le pipeline `render.ts` restent la frontière. Ils préservent l'import, le remplissage des modèles personnalisés et la validation du PDF. Le confinement proposé réutilise `--pull=never`, `--network=none`, le système de fichiers en lecture seule, l'UID non privilégié, `--cap-drop=ALL`, `no-new-privileges`, les limites et l'entrée privée montée en lecture seule. Le conteneur doit être limité à son propre loopback. Il faut prouver l'absence de lien vers le loopback hôte, le LAN et Internet. [Réseau none](https://docs.docker.com/engine/network/drivers/none/) · [Limites Docker](https://docs.docker.com/engine/containers/resource_constraints/).
+
+Avant admission, borner également la sortie écrivable et le swap, vérifier la disparition du conteneur après interruption et faire échouer le Job si sa terminaison reste ambiguë. L'adaptateur actuel atténue un timeout en tentant `docker rm --force`, mais ignore l'erreur de cette commande. Son bind mount de sortie n'a pas de quota. La solution proposée est une sortie temporaire bornée et un export de taille contrôlée, ou un espace de sortie privé avec quota assorti d'une validation de chemin et de taille. Conserver un identifiant de Job permettant une réconciliation vérifiée. Un service de conversion dédié peut être nécessaire dans le futur Compose, dont l'application ne possède actuellement ni accès au moteur Docker ni chemin de staging partagé avec lui. N'accorder l'accès au moteur qu'au composant qui gère les Jobs. Le conteneur de conversion ne reçoit aucune clé ni socket Docker. [Sécurité du moteur Docker](https://docs.docker.com/engine/security/) · [Cgroups en mode rootless](https://docs.docker.com/engine/security/rootless/tips/#limiting-resources).
+
+La campagne d'admission doit vérifier le digest de l'image et la licence des polices, mesurer CPU, RAM, écritures et temps de conversion, tester les sorties débordantes, confirmer l'arrêt après timeout et interruption, puis convertir les modèles FR et AR, valider et inspecter les PDF et mesurer l'embarquement des polices. Prévoir une seule conversion simultanée pour la première campagne. Aucun changement automatique du moteur en cas d'échec.
+
+## Réglages d'intégration indépendants
+
+Les routes du dépôt confirment les bindings suivants pour une seule origine HTTPS de développement contrôlée. L'origine et les autorisations restent à confirmer avant la campagne.
+
+| Intégration | Entrée attendue et premier contrôle |
+| --- | --- |
+| HTTPS | Origine HTTPS exacte sous contrôle du propriétaire. Vérifier TLS, origine vue par Next.js, cookies sécurisés et accessibilité des callbacks avant d'ouvrir les parcours invités. |
+| Storage | Bucket existant `contract-documents` privé. Les accès connectés utilisent le JWT. Lier une autorité backend existante et approuvée dans `CONTRATPRO_SIGNING_STORAGE_SERVICE_KEY`, uniquement pour le parcours invité, puis tester refus interagence et refus hors invitation. |
+| Resend métier | `<origine>/api/delivery/resend`, signature via `CONTRATPRO_RESEND_WEBHOOK_SECRETS`. Événements `email.sent`, `email.delivered`, `email.failed`, `email.bounced`. Préparer expéditeur vérifié et clé existante à portée d'envoi avant tout effet réel. |
+| Google Sheets | `<origine>/fr/app/sheets/callback` et `<origine>/ar/app/sheets/callback`. Client Web de développement et portée `drive.file` pour le premier fichier synthétique créé par l'application. |
+
+La campagne réelle conserve les budgets utilisateur, la revue interagence et la bascule groupée. Les intégrations et le moteur restent sous leur statut courant.

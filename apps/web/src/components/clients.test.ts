@@ -17,6 +17,7 @@ vi.mock("../clients/server", () => ({ getClientScope: vi.fn() }));
 vi.mock("../auth/session-sync", () => ({ SessionSync: () => null }));
 const id = "10000000-0000-4000-8000-000000000001";
 const agencyId = "20000000-0000-4000-8000-000000000001";
+const workspace = { agencyName: "Synthetic agency", agencyScope: `${agencyId}:${id}` };
 const permissions = { read: true, create: true, update: true, archive: true };
 const contact: ClientRecord = { ...emptyClient, id, version: 1, firstName: "Amina", lastName: "Atlas", phone: "+212612345678",
   identityType: "passport", identityNumber: "PRIVATE-PASSPORT", licenceNumber: "PRIVATE-LICENCE", licenceIssueDate: "2020-01-01", licenceExpiryDate: "2021-01-01", notes: "<script>private</script>" };
@@ -60,14 +61,14 @@ describe("client FR/AR UI and page wiring — no browser or live transport", () 
       expect(html).toContain(clientMessages(locale).unavailable); expect(html).not.toContain(clientMessages(locale).empty);
     });
     it(`${locale}: creation permission is checked before rendering the form`, async () => {
-      vi.mocked(getClientScope).mockResolvedValue({ status: "ready", agencyId, client: {} as SupabaseClient, permissions: { ...permissions, create: false } });
+      vi.mocked(getClientScope).mockResolvedValue({ status: "ready", ...workspace, agencyId, client: {} as SupabaseClient, permissions: { ...permissions, create: false } });
       const html = renderToStaticMarkup(await NewClient({ params: Promise.resolve({ locale }) }));
       expect(html).toContain(clientMessages(locale).forbidden); expect(html).not.toContain('name="firstName"');
     });
   }
   it("details route checks the trusted agency and reports hidden records as not-found", async () => {
     const rpc = vi.fn(async () => ({ data: null, error: null }));
-    vi.mocked(getClientScope).mockResolvedValue({ status: "ready", agencyId, permissions, client: { rpc } as unknown as SupabaseClient });
+    vi.mocked(getClientScope).mockResolvedValue({ status: "ready", ...workspace, agencyId, permissions, client: { rpc } as unknown as SupabaseClient });
     await expect(ClientDetails({ params: Promise.resolve({ locale: "fr", clientId: id }) })).rejects.toThrow("NOT_FOUND");
     expect(rpc).toHaveBeenCalledExactlyOnceWith("contratpro_client_detail", { p_agency_id: agencyId, p_id: id });
   });
@@ -76,7 +77,7 @@ describe("client FR/AR UI and page wiring — no browser or live transport", () 
     expect(getClientScope).not.toHaveBeenCalled();
   });
   it("keys the new-client draft by its trusted agency so agency switches reset draft state", async () => {
-    vi.mocked(getClientScope).mockResolvedValue({ status: "ready", agencyId, permissions, client: {} as SupabaseClient });
+    vi.mocked(getClientScope).mockResolvedValue({ status: "ready", ...workspace, agencyId, permissions, client: {} as SupabaseClient });
     const page = await NewClient({ params: Promise.resolve({ locale: "fr" }) });
     expect(page.props.children.key).toBe(agencyId);
   });

@@ -1,0 +1,134 @@
+{
+  "version": 3,
+  "scope": "network runbook only; no B2 restore package/profile change",
+  "b2PackageSha256": "9bf4755406f68a9d44825c90891f9ac9a6cfed583318588d84e5cdc019addce1",
+  "b2ProfileSha256": "80aa351ec1749dbc48bfa1339046f7c1b666eb7b1cb19cafad9c9ea5a28551d4",
+  "deadlineMs": 120000,
+  "pollMs": 2000,
+  "maxPolls": 61,
+  "files": [
+    {
+      "path": "scripts/b2-network-runbook-v3/README.md",
+      "sha256": "76789d78c0d84ee575a827d0680e765770005bfa2269b764b3545aa9e1c35eda"
+    },
+    {
+      "path": "scripts/b2-network-runbook-v3/build.mjs",
+      "sha256": "c69ce98da6d90732c486baf38191d6634f0ebe69a60835278147d0897f9f9931"
+    },
+    {
+      "path": "scripts/b2-network-runbook-v3/recovery.ps1",
+      "sha256": "f6608f4ff868f7bd0d73a50a21e56fa806f5c0571ea56b1494822a648c76f176"
+    },
+    {
+      "path": "scripts/b2-network-runbook-v3/recovery.tests.ps1",
+      "sha256": "789a21c9f29de974a5bf57712b2e484ec55c880644cf5b92f9ecfd079bea9b18"
+    },
+    {
+      "path": "scripts/b2-network-runbook-v3/safety.test.mjs",
+      "sha256": "40a30b4326573ccf64331fc256155e20f9c2bae72142c582da2efb61d68bd3ca"
+    },
+    {
+      "path": "scripts/b2-network-runbook-v3/session.ps1",
+      "sha256": "df5e7d44fe109380400f86e7a366d0f9f7490e20fbacb31e3954960d3cfbd814"
+    },
+    {
+      "path": "scripts/same-project-upgrade-v2/filesystem.ps1",
+      "sha256": "7b93817ab7df7c4cedbb4b5e5d63b33754fbb6872d14b32acff7b755eaef4e15"
+    }
+  ],
+  "preserved": [
+    {
+      "path": "C:\\Users\\lenovo\\contratpro\\scripts\\b2-integrated-restore-v2\\package.json",
+      "sha256": "9bf4755406f68a9d44825c90891f9ac9a6cfed583318588d84e5cdc019addce1"
+    },
+    {
+      "path": "C:\\Users\\lenovo\\AppData\\Local\\ContratPro-SameProject-upgrade\\attempt-20261128T000836Z-6921e309284844a6a70de667201fcc19\\b2-integrated-profile-v2-3eccae8d7d99478dbaf3a509392cb511\\profile.private.json",
+      "sha256": "80aa351ec1749dbc48bfa1339046f7c1b666eb7b1cb19cafad9c9ea5a28551d4"
+    },
+    {
+      "path": "C:\\Users\\lenovo\\AppData\\Local\\ContratPro-SameProject-upgrade\\attempt-20261128T000836Z-6921e309284844a6a70de667201fcc19\\database.dump.enc",
+      "sha256": "28d5daf7211f2ae7e1f6e03921188a7fc6e3635154771bec71869e72381897d3"
+    },
+    {
+      "path": "C:\\Users\\lenovo\\AppData\\Local\\ContratPro-SameProject-upgrade\\attempt-20261128T000836Z-6921e309284844a6a70de667201fcc19\\authenticated-quarantine.dump",
+      "sha256": "248b38e2d7e7bcb45f44cd490923507dff55c7f6145066c590209edd28a98c97"
+    },
+    {
+      "path": "C:/Users/lenovo/AppData/Local/ContratPro-B2-offline-session/da94110a0b5b4df0b07c2b03c1f65113/avant.json",
+      "sha256": "d069966b182eb0a3488efac306ddb678f3e45a4d0b3f0f5dac045232cf4b28c3"
+    },
+    {
+      "path": "C:\\Users\\lenovo\\contratpro\\docs\\b2-session-proprietaire-hors-ligne-v2.md",
+      "sha256": "099a3ff294ba13670eac2f50534c7cc821b8f5e05bff0f34b7a063511a014a02"
+    },
+    {
+      "path": "C:/Users/lenovo/AppData/Local/ContratPro-B2-offline-session/da94110a0b5b4df0b07c2b03c1f65113/avant.sha256",
+      "sha256": "277b80ff63a2b862d61f41dc842e36f76f733ca90e25114101623f563e236581"
+    },
+    {
+      "path": "C:\\Users\\lenovo\\contratpro\\supabase\\migration-candidates\\managed-current-state-v1\\20261120001300_rental_contracts_managed_v1.sql",
+      "sha256": "4fa01fb3fe71c7eb1bb9885d5f664bae58a36ffcd5c7083b559a40caadbc2a5a"
+    },
+    {
+      "path": "C:\\Users\\lenovo\\contratpro\\supabase\\migration-candidates\\managed-current-state-v1\\20261122001400_vehicle_module_managed_v1.sql",
+      "sha256": "65d3a80636e8c6a2ca9ad82755b878e8a53bdb61fc8ffd7dbe962154ccec2c46"
+    },
+    {
+      "path": "C:\\Users\\lenovo\\contratpro\\supabase\\migration-candidates\\managed-current-state-v1\\20261122001500_rental_mvp_managed_v1.sql",
+      "sha256": "46dd0c78ed78fe4b7d15827adaf604c025058a1d5034ef930e3334165028c992"
+    },
+    {
+      "path": "C:\\Users\\lenovo\\contratpro\\supabase\\migration-candidates\\managed-current-state-v1\\20261124001600_contract_documents_managed_v1.sql",
+      "sha256": "c8742eb27c7b94843fade0e0512115c5e8a11264f3421e1bea6ef2b30bacc526"
+    },
+    {
+      "path": "C:\\Users\\lenovo\\contratpro\\supabase\\migration-candidates\\managed-current-state-v1\\20261124001700_signing_engine_managed_v1.sql",
+      "sha256": "f4630967052eab67694d21248fe374ca5e7f2dc55b6cb8fa358a5d8b64344de1"
+    },
+    {
+      "path": "C:\\Users\\lenovo\\contratpro\\supabase\\migration-candidates\\managed-current-state-v1\\20261124001800_delivery_orchestration_managed_v1.sql",
+      "sha256": "c1d2450c9e940ebfe95ae65c64a1ca376dea3fd12e0ba5a8d5f6eba9168f026b"
+    },
+    {
+      "path": "C:\\Users\\lenovo\\contratpro\\supabase\\migration-candidates\\managed-current-state-v1\\20261124001900_google_sheets_managed_v1.sql",
+      "sha256": "d806814f546cf45ba8849d5883939f5a5a376529cd5d110abd4e0a9286cbaaec"
+    },
+    {
+      "path": "C:\\Users\\lenovo\\contratpro\\supabase\\migration-candidates\\managed-current-state-v1\\20261124002000_billing_managed_v1.sql",
+      "sha256": "f2a45b33e41d6175f858fcbebff8cf4ced50e642399d7a244bebaa1605dc316a"
+    },
+    {
+      "path": "C:\\Users\\lenovo\\contratpro\\supabase\\migration-candidates\\managed-current-state-v1\\20261125002100_agency_rental_workflows_managed_v1.sql",
+      "sha256": "c0cafb6f456f4b47b58373e19cf7ea0dbbf447c49c5a3cf6e03e2a24c87f6277"
+    },
+    {
+      "path": "C:\\Users\\lenovo\\contratpro\\supabase\\migration-candidates\\managed-current-state-v1\\20261125002200_contract_previews_clauses_managed_v1.sql",
+      "sha256": "558a28519fbfbbf74cf09c2807740d484bd88cda864390c7f52a2495bf330929"
+    },
+    {
+      "path": "C:\\Users\\lenovo\\contratpro\\supabase\\migration-candidates\\managed-current-state-v1\\20261125002300_signing_reminders_recovery_managed_v1.sql",
+      "sha256": "9f2406cfa2e4b286fd189983ec4e685d7e3370a10a7d658804ab47e8ef84cf6d"
+    },
+    {
+      "path": "C:\\Users\\lenovo\\contratpro\\supabase\\migration-candidates\\managed-current-state-v1\\20261126002400_archive_sheets_billing_managed_v1.sql",
+      "sha256": "447ebad6812f95e6f50aadf3ca275becc51e7b23a04a403020c8c06e90bca1fe"
+    },
+    {
+      "path": "C:\\Users\\lenovo\\contratpro\\supabase\\migration-candidates\\managed-current-state-v1\\20261126002500_operational_readiness_managed_v1.sql",
+      "sha256": "09de8499d3ccef679c6cb0eab3d0ce2e206da51b15fefb793738be264e689761"
+    },
+    {
+      "path": "C:\\Users\\lenovo\\contratpro\\supabase\\migration-candidates\\managed-current-state-v1\\20261126002600_navigation_capabilities_managed_v1.sql",
+      "sha256": "83f5f9db80937156d2154e3afd3f3eca910f4152aaf6ccb9c1788004ea599da9"
+    },
+    {
+      "path": "C:\\Users\\lenovo\\contratpro\\supabase\\migration-candidates\\managed-current-state-v1\\20261127002700_registration_onboarding_managed_v1.sql",
+      "sha256": "c26d174ac9ae1bdb959f84aeac8184260d43ddc4e6c5eb55e7733e661fd40042"
+    },
+    {
+      "path": "C:\\Users\\lenovo\\contratpro\\supabase\\migration-candidates\\managed-current-state-v1\\20261127002800_internal_signature_representation_managed_v1.sql",
+      "sha256": "1401de285dc85c8429962cce3ddbf86639b984399910cd784783437a62c846ff"
+    }
+  ],
+  "stageD": "BLOCKED"
+}

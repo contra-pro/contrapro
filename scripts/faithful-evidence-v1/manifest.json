@@ -1,0 +1,328 @@
+{
+  "schema": 1,
+  "version": "faithful-evidence-v1",
+  "projectRef": "gllsiklbvqpxzucvkehw",
+  "host": "aws-0-eu-west-1.pooler.supabase.com",
+  "port": 5432,
+  "database": "postgres",
+  "user": "postgres.gllsiklbvqpxzucvkehw",
+  "mode": "session-pooler-owner-confirmation-required",
+  "d1MetadataSha256": "75bbd896802438dd148720188ef9a684588a27e508e7fa27b18d825453564536",
+  "expectedRoutineCount": 42,
+  "expectedRoutines": [
+    {
+      "schema": "app_private",
+      "name": "active_membership_id",
+      "args": "",
+      "sha256": "990f6f92f34fb2bcebbc3e022900843d59be81c1f4e6f7e2632a107c86d6db6a"
+    },
+    {
+      "schema": "app_private",
+      "name": "agency_owner",
+      "args": "target uuid",
+      "sha256": "a695c8af95fb800437c87c620d922104a9103c43281dd959d2eb0bc212813622"
+    },
+    {
+      "schema": "app_private",
+      "name": "canonical_auth_user",
+      "args": "",
+      "sha256": "4ac012e73f770f2aa9677a41f98c1f3ca4adfc3526b4c0b658ac0fb25775e81c"
+    },
+    {
+      "schema": "app_private",
+      "name": "capture_client_creation",
+      "args": "",
+      "sha256": "c315c7edc16fda93937414d6b635684c468654d17419578d3e8bf5022f87d1b1"
+    },
+    {
+      "schema": "app_private",
+      "name": "client_allowed",
+      "args": "target uuid, capability text",
+      "sha256": "bab2372c2ef5148090aa8332f24a90eadcc553695dc3ea61b00e0274e67e0512"
+    },
+    {
+      "schema": "app_private",
+      "name": "client_guard",
+      "args": "",
+      "sha256": "36095cd7718725f8769548a59ab94dd227a36ee91a21a84ae90aec9ac0689235"
+    },
+    {
+      "schema": "app_private",
+      "name": "client_payload",
+      "args": "p tenancy.clients",
+      "sha256": "7067fccd134ee9cae27130ca1c04ab0276a03775402524a9e67528e041926514"
+    },
+    {
+      "schema": "app_private",
+      "name": "client_unicode_case",
+      "args": "p text, upper_case boolean",
+      "sha256": "78ee2b4314840b1f433ac23b7d2bf34a97fe510a66ffb075f743c5bb75664b0b"
+    },
+    {
+      "schema": "app_private",
+      "name": "context_uuid",
+      "args": "setting_name text",
+      "sha256": "69513abf38412404ad4f0f86b31991e53f800d0ead361d39f3deb11130380060"
+    },
+    {
+      "schema": "app_private",
+      "name": "has_permission",
+      "args": "permission_name text",
+      "sha256": "0e4582e4237415f253fb85343d9a978d0ede12eda67603abf57ef4c880573c03"
+    },
+    {
+      "schema": "app_private",
+      "name": "match_client_creation",
+      "args": "p_agency_id uuid, p_key uuid, p_normalized jsonb",
+      "sha256": "020ce87692dafe0a7b6bc87fe39b0b463e9f308a05cceeb4c269b2d473b3a953"
+    },
+    {
+      "schema": "app_private",
+      "name": "normalize_client_creation",
+      "args": "p jsonb",
+      "sha256": "c13556e761822554500b5b808a8ba8106bd0dfeea1b4372fb9e57166766a1a5f"
+    },
+    {
+      "schema": "app_private",
+      "name": "provisioning_subject",
+      "args": "",
+      "sha256": "01d563b851e783eccd12c6c044d2f183fb65de16d1540b2d8b9126bb3e9d8cca"
+    },
+    {
+      "schema": "app_private",
+      "name": "receipt_auth_uid",
+      "args": "",
+      "sha256": "159b61ad45067f94e3076016766ea4cf150283f9ba7c95444fb2bda7b884ba87"
+    },
+    {
+      "schema": "app_private",
+      "name": "tenant_is_active",
+      "args": "",
+      "sha256": "5de4ad3aab6f8503a253c6debc8535beb8636a889270ebe58d6ab6f087212fc1"
+    },
+    {
+      "schema": "app_private",
+      "name": "valid_agency_profile",
+      "args": "p jsonb",
+      "sha256": "75a17a206afe0768513e235968f2828ecdf0a64b9d066da721215b5522a79415"
+    },
+    {
+      "schema": "app_private",
+      "name": "valid_client",
+      "args": "p jsonb",
+      "sha256": "c4b54fccbd6ffd04fdf75d81f0679b41092744f5fb5866d20ac067c285760044"
+    },
+    {
+      "schema": "app_private",
+      "name": "valid_vehicle",
+      "args": "p jsonb",
+      "sha256": "cf799cb8f9249dcea5ca6d8fb8de5b66e390b6a0eb91ab04b4b61c098fde335d"
+    },
+    {
+      "schema": "app_private",
+      "name": "vehicle_allowed",
+      "args": "target uuid, capability text",
+      "sha256": "a87f5a00443ec3ce575534fca56e78ca6693f364b308ea2ef5a6e4268dc4b0be"
+    },
+    {
+      "schema": "app_private",
+      "name": "vehicle_guard",
+      "args": "",
+      "sha256": "0e9d7ba6d00186a409f823a56c8e958ed3a7b866a66bede4e45f8ee185e09140"
+    },
+    {
+      "schema": "app_private",
+      "name": "vehicle_payload",
+      "args": "p tenancy.vehicles",
+      "sha256": "465b0911a55c298af1674689859bcb8dc90af1b93306575d0373269308629ef8"
+    },
+    {
+      "schema": "auth",
+      "name": "jwt",
+      "args": "",
+      "sha256": "7ce3ad8fb99f7ad5f5cd869fbd5479a6325e9444da472c26394cfa66c83b2d11"
+    },
+    {
+      "schema": "auth",
+      "name": "role",
+      "args": "",
+      "sha256": "c96a9358b02089b03f3962fd85c5f83c9d64f32240481915c0efe74398dc761b"
+    },
+    {
+      "schema": "auth",
+      "name": "uid",
+      "args": "",
+      "sha256": "7c1ff2ecbe653c9358b3115a2607db9573f88a2944ae4eca9e296a89cc5186a7"
+    },
+    {
+      "schema": "public",
+      "name": "contratpro_agency_profile",
+      "args": "p_agency_id uuid",
+      "sha256": "699d11b0248061e5f008a55b0b59eea9b74a886830f6781587554db035c871a0"
+    },
+    {
+      "schema": "public",
+      "name": "contratpro_auth_access",
+      "args": "",
+      "sha256": "f09259a99294694f14a573006183801ac9ec9ac0aa5ce0d8457b95b6ff741e00"
+    },
+    {
+      "schema": "public",
+      "name": "contratpro_client_archive",
+      "args": "p_agency_id uuid, p_id uuid, p_version integer",
+      "sha256": "23d618987caacaaa2be62071f3bc2d935c6a43a5fb339381c561a06bb3c31a10"
+    },
+    {
+      "schema": "public",
+      "name": "contratpro_client_create",
+      "args": "p_agency_id uuid, p_key uuid, p_details jsonb",
+      "sha256": "7872c3d9a87ed273eb7c8e7952bb7d7d10b1d196f55ee38a58af70ff126f4fe6"
+    },
+    {
+      "schema": "public",
+      "name": "contratpro_client_creation_contract",
+      "args": "",
+      "sha256": "2894154e48099c53da33892e38b54f58a10a2b8ad05813c4e91bc8f3da9a76fd"
+    },
+    {
+      "schema": "public",
+      "name": "contratpro_client_detail",
+      "args": "p_agency_id uuid, p_id uuid",
+      "sha256": "ec8064555c49cd0ed26693a75eb88476beefa58a8e46d4f6a456172d35e5ca96"
+    },
+    {
+      "schema": "public",
+      "name": "contratpro_client_update",
+      "args": "p_agency_id uuid, p_id uuid, p_version integer, p_details jsonb",
+      "sha256": "6531f3daf7c4c25169bd6df0cd12f1ff1aa2c77ba3e904c610db5c22c716dd84"
+    },
+    {
+      "schema": "public",
+      "name": "contratpro_clients_list",
+      "args": "p_agency_id uuid, p_search text, p_type text, p_page integer, p_size integer",
+      "sha256": "8712d586d50cfc3425a2f471be0f43b88de73ed5afe18815e4264da828ad88ca"
+    },
+    {
+      "schema": "public",
+      "name": "contratpro_clients_permissions",
+      "args": "p_agency_id uuid",
+      "sha256": "f26c3fdb1f82d8afc354d3295517080bca0aa7ae3e327adc2c7833f4ed642955"
+    },
+    {
+      "schema": "public",
+      "name": "contratpro_create_agency",
+      "args": "p_profile jsonb, p_locale text, p_request_id uuid",
+      "sha256": "bfd4e002f554af03870afc016c9443fe8734d99bf7f84ba66bdf088d27d37567"
+    },
+    {
+      "schema": "public",
+      "name": "contratpro_provision_identity",
+      "args": "",
+      "sha256": "ebbe39a73877d60ae9e50b5d606e9ebe9698d7d30a25c806578301df0d83cb3b"
+    },
+    {
+      "schema": "public",
+      "name": "contratpro_update_agency",
+      "args": "p_agency_id uuid, p_profile jsonb, p_request_id uuid",
+      "sha256": "57b4ef69068fdfe3171e77d8f32551dae39e4e8010ce0dcdf0cb8e6f28417b9c"
+    },
+    {
+      "schema": "public",
+      "name": "contratpro_update_agency_settings",
+      "args": "p_agency_id uuid, p_settings jsonb, p_request_id uuid",
+      "sha256": "2ede7baa7416b07b417c0f5ce517a21ab466aef6122f73be0609eb9f72ba0f97"
+    },
+    {
+      "schema": "public",
+      "name": "contratpro_vehicle_create",
+      "args": "p_agency_id uuid, p_key uuid, p_details jsonb",
+      "sha256": "5598a8dd5866f60aaaeb9cbabd5f003a911972de61235c02496c32e4bcc403b1"
+    },
+    {
+      "schema": "public",
+      "name": "contratpro_vehicle_detail",
+      "args": "p_agency_id uuid, p_id uuid",
+      "sha256": "4ef98fd8fc813ea64e389bd032bc4bd35013c07f3f2165192897a607ba5cedd1"
+    },
+    {
+      "schema": "public",
+      "name": "contratpro_vehicle_update",
+      "args": "p_agency_id uuid, p_id uuid, p_version integer, p_details jsonb",
+      "sha256": "9074482638b9e119bc96a7f451069f3d6eb23144edcb68faaf5f3d742ccda11f"
+    },
+    {
+      "schema": "public",
+      "name": "contratpro_vehicles_list",
+      "args": "p_agency_id uuid, p_page integer",
+      "sha256": "2246d4a07f081b7aad216fe2217e3e772a2bdc5b82c72272d5ebc63579939289"
+    },
+    {
+      "schema": "public",
+      "name": "contratpro_vehicles_permissions",
+      "args": "p_agency_id uuid",
+      "sha256": "f6f9568ef380383cb2d3212bede35d52db1510ce8bd91971f505e2d93af7d2d9"
+    }
+  ],
+  "queryIds": [
+    "F0-binding",
+    "F1-definitions",
+    "F2-expressions",
+    "F3-dependencies",
+    "F4-effective-authority",
+    "F5-provider-capabilities"
+  ],
+  "limits": {
+    "rowsPerQuery": 2000,
+    "bytes": 4194304,
+    "clientMs": 60000,
+    "statementMs": 5000,
+    "lockMs": 2000,
+    "idleMs": 10000,
+    "windowMs": 600000
+  },
+  "files": [
+    {
+      "path": "F0-binding.sql",
+      "sha256": "b95d97de7f0b1b6d485f1f70d7604cbd1a079ec69ea7273918288426edf81802"
+    },
+    {
+      "path": "F1-definitions.sql",
+      "sha256": "57a6812762b1e9659e856238c545d5049b44fabb7366542b499907354042620e"
+    },
+    {
+      "path": "F2-expressions.sql",
+      "sha256": "4ab76d23593ed6cca6e9da587bf3c90f09d81a58beb68d2ad90ff143995581af"
+    },
+    {
+      "path": "F3-dependencies.sql",
+      "sha256": "a4f6224e949866f88402daae29852148d0f14d53c7dc609b050884807657ae77"
+    },
+    {
+      "path": "F4-effective-authority.sql",
+      "sha256": "6e6192e8146be48cd266dff962b914aff216de19278aea4418fd9133dc7aa7ca"
+    },
+    {
+      "path": "F5-provider-capabilities.sql",
+      "sha256": "e9853d26a433ed00901341710394d6ddbc58434f28dafcfbea42056d6b30c79e"
+    },
+    {
+      "path": "capture.sql",
+      "sha256": "50c95866c066d72759c69d55b4cb22b71df063d6d3d14419ea3dab66963d1779"
+    }
+  ],
+  "expectedVersions": [
+    "20261115000000",
+    "20261115000100",
+    "20261115000200",
+    "20261115000300",
+    "20261115000400",
+    "20261115000500",
+    "20261115000600",
+    "20261116000700",
+    "20261118000800",
+    "20261118000900",
+    "20261118001000",
+    "20261119001100",
+    "20261119001200"
+  ]
+}

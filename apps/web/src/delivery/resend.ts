@@ -7,7 +7,15 @@ export type ProviderObservation={eventId:string;providerId:string;state:"accepte
 export interface EmailProvider {send(jobId:string,material:Material):Promise<SendOutcome>;reconcile(providerId:string):Promise<{state:"accepted"|"delivered"|"failed"|"bounced"}|null>}
 export class ResendAdapter implements EmailProvider {
   constructor(private config:{enabled:boolean;apiKey:string;from:string;replyTo?:string},private transport:typeof fetch=fetch){}
-  private ready(){if(!this.config.enabled||!/^re_[A-Za-z0-9_-]+$/.test(this.config.apiKey))throw new DeliveryFault("unavailable");const from=email(this.config.from);if(from.toLowerCase().endsWith("@resend.dev"))throw new DeliveryFault("unavailable");if(this.config.replyTo)email(this.config.replyTo);}
+  private ready(){
+    const {enabled,apiKey,from,replyTo}=this.config;
+    if(!enabled||!/^re_[A-Za-z0-9_-]+$/.test(apiKey))throw new DeliveryFault("unavailable");
+    if(/[\r\n]/.test(from))throw new DeliveryFault("invalid");
+    const named=/^[A-Za-z0-9][A-Za-z0-9 .'-]{0,62} <([^<>]+)>$/.exec(from);
+    const mailbox=email(named?.[1]??from);
+    if(mailbox.toLowerCase().endsWith("@resend.dev"))throw new DeliveryFault("unavailable");
+    if(replyTo)email(replyTo);
+  }
   validateConfiguration(){this.ready();}
   async send(jobId:string,material:Material):Promise<SendOutcome>{this.ready();if(material.purpose==="verification-code"||material.code!==null)throw new DeliveryFault("invalid");email(material.recipient);if(material.replyTo)email(material.replyTo);if(material.link&&new URL(material.link).protocol!=="https:")throw new DeliveryFault("unavailable");const content=message(material);
     try {const response=await this.transport("https://api.resend.com/emails",{method:"POST",redirect:"error",signal:AbortSignal.timeout(15000),headers:{Authorization:`Bearer ${this.config.apiKey}`,"Content-Type":"application/json","Idempotency-Key":`contratpro/${jobId}`},body:JSON.stringify({from:this.config.from,to:[material.recipient],reply_to:this.config.replyTo??material.replyTo??undefined,subject:content.subject,text:content.text,html:content.html,tags:[{name:"delivery_job",value:jobId}]})});

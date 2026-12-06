@@ -1,0 +1,308 @@
+{
+  "version": 2,
+  "status": "OFFLINE_PREPARATION_NOT_EXECUTED",
+  "parentSha256": "5c5ba89258cb8e8fa6e330989519325b6fe8a952fa70b046e9c1d6bd17af10bf",
+  "sourceCaseName": "case-e631a12887b84cb9aef5168b1705f306",
+  "files": [
+    {
+      "path": "scripts/stage-e-admin-password-v2/core.mjs",
+      "sha256": "26b59ead5087d67fb6162308eb92351bbfa9abba54e60e69acc4b7eda8af9baf",
+      "bytes": 4065
+    },
+    {
+      "path": "scripts/stage-e-admin-password-v2/input.mjs",
+      "sha256": "42ef652582cdcf03c2f35b3e7c2d67d3f1c5e358f5d9fb834c82d77bcfdb8749",
+      "bytes": 1216
+    },
+    {
+      "path": "scripts/stage-e-admin-password-v2/evidence.mjs",
+      "sha256": "9705c601edd9dac19292d11c5d8adc41d1ae1967e38aa6f2b6cbb817f583c1de",
+      "bytes": 7120
+    },
+    {
+      "path": "scripts/stage-e-admin-password-v2/runner.mjs",
+      "sha256": "6ff4f460993c3d614c41d42156bd5a19d82567f2fba0dc085541fd9f4619b5a2",
+      "bytes": 7283
+    },
+    {
+      "path": "scripts/stage-e-admin-password-v2/operator.ps1",
+      "sha256": "a1248a718bffd2cc91a32c28bb042ba13cf421a9ef30e877475522b399da547e",
+      "bytes": 10610
+    },
+    {
+      "path": "scripts/stage-e-admin-password-v2/reset.test.mjs",
+      "sha256": "b4efe413d7187ca32e0d49f65a393b9c5f22ea4d4c9f67f09dcb07bf9b7399df",
+      "bytes": 18237
+    },
+    {
+      "path": "scripts/stage-e-admin-password-v2/secret-probe.mjs",
+      "sha256": "473d8b850543cd450aa80108986a4529b086b3e9865a10ee98892b6863b449d6",
+      "bytes": 307
+    },
+    {
+      "path": "scripts/stage-e-admin-password-v2/recovery.json",
+      "sha256": "f71e1b89653c920f2e70376d03ce585d933ec609d9480125a6224aa491e5063c",
+      "bytes": 2120
+    },
+    {
+      "path": "scripts/stage-e-admin-password-v2/package.mjs",
+      "sha256": "0583c7ae7301805efeb0758b9aa88cfb9bc5b6238a6e62d55e0bf870bebea613",
+      "bytes": 2524
+    },
+    {
+      "path": "scripts/stage-e-admin-password-v1/manifest.json",
+      "sha256": "5c5ba89258cb8e8fa6e330989519325b6fe8a952fa70b046e9c1d6bd17af10bf",
+      "bytes": 9436
+    },
+    {
+      "path": "scripts/stage-e-admin-password-v1/core.mjs",
+      "sha256": "df62eb9443be516aae4c1abe689f0313866255acbce36983b1ef3a152209f69f",
+      "bytes": 11877
+    },
+    {
+      "path": "scripts/stage-e-admin-password-v1/input.mjs",
+      "sha256": "27815cef9bc8781a04afa94738b1b28facaa38e481d7be9af53b16725069481d",
+      "bytes": 1381
+    },
+    {
+      "path": "scripts/stage-e-admin-password-v1/runner.mjs",
+      "sha256": "b88a2dcf74b85bc7606ec491add852611c1414c2374d62f3aba761cc859368cf",
+      "bytes": 6674
+    },
+    {
+      "path": "scripts/stage-e-admin-password-v1/operator.ps1",
+      "sha256": "b1da81a695775d52a91723f2a65b09f2a915a77cbd7e0071294548efaf3709a8",
+      "bytes": 9298
+    },
+    {
+      "path": "scripts/stage-e-admin-password-v1/reset.test.mjs",
+      "sha256": "28559adf39aeb9207e8e27d2fb167e1fc23354582e69048ad88038a22cd366d4",
+      "bytes": 13423
+    },
+    {
+      "path": "scripts/stage-e-admin-password-v1/package.mjs",
+      "sha256": "b561ccfc50ded757b8150c11855944d2781178d3190d276f6be9619a2be2bb4b",
+      "bytes": 2133
+    },
+    {
+      "path": "scripts/stage-e-admin-password-v1/secret-probe.mjs",
+      "sha256": "ccb03c4209c588bdf94d510888f5933a2064565690cfbca24c785642cd8bf4ca",
+      "bytes": 348
+    },
+    {
+      "path": "scripts/stage-e-provision-v2/manifest.json",
+      "sha256": "a8297910b153a4866b51199af5ea62312f3a588f9b6200897e8a9e2267fdba1f",
+      "bytes": 6891
+    },
+    {
+      "path": "scripts/stage-e-provision-v2/bindings.json",
+      "sha256": "c87899e167e86dd448fcf6c90ea96b6ddda3e67b8c28b82cf4c04aee73aac90e",
+      "bytes": 930
+    },
+    {
+      "path": "scripts/stage-e-provision-v2/policy.mjs",
+      "sha256": "498185bd56b0603d37d6aed24c074b424a1a1d57853fa01fc8a8804bab092240",
+      "bytes": 3090
+    },
+    {
+      "path": "scripts/stage-e-provision-v2/transport.mjs",
+      "sha256": "28af232bac1f049fa6adf65b54c4c6decfbaa9ef2e471536d8a32e4e5a8a8aa9",
+      "bytes": 1444
+    },
+    {
+      "path": "scripts/stage-e-provision-v2/auth.mjs",
+      "sha256": "a38ff7f3974d21961f3c93a7beed6ec14b87c6dbe37b9e27709c0c8ddb8caf3a",
+      "bytes": 1728
+    },
+    {
+      "path": "scripts/stage-e-provision-v2/database.mjs",
+      "sha256": "dce8417f2e945cccb9aaef4ae6340ca23a5a6bd75a3e68b0b26166be37ccb2e7",
+      "bytes": 3217
+    },
+    {
+      "path": "scripts/stage-e-provision-v2/workflow.mjs",
+      "sha256": "57e573b599029147c4ced5a1314583403fc1faadc54f5be1d9f6eebcdab09edf",
+      "bytes": 12476
+    },
+    {
+      "path": "scripts/stage-e-provision-v2/runner.mjs",
+      "sha256": "03323618beb0229861f9d3cb9e4476904bc24e0e8ab76c847e0d26e912afd9d9",
+      "bytes": 5777
+    },
+    {
+      "path": "scripts/stage-e-provision-v2/operator.ps1",
+      "sha256": "979132f555d39cb5ad72c13a0aae09c223c4282e9013889d98316fb465a5d0d3",
+      "bytes": 9729
+    },
+    {
+      "path": "scripts/stage-e-provision-v2/package.mjs",
+      "sha256": "3cfc5d8d5de2bb3471806aaf23bbfb60d31616c6c344118ae47f9ad8d86de773",
+      "bytes": 2058
+    },
+    {
+      "path": "scripts/stage-e-provision-v2/provision.test.mjs",
+      "sha256": "71d98fbb7afdc757bb713dea0de65454864aabec6ef427cfb3b0c784489e3a98",
+      "bytes": 16081
+    },
+    {
+      "path": "scripts/stage-e-provision-v2/secret-transport-probe.mjs",
+      "sha256": "e804172dfff8435eb537ee6798300f74f4535cb319de28f16b6145ef93cb5eae",
+      "bytes": 365
+    },
+    {
+      "path": "scripts/stage-e-operational-v1/manifest.json",
+      "sha256": "2c095c8652aeccfeed2edd3750eb2ab64ef9caa57c862a1120f8d41900322f1d",
+      "bytes": 4517
+    },
+    {
+      "path": "scripts/stage-e-operational-v1/campaign.json",
+      "sha256": "1dcaa1b4f2f844a99f7a443a0bc4a7fe133afd49646320b21cec3b58004b0240",
+      "bytes": 3569
+    },
+    {
+      "path": "scripts/stage-e-operational-v1/gateways.json",
+      "sha256": "8484b812ee1112a95513e48a9a06cb653c3348a931fecffc1295b6465b799722",
+      "bytes": 1603
+    },
+    {
+      "path": "scripts/stage-e-operational-v1/owner-decisions.json",
+      "sha256": "325770ed15b84d2f814daa32e56bb78b79904ca15351120f83a2a8c974fd191d",
+      "bytes": 1102
+    },
+    {
+      "path": "scripts/stage-e-operational-v1/evidence.mjs",
+      "sha256": "2399cc5179cb49f1120d85e1d650de62bceb9910942ed7ecb4184e68898b8023",
+      "bytes": 2952
+    },
+    {
+      "path": "scripts/stage-e-operational-v1/operations.mjs",
+      "sha256": "6af8e78221600073c9ed729ce0778d10c6eaaf28305c6877a8ab3e5122050464",
+      "bytes": 9076
+    },
+    {
+      "path": "scripts/stage-e-operational-v1/operations.test.mjs",
+      "sha256": "8a676415a741469fe2b04cf3e23bdb54b4b5c921803f0a77d6a8cc712a5a3ff3",
+      "bytes": 8657
+    },
+    {
+      "path": "scripts/stage-e-operational-v1/founder-role-bootstrap.proposal.sql",
+      "sha256": "8714d4d7b93f6ddb0feb7b7d8c9183a8412ac22c2cfa5ae3925338a3c16497e6",
+      "bytes": 3784
+    },
+    {
+      "path": "scripts/stage-e-operational-v1/post-setup.readonly.sql",
+      "sha256": "9ebce6256fb4050038b1ba00aae9c9a886a840de665c3844405cf07c8331e0f7",
+      "bytes": 4551
+    },
+    {
+      "path": "scripts/stage-e-operational-v1/fixtures.mjs",
+      "sha256": "0f1cf3693a1056635b1e470223e8d6fb073582554e309eb0eb49a7de91138e08",
+      "bytes": 3413
+    },
+    {
+      "path": "scripts/stage-e-operational-v1/fixtures.test.ts",
+      "sha256": "273f65c631189592f329ac23014578f69c4817f5250f129035443b119894066f",
+      "bytes": 1971
+    },
+    {
+      "path": "scripts/stage-e-operational-v1/prepare.mjs",
+      "sha256": "2e17808db628a0008d239c4e5ce4f100d306b6f64c811d322fcf566630904143",
+      "bytes": 2838
+    },
+    {
+      "path": "scripts/stage-e-operational-v1/package.mjs",
+      "sha256": "76b4e728a6c27c786726321bcf1fedcd588903f1c5e839502d36a9686a7b571a",
+      "bytes": 2611
+    },
+    {
+      "path": "scripts/same-project-upgrade-v2/crypto.mjs",
+      "sha256": "019ccab20ccebf2cab8ce11637b37d4b810395c1925a3f3d4feb690cf3145a53",
+      "bytes": 1779
+    },
+    {
+      "path": ".verification/stage-e-operational-vitest.config.mts",
+      "sha256": "12bfdda1631996197da1d6a65e2c6598b1bd3b48d6593871e82176a7c7d760bb",
+      "bytes": 396
+    },
+    {
+      "path": ".verification/e-operational-33990334-a3d4-43b2-9b47-39079f1f64ce/manifest.json",
+      "sha256": "2d7cf3054abb4c59bc7838ac745a7b8d051dd0c8e7d9222990154d96d9e3ae2b",
+      "bytes": 991
+    },
+    {
+      "path": ".verification/e-operational-33990334-a3d4-43b2-9b47-39079f1f64ce/template-fr.pdf",
+      "sha256": "82e98410c7bde0bf9a00cad11e0d4bac7ff2b02bba8d6ecb1351dd755707c742",
+      "bytes": 1677
+    },
+    {
+      "path": ".verification/e-operational-33990334-a3d4-43b2-9b47-39079f1f64ce/template-fr.docx",
+      "sha256": "2e356f49ba5f85bae9e155b0e3d7570543171303a309daed6e3e21b94a68a664",
+      "bytes": 1201
+    },
+    {
+      "path": ".verification/e-operational-33990334-a3d4-43b2-9b47-39079f1f64ce/config-fr.json",
+      "sha256": "7320fbd5d49d78b2f9b4e0717c486dc50b0aa4a6acd69f9dd6a643d57264522c",
+      "bytes": 2782
+    },
+    {
+      "path": ".verification/e-operational-33990334-a3d4-43b2-9b47-39079f1f64ce/template-ar.pdf",
+      "sha256": "61958bf81a74d66348e228969ca3fe70b0237cb30b124a14b424984ceceaf28e",
+      "bytes": 1676
+    },
+    {
+      "path": ".verification/e-operational-33990334-a3d4-43b2-9b47-39079f1f64ce/template-ar.docx",
+      "sha256": "4246642e916c9af65ed7de6432367f2f69c72d7312bb6012f9dbd8dded962ae7",
+      "bytes": 1257
+    },
+    {
+      "path": ".verification/e-operational-33990334-a3d4-43b2-9b47-39079f1f64ce/config-ar.json",
+      "sha256": "08d902eb9b69cbd537cec1a2fac56088c28c5e71549b7af174684ace0406dc12",
+      "bytes": 2770
+    },
+    {
+      "path": "scripts/same-project-upgrade-v2/filesystem.ps1",
+      "sha256": "7b93817ab7df7c4cedbb4b5e5d63b33754fbb6872d14b32acff7b755eaef4e15",
+      "bytes": 2427
+    },
+    {
+      "path": "package.json",
+      "sha256": "3006d5c6d9be823325dba284a0e517283ac4951fe75687b505afd45f94732aa7",
+      "bytes": 1093
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "dbe05d0e1cb153b3220a0eef7b599010bedafd05f331868781e2fbdf6ee87bfc",
+      "bytes": 353310
+    },
+    {
+      "path": "node_modules/@supabase/auth-js/package.json",
+      "sha256": "05ec8b54b2eb85b970d6bcaf3432830582b54e4e3753769d2e9defb2b600a12a",
+      "bytes": 1653
+    },
+    {
+      "path": "node_modules/@supabase/auth-js/dist/main/GoTrueAdminApi.js",
+      "sha256": "03bea7811ff749d447e10004447299da3d5b3b7362e94c2f6431396db88f2999",
+      "bytes": 42198
+    },
+    {
+      "path": "node_modules/@supabase/auth-js/dist/main/GoTrueClient.js",
+      "sha256": "70ca1b48e9259a0e967f727ca89ad0a03f239f5a2b7562c1e7cd7dd351bfe465",
+      "bytes": 280980
+    },
+    {
+      "path": "node_modules/@supabase/auth-js/dist/main/lib/fetch.js",
+      "sha256": "50fa4e318e07a49de1179256e3fa3dc927a6a46664386f0baed30ef80f3c1d0b",
+      "bytes": 9052
+    },
+    {
+      "path": "node_modules/@supabase/supabase-js/package.json",
+      "sha256": "4383e537c126fc9c71ecf6e154553127cdab23787531d97195bc3aeb30f14857",
+      "bytes": 6437
+    },
+    {
+      "path": "node_modules/@supabase/supabase-js/dist/index.mjs",
+      "sha256": "9cf9f157c754756c5235b9f6c734b8da6fbbdb363feb17135564a3ab8d97ac34",
+      "bytes": 39541
+    }
+  ]
+}

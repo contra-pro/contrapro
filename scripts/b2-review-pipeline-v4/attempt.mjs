@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';import {resolve,dirname} from 'node:path';import {readFile,lstat,readdir,realpath} from 'node:fs/promises';
+import {sha,hashFile} from '../b2-private-review-recovery-v2/core.mjs';import {verify as verifyV3,boundAttempt as sourceAttempt} from '../b2-fresh-attempt-v3/attempt.mjs';import {sourceId,sourcePackage,validateCheckpoints} from './checkpoints.mjs';
+export const dir=import.meta.dirname,root=resolve(dir,'../..');
+export function attemptSpec(capture,id){assert.equal(typeof id,'string');assert(/^[a-f0-9]{32}$/.test(id));const parent=resolve(capture),name='b2-review-v4-'+id,path=resolve(parent,name);assert.equal(dirname(path),parent);return {id,name,path,capture:parent};}
+export async function verify(hash){
+ const bytes=await readFile(resolve(dir,'package.json'));assert.equal(sha(bytes),hash);const p=JSON.parse(bytes);assert.equal(p.upstreamPackageSha256,sourcePackage);assert.equal(p.stageD,'BLOCKED');
+ for(const f of p.files){assert(!f.path.includes('..')&&!/^(?:[A-Za-z]:|[\\/])/.test(f.path));assert.equal(await hashFile(resolve(root,f.path)),f.sha256);}
+ const context=await verifyV3(sourcePackage);await sourceAttempt(sourcePackage,sourceId);
+ const sourceBinding={sourceDirectory:'b2-review-v3-'+sourceId,sourcePackageHash:sourcePackage,sourceFiles:p.sourceAttemptFiles};await validateCheckpoints({...sourceBinding,b:context.b});return {...context,packageHash:hash,sourceBinding};
+}
+export async function boundAttempt(hash,id){const context=await verify(hash),spec=attemptSpec(context.b.capture,id),s=await lstat(spec.path);assert(s.isDirectory()&&!s.isSymbolicLink());assert.equal(await realpath(spec.path),spec.path);const file=resolve(spec.path,'attempt-binding.json'),f=await lstat(file);assert(f.isFile()&&!f.isSymbolicLink()&&f.size<4096);const v=JSON.parse(await readFile(file));assert.equal(v.version,4);assert.equal(v.action,'Review');assert.equal(v.attemptId,id);assert.equal(v.packageHash,hash);assert.equal(v.upstreamPackageSha256,sourcePackage);assert.equal(resolve(v.captureDirectory),spec.capture);assert.equal(resolve(v.attemptDirectory),spec.path);assert.deepEqual(await readdir(spec.path),['attempt-binding.json'],'Fresh bound attempt only');return {...context,attemptDirectory:spec.path,b:{...context.b,reviewDirectoryName:spec.name}};}

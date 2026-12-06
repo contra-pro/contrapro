@@ -1,0 +1,266 @@
+{
+  "status": "V4_REVIEW_VERIFIED_DEPENDENCIES_CLASSIFIED_NOT_AUTHORIZED",
+  "profileSha256": "86ecc9a3652324f6b04508a8e40aea2e90dc6a82a7dc642e91012e9b0832c425",
+  "originalBlockersUnchanged": [
+    "MISSING_ROLE_ATTRIBUTES:dashboard_user",
+    "MISSING_ROLE_ATTRIBUTES:supabase_etl_admin",
+    "MISSING_ROLE_ATTRIBUTES:supabase_realtime_admin",
+    "UNREVIEWED_EXTENSION_REFERENCE:grant_pg_cron_access",
+    "UNREVIEWED_EXTENSION_REFERENCE:grant_pg_graphql_access",
+    "UNREVIEWED_EXTENSION_REFERENCE:grant_pg_net_access",
+    "UNREVIEWED_EXTENSION_REFERENCE:pgrst_ddl_watch",
+    "UNREVIEWED_EXTENSION_REFERENCE:pgrst_drop_watch",
+    "UNREVIEWED_EXTENSION_REFERENCE:set_graphql_placeholder",
+    "UNSUPPORTED_NATIVE_IO_OR_PROVIDER_DEPENDENCY"
+  ],
+  "missingRoles": [
+    {
+      "name": "dashboard_user",
+      "attributesKnown": false,
+      "archivedOwnership": 0,
+      "knownMembershipEdges": []
+    },
+    {
+      "name": "supabase_etl_admin",
+      "attributesKnown": false,
+      "archivedOwnership": 0,
+      "knownMembershipEdges": [
+        {
+          "set": true,
+          "role": "supabase_privileged_role",
+          "admin": false,
+          "member": "supabase_etl_admin",
+          "grantor": "supabase_admin",
+          "inherit": true
+        }
+      ]
+    },
+    {
+      "name": "supabase_realtime_admin",
+      "attributesKnown": false,
+      "archivedOwnership": 0,
+      "knownMembershipEdges": [
+        {
+          "set": true,
+          "role": "anon",
+          "admin": false,
+          "member": "supabase_realtime_admin",
+          "grantor": "supabase_admin",
+          "inherit": false
+        },
+        {
+          "set": true,
+          "role": "authenticated",
+          "admin": false,
+          "member": "supabase_realtime_admin",
+          "grantor": "supabase_admin",
+          "inherit": false
+        },
+        {
+          "set": true,
+          "role": "service_role",
+          "admin": false,
+          "member": "supabase_realtime_admin",
+          "grantor": "supabase_admin",
+          "inherit": false
+        }
+      ]
+    }
+  ],
+  "helpers": [
+    {
+      "name": "extensions.grant_pg_cron_access",
+      "owner": "supabase_admin",
+      "event": "issue_pg_cron_access",
+      "eventType": "ddl_command_end",
+      "tags": [
+        "CREATE EXTENSION"
+      ],
+      "bodySha256": "00db212b76cecd4b0794b2f20c414ab4988d675959747cd12d3eb4c6d6736f38",
+      "definitionSha256": "eb3fa2e82a0135bc04a6236f93331911861c91b45d72cba5d9c03c1be2c34b4c",
+      "archiveAndF5BodyBytesEqual": true,
+      "eventTriggerArchived": false,
+      "applicationRoutineReferences": [],
+      "classification": "provider cron extension privilege/ownership provisioning; no archived pg_cron runtime",
+      "plpgsqlSyntaxParsed": true,
+      "verbs": [
+        "ALTER",
+        "EXISTS",
+        "GRANT",
+        "REVOKE"
+      ],
+      "netExpressions": [],
+      "dynamicStatements": 0,
+      "networkSignatureReferencesAreDdlOnly": false,
+      "runtimeSafetyApproved": false
+    },
+    {
+      "name": "extensions.grant_pg_graphql_access",
+      "owner": "supabase_admin",
+      "event": "issue_pg_graphql_access",
+      "eventType": "ddl_command_end",
+      "tags": [
+        "CREATE EXTENSION"
+      ],
+      "bodySha256": "03de03bb70da1d448f7a674215d1b63a924dc7115db657dae34b1aa8977e030e",
+      "definitionSha256": "9ec845adab4ba00bbf7740458b6c4461094697023f0f7adc693b373e2ea54f68",
+      "archiveAndF5BodyBytesEqual": true,
+      "eventTriggerArchived": false,
+      "applicationRoutineReferences": [],
+      "classification": "provider GraphQL resolver/privilege provisioning; references the placeholder helper",
+      "plpgsqlSyntaxParsed": true,
+      "verbs": [
+        "ALTER",
+        "CREATE",
+        "DROP",
+        "GRANT",
+        "NOT"
+      ],
+      "netExpressions": [],
+      "dynamicStatements": 0,
+      "networkSignatureReferencesAreDdlOnly": false,
+      "runtimeSafetyApproved": false
+    },
+    {
+      "name": "extensions.grant_pg_net_access",
+      "owner": "supabase_admin",
+      "event": "issue_pg_net_access",
+      "eventType": "ddl_command_end",
+      "tags": [
+        "CREATE EXTENSION"
+      ],
+      "bodySha256": "754e58111dbe32030af4d91591dfd78cb3cf8e8f4f56a5fcc199bb0cf7f4ac2b",
+      "definitionSha256": "e38c4060751c9695123350596f1cb0d0c943015f3267a2a455d8efe02c711184",
+      "archiveAndF5BodyBytesEqual": true,
+      "eventTriggerArchived": false,
+      "applicationRoutineReferences": [],
+      "classification": "provider pg_net privilege/security provisioning; net/http signatures in DDL, not HTTP execution",
+      "plpgsqlSyntaxParsed": true,
+      "verbs": [
+        "ALTER",
+        "CREATE",
+        "EXISTS",
+        "GRANT",
+        "NOT",
+        "REVOKE"
+      ],
+      "netExpressions": [
+        {
+          "verb": "ALTER",
+          "ddlOnly": true
+        },
+        {
+          "verb": "ALTER",
+          "ddlOnly": true
+        },
+        {
+          "verb": "ALTER",
+          "ddlOnly": true
+        },
+        {
+          "verb": "ALTER",
+          "ddlOnly": true
+        },
+        {
+          "verb": "REVOKE",
+          "ddlOnly": true
+        },
+        {
+          "verb": "REVOKE",
+          "ddlOnly": true
+        },
+        {
+          "verb": "GRANT",
+          "ddlOnly": true
+        },
+        {
+          "verb": "GRANT",
+          "ddlOnly": true
+        }
+      ],
+      "dynamicStatements": 0,
+      "networkSignatureReferencesAreDdlOnly": true,
+      "runtimeSafetyApproved": false
+    },
+    {
+      "name": "extensions.pgrst_ddl_watch",
+      "owner": "supabase_admin",
+      "event": "pgrst_ddl_watch",
+      "eventType": "ddl_command_end",
+      "tags": null,
+      "bodySha256": "0d19428db507118f0e3a9451ba8aa9a7d2d7ded28c79ada5e830fa7d80ba022b",
+      "definitionSha256": "66c99caf2c3af1e5160a809bbd7dc47ae9fb7e583d782168a67402965864c0c2",
+      "archiveAndF5BodyBytesEqual": true,
+      "eventTriggerArchived": false,
+      "applicationRoutineReferences": [],
+      "classification": "provider PostgREST schema-cache invalidation through transactional notification",
+      "plpgsqlSyntaxParsed": true,
+      "verbs": [
+        "CMD",
+        "NOTIFY",
+        "OBJ",
+        "SELECT"
+      ],
+      "netExpressions": [],
+      "dynamicStatements": 0,
+      "networkSignatureReferencesAreDdlOnly": false,
+      "runtimeSafetyApproved": false
+    },
+    {
+      "name": "extensions.pgrst_drop_watch",
+      "owner": "supabase_admin",
+      "event": "pgrst_drop_watch",
+      "eventType": "sql_drop",
+      "tags": null,
+      "bodySha256": "57b57541248ebbe7a864d0dc51336da0426bb6b2beea92b010e6d0edb7847f8b",
+      "definitionSha256": "853337f0cff2faf3f88c785e0a8a1910b60f9967ed5f9f1f6df4ea0c18a37385",
+      "archiveAndF5BodyBytesEqual": true,
+      "eventTriggerArchived": false,
+      "applicationRoutineReferences": [],
+      "classification": "provider PostgREST drop/cache invalidation through transactional notification",
+      "plpgsqlSyntaxParsed": true,
+      "verbs": [
+        "NOTIFY",
+        "OBJ",
+        "SELECT"
+      ],
+      "netExpressions": [],
+      "dynamicStatements": 0,
+      "networkSignatureReferencesAreDdlOnly": false,
+      "runtimeSafetyApproved": false
+    },
+    {
+      "name": "extensions.set_graphql_placeholder",
+      "owner": "supabase_admin",
+      "event": "issue_graphql_placeholder",
+      "eventType": "sql_drop",
+      "tags": [
+        "DROP EXTENSION"
+      ],
+      "bodySha256": "80e0c97f0a475697c1b517e0d27887bfa0c2baf138229735a58a345d2168505b",
+      "definitionSha256": "b0cadab880dc68f569b3e01057dc6f5acee9d05e122de6f4256130ae330bbcec",
+      "archiveAndF5BodyBytesEqual": true,
+      "eventTriggerArchived": false,
+      "applicationRoutineReferences": [],
+      "classification": "provider GraphQL fallback routine provisioning after extension removal; no GraphQL service reproduction",
+      "plpgsqlSyntaxParsed": true,
+      "verbs": [
+        "CREATE",
+        "GRAPHQL"
+      ],
+      "netExpressions": [],
+      "dynamicStatements": 0,
+      "networkSignatureReferencesAreDdlOnly": false,
+      "runtimeSafetyApproved": false
+    }
+  ],
+  "genericScreen": {
+    "sourceRoutine": "extensions.grant_pg_net_access",
+    "rootCause": "net/http signatures in ALTER/GRANT/REVOKE statements; heuristic is not proof of an outbound call",
+    "restorationGateCleared": false
+  },
+  "profileGenerationClosed": true,
+  "restorationReady": false,
+  "managedRecoveryProven": false,
+  "stageD": "BLOCKED"
+}

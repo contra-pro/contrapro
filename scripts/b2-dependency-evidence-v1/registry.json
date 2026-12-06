@@ -1,0 +1,16 @@
+{
+  "scope": "assessment only; no runtime allowlist or restore permission",
+  "profileSha256": "86ecc9a3652324f6b04508a8e40aea2e90dc6a82a7dc642e91012e9b0832c425",
+  "reviewPackageSha256": "fe0dd29efdad2370008f4516be24895e6cf849c66fefde1cff2bebba4b47ed94",
+  "reviewDirectory": "b2-review-v4-12934edff0d34470ae78093cf743adf1",
+  "missingRoles": ["dashboard_user", "supabase_etl_admin", "supabase_realtime_admin"],
+  "helpers": [
+    {"name":"grant_pg_cron_access","event":"issue_pg_cron_access","bodySha256":"00db212b76cecd4b0794b2f20c414ab4988d675959747cd12d3eb4c6d6736f38","definitionSha256":"eb3fa2e82a0135bc04a6236f93331911861c91b45d72cba5d9c03c1be2c34b4c","classification":"provider cron extension privilege/ownership provisioning; no archived pg_cron runtime"},
+    {"name":"grant_pg_graphql_access","event":"issue_pg_graphql_access","bodySha256":"03de03bb70da1d448f7a674215d1b63a924dc7115db657dae34b1aa8977e030e","definitionSha256":"9ec845adab4ba00bbf7740458b6c4461094697023f0f7adc693b373e2ea54f68","classification":"provider GraphQL resolver/privilege provisioning; references the placeholder helper"},
+    {"name":"grant_pg_net_access","event":"issue_pg_net_access","bodySha256":"754e58111dbe32030af4d91591dfd78cb3cf8e8f4f56a5fcc199bb0cf7f4ac2b","definitionSha256":"e38c4060751c9695123350596f1cb0d0c943015f3267a2a455d8efe02c711184","classification":"provider pg_net privilege/security provisioning; net/http signatures in DDL, not HTTP execution"},
+    {"name":"pgrst_ddl_watch","event":"pgrst_ddl_watch","bodySha256":"0d19428db507118f0e3a9451ba8aa9a7d2d7ded28c79ada5e830fa7d80ba022b","definitionSha256":"66c99caf2c3af1e5160a809bbd7dc47ae9fb7e583d782168a67402965864c0c2","classification":"provider PostgREST schema-cache invalidation through transactional notification"},
+    {"name":"pgrst_drop_watch","event":"pgrst_drop_watch","bodySha256":"57b57541248ebbe7a864d0dc51336da0426bb6b2beea92b010e6d0edb7847f8b","definitionSha256":"853337f0cff2faf3f88c785e0a8a1910b60f9967ed5f9f1f6df4ea0c18a37385","classification":"provider PostgREST drop/cache invalidation through transactional notification"},
+    {"name":"set_graphql_placeholder","event":"issue_graphql_placeholder","bodySha256":"80e0c97f0a475697c1b517e0d27887bfa0c2baf138229735a58a345d2168505b","definitionSha256":"b0cadab880dc68f569b3e01057dc6f5acee9d05e122de6f4256130ae330bbcec","classification":"provider GraphQL fallback routine provisioning after extension removal; no GraphQL service reproduction"}
+  ],
+  "stageD": "BLOCKED"
+}

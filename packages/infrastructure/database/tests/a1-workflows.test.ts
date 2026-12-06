@@ -1,4 +1,5 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { loadSupabaseFoundation } from "./fixtures/supabase-foundation";
 import { createHmac, createHash } from "node:crypto";
 import { PGlite } from "@electric-sql/pglite";
 import { expect, it } from "vitest";
@@ -31,7 +32,8 @@ it("A1–A5 compose through 0025: agency workflows, documents, recovery, billing
    CREATE SCHEMA storage;CREATE TABLE storage.buckets(id text PRIMARY KEY,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
    CREATE TABLE storage.objects(bucket_id text,name text,metadata jsonb NOT NULL DEFAULT '{"size":1}');ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
    GRANT USAGE ON SCHEMA storage TO authenticated;GRANT SELECT,INSERT,UPDATE,DELETE ON storage.objects TO authenticated;`);
-  for(const f of readdirSync(new URL("supabase/migrations/",root)).sort())await db.exec(`BEGIN;${read(`supabase/migrations/${f}`)} COMMIT;`);
+  // The fixture builds the 0000–0007 baseline here. Later SQL Editor migrations have separate preconditions.
+  await loadSupabaseFoundation(db);
   await db.exec(`BEGIN;${read("supabase/migration-drafts/20261118000800_vehicles.sql")} COMMIT;`);
   const receipt=read("supabase/migration-drafts/contratpro_0009_production_candidate_v3.sql");
   await db.exec(receipt.slice(receipt.indexOf("CREATE FUNCTION app_private.receipt_auth_uid()"),receipt.indexOf("-- Dedicated least-privilege owner:")));
@@ -480,5 +482,131 @@ it("A1–A5 compose through 0025: agency workflows, documents, recovery, billing
   await db.exec(read('supabase/migration-drafts/20261127002800_internal_signature_representation.sql').replace(/DO \$guard\$[\s\S]*?END \$guard\$;/,'').replace(/ROLLBACK;\s*$/,'COMMIT;'));
   expect(JSON.stringify((await db.query('SELECT * FROM app_private.rental_document_versions')).rows)).toBe(historicalBefore0027);
   expect((await db.query<{v:boolean}>("SELECT has_function_privilege('authenticated','app_private.signing_command(uuid,uuid,text,text,jsonb)','EXECUTE') v")).rows[0]!.v).toBe(false);
+
+  const legacyMigration=read('supabase/migration-candidates/sql-editor-0031-team-roles/20261205003100_preserve_member_roles.sql');
+  const migration=read('supabase/migration-candidates/sql-editor-0031-team-roles-v2/20261205003100_preserve_member_roles.sql');
+  const expectedHistory=migration.match(/history_expected text\[\] := ARRAY\[(.*?)\];/)?.[1];
+  expect(expectedHistory).toBeDefined();
+  await db.exec(`CREATE SCHEMA supabase_migrations; CREATE TABLE supabase_migrations.schema_migrations(version text PRIMARY KEY);
+   INSERT INTO supabase_migrations.schema_migrations SELECT unnest(ARRAY[${expectedHistory}]);`);
+  const incidentSql=read('supabase/verification/stage-e-member-role-incident.readonly.sql');
+  const readIncident=async()=>{
+   const results=await db.exec(incidentSql);
+   return results.find(r=>r.rows.length)?.rows[0] as {role_incident_metadata:Record<string,unknown>};
+  };
+  const memberRoles=async(mid=member)=> (await db.query<{key:string}>(`SELECT r.key FROM tenancy.membership_roles m
+    JOIN tenancy.roles r ON r.agency_id=m.agency_id AND r.id=m.role_id WHERE m.membership_id=$1 ORDER BY r.key`,[mid])).rows.map(r=>r.key);
+  const extraRole='e1000000-0000-4000-8000-000000000001';
+  await db.query("UPDATE tenancy.agencies SET name='ContratPro E2 TEST 01',created_by_user_id=$2,creation_key=$3 WHERE id=$1",[aid,id(41),id(53)]);
+  await mutate('role-save',{roleId:extraRole,key:'dev_acceptance_operator_v1',name:'Acceptance operator',permissions:['billing.manage','billing.view','contracts.deliver','sheets.manage','sheets.view']});
+  await db.query('INSERT INTO tenancy.membership_roles VALUES($1,$2,$3)',[aid,member,extraRole]);
+  expect(await memberRoles()).toEqual(['authorized_signer','dev_acceptance_operator_v1','owner']);
+  const originalRevision=3;
+  const legacy={requestId:id(request++),membershipId:member,revision:originalRevision,roleId:ownerRole};
+  await expect(mutate('member-role-set',{...legacy,enabled:false})).rejects.toMatchObject({code:'22023'});
+  expect(await rpc('member-role',legacy)).toEqual({revision:originalRevision+1});
+  expect(await mutate('signer-grant',{membershipId:member,revision:originalRevision+1,enabled:true,name:'Signataire synthétique E2 01'})).toEqual({revision:originalRevision+2});
+  expect(await memberRoles()).toEqual(['authorized_signer','owner']);
+  const beforeFix=(await readIncident()).role_incident_metadata;
+  expect(beforeFix).toMatchObject({revision:originalRevision+2,signer_enabled_name_matches:true,fix_history_recorded:false,actions:expect.arrayContaining([
+   expect.objectContaining({action:'member-role',selected_role:'owner',requested_revision:originalRevision,resulting_revision:originalRevision+1,matching_audit_count:1}),
+   expect.objectContaining({action:'signer-grant',requested_revision:originalRevision+1,resulting_revision:originalRevision+2,matching_audit_count:1}),
+  ])});
+
+  const versions=await db.query<{n:string}>('SHOW server_version_num');
+  // Adapt only the engine patch version in the isolated fixture. The managed guard remains pinned to 17.11.
+  const fixtureVersion=Object.values(versions.rows[0]!)[0];
+  const localMigration=migration.replace("'170011'",`'${fixtureVersion}'`);
+  // Check the actual standalone postcheck against this fixture's known pre-repair evidence.
+  await db.exec('ALTER TABLE auth.users ADD COLUMN email_confirmed_at timestamptz');
+  await db.query('UPDATE auth.users SET email_confirmed_at=statement_timestamp() WHERE id=$1',[owner]);
+  const postcheck=read('supabase/verification/stage-e-0031-postcheck.readonly.sql')
+   .replace("'170011'",`'${fixtureVersion}'`)
+   .replace("'1b3969125b31531493297a8b2f9efb41c36c57f415c6e021bc5058e5862f7614'",`'${beforeFix.other_agency_security_sha256}'`)
+   .replace('WHERE v.revision=2)',`WHERE v.revision=${originalRevision+2})`)
+   .replace('(SELECT count(*) FROM receipts)=2','(SELECT count(*) FROM receipts)=5')
+   .replace("=ARRAY['agency.manage','contracts.sign']",`=ARRAY[${(beforeFix.permission_keys as string[]).map(key=>`'${key}'`).join(',')}]`)
+   .replace("payload->'revision'='0'::jsonb AND revision='1'::jsonb",`payload->'revision'='${originalRevision}'::jsonb AND revision='${originalRevision+1}'::jsonb`)
+   .replace("payload->'revision'='1'::jsonb AND revision='2'::jsonb",`payload->'revision'='${originalRevision+1}'::jsonb AND revision='${originalRevision+2}'::jsonb`);
+  const runPostcheck=async(sql=postcheck)=>{
+   const results=await db.exec(sql);
+   const row=results.find(result=>result.rows.length)?.rows[0] as {migration_0031_postcheck:{passed:boolean;checks:Record<string,boolean>;history_rows:number;fix_history_recorded:boolean}};
+   return row.migration_0031_postcheck;
+  };
+  expect(await runPostcheck()).toMatchObject({passed:false,history_rows:31,fix_history_recorded:false,checks:{exact_history_0000_0031:false,corrected_a1_exact_body:false}});
+  const withWindowsLineEndings=(sql:string)=>sql.replace(/\r?\n/g,'\r\n');
+  const legacyWindows=withWindowsLineEndings(legacyMigration.replace("'170011'",`'${fixtureVersion}'`));
+  const headers=Array.from(legacyWindows.matchAll(/\$old\$([\s\S]*?)\$old\$/g),m=>m[1]!);
+  const originalSource=(await db.query<{body:string}>("SELECT replace(prosrc, E'\\r\\n', E'\\n') AS body FROM pg_proc WHERE oid='public.contratpro_a1(text,text)'::regprocedure")).rows[0]!.body;
+  expect(headers).toHaveLength(6);
+  expect(headers.filter(anchor=>!originalSource.includes(anchor))).toEqual([expect.stringMatching(/DELETE FROM tenancy\.membership_roles[^\r\n]*\r\n +INSERT INTO tenancy\.membership_roles/)]);
+  expect(headers.every(anchor=>originalSource.split(anchor.replaceAll('\r\n','\n')).length===2)).toBe(true);
+  await expect(db.exec(legacyWindows)).rejects.toMatchObject({
+   code:'P0001', message:'0031_EXACT_ADAPTATION_ANCHOR_MISMATCH',
+   where:expect.stringContaining('inline_code_block line 70 at RAISE'),
+  });
+  await db.exec('ROLLBACK');
+  const afterLegacyFailure=await runPostcheck();
+  expect(afterLegacyFailure).toMatchObject({passed:false,history_rows:31,fix_history_recorded:false,
+   a1_source_sha256_lf:'4509a0aecb73da2768ec83dd4df8131eb8dc6d818444e1d95d0ff38b8482e3be',
+   checks:{corrected_a1_exact_body:false,signer_and_revision_preserved:true,incident_receipts_and_audits_preserved:true,outside_agency_security_unchanged:true}});
+  // Keep the transport normalization separate from the exact source and output guards.
+  const badAnchor=localMigration.replace("q.key<>'authorized_signer';", "q.key<>'unexpected_role';");
+  await expect(db.exec(withWindowsLineEndings(badAnchor))).rejects.toMatchObject({
+   code:'P0001', message:'0031_EXACT_ADAPTATION_ANCHOR_MISMATCH', detail:'anchor=member_role_replacement matches=0',
+  });
+  await db.exec('ROLLBACK');
+  const badReplacement=localMigration.replace('role_changed:=FOUND;$new$','role_changed:=NOT FOUND;$new$');
+  await expect(db.exec(withWindowsLineEndings(badReplacement))).rejects.toMatchObject({code:'P0001',message:'0031_ADAPTED_SOURCE_MISMATCH'});
+  await db.exec('ROLLBACK');
+  expect(await runPostcheck()).toEqual(afterLegacyFailure);
+  await db.exec(localMigration.replace(/COMMIT;\s*$/, 'ROLLBACK;'));
+  expect(await runPostcheck()).toEqual(afterLegacyFailure);
+  await db.exec(withWindowsLineEndings(localMigration));
+  const afterSql=await runPostcheck();
+  expect(afterSql).toMatchObject({passed:false,history_rows:32,fix_history_recorded:true});
+  // The original A1 test fixture has a paid-state subscription by design.
+  expect(Object.entries(afterSql.checks).filter(([, value])=>value!==true)).toEqual([['no_subscription_or_trial',false]]);
+  expect(await runPostcheck(postcheck.replace('JOIN app_private.billing_subscriptions s ON s.agency_id=a.id','JOIN app_private.billing_subscriptions s ON s.agency_id=a.id AND false'))).toMatchObject({passed:true});
+  expect((await db.query("SELECT version FROM supabase_migrations.schema_migrations WHERE version='20261205003100'")).rows).toHaveLength(1);
+  await expect(db.exec(localMigration)).rejects.toMatchObject({message:expect.stringContaining('0031_HISTORY_MISMATCH')});
+  await db.exec('ROLLBACK');
+  expect(await rpc('member-role',legacy)).toEqual({revision:originalRevision+1});
+  await expect(mutate('member-role',{membershipId:member,revision:5,roleId:ownerRole})).rejects.toMatchObject({code:'22023'});
+  const restore={requestId:id(request++),membershipId:member,revision:5,roleId:extraRole,enabled:true};
+  expect(await rpc('member-role-set',restore)).toEqual({revision:6});
+  expect(await rpc('member-role-set',restore)).toEqual({revision:6});
+  await expect(rpc('member-role-set',{...restore,enabled:false})).rejects.toMatchObject({code:'40001'});
+  await expect(mutate('member-role-set',{...restore,requestId:id(request++),enabled:false})).rejects.toMatchObject({code:'40001'});
+  expect(await mutate('member-role-set',{...restore,requestId:id(request++),revision:6})).toEqual({revision:6});
+  expect(await memberRoles()).toEqual(['authorized_signer','dev_acceptance_operator_v1','owner']);
+  expect((await readIncident()).role_incident_metadata).toMatchObject({
+   other_agency_security_sha256:beforeFix.other_agency_security_sha256,fix_history_recorded:true,
+   signer_enabled_name_matches:true, revision:6,
+   permission_keys:expect.arrayContaining(['agency.manage','billing.manage','billing.view','contracts.deliver','contracts.sign','sheets.manage','sheets.view']),
+   actions:expect.arrayContaining([expect.objectContaining({action:'member-role-set',selected_role:'dev_acceptance_operator_v1',resulting_revision:6,matching_audit_count:1})]),
+  });
+  const clear={membershipId:member,revision:6,roleId:extraRole,enabled:false};
+  await expect(mutate('member-role-set',{...clear,roleId:ownerRole})).rejects.toMatchObject({code:'42501'});
+  await expect(mutate('member-role-set',{...clear,roleId:id(32)})).rejects.toMatchObject({code:'22023'});
+  await expect(mutate('member-role-set',{...clear,membershipId:id(22)})).rejects.toMatchObject({code:'P0002'});
+  await expect(mutate('member-role-set',clear,foreign)).rejects.toMatchObject({code:'42501'});
+  await expect(mutate('member-role-set',clear,staff)).rejects.toMatchObject({code:'42501'});
+  const signerRole=(await db.query<{id:string}>("SELECT id FROM tenancy.roles WHERE agency_id=$1 AND key='authorized_signer'",[aid])).rows[0]!.id;
+  await expect(mutate('member-role-set',{...clear,roleId:signerRole})).rejects.toMatchObject({code:'22023'});
+  expect(await mutate('member-role-set',clear)).toEqual({revision:7});
+  expect(await memberRoles()).toEqual(['authorized_signer','owner']);
+  expect(await memberRoles(id(22))).toEqual(['owner']);
+  await mutate('member-role-set',{...clear,revision:7,enabled:true});
+  await mutate('signer-grant',{membershipId:member,revision:8,enabled:false,name:'Synthetic Owner'});
+  expect(await memberRoles()).toEqual(['dev_acceptance_operator_v1','owner']);
+
+  await mutate('member-role-set',{membershipId:staffMember,revision:0,roleId:extraRole,enabled:true});
+  await mutate('signer-grant',{membershipId:staffMember,revision:1,enabled:true,name:'Synthetic Staff'});
+  expect(await memberRoles(staffMember)).toEqual(['authorized_signer','dev_acceptance_operator_v1','staff']);
+  await mutate('member-state',{membershipId:staffMember,revision:2,state:'revoked'});
+  await mutate('member-state',{membershipId:staffMember,revision:3,state:'active'});
+  expect(await memberRoles(staffMember)).toEqual(['dev_acceptance_operator_v1','staff']);
+  expect(await rpc('team')).toMatchObject({members:expect.arrayContaining([expect.objectContaining({id:staffMember,state:'active',signer:false,eligible:false})])});
  } finally {await db.close();}
 },120000);

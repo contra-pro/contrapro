@@ -1,0 +1,20 @@
+{
+  "comparedColumns": 100,
+  "matched": 97,
+  "missing": [
+    {
+      "key": "platform.admin_identities.id",
+      "type": "uuid"
+    },
+    {
+      "key": "platform.admin_identities.state",
+      "type": "text"
+    },
+    {
+      "key": "platform.admin_identities.created_at",
+      "type": "timestamp with time zone"
+    }
+  ],
+  "differences": [],
+  "sourceIdentityClaimed": false
+}

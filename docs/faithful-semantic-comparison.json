@@ -1,0 +1,1094 @@
+{
+  "sourceScope": [
+    "supabase/migrations/20261115000000_bootstrap_baseline.sql",
+    "supabase/migrations/20261115000100_foundation_schema.sql",
+    "supabase/migrations/20261115000200_foundation_context.sql",
+    "supabase/migrations/20261115000300_foundation_rls_grants.sql",
+    "supabase/migrations/20261115000400_supabase_auth.sql",
+    "supabase/migrations/20261115000500_agency_management.sql",
+    "supabase/migrations/20261115000600_clients.sql",
+    "supabase/migrations/20261116000700_canonical_provisioning.sql",
+    "supabase/migration-drafts/20261118000800_vehicles.sql",
+    "supabase/migration-drafts/20261118000900_client_creation_idempotency.sql",
+    "supabase/migration-drafts/contratpro_0010_production_candidate.sql",
+    "supabase/migration-drafts/contratpro_0011_production_candidate.sql",
+    "supabase/migration-drafts/contratpro_0012_production_candidate.sql"
+  ],
+  "sourceIdentityClaimed": false,
+  "comparisons": [
+    {
+      "name": "app_private.active_membership_id",
+      "args": "",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "definitionSha256": "990f6f92f34fb2bcebbc3e022900843d59be81c1f4e6f7e2632a107c86d6db6a",
+      "bodyAndParameterMatches": [
+        "supabase/migrations/20261115000200_foundation_context.sql"
+      ],
+      "bodySha256": "ffcabe7f626472ab35403affcc51dd0ec47dbface69014d328658f78fc6506a4"
+    },
+    {
+      "name": "app_private.agency_owner",
+      "args": "target uuid",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "definitionSha256": "a695c8af95fb800437c87c620d922104a9103c43281dd959d2eb0bc212813622",
+      "bodyAndParameterMatches": [
+        "supabase/migrations/20261115000500_agency_management.sql"
+      ],
+      "bodySha256": "1b9a8a5c79b407256bf7c06c314ed26db6ee6236d5b79e2c4d0d798ff22bc4f2"
+    },
+    {
+      "name": "app_private.canonical_auth_user",
+      "args": "",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "definitionSha256": "4ac012e73f770f2aa9677a41f98c1f3ca4adfc3526b4c0b658ac0fb25775e81c",
+      "bodyAndParameterMatches": [],
+      "bodySha256": "735bfdc8b6863b703bb58b1f4ef820c40c66bd3dde2ed12ea41999c963bd9fad"
+    },
+    {
+      "name": "app_private.capture_client_creation",
+      "args": "",
+      "owner": "contratpro_client_receipt_writer",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, pg_temp",
+        "row_security=on"
+      ],
+      "definitionSha256": "c315c7edc16fda93937414d6b635684c468654d17419578d3e8bf5022f87d1b1",
+      "bodyAndParameterMatches": [
+        "supabase/migration-drafts/20261118000900_client_creation_idempotency.sql"
+      ],
+      "bodySha256": "dd28a3420a8d1424232e3716b33177da2bb1b3d8411fad95d4ef08e4e38d99dd"
+    },
+    {
+      "name": "app_private.client_allowed",
+      "args": "target uuid, capability text",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "definitionSha256": "bab2372c2ef5148090aa8332f24a90eadcc553695dc3ea61b00e0274e67e0512",
+      "bodyAndParameterMatches": [
+        "supabase/migrations/20261115000600_clients.sql"
+      ],
+      "bodySha256": "57e96134e5c783a0b663fb7ac6cb9fab36b00434ee1962767f24729ee0a42941"
+    },
+    {
+      "name": "app_private.client_guard",
+      "args": "",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "definitionSha256": "36095cd7718725f8769548a59ab94dd227a36ee91a21a84ae90aec9ac0689235",
+      "bodyAndParameterMatches": [
+        "supabase/migrations/20261115000600_clients.sql"
+      ],
+      "bodySha256": "df116584b1c113faac8cf3669d3076b031fe0df0bd34215bcec237c86b050930"
+    },
+    {
+      "name": "app_private.client_payload",
+      "args": "p tenancy.clients",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "definitionSha256": "7067fccd134ee9cae27130ca1c04ab0276a03775402524a9e67528e041926514",
+      "bodyAndParameterMatches": [
+        "supabase/migrations/20261115000600_clients.sql"
+      ],
+      "bodySha256": "8b10448da71c83ca0ecca2904387706e690c7788bed82b4665bbdc6d4e100286"
+    },
+    {
+      "name": "app_private.client_unicode_case",
+      "args": "p text, upper_case boolean",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "definitionSha256": "78ee2b4314840b1f433ac23b7d2bf34a97fe510a66ffb075f743c5bb75664b0b",
+      "bodyAndParameterMatches": [
+        "supabase/migration-drafts/20261118000900_client_creation_idempotency.sql"
+      ],
+      "bodySha256": "8c371d4a2cd067d0753fd9bc19ff80f54a68de9b86056a09457fb474992641c1"
+    },
+    {
+      "name": "app_private.context_uuid",
+      "args": "setting_name text",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "definitionSha256": "69513abf38412404ad4f0f86b31991e53f800d0ead361d39f3deb11130380060",
+      "bodyAndParameterMatches": [
+        "supabase/migrations/20261115000200_foundation_context.sql"
+      ],
+      "bodySha256": "11b3e5b1609b156bd2423f32f2189387c9a37a8c83829983ef2f09d61a998078"
+    },
+    {
+      "name": "app_private.has_permission",
+      "args": "permission_name text",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "definitionSha256": "0e4582e4237415f253fb85343d9a978d0ede12eda67603abf57ef4c880573c03",
+      "bodyAndParameterMatches": [
+        "supabase/migrations/20261115000200_foundation_context.sql"
+      ],
+      "bodySha256": "79f2bb29802c5e9cf54388e0b6f5f46f61332059166237eec69872d176315721"
+    },
+    {
+      "name": "app_private.match_client_creation",
+      "args": "p_agency_id uuid, p_key uuid, p_normalized jsonb",
+      "owner": "contratpro_client_receipt_writer",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, pg_temp",
+        "row_security=on"
+      ],
+      "definitionSha256": "020ce87692dafe0a7b6bc87fe39b0b463e9f308a05cceeb4c269b2d473b3a953",
+      "bodyAndParameterMatches": [
+        "supabase/migration-drafts/20261118000900_client_creation_idempotency.sql"
+      ],
+      "bodySha256": "adc6ce6d797cfbcc2b6ae0499f173a78bf81fab15481c5bd2196300553f75922"
+    },
+    {
+      "name": "app_private.normalize_client_creation",
+      "args": "p jsonb",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "definitionSha256": "c13556e761822554500b5b808a8ba8106bd0dfeea1b4372fb9e57166766a1a5f",
+      "bodyAndParameterMatches": [
+        "supabase/migration-drafts/20261118000900_client_creation_idempotency.sql"
+      ],
+      "bodySha256": "c3e0e00f8bbd497232deb6e8211ff894d74a310826732b7ef650d41d46f148e3"
+    },
+    {
+      "name": "app_private.provisioning_subject",
+      "args": "",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, pg_temp",
+        "row_security=on"
+      ],
+      "definitionSha256": "01d563b851e783eccd12c6c044d2f183fb65de16d1540b2d8b9126bb3e9d8cca",
+      "bodyAndParameterMatches": [
+        "supabase/migrations/20261116000700_canonical_provisioning.sql"
+      ],
+      "bodySha256": "82d965f30b3fafd5b500b3a8cb26c05363efd2caa7030b31fb64cc15bb678cc4"
+    },
+    {
+      "name": "app_private.receipt_auth_uid",
+      "args": "",
+      "owner": "postgres",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "definitionSha256": "159b61ad45067f94e3076016766ea4cf150283f9ba7c95444fb2bda7b884ba87",
+      "bodyAndParameterMatches": [],
+      "bodySha256": "c628b78ce1d2a3b15ddbaf7b0a5838fa26c925d332103e53f34ba73b9b227604"
+    },
+    {
+      "name": "app_private.tenant_is_active",
+      "args": "",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "definitionSha256": "5de4ad3aab6f8503a253c6debc8535beb8636a889270ebe58d6ab6f087212fc1",
+      "bodyAndParameterMatches": [
+        "supabase/migrations/20261115000200_foundation_context.sql"
+      ],
+      "bodySha256": "72d9a5b76dbb4e381b17ad1db627b77bbdfb78a4e54aeb506c446a3352bcfb34"
+    },
+    {
+      "name": "app_private.valid_agency_profile",
+      "args": "p jsonb",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "definitionSha256": "75a17a206afe0768513e235968f2828ecdf0a64b9d066da721215b5522a79415",
+      "bodyAndParameterMatches": [
+        "supabase/migrations/20261115000500_agency_management.sql"
+      ],
+      "bodySha256": "156799cc096c314b2da5cc340122194a85a9c7dd60430e1d19caf17281f771ee"
+    },
+    {
+      "name": "app_private.valid_client",
+      "args": "p jsonb",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "definitionSha256": "c4b54fccbd6ffd04fdf75d81f0679b41092744f5fb5866d20ac067c285760044",
+      "bodyAndParameterMatches": [
+        "supabase/migration-drafts/20261118000900_client_creation_idempotency.sql"
+      ],
+      "bodySha256": "5354666632fa4b8843780f5ae7983a0108c5a67d89afdc612e800000955f8fe1"
+    },
+    {
+      "name": "app_private.valid_vehicle",
+      "args": "p jsonb",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "definitionSha256": "cf799cb8f9249dcea5ca6d8fb8de5b66e390b6a0eb91ab04b4b61c098fde335d",
+      "bodyAndParameterMatches": [
+        "supabase/migration-drafts/20261118000800_vehicles.sql"
+      ],
+      "bodySha256": "0cc42d80d6c888843315e42d4fc2b986a9d5c1d80c98c2bbcd3ae751aa31534b"
+    },
+    {
+      "name": "app_private.vehicle_allowed",
+      "args": "target uuid, capability text",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "definitionSha256": "a87f5a00443ec3ce575534fca56e78ca6693f364b308ea2ef5a6e4268dc4b0be",
+      "bodyAndParameterMatches": [
+        "supabase/migration-drafts/20261118000800_vehicles.sql"
+      ],
+      "bodySha256": "4cf3e71f0faccea4694f3b38c3cb4a8afb3518ed21dfdb9629a9de0929c447dc"
+    },
+    {
+      "name": "app_private.vehicle_guard",
+      "args": "",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "definitionSha256": "0e9d7ba6d00186a409f823a56c8e958ed3a7b866a66bede4e45f8ee185e09140",
+      "bodyAndParameterMatches": [
+        "supabase/migration-drafts/20261118000800_vehicles.sql"
+      ],
+      "bodySha256": "f0a87ab98cce7ade0a55e7053fb4a8d1610be6296e2f9c13232e84f3800faee9"
+    },
+    {
+      "name": "app_private.vehicle_payload",
+      "args": "p tenancy.vehicles",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "definitionSha256": "465b0911a55c298af1674689859bcb8dc90af1b93306575d0373269308629ef8",
+      "bodyAndParameterMatches": [
+        "supabase/migration-drafts/20261118000800_vehicles.sql"
+      ],
+      "bodySha256": "717678796c52c735e9ba94e6b314f1116bbbb7a6f24737b7f87a6c0d0cf0120f"
+    },
+    {
+      "name": "auth.jwt",
+      "args": "",
+      "owner": "supabase_auth_admin",
+      "definer": false,
+      "settings": [],
+      "definitionSha256": "7ce3ad8fb99f7ad5f5cd869fbd5479a6325e9444da472c26394cfa66c83b2d11",
+      "bodyAndParameterMatches": [],
+      "bodySha256": "fed2a8ac0349ffaba807c1b574698bfb1348825b8ef5163ad72d8408386f5e3e"
+    },
+    {
+      "name": "auth.role",
+      "args": "",
+      "owner": "supabase_auth_admin",
+      "definer": false,
+      "settings": [],
+      "definitionSha256": "c96a9358b02089b03f3962fd85c5f83c9d64f32240481915c0efe74398dc761b",
+      "bodyAndParameterMatches": [],
+      "bodySha256": "925a4caecb62a7b1f09af87e75465847e16ea0c2c13207448c2c1c180ab2b215"
+    },
+    {
+      "name": "auth.uid",
+      "args": "",
+      "owner": "supabase_auth_admin",
+      "definer": false,
+      "settings": [],
+      "definitionSha256": "7c1ff2ecbe653c9358b3115a2607db9573f88a2944ae4eca9e296a89cc5186a7",
+      "bodyAndParameterMatches": [],
+      "bodySha256": "9ab5ea099e74ec09e83b1505c51a3647791195aed7c742dcc3f257dfc7d2f300"
+    },
+    {
+      "name": "public.contratpro_agency_profile",
+      "args": "p_agency_id uuid",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "definitionSha256": "699d11b0248061e5f008a55b0b59eea9b74a886830f6781587554db035c871a0",
+      "bodyAndParameterMatches": [
+        "supabase/migrations/20261115000500_agency_management.sql"
+      ],
+      "bodySha256": "21acb8755108b87df007d5d59bf73a5b87d2748d2eb216e4dfe3cbc329a4323a"
+    },
+    {
+      "name": "public.contratpro_auth_access",
+      "args": "",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "definitionSha256": "f09259a99294694f14a573006183801ac9ec9ac0aa5ce0d8457b95b6ff741e00",
+      "bodyAndParameterMatches": [
+        "supabase/migrations/20261115000400_supabase_auth.sql"
+      ],
+      "bodySha256": "bcd4257da39645d5c3643de805cc1938131517443e3c98f3ef1f7c6a8c8ae189"
+    },
+    {
+      "name": "public.contratpro_client_archive",
+      "args": "p_agency_id uuid, p_id uuid, p_version integer",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "definitionSha256": "23d618987caacaaa2be62071f3bc2d935c6a43a5fb339381c561a06bb3c31a10",
+      "bodyAndParameterMatches": [
+        "supabase/migrations/20261115000600_clients.sql"
+      ],
+      "bodySha256": "d9ad6aff630af0d8876a734ee3e7d7626abf6c1d65ab022c409358bbf655e9fd"
+    },
+    {
+      "name": "public.contratpro_client_create",
+      "args": "p_agency_id uuid, p_key uuid, p_details jsonb",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "definitionSha256": "7872c3d9a87ed273eb7c8e7952bb7d7d10b1d196f55ee38a58af70ff126f4fe6",
+      "bodyAndParameterMatches": [
+        "supabase/migration-drafts/20261118000900_client_creation_idempotency.sql"
+      ],
+      "bodySha256": "999520d93b1166582353029d1c4bf0efa2cc8e57d6dd4bf01c9f5387b1d80095"
+    },
+    {
+      "name": "public.contratpro_client_creation_contract",
+      "args": "",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "definitionSha256": "2894154e48099c53da33892e38b54f58a10a2b8ad05813c4e91bc8f3da9a76fd",
+      "bodyAndParameterMatches": [
+        "supabase/migration-drafts/20261118000900_client_creation_idempotency.sql"
+      ],
+      "bodySha256": "cd0595aced438cc0b7af395a90bc3d5964bef06d73bc8cec68fd7f93ec705a2a"
+    },
+    {
+      "name": "public.contratpro_client_detail",
+      "args": "p_agency_id uuid, p_id uuid",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "definitionSha256": "ec8064555c49cd0ed26693a75eb88476beefa58a8e46d4f6a456172d35e5ca96",
+      "bodyAndParameterMatches": [
+        "supabase/migrations/20261115000600_clients.sql"
+      ],
+      "bodySha256": "872ff4fd787f69503ea6e0b2f2bfded5563e27b14c2080e61c20962e7bb4c1c7"
+    },
+    {
+      "name": "public.contratpro_client_update",
+      "args": "p_agency_id uuid, p_id uuid, p_version integer, p_details jsonb",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "definitionSha256": "6531f3daf7c4c25169bd6df0cd12f1ff1aa2c77ba3e904c610db5c22c716dd84",
+      "bodyAndParameterMatches": [
+        "supabase/migrations/20261115000600_clients.sql"
+      ],
+      "bodySha256": "2c99ef9b198b1a81aff9ebf6383d235f84ceeacda5b5b4c737b89b6ccc4553d7"
+    },
+    {
+      "name": "public.contratpro_clients_list",
+      "args": "p_agency_id uuid, p_search text, p_type text, p_page integer, p_size integer",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "definitionSha256": "8712d586d50cfc3425a2f471be0f43b88de73ed5afe18815e4264da828ad88ca",
+      "bodyAndParameterMatches": [
+        "supabase/migrations/20261115000600_clients.sql"
+      ],
+      "bodySha256": "f4fab5de816568f61b9dac2b6a371e56d88c7921207e72d85e44752337caa284"
+    },
+    {
+      "name": "public.contratpro_clients_permissions",
+      "args": "p_agency_id uuid",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog, pg_temp"
+      ],
+      "definitionSha256": "f26c3fdb1f82d8afc354d3295517080bca0aa7ae3e327adc2c7833f4ed642955",
+      "bodyAndParameterMatches": [
+        "supabase/migrations/20261115000600_clients.sql"
+      ],
+      "bodySha256": "d8c7fc1900b02aad07c1a61457f3fafd0532507f7ff02bb3e0f1aac38c346876"
+    },
+    {
+      "name": "public.contratpro_create_agency",
+      "args": "p_profile jsonb, p_locale text, p_request_id uuid",
+      "owner": "contratpro_agency_writer",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, pg_temp",
+        "row_security=on"
+      ],
+      "definitionSha256": "bfd4e002f554af03870afc016c9443fe8734d99bf7f84ba66bdf088d27d37567",
+      "bodyAndParameterMatches": [
+        "supabase/migrations/20261115000500_agency_management.sql"
+      ],
+      "bodySha256": "41db9444e065a8004a09fa45377578f108a269c52881e960a3fcfaf549b223df"
+    },
+    {
+      "name": "public.contratpro_provision_identity",
+      "args": "",
+      "owner": "contratpro_identity_writer",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, pg_temp",
+        "row_security=on"
+      ],
+      "definitionSha256": "ebbe39a73877d60ae9e50b5d606e9ebe9698d7d30a25c806578301df0d83cb3b",
+      "bodyAndParameterMatches": [
+        "supabase/migrations/20261116000700_canonical_provisioning.sql"
+      ],
+      "bodySha256": "d9c8eaffcb03515aced87a5d419179b31f570b29fd133452d3d15913414eb5e5"
+    },
+    {
+      "name": "public.contratpro_update_agency",
+      "args": "p_agency_id uuid, p_profile jsonb, p_request_id uuid",
+      "owner": "contratpro_agency_writer",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, pg_temp",
+        "row_security=on"
+      ],
+      "definitionSha256": "57b4ef69068fdfe3171e77d8f32551dae39e4e8010ce0dcdf0cb8e6f28417b9c",
+      "bodyAndParameterMatches": [
+        "supabase/migrations/20261115000500_agency_management.sql"
+      ],
+      "bodySha256": "dda0348b236d1194742f46a90943fc7662ab180fcc6605ee8df43d80e7efcdba"
+    },
+    {
+      "name": "public.contratpro_update_agency_settings",
+      "args": "p_agency_id uuid, p_settings jsonb, p_request_id uuid",
+      "owner": "contratpro_agency_writer",
+      "definer": true,
+      "settings": [
+        "search_path=pg_catalog, pg_temp",
+        "row_security=on"
+      ],
+      "definitionSha256": "2ede7baa7416b07b417c0f5ce517a21ab466aef6122f73be0609eb9f72ba0f97",
+      "bodyAndParameterMatches": [
+        "supabase/migrations/20261115000500_agency_management.sql"
+      ],
+      "bodySha256": "5387640d5e176a4c295ea996262eb30af044bf3d983638c5f5c0c90fd115f849"
+    },
+    {
+      "name": "public.contratpro_vehicle_create",
+      "args": "p_agency_id uuid, p_key uuid, p_details jsonb",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "definitionSha256": "5598a8dd5866f60aaaeb9cbabd5f003a911972de61235c02496c32e4bcc403b1",
+      "bodyAndParameterMatches": [
+        "supabase/migration-drafts/20261118000800_vehicles.sql"
+      ],
+      "bodySha256": "42d9955168a64d503fd608ec986123471413672e69710aca8fc92073cdf8e19f"
+    },
+    {
+      "name": "public.contratpro_vehicle_detail",
+      "args": "p_agency_id uuid, p_id uuid",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "definitionSha256": "4ef98fd8fc813ea64e389bd032bc4bd35013c07f3f2165192897a607ba5cedd1",
+      "bodyAndParameterMatches": [
+        "supabase/migration-drafts/20261118000800_vehicles.sql"
+      ],
+      "bodySha256": "e420d80b66803dba4615118f0b97dbed426c25233b1809a26f0e649d8f98dd3c"
+    },
+    {
+      "name": "public.contratpro_vehicle_update",
+      "args": "p_agency_id uuid, p_id uuid, p_version integer, p_details jsonb",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "definitionSha256": "9074482638b9e119bc96a7f451069f3d6eb23144edcb68faaf5f3d742ccda11f",
+      "bodyAndParameterMatches": [
+        "supabase/migration-drafts/20261118000800_vehicles.sql"
+      ],
+      "bodySha256": "720873a6581f4713fd48e30f874f59408d80c9cb0e45052db44e9b952fd33ed0"
+    },
+    {
+      "name": "public.contratpro_vehicles_list",
+      "args": "p_agency_id uuid, p_page integer",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "definitionSha256": "2246d4a07f081b7aad216fe2217e3e772a2bdc5b82c72272d5ebc63579939289",
+      "bodyAndParameterMatches": [
+        "supabase/migration-drafts/20261118000800_vehicles.sql"
+      ],
+      "bodySha256": "75188662d41647ae2da9beae867f21021b213d13304fba9f6b0a6f1ea2004cf5"
+    },
+    {
+      "name": "public.contratpro_vehicles_permissions",
+      "args": "p_agency_id uuid",
+      "owner": "postgres",
+      "definer": false,
+      "settings": [
+        "search_path=pg_catalog"
+      ],
+      "definitionSha256": "f6f9568ef380383cb2d3212bede35d52db1510ce8bd91971f505e2d93af7d2d9",
+      "bodyAndParameterMatches": [
+        "supabase/migration-drafts/20261118000800_vehicles.sql"
+      ],
+      "bodySha256": "f05e24d247f6618dab598458ed85173e29d974e183e220e5d7790a7c125ef06e"
+    }
+  ],
+  "bodyMatched": 37,
+  "applicationRelations": [
+    {
+      "name": "app_private.client_creation_receipts",
+      "owner": "postgres"
+    },
+    {
+      "name": "identity.supabase_users",
+      "owner": "postgres"
+    },
+    {
+      "name": "identity.users",
+      "owner": "postgres"
+    },
+    {
+      "name": "platform.admin_identities",
+      "owner": "postgres"
+    },
+    {
+      "name": "tenancy.agencies",
+      "owner": "postgres"
+    },
+    {
+      "name": "tenancy.agency_settings",
+      "owner": "postgres"
+    },
+    {
+      "name": "tenancy.audit_events",
+      "owner": "postgres"
+    },
+    {
+      "name": "tenancy.clients",
+      "owner": "postgres"
+    },
+    {
+      "name": "tenancy.membership_invitations",
+      "owner": "postgres"
+    },
+    {
+      "name": "tenancy.membership_roles",
+      "owner": "postgres"
+    },
+    {
+      "name": "tenancy.memberships",
+      "owner": "postgres"
+    },
+    {
+      "name": "tenancy.permissions",
+      "owner": "postgres"
+    },
+    {
+      "name": "tenancy.role_permissions",
+      "owner": "postgres"
+    },
+    {
+      "name": "tenancy.roles",
+      "owner": "postgres"
+    },
+    {
+      "name": "tenancy.vehicles",
+      "owner": "postgres"
+    }
+  ],
+  "invalidConstraints": 0,
+  "disabledTriggers": [],
+  "invalidIndexes": 0,
+  "policyCount": 54,
+  "providerExpressions": [
+    {
+      "kind": "constraint",
+      "schema": "auth",
+      "relation": "users",
+      "name": "users_email_change_confirm_status_check"
+    },
+    {
+      "kind": "constraint",
+      "schema": "auth",
+      "relation": "users",
+      "name": "users_phone_key"
+    },
+    {
+      "kind": "constraint",
+      "schema": "auth",
+      "relation": "users",
+      "name": "users_pkey"
+    },
+    {
+      "kind": "constraint",
+      "schema": "storage",
+      "relation": "buckets",
+      "name": "buckets_lifecycle_configuration_pair_check"
+    },
+    {
+      "kind": "constraint",
+      "schema": "storage",
+      "relation": "buckets",
+      "name": "buckets_lifecycle_configuration_shape_check"
+    },
+    {
+      "kind": "constraint",
+      "schema": "storage",
+      "relation": "buckets",
+      "name": "buckets_lifecycle_configuration_standard_only_check"
+    },
+    {
+      "kind": "constraint",
+      "schema": "storage",
+      "relation": "buckets",
+      "name": "buckets_pkey"
+    },
+    {
+      "kind": "constraint",
+      "schema": "storage",
+      "relation": "buckets",
+      "name": "buckets_versioning_standard_only_check"
+    },
+    {
+      "kind": "constraint",
+      "schema": "storage",
+      "relation": "buckets",
+      "name": "buckets_versioning_status_check"
+    },
+    {
+      "kind": "constraint",
+      "schema": "storage",
+      "relation": "objects",
+      "name": "objects_bucketId_fkey"
+    },
+    {
+      "kind": "constraint",
+      "schema": "storage",
+      "relation": "objects",
+      "name": "objects_pkey"
+    },
+    {
+      "kind": "default",
+      "schema": "auth",
+      "relation": "users",
+      "name": "confirmed_at"
+    },
+    {
+      "kind": "default",
+      "schema": "auth",
+      "relation": "users",
+      "name": "email_change_confirm_status"
+    },
+    {
+      "kind": "default",
+      "schema": "auth",
+      "relation": "users",
+      "name": "email_change_token_current"
+    },
+    {
+      "kind": "default",
+      "schema": "auth",
+      "relation": "users",
+      "name": "is_anonymous"
+    },
+    {
+      "kind": "default",
+      "schema": "auth",
+      "relation": "users",
+      "name": "is_sso_user"
+    },
+    {
+      "kind": "default",
+      "schema": "auth",
+      "relation": "users",
+      "name": "phone"
+    },
+    {
+      "kind": "default",
+      "schema": "auth",
+      "relation": "users",
+      "name": "phone_change"
+    },
+    {
+      "kind": "default",
+      "schema": "auth",
+      "relation": "users",
+      "name": "phone_change_token"
+    },
+    {
+      "kind": "default",
+      "schema": "auth",
+      "relation": "users",
+      "name": "reauthentication_token"
+    },
+    {
+      "kind": "default",
+      "schema": "storage",
+      "relation": "buckets",
+      "name": "avif_autodetection"
+    },
+    {
+      "kind": "default",
+      "schema": "storage",
+      "relation": "buckets",
+      "name": "created_at"
+    },
+    {
+      "kind": "default",
+      "schema": "storage",
+      "relation": "buckets",
+      "name": "public"
+    },
+    {
+      "kind": "default",
+      "schema": "storage",
+      "relation": "buckets",
+      "name": "type"
+    },
+    {
+      "kind": "default",
+      "schema": "storage",
+      "relation": "buckets",
+      "name": "updated_at"
+    },
+    {
+      "kind": "default",
+      "schema": "storage",
+      "relation": "buckets",
+      "name": "versioning_status"
+    },
+    {
+      "kind": "default",
+      "schema": "storage",
+      "relation": "objects",
+      "name": "created_at"
+    },
+    {
+      "kind": "default",
+      "schema": "storage",
+      "relation": "objects",
+      "name": "id"
+    },
+    {
+      "kind": "default",
+      "schema": "storage",
+      "relation": "objects",
+      "name": "is_delete_marker"
+    },
+    {
+      "kind": "default",
+      "schema": "storage",
+      "relation": "objects",
+      "name": "is_versioned"
+    },
+    {
+      "kind": "default",
+      "schema": "storage",
+      "relation": "objects",
+      "name": "last_accessed_at"
+    },
+    {
+      "kind": "default",
+      "schema": "storage",
+      "relation": "objects",
+      "name": "path_tokens"
+    },
+    {
+      "kind": "default",
+      "schema": "storage",
+      "relation": "objects",
+      "name": "updated_at"
+    },
+    {
+      "kind": "index",
+      "schema": "auth",
+      "relation": "users",
+      "name": "auth.confirmation_token_idx"
+    },
+    {
+      "kind": "index",
+      "schema": "auth",
+      "relation": "users",
+      "name": "auth.email_change_token_current_idx"
+    },
+    {
+      "kind": "index",
+      "schema": "auth",
+      "relation": "users",
+      "name": "auth.email_change_token_new_idx"
+    },
+    {
+      "kind": "index",
+      "schema": "auth",
+      "relation": "users",
+      "name": "auth.idx_users_created_at_desc"
+    },
+    {
+      "kind": "index",
+      "schema": "auth",
+      "relation": "users",
+      "name": "auth.idx_users_email"
+    },
+    {
+      "kind": "index",
+      "schema": "auth",
+      "relation": "users",
+      "name": "auth.idx_users_last_sign_in_at_desc"
+    },
+    {
+      "kind": "index",
+      "schema": "auth",
+      "relation": "users",
+      "name": "auth.idx_users_name"
+    },
+    {
+      "kind": "index",
+      "schema": "auth",
+      "relation": "users",
+      "name": "auth.reauthentication_token_idx"
+    },
+    {
+      "kind": "index",
+      "schema": "auth",
+      "relation": "users",
+      "name": "auth.recovery_token_idx"
+    },
+    {
+      "kind": "index",
+      "schema": "auth",
+      "relation": "users",
+      "name": "auth.users_email_partial_key"
+    },
+    {
+      "kind": "index",
+      "schema": "auth",
+      "relation": "users",
+      "name": "auth.users_instance_id_email_idx"
+    },
+    {
+      "kind": "index",
+      "schema": "auth",
+      "relation": "users",
+      "name": "auth.users_instance_id_idx"
+    },
+    {
+      "kind": "index",
+      "schema": "auth",
+      "relation": "users",
+      "name": "auth.users_is_anonymous_idx"
+    },
+    {
+      "kind": "index",
+      "schema": "auth",
+      "relation": "users",
+      "name": "auth.users_phone_key"
+    },
+    {
+      "kind": "index",
+      "schema": "auth",
+      "relation": "users",
+      "name": "auth.users_pkey"
+    },
+    {
+      "kind": "index",
+      "schema": "storage",
+      "relation": "buckets",
+      "name": "storage.bname"
+    },
+    {
+      "kind": "index",
+      "schema": "storage",
+      "relation": "buckets",
+      "name": "storage.buckets_pkey"
+    },
+    {
+      "kind": "index",
+      "schema": "storage",
+      "relation": "objects",
+      "name": "storage.idx_objects_bucket_id_name"
+    },
+    {
+      "kind": "index",
+      "schema": "storage",
+      "relation": "objects",
+      "name": "storage.idx_objects_bucket_id_name_lower"
+    },
+    {
+      "kind": "index",
+      "schema": "storage",
+      "relation": "objects",
+      "name": "storage.idx_objects_current_version"
+    },
+    {
+      "kind": "index",
+      "schema": "storage",
+      "relation": "objects",
+      "name": "storage.idx_objects_delete_markers"
+    },
+    {
+      "kind": "index",
+      "schema": "storage",
+      "relation": "objects",
+      "name": "storage.idx_objects_null_version"
+    },
+    {
+      "kind": "index",
+      "schema": "storage",
+      "relation": "objects",
+      "name": "storage.name_prefix_search"
+    },
+    {
+      "kind": "index",
+      "schema": "storage",
+      "relation": "objects",
+      "name": "storage.objects_archived_due_idx"
+    },
+    {
+      "kind": "index",
+      "schema": "storage",
+      "relation": "objects",
+      "name": "storage.objects_archived_order_uq"
+    },
+    {
+      "kind": "index",
+      "schema": "storage",
+      "relation": "objects",
+      "name": "storage.objects_bucket_id_name_version_key"
+    },
+    {
+      "kind": "index",
+      "schema": "storage",
+      "relation": "objects",
+      "name": "storage.objects_pkey"
+    },
+    {
+      "kind": "trigger",
+      "schema": "storage",
+      "relation": "buckets",
+      "name": "enforce_bucket_name_length_trigger"
+    },
+    {
+      "kind": "trigger",
+      "schema": "storage",
+      "relation": "buckets",
+      "name": "enforce_versioning_status_transition"
+    },
+    {
+      "kind": "trigger",
+      "schema": "storage",
+      "relation": "buckets",
+      "name": "protect_active_lifecycle_states"
+    },
+    {
+      "kind": "trigger",
+      "schema": "storage",
+      "relation": "buckets",
+      "name": "protect_bucket_control_insert"
+    },
+    {
+      "kind": "trigger",
+      "schema": "storage",
+      "relation": "buckets",
+      "name": "protect_bucket_control_update"
+    },
+    {
+      "kind": "trigger",
+      "schema": "storage",
+      "relation": "buckets",
+      "name": "protect_bucket_control_update_role"
+    },
+    {
+      "kind": "trigger",
+      "schema": "storage",
+      "relation": "buckets",
+      "name": "protect_buckets_delete"
+    },
+    {
+      "kind": "trigger",
+      "schema": "storage",
+      "relation": "buckets",
+      "name": "wake_lifecycle_on_policy_write"
+    },
+    {
+      "kind": "trigger",
+      "schema": "storage",
+      "relation": "buckets",
+      "name": "wake_lifecycle_on_versioning_enable"
+    },
+    {
+      "kind": "trigger",
+      "schema": "storage",
+      "relation": "objects",
+      "name": "protect_objects_delete"
+    },
+    {
+      "kind": "trigger",
+      "schema": "storage",
+      "relation": "objects",
+      "name": "update_objects_updated_at"
+    }
+  ]
+}

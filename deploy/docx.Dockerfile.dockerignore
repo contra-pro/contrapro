@@ -1,0 +1,9 @@
+**
+!deploy/
+!deploy/docx.Dockerfile
+!deploy/docx-entrypoint.sh
+!resources/
+!resources/fonts/
+!resources/fonts/noto-sans-arabic-8b0a1d0f5983/
+!resources/fonts/noto-sans-arabic-8b0a1d0f5983/NotoSansArabic[[]wdth,wght].ttf
+!resources/fonts/noto-sans-arabic-8b0a1d0f5983/OFL.txt

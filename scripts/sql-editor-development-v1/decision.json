@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "dateUtc": "2026-11-29",
+  "projectRef": "gllsiklbvqpxzucvkehw",
+  "scope": "Existing dedicated ContratPro development database only; owner manually executes in Supabase Dashboard SQL Editor",
+  "ownerConfirmsNoImportantBusinessData": true,
+  "ownerAcceptsDeferredRestoreAndManagedRecoveryResidualRisk": true,
+  "b2RequiredForThisDevelopmentMigration": false,
+  "productionBackupRestoreAndManagedRecoveryQualificationRequired": true,
+  "stopB2NetworkVmSandboxAndLocalRestoreWork": true,
+  "preserveAllBackupsEvidenceProfilesJournalsAndCandidates": true,
+  "baselineAcceptance": "Observed current-state semantic baseline, conditional on fresh exact preflight; not historical source identity",
+  "baselineSha256": "de735e3d272d2640e443176ccd9b5a670599c2a9f4d16067f58e40643ba47703",
+  "historicalProvenance": {"0008": "UNKNOWN", "0009": "UNKNOWN"},
+  "execution": "One complete transaction/file at a time, 0013 through 0028; stop on error or drift; no blind retry",
+  "preservation": "Keep all existing Auth users and application records; retain existing per-transaction preservation assertions",
+  "prohibited": ["reset", "DROP DATABASE", "TRUNCATE", "existing Auth-user deletion", "fabricated history", "agent remote execution", "commit", "push"],
+  "productionReady": false,
+  "faithfulUpgradeAccepted": false,
+  "managedRecoveryProven": false
+}

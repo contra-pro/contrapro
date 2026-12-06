@@ -23,7 +23,7 @@ describe("vehicle scope — offline dependencies only", () => {
     vi.stubEnv("CONTRATPRO_VEHICLES_VERIFIED", "true"); vi.mocked(getAgencyContext).mockResolvedValue(context);
     const rpc = vi.fn(async () => ({ data: { read: true, create: false, update: false, archive: false, contractVersion: 2 }, error: null }));
     vi.mocked(componentAuthClient).mockResolvedValue({ rpc } as unknown as SupabaseClient);
-    expect(await getVehicleScope()).toMatchObject({ status: "ready", agencyId, permissions: { create: false } });
+    expect(await getVehicleScope()).toMatchObject({ status: "ready", agencyId, agencyName: "Atlas", agencyScope: `${agencyId}:${userId}`, permissions: { create: false } });
     expect(rpc).toHaveBeenCalledExactlyOnceWith("contratpro_vehicles_permissions", { p_agency_id: agencyId });
   });
   it("permission failures never become allowed", async () => {

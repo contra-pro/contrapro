@@ -1,0 +1,806 @@
+{
+  "version": 3,
+  "projectRef": "gllsiklbvqpxzucvkehw",
+  "scope": "Development SQL Editor temporary-object lifecycle compatibility; 0014 only if checkpoint proves pending, then 0015–0028 one at a time",
+  "previousRelease": {
+    "path": "supabase/migration-candidates/sql-editor-development-v2/manifest.json",
+    "sha256": "ba4b12e723b30eaa1e0b9e1a20e29f4b7872c629a7896c1d4da54f2fa3bce736"
+  },
+  "decision": {
+    "path": "scripts/sql-editor-development-v1/decision.json",
+    "sha256": "f75f7e501ce6ed5e1b4a0b88bfff091e30e0ff232d690b864e93974badf320f3"
+  },
+  "sourceManifestSha256": "e2e067642a1635b6c6a26d09b5a90aef118536cfa714278b66b7df6defa8af7d",
+  "sourceBaselineSha256": "de735e3d272d2640e443176ccd9b5a670599c2a9f4d16067f58e40643ba47703",
+  "ownerReportedState": {
+    "logical0013": "POSTCHECK_PASSED",
+    "historyRows": 14,
+    "authUsers": 2,
+    "storageBuckets": 0,
+    "storageObjects": 0,
+    "logical0014": "UNKNOWN_ERROR_IS_NOT_ROLLBACK_PROOF"
+  },
+  "finding": {
+    "verified": "Studio getCreateTablesMissingRLS detects exposed temporary CREATE TABLE; appendEnableRLSStatements appends ALTER TABLE after entire submission, including explicit COMMIT. V2 exposed two tables and excluded three CTAS moved into DO.",
+    "hostedRequestTransformationConfirmed": false,
+    "unexpectedEarlyCommitProven": false,
+    "correction": "Two typed qualified temporary declarations inside DO at original positions; all five relations and function cleanup asserted. No change to business SQL, checks, membership restoration, ON COMMIT DROP or atomic history."
+  },
+  "checkpoint": {
+    "file": "00-check-0014-state-readonly.sql",
+    "sha256": "e2087b47a85f1f47d7c8edefe4bd189ec774cf405d95e110feec57f1547cab4c",
+    "bytes": 6341
+  },
+  "adaptationDiff": {
+    "file": "adaptation-diff.json",
+    "sha256": "4d2f1cfccc8e2927e3d7bd4f23aabf7aec1c07b0472c58d7906b504bdb46012e",
+    "bytes": 68742
+  },
+  "temporaryInventory": {
+    "file": "temporary-lifecycle-inventory.json",
+    "sha256": "0daa7505c73af559f04592b505d202c395a5111afdb19acb28eaeab3e1f91b06",
+    "bytes": 324130
+  },
+  "tooling": [
+    {
+      "path": "scripts/sql-editor-development-v3/build.mjs",
+      "sha256": "ae5f1e6d2c39a419ed6040e6012bd238a5225345718303d3803476edf095ec6c"
+    },
+    {
+      "path": "scripts/sql-editor-development-v3/checkpoint.sql",
+      "sha256": "e2087b47a85f1f47d7c8edefe4bd189ec774cf405d95e110feec57f1547cab4c"
+    },
+    {
+      "path": "scripts/sql-editor-development-v3/inspect.mjs",
+      "sha256": "0ba86ba661cfdcb2a665ca93a444d336f1faae951c45ad2c3688edf5a84a376c"
+    },
+    {
+      "path": "scripts/sql-editor-development-v3/lifecycle.mjs",
+      "sha256": "08538942bb581cc60bf19800c68bbf5c106e7b773477c37ab989793369a93704"
+    },
+    {
+      "path": "scripts/sql-editor-development-v3/lifecycle.test.mjs",
+      "sha256": "db5a34c25665437b31a2620d70210bf8a78f081e9674ae0c08308bf6db8bda90"
+    },
+    {
+      "path": "scripts/sql-editor-development-v3/release.test.mjs",
+      "sha256": "0e7d6aff987dadc03dc1874050bd0001c243a667965dcea34177f7ca17852adc"
+    },
+    {
+      "path": "scripts/sql-editor-development-v3/studio-rls-reference.mjs",
+      "sha256": "6e916d9d99832c924acb16620eb45ba084f4a1f4338a3fd5ed46dc37a6eb7755"
+    }
+  ],
+  "migrations": [
+    {
+      "file": "20261122001400_vehicle_module_sql_editor_dev_v3.sql",
+      "sha256": "a8fe3f05812f698aff371e995fd3bcc54c5f9ab4ae7e0ba3b160bf6a2472be3c",
+      "bytes": 32281,
+      "logical": "0014",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261122001400_vehicle_module_managed_v1.sql",
+      "sourceSha256": "65d3a80636e8c6a2ca9ad82755b878e8a53bdb61fc8ffd7dbe962154ccec2c46",
+      "nativeCandidateSha256": "4db5d4da254f6d856003977357dee3a833916ebeecf4cf60578247516eab19f1",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300"
+      ],
+      "historyVersion": "20261122001400",
+      "authorityRoles": [],
+      "newRoles": [],
+      "verification": {
+        "file": "verify-0014-readonly.sql",
+        "sha256": "d447a3793527f0e755e51ad810b9de9a311b603a128550c4b88617b78c2efc72",
+        "bytes": 11807
+      },
+      "status": "OFFLINE_PREPARED_CHECKPOINT_AND_OWNER_MANUAL_EXECUTION_REQUIRED",
+      "inputV1File": "supabase/migration-candidates/sql-editor-development-v1/20261122001400_vehicle_module_sql_editor_dev_v1.sql",
+      "inputV1Sha256": "8ba902d645b41bc8fbeb64eeb36750e5b6ffd7d4ad8edc6a5baf5b42b46073a8",
+      "inputV2File": "supabase/migration-candidates/sql-editor-development-v2/20261122001400_vehicle_module_sql_editor_dev_v2.sql",
+      "inputV2Sha256": "d52138390a9fbd38735ca15ec21a286e3c7355f2d2e4fbd7fe250173b869a40c"
+    },
+    {
+      "file": "20261122001500_rental_mvp_sql_editor_dev_v3.sql",
+      "sha256": "6cc4f28c5dc7f5b8bed8147f88c33ec340afcfabab41b9ef408825f4952d2866",
+      "bytes": 33365,
+      "logical": "0015",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261122001500_rental_mvp_managed_v1.sql",
+      "sourceSha256": "46dd0c78ed78fe4b7d15827adaf604c025058a1d5034ef930e3334165028c992",
+      "nativeCandidateSha256": "5c7e6b75b5dee492a497b755649305422c32c77adb7a351a6468b901a905ba48",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400"
+      ],
+      "historyVersion": "20261122001500",
+      "authorityRoles": [
+        "contratpro_rental_writer"
+      ],
+      "newRoles": [],
+      "verification": {
+        "file": "verify-0015-readonly.sql",
+        "sha256": "e2f771dbdcbb482a1f7174e039ab1b1c6e08d7f6f07fcf7e1f243646d1a14827",
+        "bytes": 15189
+      },
+      "status": "OFFLINE_PREPARED_CHECKPOINT_AND_OWNER_MANUAL_EXECUTION_REQUIRED",
+      "inputV1File": "supabase/migration-candidates/sql-editor-development-v1/20261122001500_rental_mvp_sql_editor_dev_v1.sql",
+      "inputV1Sha256": "08bb5759a2dfa6689b8236c8041a00f09def2d51bee64f1807ad7fcc8c81b481",
+      "inputV2File": "supabase/migration-candidates/sql-editor-development-v2/20261122001500_rental_mvp_sql_editor_dev_v2.sql",
+      "inputV2Sha256": "d6ec3c9819e116aaf5018d0d6d988b1eaf6d5f52a6c07f77e4861483f2a56b3a"
+    },
+    {
+      "file": "20261124001600_contract_documents_sql_editor_dev_v3.sql",
+      "sha256": "995b9a10b78b1ed58cb44d7808331492813ef751f6134f1044cd542f81384db3",
+      "bytes": 42771,
+      "logical": "0016",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261124001600_contract_documents_managed_v1.sql",
+      "sourceSha256": "c8742eb27c7b94843fade0e0512115c5e8a11264f3421e1bea6ef2b30bacc526",
+      "nativeCandidateSha256": "44bb26a1a418b854f2af3f6da7c8e2b1386589d1568c0b577918d3a9f490e9e1",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500"
+      ],
+      "historyVersion": "20261124001600",
+      "authorityRoles": [
+        "contratpro_rental_writer"
+      ],
+      "newRoles": [],
+      "verification": {
+        "file": "verify-0016-readonly.sql",
+        "sha256": "5f23aabbe6d6bb5aac0835c35d893474f025656c6e14e51e581cbda199bee936",
+        "bytes": 18055
+      },
+      "status": "OFFLINE_PREPARED_CHECKPOINT_AND_OWNER_MANUAL_EXECUTION_REQUIRED",
+      "inputV1File": "supabase/migration-candidates/sql-editor-development-v1/20261124001600_contract_documents_sql_editor_dev_v1.sql",
+      "inputV1Sha256": "76c9b022906cda38b899801659a8b1e0917955646c976293e22bd9324ec4d94f",
+      "inputV2File": "supabase/migration-candidates/sql-editor-development-v2/20261124001600_contract_documents_sql_editor_dev_v2.sql",
+      "inputV2Sha256": "8b323674487b071a956f9ebf86e009aa9dffacbca12010d0eeecee6d3be3e71a"
+    },
+    {
+      "file": "20261124001700_signing_engine_sql_editor_dev_v3.sql",
+      "sha256": "054b709d7952090c6b507737b2e4d6e205522880dcc7ee4368d99d79b5ed67ba",
+      "bytes": 58159,
+      "logical": "0017",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261124001700_signing_engine_managed_v1.sql",
+      "sourceSha256": "f4630967052eab67694d21248fe374ca5e7f2dc55b6cb8fa358a5d8b64344de1",
+      "nativeCandidateSha256": "34b516974ac9ecd184c2ad09201b5a3da0712757ccf0089980d2612973659fde",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500",
+        "20261124001600"
+      ],
+      "historyVersion": "20261124001700",
+      "authorityRoles": [
+        "contratpro_rental_writer"
+      ],
+      "newRoles": [],
+      "verification": {
+        "file": "verify-0017-readonly.sql",
+        "sha256": "e2f3486ee66fddc5a766d97aa80ed4fd6fd9738a20a30ccde4559ad2e5ac6bc0",
+        "bytes": 22570
+      },
+      "status": "OFFLINE_PREPARED_CHECKPOINT_AND_OWNER_MANUAL_EXECUTION_REQUIRED",
+      "inputV1File": "supabase/migration-candidates/sql-editor-development-v1/20261124001700_signing_engine_sql_editor_dev_v1.sql",
+      "inputV1Sha256": "e81b62298e4a3a12e3f28d53c884244172887fc2275b7c277ff5523db529a297",
+      "inputV2File": "supabase/migration-candidates/sql-editor-development-v2/20261124001700_signing_engine_sql_editor_dev_v2.sql",
+      "inputV2Sha256": "157d1cd0708b016046c40b8c48587ff83a42e4a87e8ee138396d8568c7735294"
+    },
+    {
+      "file": "20261124001800_delivery_orchestration_sql_editor_dev_v3.sql",
+      "sha256": "2adf9f3edb0de37338c977f571653a041e35758991895ef25cdb5e338201ece9",
+      "bytes": 56823,
+      "logical": "0018",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261124001800_delivery_orchestration_managed_v1.sql",
+      "sourceSha256": "c1d2450c9e940ebfe95ae65c64a1ca376dea3fd12e0ba5a8d5f6eba9168f026b",
+      "nativeCandidateSha256": "0d29be55d312939aa15a05d806b5f5db2fd310450d93c5304193d557ef7bd4d5",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500",
+        "20261124001600",
+        "20261124001700"
+      ],
+      "historyVersion": "20261124001800",
+      "authorityRoles": [
+        "contratpro_rental_writer",
+        "contratpro_delivery_worker"
+      ],
+      "newRoles": [
+        "contratpro_delivery_worker"
+      ],
+      "verification": {
+        "file": "verify-0018-readonly.sql",
+        "sha256": "877fbba3613431c86a448b3a087884ab39a9d67949035c7ace9f4345e88a7411",
+        "bytes": 26806
+      },
+      "status": "OFFLINE_PREPARED_CHECKPOINT_AND_OWNER_MANUAL_EXECUTION_REQUIRED",
+      "inputV1File": "supabase/migration-candidates/sql-editor-development-v1/20261124001800_delivery_orchestration_sql_editor_dev_v1.sql",
+      "inputV1Sha256": "e52aca2ac8f7e9dc80452712e351cceb10f8aca41807e91311dbbad417339ded",
+      "inputV2File": "supabase/migration-candidates/sql-editor-development-v2/20261124001800_delivery_orchestration_sql_editor_dev_v2.sql",
+      "inputV2Sha256": "cfee3a2e2a5465f9c9241e79a56db66aa87bde1ebd67d9b82caeefd8096a33ec"
+    },
+    {
+      "file": "20261124001900_google_sheets_sql_editor_dev_v3.sql",
+      "sha256": "cc80b1c710d79140ca6917084716dd388ececc760566e90e073c8293eef20651",
+      "bytes": 49560,
+      "logical": "0019",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261124001900_google_sheets_managed_v1.sql",
+      "sourceSha256": "d806814f546cf45ba8849d5883939f5a5a376529cd5d110abd4e0a9286cbaaec",
+      "nativeCandidateSha256": "5072505849b0adb32cf876b560b070b89d08c36cb5dc44c9b5d2a4b69808047c",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500",
+        "20261124001600",
+        "20261124001700",
+        "20261124001800"
+      ],
+      "historyVersion": "20261124001900",
+      "authorityRoles": [
+        "contratpro_rental_writer",
+        "contratpro_sheets_worker"
+      ],
+      "newRoles": [
+        "contratpro_sheets_worker"
+      ],
+      "verification": {
+        "file": "verify-0019-readonly.sql",
+        "sha256": "8594711cfd1fc1807ebfee0739a25acf213f4118f627622cee405d718e845fe1",
+        "bytes": 30029
+      },
+      "status": "OFFLINE_PREPARED_CHECKPOINT_AND_OWNER_MANUAL_EXECUTION_REQUIRED",
+      "inputV1File": "supabase/migration-candidates/sql-editor-development-v1/20261124001900_google_sheets_sql_editor_dev_v1.sql",
+      "inputV1Sha256": "95b449ecf0c978a2481f98dd3de0d38f5352874a5a69d82c418fe9e873574da9",
+      "inputV2File": "supabase/migration-candidates/sql-editor-development-v2/20261124001900_google_sheets_sql_editor_dev_v2.sql",
+      "inputV2Sha256": "3085a4b90dd6c54c4a379a7030a7e1c961efd07399b877190d440a8254b496d5"
+    },
+    {
+      "file": "20261124002000_billing_sql_editor_dev_v3.sql",
+      "sha256": "f91bf2b13d74cbe372d94e4609fe77b3573cfcc3491069342713e5c567a615df",
+      "bytes": 79926,
+      "logical": "0020",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261124002000_billing_managed_v1.sql",
+      "sourceSha256": "f2a45b33e41d6175f858fcbebff8cf4ced50e642399d7a244bebaa1605dc316a",
+      "nativeCandidateSha256": "05e13cd92e7724f58c9dc703aa08093c9c9d582a76b46ebc345e29e371740517",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500",
+        "20261124001600",
+        "20261124001700",
+        "20261124001800",
+        "20261124001900"
+      ],
+      "historyVersion": "20261124002000",
+      "authorityRoles": [
+        "contratpro_rental_writer",
+        "contratpro_billing_writer"
+      ],
+      "newRoles": [
+        "contratpro_billing_writer"
+      ],
+      "verification": {
+        "file": "verify-0020-readonly.sql",
+        "sha256": "df29cd8b9659e7ce239f1f3d8db134f9fc266a8e819ca9b343b0f314a2a54fc5",
+        "bytes": 38618
+      },
+      "status": "OFFLINE_PREPARED_CHECKPOINT_AND_OWNER_MANUAL_EXECUTION_REQUIRED",
+      "inputV1File": "supabase/migration-candidates/sql-editor-development-v1/20261124002000_billing_sql_editor_dev_v1.sql",
+      "inputV1Sha256": "8a2937198117a3d3d222133707538ce33abaa8693194a37c37390627c996c90f",
+      "inputV2File": "supabase/migration-candidates/sql-editor-development-v2/20261124002000_billing_sql_editor_dev_v2.sql",
+      "inputV2Sha256": "85f127f652c5fb63ff4e61717f5b5808ddadbabdf38a772a5d2a08fceab385ac"
+    },
+    {
+      "file": "20261125002100_agency_rental_workflows_sql_editor_dev_v3.sql",
+      "sha256": "ca4be9cacb881b90886d292559411c1c29027f5f9a1b2fcc80c8406035d870c9",
+      "bytes": 86685,
+      "logical": "0021",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261125002100_agency_rental_workflows_managed_v1.sql",
+      "sourceSha256": "c0cafb6f456f4b47b58373e19cf7ea0dbbf447c49c5a3cf6e03e2a24c87f6277",
+      "nativeCandidateSha256": "2e06f515c826a83b495b9b13963e485eb5702f29dc091b4a265f9a5650074f1a",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500",
+        "20261124001600",
+        "20261124001700",
+        "20261124001800",
+        "20261124001900",
+        "20261124002000"
+      ],
+      "historyVersion": "20261125002100",
+      "authorityRoles": [
+        "contratpro_rental_writer",
+        "contratpro_delivery_worker",
+        "contratpro_sheets_worker",
+        "contratpro_a1_writer"
+      ],
+      "newRoles": [
+        "contratpro_a1_writer"
+      ],
+      "verification": {
+        "file": "verify-0021-readonly.sql",
+        "sha256": "56ea84070e79db5cc307114a919d4a82ff3eeca6963c9c146fc0ba2d7aae1d8c",
+        "bytes": 45224
+      },
+      "status": "OFFLINE_PREPARED_CHECKPOINT_AND_OWNER_MANUAL_EXECUTION_REQUIRED",
+      "inputV1File": "supabase/migration-candidates/sql-editor-development-v1/20261125002100_agency_rental_workflows_sql_editor_dev_v1.sql",
+      "inputV1Sha256": "b62dbae7b9c23f7292069b2c84a2b9bac6b905c7d422924dc1272985fc0cb0f1",
+      "inputV2File": "supabase/migration-candidates/sql-editor-development-v2/20261125002100_agency_rental_workflows_sql_editor_dev_v2.sql",
+      "inputV2Sha256": "735488af10095d40df160f6e505f55ceac3c095bb2e3501f6dced979689c29b8"
+    },
+    {
+      "file": "20261125002200_contract_previews_clauses_sql_editor_dev_v3.sql",
+      "sha256": "b60014f0cabb03b7f3784129ddd1a7cf5085b1f424d285cefb59fd15022bf5b7",
+      "bytes": 50068,
+      "logical": "0022",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261125002200_contract_previews_clauses_managed_v1.sql",
+      "sourceSha256": "558a28519fbfbbf74cf09c2807740d484bd88cda864390c7f52a2495bf330929",
+      "nativeCandidateSha256": "79e76a53dc94f52ae2ab324af366c461a37b916702316610e312c88df795093f",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500",
+        "20261124001600",
+        "20261124001700",
+        "20261124001800",
+        "20261124001900",
+        "20261124002000",
+        "20261125002100"
+      ],
+      "historyVersion": "20261125002200",
+      "authorityRoles": [
+        "contratpro_rental_writer",
+        "contratpro_billing_writer"
+      ],
+      "newRoles": [],
+      "verification": {
+        "file": "verify-0022-readonly.sql",
+        "sha256": "469fea212800673a42ea5b2256a3b403367e445d7e47edcae81513b2c80012f5",
+        "bytes": 47325
+      },
+      "status": "OFFLINE_PREPARED_CHECKPOINT_AND_OWNER_MANUAL_EXECUTION_REQUIRED",
+      "inputV1File": "supabase/migration-candidates/sql-editor-development-v1/20261125002200_contract_previews_clauses_sql_editor_dev_v1.sql",
+      "inputV1Sha256": "5b23beb54f67ae955d465b338c55bd4fd7fb723a50c39a1c94e1bf83736b4691",
+      "inputV2File": "supabase/migration-candidates/sql-editor-development-v2/20261125002200_contract_previews_clauses_sql_editor_dev_v2.sql",
+      "inputV2Sha256": "9d0362168b3497748d9639ee83d461e17729d3ef2dc00fb0379a618f48aaa759"
+    },
+    {
+      "file": "20261125002300_signing_reminders_recovery_sql_editor_dev_v3.sql",
+      "sha256": "6fbb66f7a06263e57744a4c3bf236716db4242be45cd984d9920f70eebe7b738",
+      "bytes": 53565,
+      "logical": "0023",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261125002300_signing_reminders_recovery_managed_v1.sql",
+      "sourceSha256": "9f2406cfa2e4b286fd189983ec4e685d7e3370a10a7d658804ab47e8ef84cf6d",
+      "nativeCandidateSha256": "5b2ffede568697c0466a4947606d1961aaf2acff5eeb85174872a302a8432ef9",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500",
+        "20261124001600",
+        "20261124001700",
+        "20261124001800",
+        "20261124001900",
+        "20261124002000",
+        "20261125002100",
+        "20261125002200"
+      ],
+      "historyVersion": "20261125002300",
+      "authorityRoles": [
+        "contratpro_rental_writer",
+        "contratpro_delivery_worker"
+      ],
+      "newRoles": [],
+      "verification": {
+        "file": "verify-0023-readonly.sql",
+        "sha256": "804b541a603d33419dea287f4c3a0d99fc984a98aeb193812bec04d7b63c8dc5",
+        "bytes": 48724
+      },
+      "status": "OFFLINE_PREPARED_CHECKPOINT_AND_OWNER_MANUAL_EXECUTION_REQUIRED",
+      "inputV1File": "supabase/migration-candidates/sql-editor-development-v1/20261125002300_signing_reminders_recovery_sql_editor_dev_v1.sql",
+      "inputV1Sha256": "3852fa482353e9728ff7d33bb2887848786b8223505410050926d7d88494e56e",
+      "inputV2File": "supabase/migration-candidates/sql-editor-development-v2/20261125002300_signing_reminders_recovery_sql_editor_dev_v2.sql",
+      "inputV2Sha256": "d7ad8cca44861989f578e542a5525b09d2e42fa5f0f9cb46abe72c5a4e685c37"
+    },
+    {
+      "file": "20261126002400_archive_sheets_billing_sql_editor_dev_v3.sql",
+      "sha256": "3cfa4a61307a9d0dc952628c74a9cb9dd7ce31f5e7e9d03f3922f2b678e59a0c",
+      "bytes": 49489,
+      "logical": "0024",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261126002400_archive_sheets_billing_managed_v1.sql",
+      "sourceSha256": "447ebad6812f95e6f50aadf3ca275becc51e7b23a04a403020c8c06e90bca1fe",
+      "nativeCandidateSha256": "09e88c9c217b9bfab056719853e783a96dff9c6061890463b2e37446db29535d",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500",
+        "20261124001600",
+        "20261124001700",
+        "20261124001800",
+        "20261124001900",
+        "20261124002000",
+        "20261125002100",
+        "20261125002200",
+        "20261125002300"
+      ],
+      "historyVersion": "20261126002400",
+      "authorityRoles": [
+        "contratpro_rental_writer",
+        "contratpro_sheets_worker",
+        "contratpro_billing_writer"
+      ],
+      "newRoles": [],
+      "verification": {
+        "file": "verify-0024-readonly.sql",
+        "sha256": "e08bc0f7a5cd0fa641b434e3ae355cbfb018edfad47ce51fb1eb0fac32bce219",
+        "bytes": 52014
+      },
+      "status": "OFFLINE_PREPARED_CHECKPOINT_AND_OWNER_MANUAL_EXECUTION_REQUIRED",
+      "inputV1File": "supabase/migration-candidates/sql-editor-development-v1/20261126002400_archive_sheets_billing_sql_editor_dev_v1.sql",
+      "inputV1Sha256": "93b75689090f29a2999dfa219cb40ea11542ffded1bd8ffb83be374136c79cb3",
+      "inputV2File": "supabase/migration-candidates/sql-editor-development-v2/20261126002400_archive_sheets_billing_sql_editor_dev_v2.sql",
+      "inputV2Sha256": "480f45024208de749dc45a4e7101f00552dd56020ccfd048c95444837ceaa68e"
+    },
+    {
+      "file": "20261126002500_operational_readiness_sql_editor_dev_v3.sql",
+      "sha256": "f6fcb281193b24031bc1c2eb94842e839341aaba2732a6e06645242db6ac3c2d",
+      "bytes": 67934,
+      "logical": "0025",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261126002500_operational_readiness_managed_v1.sql",
+      "sourceSha256": "09de8499d3ccef679c6cb0eab3d0ce2e206da51b15fefb793738be264e689761",
+      "nativeCandidateSha256": "bb73b93306b76b9564458ef3afd8e18e6d64cd655a99228603999eae1672d070",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500",
+        "20261124001600",
+        "20261124001700",
+        "20261124001800",
+        "20261124001900",
+        "20261124002000",
+        "20261125002100",
+        "20261125002200",
+        "20261125002300",
+        "20261126002400"
+      ],
+      "historyVersion": "20261126002500",
+      "authorityRoles": [
+        "contratpro_rental_writer",
+        "contratpro_billing_writer",
+        "contratpro_maintenance"
+      ],
+      "newRoles": [
+        "contratpro_maintenance"
+      ],
+      "verification": {
+        "file": "verify-0025-readonly.sql",
+        "sha256": "cc7ff86b7ecf6a31bb593c08444f5f9be59bbaafdeb4b4bb8eb9c6c628c1389d",
+        "bytes": 57469
+      },
+      "status": "OFFLINE_PREPARED_CHECKPOINT_AND_OWNER_MANUAL_EXECUTION_REQUIRED",
+      "inputV1File": "supabase/migration-candidates/sql-editor-development-v1/20261126002500_operational_readiness_sql_editor_dev_v1.sql",
+      "inputV1Sha256": "f8b45a84b1a8f8bcef7b1859168948ec930067a1b433c8c810fd08867e40680b",
+      "inputV2File": "supabase/migration-candidates/sql-editor-development-v2/20261126002500_operational_readiness_sql_editor_dev_v2.sql",
+      "inputV2Sha256": "2cf8cbb462040bab3b574593ced42e6a8e79191727dc9b9067bb53bffe5d72df"
+    },
+    {
+      "file": "20261126002600_navigation_capabilities_sql_editor_dev_v3.sql",
+      "sha256": "22247febca439100bc10d07cfc07b26b3d1481bcfa885eeab9ba43a8657335c5",
+      "bytes": 29429,
+      "logical": "0026",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261126002600_navigation_capabilities_managed_v1.sql",
+      "sourceSha256": "83f5f9db80937156d2154e3afd3f3eca910f4152aaf6ccb9c1788004ea599da9",
+      "nativeCandidateSha256": "881c0901f4634159b73d5e59cc298a4b77e01585df0aa49c6c5b4f7018017c3f",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500",
+        "20261124001600",
+        "20261124001700",
+        "20261124001800",
+        "20261124001900",
+        "20261124002000",
+        "20261125002100",
+        "20261125002200",
+        "20261125002300",
+        "20261126002400",
+        "20261126002500"
+      ],
+      "historyVersion": "20261126002600",
+      "authorityRoles": [
+        "contratpro_rental_writer"
+      ],
+      "newRoles": [],
+      "verification": {
+        "file": "verify-0026-readonly.sql",
+        "sha256": "d2d6c73954c00f253c89d7274f926ab0ee2cb5a7c27923d8723bf5fe33a7715a",
+        "bytes": 57954
+      },
+      "status": "OFFLINE_PREPARED_CHECKPOINT_AND_OWNER_MANUAL_EXECUTION_REQUIRED",
+      "inputV1File": "supabase/migration-candidates/sql-editor-development-v1/20261126002600_navigation_capabilities_sql_editor_dev_v1.sql",
+      "inputV1Sha256": "2f04828639ac77238835323db3e82810859348cc32a75d395ed4c531a258e864",
+      "inputV2File": "supabase/migration-candidates/sql-editor-development-v2/20261126002600_navigation_capabilities_sql_editor_dev_v2.sql",
+      "inputV2Sha256": "d27b98a5c0c555acf27b5e9904062124f805741448d88c3ec9ae636d9ebe13d2"
+    },
+    {
+      "file": "20261127002700_registration_onboarding_sql_editor_dev_v3.sql",
+      "sha256": "4c736d58e7f0753e42b5122cd1657794b2b7e225d552ba038440eba13c9e67cb",
+      "bytes": 45807,
+      "logical": "0027",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261127002700_registration_onboarding_managed_v1.sql",
+      "sourceSha256": "c26d174ac9ae1bdb959f84aeac8184260d43ddc4e6c5eb55e7733e661fd40042",
+      "nativeCandidateSha256": "f4fb00bfaadaf5036da8eb67745f34e3495c9dd80317e063ee701c7358b971ed",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500",
+        "20261124001600",
+        "20261124001700",
+        "20261124001800",
+        "20261124001900",
+        "20261124002000",
+        "20261125002100",
+        "20261125002200",
+        "20261125002300",
+        "20261126002400",
+        "20261126002500",
+        "20261126002600"
+      ],
+      "historyVersion": "20261127002700",
+      "authorityRoles": [
+        "contratpro_rental_writer",
+        "contratpro_agency_writer"
+      ],
+      "newRoles": [],
+      "verification": {
+        "file": "verify-0027-readonly.sql",
+        "sha256": "43cc2d4a177b1c561ca0f448c4a4909ac680d380fac1aa5e062e030c4238d2dc",
+        "bytes": 60911
+      },
+      "status": "OFFLINE_PREPARED_CHECKPOINT_AND_OWNER_MANUAL_EXECUTION_REQUIRED",
+      "inputV1File": "supabase/migration-candidates/sql-editor-development-v1/20261127002700_registration_onboarding_sql_editor_dev_v1.sql",
+      "inputV1Sha256": "5c2893a303cdaa6f9ca9c370033906594dff0cfde4ba5ed3ecf61b3d1c659bd8",
+      "inputV2File": "supabase/migration-candidates/sql-editor-development-v2/20261127002700_registration_onboarding_sql_editor_dev_v2.sql",
+      "inputV2Sha256": "aed8589194628d7767ed8dc539dfdb63abf506cb045900c2b438477900e63192"
+    },
+    {
+      "file": "20261127002800_internal_signature_representation_sql_editor_dev_v3.sql",
+      "sha256": "4f77a2709ca8d5f34773e63b4b0c69df4001cd23f9892b38cc6ccebd34b347a0",
+      "bytes": 28300,
+      "logical": "0028",
+      "sourceFile": "supabase/migration-candidates/managed-current-state-v1/20261127002800_internal_signature_representation_managed_v1.sql",
+      "sourceSha256": "1401de285dc85c8429962cce3ddbf86639b984399910cd784783437a62c846ff",
+      "nativeCandidateSha256": "991416ece4c2dab45f6ac4f71eb3245872a74ace480bd882da58cbf17a7c1332",
+      "expectedHistoryBefore": [
+        "20261115000000",
+        "20261115000100",
+        "20261115000200",
+        "20261115000300",
+        "20261115000400",
+        "20261115000500",
+        "20261115000600",
+        "20261116000700",
+        "20261118000800",
+        "20261118000900",
+        "20261118001000",
+        "20261119001100",
+        "20261119001200",
+        "20261120001300",
+        "20261122001400",
+        "20261122001500",
+        "20261124001600",
+        "20261124001700",
+        "20261124001800",
+        "20261124001900",
+        "20261124002000",
+        "20261125002100",
+        "20261125002200",
+        "20261125002300",
+        "20261126002400",
+        "20261126002500",
+        "20261126002600",
+        "20261127002700"
+      ],
+      "historyVersion": "20261127002800",
+      "authorityRoles": [
+        "contratpro_rental_writer"
+      ],
+      "newRoles": [],
+      "verification": {
+        "file": "verify-0028-readonly.sql",
+        "sha256": "6bfacc0f2d844d45b919df05d754a556fd2eba318e37bf0bdcd61e3bbbbaae45",
+        "bytes": 61416
+      },
+      "status": "OFFLINE_PREPARED_CHECKPOINT_AND_OWNER_MANUAL_EXECUTION_REQUIRED",
+      "inputV1File": "supabase/migration-candidates/sql-editor-development-v1/20261127002800_internal_signature_representation_sql_editor_dev_v1.sql",
+      "inputV1Sha256": "47b05d31525520c71b5102856da86f9531e849ab58ef832645cb6bc5c874e6ac",
+      "inputV2File": "supabase/migration-candidates/sql-editor-development-v2/20261127002800_internal_signature_representation_sql_editor_dev_v2.sql",
+      "inputV2Sha256": "217bc8c5fc228d9b409ad4ce539bc838d7528e78516e8e1169fd7d56c1fa028b"
+    }
+  ],
+  "sqlExecuted": false,
+  "remoteConnection": false,
+  "managedRecoveryProven": false,
+  "productionRecoveryQualificationRequired": true
+}

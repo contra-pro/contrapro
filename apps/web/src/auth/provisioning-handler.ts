@@ -1,4 +1,5 @@
 import "server-only";
+import { matchesAppOrigin } from "./request-origin";
 import { NextRequest, NextResponse } from "next/server";
 import type { CookieMethodsServer, CookieOptions } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -42,7 +43,7 @@ export async function handleProvisioning(request: NextRequest, locale: string, d
   try {
     if (!isLocale(locale)) return fail("not-found", 404);
     const origin = appOrigin(deps.origin());
-    if (request.method !== "POST" || request.nextUrl.origin !== origin || request.headers.get("origin") !== origin || request.nextUrl.search) return fail("forbidden", 403);
+    if (request.method !== "POST" || !matchesAppOrigin(request, origin) || request.headers.get("origin") !== origin || request.nextUrl.search) return fail("forbidden", 403);
     // Parameter-free operation: require an empty body, including streamed requests.
     const reader = request.body?.getReader();
     if (reader) {

@@ -1,0 +1,76 @@
+[
+  {
+    "name": "issue_graphql_placeholder",
+    "owner": "supabase_admin",
+    "event": "sql_drop",
+    "tags": [
+      "DROP EXTENSION"
+    ],
+    "enabled": "O",
+    "hash": "b0cadab880dc68f569b3e01057dc6f5acee9d05e122de6f4256130ae330bbcec",
+    "notifiesPostgrest": false,
+    "catalogueDdlFilter": true,
+    "hasDynamicExecute": false
+  },
+  {
+    "name": "issue_pg_cron_access",
+    "owner": "supabase_admin",
+    "event": "ddl_command_end",
+    "tags": [
+      "CREATE EXTENSION"
+    ],
+    "enabled": "O",
+    "hash": "eb3fa2e82a0135bc04a6236f93331911861c91b45d72cba5d9c03c1be2c34b4c",
+    "notifiesPostgrest": false,
+    "catalogueDdlFilter": true,
+    "hasDynamicExecute": false
+  },
+  {
+    "name": "issue_pg_graphql_access",
+    "owner": "supabase_admin",
+    "event": "ddl_command_end",
+    "tags": [
+      "CREATE EXTENSION"
+    ],
+    "enabled": "O",
+    "hash": "9ec845adab4ba00bbf7740458b6c4461094697023f0f7adc693b373e2ea54f68",
+    "notifiesPostgrest": false,
+    "catalogueDdlFilter": true,
+    "hasDynamicExecute": true
+  },
+  {
+    "name": "issue_pg_net_access",
+    "owner": "supabase_admin",
+    "event": "ddl_command_end",
+    "tags": [
+      "CREATE EXTENSION"
+    ],
+    "enabled": "O",
+    "hash": "e38c4060751c9695123350596f1cb0d0c943015f3267a2a455d8efe02c711184",
+    "notifiesPostgrest": false,
+    "catalogueDdlFilter": true,
+    "hasDynamicExecute": true
+  },
+  {
+    "name": "pgrst_ddl_watch",
+    "owner": "supabase_admin",
+    "event": "ddl_command_end",
+    "tags": null,
+    "enabled": "O",
+    "hash": "66c99caf2c3af1e5160a809bbd7dc47ae9fb7e583d782168a67402965864c0c2",
+    "notifiesPostgrest": true,
+    "catalogueDdlFilter": true,
+    "hasDynamicExecute": false
+  },
+  {
+    "name": "pgrst_drop_watch",
+    "owner": "supabase_admin",
+    "event": "sql_drop",
+    "tags": null,
+    "enabled": "O",
+    "hash": "853337f0cff2faf3f88c785e0a8a1910b60f9967ed5f9f1f6df4ea0c18a37385",
+    "notifiesPostgrest": true,
+    "catalogueDdlFilter": true,
+    "hasDynamicExecute": false
+  }
+]

@@ -1,4 +1,5 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { loadSupabaseFoundation } from "./fixtures/supabase-foundation";
 import { PGlite } from "@electric-sql/pglite";
 import { expect, it } from "vitest";
 
@@ -25,8 +26,7 @@ it("vehicle module: real PostgreSQL RPCs, tenant RLS, capabilities, uniqueness a
       CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
       CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql AS $$ SELECT 'authenticated'::text $$;
       CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql AS $$ SELECT '{}'::jsonb $$; GRANT USAGE ON SCHEMA auth TO PUBLIC;`);
-    const migrations = new URL("../../../../supabase/migrations/", import.meta.url);
-    for (const file of readdirSync(migrations).sort()) await db.exec(`BEGIN; ${readFileSync(new URL(file, migrations), "utf8")} COMMIT;`);
+    await loadSupabaseFoundation(db);
     for (const file of ["20261118000800_vehicles.sql", "20261122001400_vehicle_module.sql"]) {
       await db.exec(`BEGIN; ${readFileSync(new URL(`../../../../supabase/migration-drafts/${file}`, import.meta.url), "utf8")} COMMIT;`);
     }

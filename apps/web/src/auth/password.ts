@@ -1,4 +1,5 @@
 import "server-only";
+import { matchesAppOrigin } from "./request-origin";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import type { CookieMethodsServer, CookieOptions } from "@supabase/ssr";
@@ -83,7 +84,7 @@ export async function handlePasswordAuth(request: NextRequest, locale: string, o
   try {
     const origin = appOrigin(deps.origin());
     stage = "request-validation";
-    if (request.nextUrl.origin !== origin || (operation !== "password-callback" &&
+    if (!matchesAppOrigin(request, origin) || (operation !== "password-callback" &&
       (request.method !== "POST" || request.headers.get("origin") !== origin || request.nextUrl.search))) {
       return NextResponse.json({ error: "INVALID_REQUEST" }, { status: 403, headers });
     }
@@ -113,24 +114,35 @@ export async function handlePasswordAuth(request: NextRequest, locale: string, o
       stage = "callback";
       const query = request.nextUrl.searchParams, code = query.get("code"), flow = query.get("flow");
       const saved = request.cookies.get(flowCookie(locale))?.value ?? "";
-      response.cookies.set(flowCookie(locale), "", { ...options, path: callbackPath, maxAge: 0 });
-      const [purpose, savedFlow, recoverySignature] = saved.split(".");
-      if (request.method !== "GET" || !["signup", "recovery"].includes(purpose ?? "") ||
+      const rejectCallback = (reason: string) => { diagnose({ code: reason }); return fail("expired-link"); };
+      if (request.method !== "GET" ||
         [...query.keys()].some(key => !["code", "flow"].includes(key)) || query.getAll("code").length !== 1 || query.getAll("flow").length !== 1 ||
-        !flow || !/^[a-f0-9]{64}$/.test(flow) || !savedFlow || !/^[a-f0-9]{64}$/.test(savedFlow) || !same(flow, savedFlow) || !code || code.length > 2048) return fail("expired-link");
+        !flow || !/^[a-f0-9]{64}$/.test(flow) || !code || code.length > 2048) {
+        if (query.has("error") || query.has("error_code")) {
+          return rejectCallback(query.get("error_code") === "otp_expired" ? "callback_link_expired" : "callback_provider_error");
+        }
+        return rejectCallback("callback_parameters_rejected");
+      }
+      if (!saved) return rejectCallback("callback_flow_cookie_missing");
+      const [purpose, savedFlow, recoverySignature] = saved.split(".");
+      if (!["signup", "recovery"].includes(purpose ?? "") ||
+        !savedFlow || !/^[a-f0-9]{64}$/.test(savedFlow) || !same(flow, savedFlow)) return rejectCallback("callback_flow_mismatch");
       // Bind recovery purpose to a server signature; a normal login/signup callback
       // cannot be relabelled as recovery by changing browser cookies.
       if (purpose === "recovery" && (!recoverySignature || !/^[a-f0-9]{64}$/.test(recoverySignature) ||
-        !same(sign(`flow:recovery.${savedFlow}`, deps.secret()), recoverySignature))) return fail("expired-link");
+        !same(sign(`flow:recovery.${savedFlow}`, deps.secret()), recoverySignature))) return rejectCallback("callback_flow_signature_rejected");
+      // A stale or incomplete return must not erase a different pending flow.
+      response.cookies.set(flowCookie(locale), "", { ...options, path: callbackPath, maxAge: 0 });
+      stage = "pkce-exchange";
       const sdk = client(), result = await sdk.auth.exchangeCodeForSession(code);
       if (result.error) { diagnose(result.error); return fail("expired-link"); }
       stage = "session-verification";
       const identity = await verifiedSubject(sdk, deps.now());
-      if (!identity) return fail("expired-link");
+      if (!identity) return rejectCallback("callback_session_rejected");
       response.cookies.set(selectionCookie, "", { ...options, maxAge: 0 });
       if (purpose === "recovery") {
         const current = await sessionIdentity(sdk, deps.now());
-        if (!current) return fail("expired-link");
+        if (!current) return rejectCallback("callback_session_rejected");
         response.cookies.set(recoveryCookie, ticket(current.subject, current.session, deps.now(), deps.secret()), { ...options, maxAge: 600 });
         return finish(`/${locale}/reset-password`);
       }
@@ -185,7 +197,11 @@ export async function handlePasswordAuth(request: NextRequest, locale: string, o
     } else {
       stage = "recovery-request";
       // Account existence and provider diagnostics are deliberately not disclosed.
-      await sdk.auth.resetPasswordForEmail(email, { redirectTo });
+      const result = await sdk.auth.resetPasswordForEmail(email, { redirectTo });
+      if (result.error) {
+        diagnose(result.error);
+        return fail("recovery-sent");
+      }
     }
     const state = operation === "sign-up" ? `signup.${flow}` : `recovery.${flow}.${sign(`flow:recovery.${flow}`, deps.secret())}`;
     response.cookies.set(flowCookie(locale), state, { ...options, path: callbackPath, maxAge: 3600 });
@@ -194,7 +210,7 @@ export async function handlePasswordAuth(request: NextRequest, locale: string, o
     diagnose(error);
     if (response) {
       restore();
-      if (operation === "sign-up") response.headers.set("Location", new URL(`/${locale}/sign-up?status=signup-unavailable`, request.nextUrl.origin).href);
+      if (operation === "sign-up") response.headers.set("Location", new URL(`/${locale}/sign-up?status=signup-unavailable`, response.headers.get("Location")!).href);
       return response;
     }
     return NextResponse.json({ error: "AUTH_UNAVAILABLE" }, { status: 503, headers });

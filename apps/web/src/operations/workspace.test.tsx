@@ -12,6 +12,9 @@ it.each(["fr","ar"] as const)("renders all A1 controls, labels, empty/status and
  for(const html of [t,r,b]){expect(html).toContain(locale==="ar"?'dir="rtl"':'dir="ltr"');expect(html).toContain('role="status"');expect(html).toContain("<label>");expect(html).not.toContain("undefined");}
  expect(r).toContain("Rabat");expect(r).toContain('name="amount"');expect(r).toContain('name="reason"');expect(b).toContain('accept="image/png"');expect(t).toContain('type="email"');
  const rolePattern=t.match(/pattern="([^"]+)"/)?.[1];expect(rolePattern).toBeDefined();expect(new RegExp(rolePattern!,"v").test("cashier-role")).toBe(true);
+ expect(t).toContain('name="roleChange"');
+ expect(t).toContain('value="add"');expect(t).toContain('value="remove"');
+ expect(t).toContain(locale==="ar"?"إضافة هذا الدور":"Ajouter ce rôle");
  expect(renderToStaticMarkup(<AcceptTeamInvitation locale={locale}/>)).toContain("disabled");
 });
 it("disables ownership and accounting controls for unauthorized members and issued locations",()=>{

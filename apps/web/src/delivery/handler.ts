@@ -1,4 +1,5 @@
 import "server-only";
+import { matchesAppOrigin } from "../auth/request-origin";
 import { NextRequest,NextResponse } from "next/server";
 import { serverAuthClient } from "../auth/server";
 import { supabaseAgencyContext } from "../auth/identity";
@@ -17,7 +18,7 @@ export async function handleDelivery(request:NextRequest,locale:string,download=
   const pending:{name:string;value:string;options?:Parameters<NextResponse["cookies"]["set"]>[2]}[]=[];
   const json=(body:object,status=200)=>{const response=NextResponse.json(body,{status,headers:signingHeaders});for(const c of pending)response.cookies.set(c.name,c.value,c.options??{});return response;};
   try{if(!isLocale(locale))return json({ok:false,code:"not-found"},404);const config=deliveryConfig(download);
-    if(request.method!=="POST"||request.nextUrl.origin!==config.origin||request.headers.get("origin")!==config.origin)throw new DeliveryFault("forbidden");
+    if(request.method!=="POST"||!matchesAppOrigin(request, config.origin)||request.headers.get("origin")!==config.origin)throw new DeliveryFault("forbidden");
     let body:unknown;try{body=await signingBody(request);}catch{throw new DeliveryFault("invalid");}if(!isRecord(body)||typeof body.action!=="string"||!isRecord(body.input))throw new DeliveryFault("invalid");const p=body.input;
     if(download){if(body.action!=="download"||typeof p.token!=="string"||!/^[a-f0-9]{64}$/.test(p.token))throw new DeliveryFault("not-found");const {repo}=workerRepository();const ref=await repo.call<{key:string;checksum:string}>(null,"download",{tokenHash:digest(p.token)});
       const bytes=await new SigningStorage(null).get(ref.key);if(digest(bytes)!==ref.checksum)throw new DeliveryFault("conflict");return new NextResponse(Buffer.from(bytes),{headers:{...signingHeaders,"Content-Type":"application/pdf","Content-Disposition":'attachment; filename="contrat-signe.pdf"'}});}

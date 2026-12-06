@@ -1,0 +1,587 @@
+[
+  {
+    "logical": "0013",
+    "dependencies": "existing exact 0000-0012 observed semantic baseline",
+    "transaction": "single BEGIN/COMMIT; history insert after assertions before COMMIT; no concurrent operation",
+    "sourceBusinessSqlBytePreserved": true,
+    "temporaryLifetimeFixes": 3,
+    "authorityRoles": [
+      "contratpro_rental_writer"
+    ],
+    "newRoles": [
+      "contratpro_rental_writer"
+    ],
+    "managedStorageCapabilityRequired": false,
+    "destructive": [
+      {
+        "kind": "OBJECT_FUNCTION",
+        "names": [
+          "pg_temp.d2_authorize"
+        ]
+      }
+    ],
+    "writes": [
+      {
+        "kind": "InsertStmt",
+        "relation": "supabase_migrations.schema_migrations"
+      }
+    ],
+    "preservation": "existing per-transaction old-column SHA multisets, Auth cardinality, membership/default ACL snapshots and restoration retained; PNG-only bucket delta in 0021",
+    "recovery": "STOP; no blind retry, no reset; independent read-only committed-prefix check; forward-only reviewed correction if needed"
+  },
+  {
+    "logical": "0014",
+    "dependencies": "0013",
+    "transaction": "single BEGIN/COMMIT; history insert after assertions before COMMIT; no concurrent operation",
+    "sourceBusinessSqlBytePreserved": true,
+    "temporaryLifetimeFixes": 3,
+    "authorityRoles": [],
+    "newRoles": [],
+    "managedStorageCapabilityRequired": false,
+    "destructive": [
+      {
+        "kind": "OBJECT_FUNCTION",
+        "names": [
+          "pg_temp.d2_authorize"
+        ]
+      }
+    ],
+    "writes": [
+      {
+        "kind": "InsertStmt",
+        "relation": "tenancy.permissions"
+      },
+      {
+        "kind": "InsertStmt",
+        "relation": "supabase_migrations.schema_migrations"
+      }
+    ],
+    "preservation": "existing per-transaction old-column SHA multisets, Auth cardinality, membership/default ACL snapshots and restoration retained; PNG-only bucket delta in 0021",
+    "recovery": "STOP; no blind retry, no reset; independent read-only committed-prefix check; forward-only reviewed correction if needed"
+  },
+  {
+    "logical": "0015",
+    "dependencies": "0014",
+    "transaction": "single BEGIN/COMMIT; history insert after assertions before COMMIT; no concurrent operation",
+    "sourceBusinessSqlBytePreserved": true,
+    "temporaryLifetimeFixes": 3,
+    "authorityRoles": [
+      "contratpro_rental_writer"
+    ],
+    "newRoles": [],
+    "managedStorageCapabilityRequired": false,
+    "destructive": [
+      {
+        "kind": "OBJECT_FUNCTION",
+        "names": [
+          "pg_temp.d2_authorize"
+        ]
+      }
+    ],
+    "writes": [
+      {
+        "kind": "InsertStmt",
+        "relation": "supabase_migrations.schema_migrations"
+      }
+    ],
+    "preservation": "existing per-transaction old-column SHA multisets, Auth cardinality, membership/default ACL snapshots and restoration retained; PNG-only bucket delta in 0021",
+    "recovery": "STOP; no blind retry, no reset; independent read-only committed-prefix check; forward-only reviewed correction if needed"
+  },
+  {
+    "logical": "0016",
+    "dependencies": "0015",
+    "transaction": "single BEGIN/COMMIT; history insert after assertions before COMMIT; no concurrent operation",
+    "sourceBusinessSqlBytePreserved": true,
+    "temporaryLifetimeFixes": 3,
+    "authorityRoles": [
+      "contratpro_rental_writer"
+    ],
+    "newRoles": [],
+    "managedStorageCapabilityRequired": true,
+    "destructive": [
+      {
+        "kind": "OBJECT_FUNCTION",
+        "names": [
+          "pg_temp.d2_authorize"
+        ]
+      }
+    ],
+    "writes": [
+      {
+        "kind": "InsertStmt",
+        "relation": "storage.buckets"
+      },
+      {
+        "kind": "InsertStmt",
+        "relation": "supabase_migrations.schema_migrations"
+      }
+    ],
+    "preservation": "existing per-transaction old-column SHA multisets, Auth cardinality, membership/default ACL snapshots and restoration retained; PNG-only bucket delta in 0021",
+    "recovery": "STOP; no blind retry, no reset; independent read-only committed-prefix check; forward-only reviewed correction if needed"
+  },
+  {
+    "logical": "0017",
+    "dependencies": "0016",
+    "transaction": "single BEGIN/COMMIT; history insert after assertions before COMMIT; no concurrent operation",
+    "sourceBusinessSqlBytePreserved": true,
+    "temporaryLifetimeFixes": 3,
+    "authorityRoles": [
+      "contratpro_rental_writer"
+    ],
+    "newRoles": [],
+    "managedStorageCapabilityRequired": false,
+    "destructive": [
+      {
+        "kind": "OBJECT_FUNCTION",
+        "names": [
+          "pg_temp.d2_authorize"
+        ]
+      }
+    ],
+    "writes": [
+      {
+        "kind": "InsertStmt",
+        "relation": "tenancy.permissions"
+      },
+      {
+        "kind": "InsertStmt",
+        "relation": "supabase_migrations.schema_migrations"
+      }
+    ],
+    "preservation": "existing per-transaction old-column SHA multisets, Auth cardinality, membership/default ACL snapshots and restoration retained; PNG-only bucket delta in 0021",
+    "recovery": "STOP; no blind retry, no reset; independent read-only committed-prefix check; forward-only reviewed correction if needed"
+  },
+  {
+    "logical": "0018",
+    "dependencies": "0017",
+    "transaction": "single BEGIN/COMMIT; history insert after assertions before COMMIT; no concurrent operation",
+    "sourceBusinessSqlBytePreserved": true,
+    "temporaryLifetimeFixes": 3,
+    "authorityRoles": [
+      "contratpro_rental_writer",
+      "contratpro_delivery_worker"
+    ],
+    "newRoles": [
+      "contratpro_delivery_worker"
+    ],
+    "managedStorageCapabilityRequired": false,
+    "destructive": [
+      {
+        "kind": "OBJECT_FUNCTION",
+        "names": [
+          "pg_temp.d2_authorize"
+        ]
+      }
+    ],
+    "writes": [
+      {
+        "kind": "InsertStmt",
+        "relation": "tenancy.permissions"
+      },
+      {
+        "kind": "InsertStmt",
+        "relation": "app_private.delivery_events"
+      },
+      {
+        "kind": "InsertStmt",
+        "relation": "supabase_migrations.schema_migrations"
+      }
+    ],
+    "preservation": "existing per-transaction old-column SHA multisets, Auth cardinality, membership/default ACL snapshots and restoration retained; PNG-only bucket delta in 0021",
+    "recovery": "STOP; no blind retry, no reset; independent read-only committed-prefix check; forward-only reviewed correction if needed"
+  },
+  {
+    "logical": "0019",
+    "dependencies": "0018",
+    "transaction": "single BEGIN/COMMIT; history insert after assertions before COMMIT; no concurrent operation",
+    "sourceBusinessSqlBytePreserved": true,
+    "temporaryLifetimeFixes": 3,
+    "authorityRoles": [
+      "contratpro_rental_writer",
+      "contratpro_sheets_worker"
+    ],
+    "newRoles": [
+      "contratpro_sheets_worker"
+    ],
+    "managedStorageCapabilityRequired": false,
+    "destructive": [
+      {
+        "kind": "OBJECT_FUNCTION",
+        "names": [
+          "pg_temp.d2_authorize"
+        ]
+      }
+    ],
+    "writes": [
+      {
+        "kind": "InsertStmt",
+        "relation": "tenancy.permissions"
+      },
+      {
+        "kind": "InsertStmt",
+        "relation": "app_private.sheets_heads"
+      },
+      {
+        "kind": "UpdateStmt",
+        "relation": "app_private.sheets_heads"
+      },
+      {
+        "kind": "InsertStmt",
+        "relation": "app_private.sheets_events"
+      },
+      {
+        "kind": "InsertStmt",
+        "relation": "app_private.sheets_jobs"
+      },
+      {
+        "kind": "InsertStmt",
+        "relation": "supabase_migrations.schema_migrations"
+      }
+    ],
+    "preservation": "existing per-transaction old-column SHA multisets, Auth cardinality, membership/default ACL snapshots and restoration retained; PNG-only bucket delta in 0021",
+    "recovery": "STOP; no blind retry, no reset; independent read-only committed-prefix check; forward-only reviewed correction if needed"
+  },
+  {
+    "logical": "0020",
+    "dependencies": "0019",
+    "transaction": "single BEGIN/COMMIT; history insert after assertions before COMMIT; no concurrent operation",
+    "sourceBusinessSqlBytePreserved": true,
+    "temporaryLifetimeFixes": 3,
+    "authorityRoles": [
+      "contratpro_rental_writer",
+      "contratpro_billing_writer"
+    ],
+    "newRoles": [
+      "contratpro_billing_writer"
+    ],
+    "managedStorageCapabilityRequired": false,
+    "destructive": [
+      {
+        "kind": "OBJECT_FUNCTION",
+        "names": [
+          "pg_temp.d2_authorize"
+        ]
+      }
+    ],
+    "writes": [
+      {
+        "kind": "InsertStmt",
+        "relation": "tenancy.permissions"
+      },
+      {
+        "kind": "InsertStmt",
+        "relation": "app_private.billing_usage"
+      },
+      {
+        "kind": "InsertStmt",
+        "relation": "app_private.billing_reservations"
+      },
+      {
+        "kind": "InsertStmt",
+        "relation": "app_private.billing_usage"
+      },
+      {
+        "kind": "InsertStmt",
+        "relation": "app_private.billing_reservations"
+      },
+      {
+        "kind": "InsertStmt",
+        "relation": "app_private.billing_signing_admissions"
+      },
+      {
+        "kind": "InsertStmt",
+        "relation": "app_private.billing_usage"
+      },
+      {
+        "kind": "InsertStmt",
+        "relation": "app_private.billing_reservations"
+      },
+      {
+        "kind": "InsertStmt",
+        "relation": "supabase_migrations.schema_migrations"
+      }
+    ],
+    "preservation": "existing per-transaction old-column SHA multisets, Auth cardinality, membership/default ACL snapshots and restoration retained; PNG-only bucket delta in 0021",
+    "recovery": "STOP; no blind retry, no reset; independent read-only committed-prefix check; forward-only reviewed correction if needed"
+  },
+  {
+    "logical": "0021",
+    "dependencies": "0020",
+    "transaction": "single BEGIN/COMMIT; history insert after assertions before COMMIT; no concurrent operation",
+    "sourceBusinessSqlBytePreserved": true,
+    "temporaryLifetimeFixes": 3,
+    "authorityRoles": [
+      "contratpro_rental_writer",
+      "contratpro_delivery_worker",
+      "contratpro_sheets_worker",
+      "contratpro_a1_writer"
+    ],
+    "newRoles": [
+      "contratpro_a1_writer"
+    ],
+    "managedStorageCapabilityRequired": false,
+    "destructive": [
+      {
+        "kind": "AT_DropNotNull",
+        "relation": "app_private.delivery_jobs",
+        "name": "session_id"
+      },
+      {
+        "kind": "AT_DropConstraint",
+        "relation": "app_private.delivery_jobs",
+        "name": "delivery_jobs_purpose_check"
+      },
+      {
+        "kind": "OBJECT_FUNCTION",
+        "names": [
+          "pg_temp.d2_authorize"
+        ]
+      }
+    ],
+    "writes": [
+      {
+        "kind": "InsertStmt",
+        "relation": "tenancy.permissions"
+      },
+      {
+        "kind": "UpdateStmt",
+        "relation": "storage.buckets"
+      },
+      {
+        "kind": "InsertStmt",
+        "relation": "app_private.agency_signers"
+      },
+      {
+        "kind": "InsertStmt",
+        "relation": "supabase_migrations.schema_migrations"
+      }
+    ],
+    "preservation": "existing per-transaction old-column SHA multisets, Auth cardinality, membership/default ACL snapshots and restoration retained; PNG-only bucket delta in 0021",
+    "recovery": "STOP; no blind retry, no reset; independent read-only committed-prefix check; forward-only reviewed correction if needed"
+  },
+  {
+    "logical": "0022",
+    "dependencies": "0021",
+    "transaction": "single BEGIN/COMMIT; history insert after assertions before COMMIT; no concurrent operation",
+    "sourceBusinessSqlBytePreserved": true,
+    "temporaryLifetimeFixes": 3,
+    "authorityRoles": [
+      "contratpro_rental_writer",
+      "contratpro_billing_writer"
+    ],
+    "newRoles": [],
+    "managedStorageCapabilityRequired": true,
+    "destructive": [
+      {
+        "kind": "OBJECT_POLICY",
+        "names": [
+          "storage.objects.contract_object_read"
+        ]
+      },
+      {
+        "kind": "OBJECT_POLICY",
+        "names": [
+          "storage.objects.contract_object_insert"
+        ]
+      },
+      {
+        "kind": "OBJECT_FUNCTION",
+        "names": [
+          "pg_temp.d2_authorize"
+        ]
+      }
+    ],
+    "writes": [
+      {
+        "kind": "InsertStmt",
+        "relation": "supabase_migrations.schema_migrations"
+      }
+    ],
+    "preservation": "existing per-transaction old-column SHA multisets, Auth cardinality, membership/default ACL snapshots and restoration retained; PNG-only bucket delta in 0021",
+    "recovery": "STOP; no blind retry, no reset; independent read-only committed-prefix check; forward-only reviewed correction if needed"
+  },
+  {
+    "logical": "0023",
+    "dependencies": "0022",
+    "transaction": "single BEGIN/COMMIT; history insert after assertions before COMMIT; no concurrent operation",
+    "sourceBusinessSqlBytePreserved": true,
+    "temporaryLifetimeFixes": 3,
+    "authorityRoles": [
+      "contratpro_rental_writer",
+      "contratpro_delivery_worker"
+    ],
+    "newRoles": [],
+    "managedStorageCapabilityRequired": false,
+    "destructive": [
+      {
+        "kind": "OBJECT_FUNCTION",
+        "names": [
+          "pg_temp.d2_authorize"
+        ]
+      }
+    ],
+    "writes": [
+      {
+        "kind": "InsertStmt",
+        "relation": "supabase_migrations.schema_migrations"
+      }
+    ],
+    "preservation": "existing per-transaction old-column SHA multisets, Auth cardinality, membership/default ACL snapshots and restoration retained; PNG-only bucket delta in 0021",
+    "recovery": "STOP; no blind retry, no reset; independent read-only committed-prefix check; forward-only reviewed correction if needed"
+  },
+  {
+    "logical": "0024",
+    "dependencies": "0023",
+    "transaction": "single BEGIN/COMMIT; history insert after assertions before COMMIT; no concurrent operation",
+    "sourceBusinessSqlBytePreserved": true,
+    "temporaryLifetimeFixes": 3,
+    "authorityRoles": [
+      "contratpro_rental_writer",
+      "contratpro_sheets_worker",
+      "contratpro_billing_writer"
+    ],
+    "newRoles": [],
+    "managedStorageCapabilityRequired": false,
+    "destructive": [
+      {
+        "kind": "OBJECT_FUNCTION",
+        "names": [
+          "pg_temp.d2_authorize"
+        ]
+      }
+    ],
+    "writes": [
+      {
+        "kind": "InsertStmt",
+        "relation": "supabase_migrations.schema_migrations"
+      }
+    ],
+    "preservation": "existing per-transaction old-column SHA multisets, Auth cardinality, membership/default ACL snapshots and restoration retained; PNG-only bucket delta in 0021",
+    "recovery": "STOP; no blind retry, no reset; independent read-only committed-prefix check; forward-only reviewed correction if needed"
+  },
+  {
+    "logical": "0025",
+    "dependencies": "0024",
+    "transaction": "single BEGIN/COMMIT; history insert after assertions before COMMIT; no concurrent operation",
+    "sourceBusinessSqlBytePreserved": true,
+    "temporaryLifetimeFixes": 3,
+    "authorityRoles": [
+      "contratpro_rental_writer",
+      "contratpro_billing_writer",
+      "contratpro_maintenance"
+    ],
+    "newRoles": [
+      "contratpro_maintenance"
+    ],
+    "managedStorageCapabilityRequired": true,
+    "destructive": [
+      {
+        "kind": "OBJECT_FUNCTION",
+        "names": [
+          "pg_temp.d2_authorize"
+        ]
+      }
+    ],
+    "writes": [
+      {
+        "kind": "InsertStmt",
+        "relation": "app_private.maintenance_schedules"
+      },
+      {
+        "kind": "InsertStmt",
+        "relation": "app_private.maintenance_heartbeat"
+      },
+      {
+        "kind": "InsertStmt",
+        "relation": "supabase_migrations.schema_migrations"
+      }
+    ],
+    "preservation": "existing per-transaction old-column SHA multisets, Auth cardinality, membership/default ACL snapshots and restoration retained; PNG-only bucket delta in 0021",
+    "recovery": "STOP; no blind retry, no reset; independent read-only committed-prefix check; forward-only reviewed correction if needed"
+  },
+  {
+    "logical": "0026",
+    "dependencies": "0025",
+    "transaction": "single BEGIN/COMMIT; history insert after assertions before COMMIT; no concurrent operation",
+    "sourceBusinessSqlBytePreserved": true,
+    "temporaryLifetimeFixes": 3,
+    "authorityRoles": [
+      "contratpro_rental_writer"
+    ],
+    "newRoles": [],
+    "managedStorageCapabilityRequired": false,
+    "destructive": [
+      {
+        "kind": "OBJECT_FUNCTION",
+        "names": [
+          "pg_temp.d2_authorize"
+        ]
+      }
+    ],
+    "writes": [
+      {
+        "kind": "InsertStmt",
+        "relation": "supabase_migrations.schema_migrations"
+      }
+    ],
+    "preservation": "existing per-transaction old-column SHA multisets, Auth cardinality, membership/default ACL snapshots and restoration retained; PNG-only bucket delta in 0021",
+    "recovery": "STOP; no blind retry, no reset; independent read-only committed-prefix check; forward-only reviewed correction if needed"
+  },
+  {
+    "logical": "0027",
+    "dependencies": "0026",
+    "transaction": "single BEGIN/COMMIT; history insert after assertions before COMMIT; no concurrent operation",
+    "sourceBusinessSqlBytePreserved": true,
+    "temporaryLifetimeFixes": 3,
+    "authorityRoles": [
+      "contratpro_rental_writer",
+      "contratpro_agency_writer"
+    ],
+    "newRoles": [],
+    "managedStorageCapabilityRequired": false,
+    "destructive": [
+      {
+        "kind": "OBJECT_FUNCTION",
+        "names": [
+          "pg_temp.d2_authorize"
+        ]
+      }
+    ],
+    "writes": [
+      {
+        "kind": "InsertStmt",
+        "relation": "supabase_migrations.schema_migrations"
+      }
+    ],
+    "preservation": "existing per-transaction old-column SHA multisets, Auth cardinality, membership/default ACL snapshots and restoration retained; PNG-only bucket delta in 0021",
+    "recovery": "STOP; no blind retry, no reset; independent read-only committed-prefix check; forward-only reviewed correction if needed"
+  },
+  {
+    "logical": "0028",
+    "dependencies": "0027",
+    "transaction": "single BEGIN/COMMIT; history insert after assertions before COMMIT; no concurrent operation",
+    "sourceBusinessSqlBytePreserved": true,
+    "temporaryLifetimeFixes": 3,
+    "authorityRoles": [
+      "contratpro_rental_writer"
+    ],
+    "newRoles": [],
+    "managedStorageCapabilityRequired": false,
+    "destructive": [
+      {
+        "kind": "OBJECT_FUNCTION",
+        "names": [
+          "pg_temp.d2_authorize"
+        ]
+      }
+    ],
+    "writes": [
+      {
+        "kind": "InsertStmt",
+        "relation": "supabase_migrations.schema_migrations"
+      }
+    ],
+    "preservation": "existing per-transaction old-column SHA multisets, Auth cardinality, membership/default ACL snapshots and restoration retained; PNG-only bucket delta in 0021",
+    "recovery": "STOP; no blind retry, no reset; independent read-only committed-prefix check; forward-only reviewed correction if needed"
+  }
+]

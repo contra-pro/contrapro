@@ -1,0 +1,17 @@
+{
+  "scope": "Existing dedicated Supabase development project",
+  "projectRef": "gllsiklbvqpxzucvkehw",
+  "historyRows": 33,
+  "automaticReplayAuthorized": false,
+  "applied": [
+    {"version":"20261201002900","path":"supabase/migration-candidates/sql-editor-0029-email-otp/20261201002900_platform_email_stepup.sql","sha256":"8ccc2e39fccfe540edcab41f10dbe20c4609e53ba1c56403656542ee0cbde68d"},
+    {"version":"20261202003000","path":"supabase/migration-candidates/sql-editor-0030-bridge-v2/20261202003000_billing_auth_bridge.sql","sha256":"dd22dd857278ef7ba04cf9233f87348ec44463b8aa33a4a719e2755aea2e8a5e"},
+    {"version":"20261205003100","path":"supabase/migration-candidates/sql-editor-0031-team-roles-v2/20261205003100_preserve_member_roles.sql","sha256":"974952169421c197f0b8f144420160fa041783b5c0cb932bc6479d3aa4baccee"},
+    {"version":"20261206003200","path":"supabase/migration-candidates/sql-editor-0032-client-archive-v2/20261206003200_scoped_client_archive.sql","sha256":"dd4550b8aff3f2c38b797fd4dc8ed1a0c323e0f9cf6c803abcd3905cbb7006fb"}
+  ],
+  "superseded": [
+    {"version":"20261202003000","path":"supabase/migration-candidates/rejected-0030-auth-schema-usage/20261202003000_billing_auth_schema_usage.sql","sha256":"209160172fab2f57f0c771608fc180d7f532308a989c2e30bd74178e1db247d2"},
+    {"version":"20261205003100","path":"supabase/migration-candidates/sql-editor-0031-team-roles/20261205003100_preserve_member_roles.sql","sha256":"b2fc306bf617e35092ab934c6d8936196f467decc2930827bb89d09127213079"},
+    {"version":"20261206003200","path":"supabase/migration-candidates/sql-editor-0032-client-archive/20261206003200_scoped_client_archive.sql","sha256":"f8f45dfa125a3db20c62ed8f8c7b077766e96d167d56b7439ff073a032d52df8"}
+  ]
+}

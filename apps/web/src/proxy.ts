@@ -16,7 +16,7 @@ export async function proxy(request: NextRequest) {
       response = NextResponse.next({ request });
       for (const [name, cookie] of pending) response.cookies.set(name, cookie.value, cookie.options);
       for (const [key, value] of pendingHeaders) response.headers.set(key, value);
-    } });
+    } }, fetch, "proxy");
     await client.auth.getUser();
   } catch { /* Page authorization independently fails closed; never trust a proxy header. */ }
   response.headers.set("Cache-Control", "private, no-store, max-age=0, must-revalidate");
@@ -24,4 +24,4 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = { matcher: ["/fr/app/:path*", "/ar/app/:path*", "/fr/sign-in", "/ar/sign-in", "/fr/sign-up", "/ar/sign-up",
-  "/fr/reset-password", "/ar/reset-password", "/fr/auth/continue", "/ar/auth/continue"] };
+  "/fr/reset-password", "/ar/reset-password", "/fr/auth/continue", "/ar/auth/continue", "/fr/auth/security/:path*", "/ar/auth/security/:path*", "/fr/platform/:path*", "/ar/platform/:path*"] };

@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "projectRef": "gllsiklbvqpxzucvkehw",
+  "directories": {
+    "mfa": "C:/Users/lenovo/AppData/Local/ContratPro-E-provision-v2/attempt-e00d1cb4d0ca428b9bd357c729473c1c",
+    "login": "C:/Users/lenovo/AppData/Local/ContratPro-AuthAdmin-password-v2/attempt-3558061d4d2542c88735c0c54c2e2a86",
+    "reset": "C:/Users/lenovo/AppData/Local/ContratPro-AuthAdmin-password-v2/attempt-504b2c5ee8ff42b5810d4b75cd8b1a83"
+  },
+  "ownerObservedState": {
+    "factor_count": 1,
+    "binding_matches": true,
+    "other_factor_count": 0,
+    "target_agency_count": 1,
+    "verified_totp_count": 0,
+    "unverified_totp_count": 1,
+    "candidate_mapping_count": 0,
+    "candidate_auth_user_count": 1,
+    "candidate_is_test_founder": false,
+    "candidate_active_membership_count": 0,
+    "current_jwt_aal2_verified": false,
+    "authorization_to_challenge_or_verify": false
+  },
+  "files": [
+    {
+      "area": "mfa",
+      "file": "operator-binding.json",
+      "sha256": "fd937fba126843ca7420b99f31da8ecbb1314286a93e29b118b6db94e22b27aa"
+    },
+    {
+      "area": "mfa",
+      "file": "authorization.json",
+      "sha256": "3543e4a26dfdfaa310a98f6870a96975818df516271c4b7366441492ef83a2fa"
+    },
+    {
+      "area": "mfa",
+      "file": "used.json",
+      "sha256": "e5f3325558b1f260b13956898891ae66de399f8a2fd40c9aacb519ceb29ccb8b"
+    },
+    {
+      "area": "mfa",
+      "file": "events.jsonl",
+      "sha256": "d5fb383c91920a8fe0ec0544ec040858d85b219285d0a876061d56b123d0831b"
+    },
+    {
+      "area": "mfa",
+      "file": "failure.json",
+      "sha256": "1dc0952e65b161ac9de89f97091bdc0e0857a5579e80a3fc6751bb73a65216ff"
+    },
+    {
+      "area": "mfa",
+      "file": "operator-exit.json",
+      "sha256": "0f6336342b333157c9f5413c3f019e8c1c223605dae7affeba89f30e37ff15fd"
+    },
+    {
+      "area": "mfa",
+      "file": "mfa-enrollment.html",
+      "sha256": "5001797b142acc69cbaf2ef607fe3f850bb1f8c4e2772e82f4adaa4c400ee9a3"
+    },
+    {
+      "area": "login",
+      "file": "operator-binding.json",
+      "sha256": "9fb8c9361574e13bec9b06421cca8d92f8fb9d2c7bb97fdee44a632bd879b1ba"
+    },
+    {
+      "area": "login",
+      "file": "authorization.json",
+      "sha256": "3b8383447bb13c1996de946e629897f56a52487bafbffbc8973df72ba0aea7f6"
+    },
+    {
+      "area": "login",
+      "file": "used.json",
+      "sha256": "58734da49e8aa0d41b285baf2fb0139b3114a6635bc69393ec9bf3ef59c21896"
+    },
+    {
+      "area": "login",
+      "file": "events.jsonl",
+      "sha256": "0a2c23f7ce010853ab1577089bd3ad1836aecce6832976868a24bfa3c293534a"
+    },
+    {
+      "area": "login",
+      "file": "receipt.json",
+      "sha256": "43be8c8eef41c0d33014b697b8ed7adb7f7d5a0c8f763cb964683427d63fc28c"
+    },
+    {
+      "area": "login",
+      "file": "operator-exit.json",
+      "sha256": "61445775d44ffca765be1de1fe4daccecaff6cdbfc983e7102e46315fd3ca253"
+    },
+    {
+      "area": "reset",
+      "file": "receipt.json",
+      "sha256": "69f429d625ad8620684199b36b8cdf0dc5f788a331abc7bc74121cac15b25160"
+    },
+    {
+      "area": "reset",
+      "file": "operator-exit.json",
+      "sha256": "0e3649f1a377acee2904a2fd882bd88bb4a9f8d3eab744e62dcf231c54168b18"
+    },
+    {
+      "area": "reset",
+      "file": "used.json",
+      "sha256": "32783358c5e5e9a4da3d6a463cf806461dc7b74532a9a8424d8002d86451113b"
+    },
+    {
+      "area": "reset",
+      "file": "mutation-intent.json",
+      "sha256": "b6740ce358ca7ebc2dcdef0416ff48f06a5dd86bd4e9b91a05ce7a89fe999945"
+    },
+    {
+      "area": "reset",
+      "file": "events.jsonl",
+      "sha256": "0ab30cce3943a5e31f1375bef90be8c48afc7d2e893903373ffabc0886545f07"
+    }
+  ]
+}

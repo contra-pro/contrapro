@@ -10,7 +10,7 @@ export default async function NewVehicle({ params }: { params: Promise<{ locale:
   const { locale } = await params; if (!isLocale(locale)) notFound();
   const scope = await getVehicleScope(); if (scope.status !== "ready") return <VehicleGate locale={locale} scope={scope} />;
   const copy = vehicleMessages(locale);
-  return <AgencyWorkspace locale={locale} title={copy.create}>{scope.permissions.create ?
+  return <AgencyWorkspace locale={locale} agencyName={scope.agencyName} agencyScope={scope.agencyScope} title={copy.create}>{scope.permissions.create ?
     <VehicleDraftForm key={scope.agencyId} locale={locale} persistence={{ permissions: scope.permissions, requestId: randomUUID() }} /> : <p role="status">{copy.forbidden}</p>}
   </AgencyWorkspace>;
 }

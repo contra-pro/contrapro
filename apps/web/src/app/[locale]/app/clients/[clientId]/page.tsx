@@ -18,7 +18,7 @@ export default async function ClientDetails({ params }: { params: Promise<{ loca
   try { record = await clientDetail(scope.client, scope.agencyId, clientId); } catch { failed = true; }
   if (!record && !failed) notFound();
   const copy = clientMessages(locale);
-  return <AgencyWorkspace locale={locale} title={copy.details}>
+  return <AgencyWorkspace locale={locale} agencyName={scope.agencyName} agencyScope={scope.agencyScope} title={copy.details}>
     {record ? <ClientForm locale={locale} permissions={scope.permissions} initial={record} requestId={randomUUID()} /> : <p role="alert">{copy.unavailable}</p>}
   </AgencyWorkspace>;
 }

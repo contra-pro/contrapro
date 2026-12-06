@@ -1,4 +1,5 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { loadSupabaseFoundation } from "./fixtures/supabase-foundation";
 import { PGlite } from "@electric-sql/pglite";
 import { expect, it } from "vitest";
 
@@ -15,10 +16,7 @@ it("applies the complete receipt migration despite inherited default ACLs, prese
       CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql AS $$ SELECT 'authenticated'::text $$;
       CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql AS $$ SELECT '{}'::jsonb $$;
       GRANT USAGE ON SCHEMA auth TO PUBLIC;`);
-    const migrations = new URL("../../../../supabase/migrations/", import.meta.url);
-    for (const file of readdirSync(migrations).sort()) {
-      await db.exec(`BEGIN; ${readFileSync(new URL(file, migrations), "utf8")} COMMIT;`);
-    }
+    await loadSupabaseFoundation(db);
     await db.exec(`ALTER DEFAULT PRIVILEGES IN SCHEMA app_private GRANT ALL ON TABLES TO authenticator,unexpected_default_grantee WITH GRANT OPTION;
       ALTER DEFAULT PRIVILEGES IN SCHEMA app_private GRANT EXECUTE ON FUNCTIONS TO authenticator,unexpected_default_grantee WITH GRANT OPTION;`);
     const sql = readFileSync(new URL("../../../../supabase/migration-drafts/20261118000900_client_creation_idempotency.sql", import.meta.url), "utf8");

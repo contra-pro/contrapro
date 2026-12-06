@@ -1,4 +1,5 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { loadSupabaseFoundation } from "./fixtures/supabase-foundation";
 import { PGlite } from "@electric-sql/pglite";
 import { expect, it } from "vitest";
 import { createHmac } from "node:crypto";
@@ -28,7 +29,7 @@ it("billing: durable catalog, independent platform authority, lifecycle and atom
       CREATE SCHEMA storage; CREATE TABLE storage.buckets(id text PRIMARY KEY,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
       CREATE TABLE storage.objects(bucket_id text,name text,metadata jsonb); ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
       GRANT USAGE ON SCHEMA storage TO authenticated; GRANT SELECT,INSERT,UPDATE,DELETE ON storage.objects TO authenticated;`);
-    for(const f of readdirSync(new URL("supabase/migrations/",root)).sort()) await db.exec(`BEGIN; ${read(`supabase/migrations/${f}`)} COMMIT;`);
+    await loadSupabaseFoundation(db);
     await db.exec(`BEGIN; ${read("supabase/migration-drafts/20261118000800_vehicles.sql")} COMMIT;`);
     const receipt=read("supabase/migration-drafts/contratpro_0009_production_candidate_v3.sql");
     await db.exec(receipt.slice(receipt.indexOf("CREATE FUNCTION app_private.receipt_auth_uid()"),receipt.indexOf("-- Dedicated least-privilege owner:")));

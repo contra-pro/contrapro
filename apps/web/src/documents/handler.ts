@@ -1,4 +1,5 @@
 import "server-only";
+import { matchesAppOrigin } from "../auth/request-origin";
 import { readFile } from "node:fs/promises";
 import { NextRequest, NextResponse } from "next/server";
 import { appOrigin } from "../auth/config";
@@ -12,7 +13,7 @@ import { SupabaseDocumentRepository } from "./repository";
 import { SupabasePrivateStorage } from "./storage";
 import { DocumentFault } from "./model";
 import { maxUpload, pdf } from "./uploads";
-import { ContainerDocxConverter } from "./converter";
+import { documentConverter } from "./converter-runtime";
 import { clause } from "./clauses";
 
 export async function boundedJson(request: NextRequest) {
@@ -30,7 +31,7 @@ export async function handleDocuments(request: NextRequest, locale: string) {
   try {
     if (!isLocale(locale)) return reply({ ok: false, code: "not-found" }, 404);
     const origin = appOrigin(process.env.CONTRATPRO_APP_ORIGIN);
-    if (request.method !== "POST" || request.nextUrl.origin !== origin || request.headers.get("origin") !== origin) throw new DocumentFault("forbidden");
+    if (request.method !== "POST" || !matchesAppOrigin(request, origin) || request.headers.get("origin") !== origin) throw new DocumentFault("forbidden");
     if (process.env.CONTRATPRO_DOCUMENTS_VERIFIED !== "true") throw new DocumentFault("unavailable");
     const client = serverAuthClient({ getAll: () => request.cookies.getAll(), setAll: values => { for (const c of values) { request.cookies.set(c.name, c.value); pending.push(c); } } });
     const context = await supabaseAgencyContext(client, process.env.CONTRATPRO_AUTH_ACCESS_VERIFIED === "true", Date.now, readSelection(request.cookies.get(selectionCookie)?.value));
@@ -40,10 +41,13 @@ export async function handleDocuments(request: NextRequest, locale: string) {
     if (!isRecord(caps) || caps.contractVersion !== 1 || caps.privateStorage !== true) throw new DocumentFault("unavailable");
     const body = await boundedJson(request);
     if (!isRecord(body) || typeof body.action !== "string" || !isRecord(body.input)) throw new DocumentFault("invalid");
+    // The same explicit destructive-operation gate applies to manual and worker cleanup.
+    // It supplements, never replaces, the repository's agency/owner/fencing checks.
+    if (body.action === "cleanup" && process.env.CONTRATPRO_STORAGE_CLEANUP_VERIFIED !== "true") throw new DocumentFault("unavailable");
     if (["clauses","clause-save","draft-configure","draft-input","preview-state","preview-generate","preview-download","confirmed-input"].includes(body.action) && process.env.CONTRATPRO_A2_VERIFIED !== "true") throw new DocumentFault("unavailable");
     const input = body.input;
     const font = ["generate","preview-generate"].includes(body.action) && process.env.CONTRATPRO_DOCUMENT_FONT_PATH ? new Uint8Array(await readFile(process.env.CONTRATPRO_DOCUMENT_FONT_PATH)) : new Uint8Array();
-    const converter = process.env.CONTRATPRO_DOCX_IMAGE ? new ContainerDocxConverter(process.env.CONTRATPRO_DOCX_IMAGE) : undefined;
+    const converter = documentConverter();
     const service = new Documents(agencyId, repo, store, font, converter, process.env.CONTRATPRO_DOCUMENT_RENDERER_SECRET);
     let value: unknown;
     if (body.action === "clauses") value = await repo.call(agencyId, "clauses", {});

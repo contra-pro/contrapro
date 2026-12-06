@@ -1,0 +1,23 @@
+{
+  "projectRef":"gllsiklbvqpxzucvkehw",
+  "projectUrl":"https://gllsiklbvqpxzucvkehw.supabase.co",
+  "agencyName":"ContratPro E2 TEST 01",
+  "host":"aws-0-eu-west-1.pooler.supabase.com",
+  "port":5432,
+  "database":"postgres",
+  "user":"postgres.gllsiklbvqpxzucvkehw",
+  "mode":"session",
+  "caFile":"C:/Users/lenovo/Downloads/prod-ca-2021.crt",
+  "caSha256":"700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7",
+  "nodeFile":"C:/Program Files/nodejs/node.exe",
+  "nodeSha256":"3331e1ffe19874215472217c5e94f5a0c6d8e18c4ac7111d3937aa0ad5e9b4a5",
+  "evidenceSha256":"ab0c9bd414931e614f99258d6fcacdfba3aba33798bbb40cae589fb31ee41d08",
+  "publicConfigFile":"apps/web/.env.local",
+  "privateRoot":"C:/Users/lenovo/AppData/Local/ContratPro-E-provision-v2",
+  "maxMinutes":15,
+  "maxSupabaseRequests":30,
+  "requestTimeoutMs":15000,
+  "connectionTimeoutMs":10000,
+  "queryTimeoutMs":10000,
+  "executionAuthorized":false
+}

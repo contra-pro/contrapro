@@ -16,7 +16,7 @@ export default async function VehiclesPage({ params, searchParams }: { params: P
   let data: VehiclePage | null = null;
   try { data = await listVehicles(scope.client, scope.agencyId, page); } catch { /* Sanitized unavailable state. */ }
   const copy = vehicleMessages(locale);
-  return <AgencyWorkspace locale={locale} title={copy.title}>
+  return <AgencyWorkspace locale={locale} agencyName={scope.agencyName} agencyScope={scope.agencyScope} title={copy.title}>
     {data ? <VehicleList key={scope.agencyId} locale={locale} data={data} canCreate={scope.permissions.create} /> : <p role="alert">{copy.unavailable}</p>}
   </AgencyWorkspace>;
 }

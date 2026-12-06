@@ -1,5 +1,13 @@
 # D1 final migration reconciliation worksheet
 
+## Current target execution addendum — 2026-11-29 UTC
+
+After the completed D1 snapshot and D2 synthetic acceptance, the owner authorized the development-only SQL Editor route and now reports all16 managed derivatives0013–0028 applied with independent postcheck PASS. Actual lineage:0013 V1,0014 V2,0015–0028 V3; final native history29/Auth2/Storage1/0. [Completion evidence and local manifests](managed-development-migration-completion.md) supersede the old managed-PENDING/execution-not-ready next actions below for this target. Do not relabel historical raw/guarded sources as the executed bytes or replay them. The original D1 matrix remains a dated pre-upgrade evidence record, not the current migration queue.
+
+Historical0008 deployed-byte and0009 source-variant provenance remain UNKNOWN; no new historical source identity is inferred from current-state compatibility or successful suffix execution. D1 evidence is not recollected and no remote query is run for this addendum. [Stage E real acceptance](stage-e-managed-acceptance-plan.md) is next; functional/visual/provider acceptance and production recovery qualification remain open. Development recovery gates remain superseded only within the owner's accepted development risk decision, not passed.
+
+## Historical D1/D2 preparation checkpoints
+
 **D2 environment/orchestration update:** [Bounded native package](d2-native-environment-package.md) now has matching PG17.11 resources and a separately pinned lifecycle/test runner. The independent synthetic predecessor loads no historical 0009 variant and labels its markers as models. No 0008/0009 provenance or APPLIED_RECORDED/UNRESOLVED matrix status changes. The [historical reconciliation route](d2-historical-baseline-strategy.md) remains separate from synthetic suffix acceptance and managed authorization. No SQL or D1 replay occurred.
 
 ## D2 bounded local search / candidate update — 2026-11-27

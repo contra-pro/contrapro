@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "status": "PROPOSAL_NOT_LOADED_NOT_AUTHORIZED_FOR_CUTOVER",
+  "projectRef": "gllsiklbvqpxzucvkehw",
+  "origin": "http://localhost:3000",
+  "listener": "127.0.0.1:3000",
+  "executionAuthorized": false,
+  "activeEnvironmentChanged": false,
+  "readOnlyCandidate": {
+    "retainedTrue": ["AUTH_ACCESS", "CANONICAL_PROVISIONING", "AGENCY_WRITES", "CLIENTS"],
+    "proposedTrueAfterApproval": ["VEHICLES", "RENTALS", "DOCUMENTS", "A4"],
+    "keepFalse": ["A1", "A2", "SIGNING", "DELIVERY", "RESEND", "A3", "SHEETS", "BILLING", "A5", "STORAGE_CLEANUP"],
+    "e1SessionDiagnostics": "0",
+    "permittedActionsAfterCutoverApproval": ["navigation", "authorized-list-and-detail-reads"],
+    "forbiddenActions": ["fixture-creation", "upload", "generate", "sign", "archive-mark", "cleanup", "dispatch", "oauth", "provider-call", "payment", "worker-start"]
+  },
+  "fullLocalCandidate": {
+    "status": "NO_GO_MISSING_BINDINGS_ENTITLEMENTS_RESOURCES",
+    "additionalConditionalTrue": ["A1", "A2", "SIGNING", "BILLING"],
+    "requiredOwnerDecisions": ["bounded-synthetic-data-and-role-scope", "noncommercial-plan-with-limits-and-validity", "independent-platform-authority", "private-gateway-key-binding", "licensed-fr-ar-font", "guest-storage-authority", "docx-execution-method"],
+    "deliveryPreparationOnly": "DELIVERY/A3 require their independent keys, explicit action permission and a separate non-dispatch scope; remain false until then",
+    "externalIntegrations": "RESEND/SHEETS remain false at this origin and without separate provider authorization",
+    "operations": "A5/STORAGE_CLEANUP remain false; no scheduler, rotation or deletion"
+  },
+  "moduleIds": ["auth-agency", "clients-drivers", "vehicles", "rentals-lifecycle", "rental-ledger", "pdf-docx-templates", "clauses-custom-fields", "preview-generation-storage", "docx-conversion", "signatures-evidence-final-pdf", "manual-whatsapp", "email", "reminders-recovery", "sheets-same-row", "billing-entitlements", "commercial-payments", "team-authorized-signers", "branding-settings", "archives", "workers-operations", "dashboard-fr-ar-ui"],
+  "preservedAcceptance": ["E1-remaining", "E2-remaining", "cross-tenant-negative-tests", "P0-P12", "redesign-ui-audit", "production-recovery", "commercial-and-final-legal-decisions"],
+  "migrationReplay": false,
+  "automaticActivation": false
+}

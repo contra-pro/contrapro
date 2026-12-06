@@ -1,4 +1,5 @@
 import "server-only";
+import { matchesAppOrigin } from "../auth/request-origin";
 import { NextRequest, NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CookieMethodsServer } from "@supabase/ssr";
@@ -29,7 +30,7 @@ async function body(request: NextRequest) {
 }
 const shapes: Record<string, string[]> = {
   team: [], branding: [], rental: ["rentalId"], invite: ["requestId", "email", "roleId"], accept: ["token"], "invite-revoke": ["requestId", "invitationId"], "invite-email":["requestId","invitationId"],
-  "member-state": ["requestId", "membershipId", "revision", "state"], "member-role": ["requestId", "membershipId", "revision", "roleId"], "signer-grant": ["requestId", "membershipId", "revision", "enabled", "name"],
+  "member-state": ["requestId", "membershipId", "revision", "state"], "member-role-set": ["requestId", "membershipId", "revision", "roleId", "enabled"], "signer-grant": ["requestId", "membershipId", "revision", "enabled", "name"],
   "role-save": ["requestId", "roleId", "key", "name", "permissions"], "branding-save": ["requestId", "revision", "profile"], "logo-upload": ["requestId", "revision", "data"], "logo-remove": ["requestId", "revision"],
   "rental-create": ["requestId", "details", "locations"], locations: ["requestId", "rentalId", "revision", "locations"], "signer-select": ["requestId", "rentalId", "revision", "membershipId"], payment: ["requestId", "rentalId", "revision", "payment"],
 };
@@ -38,7 +39,7 @@ export async function handleOperations(request: NextRequest, locale: string, dep
   const reply = (value: object, status = 200) => { const r = NextResponse.json(value, { status, headers: { "Cache-Control": "private, no-store, max-age=0", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex, nofollow" } }); for (const c of pending) r.cookies.set(c.name, c.value, c.options ?? {}); return r; };
   try {
     if (!isLocale(locale)) throw new OperationFault("not-found"); const origin = appOrigin(deps.origin());
-    if (request.method !== "POST" || request.nextUrl.origin !== origin || request.headers.get("origin") !== origin) throw new OperationFault("forbidden");
+    if (request.method !== "POST" || !matchesAppOrigin(request, origin) || request.headers.get("origin") !== origin) throw new OperationFault("forbidden");
     if (!deps.ready() || !/^[a-f0-9]{64}$/.test(deps.secret())) throw new OperationFault("unavailable");
     const parsed = await body(request); shape(parsed, ["action", "input"]);
     if (typeof parsed.action !== "string" || !Object.hasOwn(shapes, parsed.action)) throw new OperationFault("invalid");
@@ -46,6 +47,7 @@ export async function handleOperations(request: NextRequest, locale: string, dep
     for (const k of ["requestId", "membershipId", "roleId", "rentalId", "invitationId"]) if (k in p && !isUuid(p[k])) throw new OperationFault("invalid");
     if ("revision" in p && (typeof p.revision !== "number" || !Number.isInteger(p.revision) || p.revision < 0 || p.revision >= 2147483647)) throw new OperationFault("invalid");
     if (action === "member-state" && !["active", "revoked"].includes(String(p.state))) throw new OperationFault("invalid");
+    if (action === "member-role-set" && typeof p.enabled !== "boolean") throw new OperationFault("invalid");
     if (action === "signer-grant" && (typeof p.enabled !== "boolean" || typeof p.name !== "string" || !p.name.trim() || p.name.length > 200 || /[\u0000-\u001f]/.test(p.name))) throw new OperationFault("invalid");
     if (action === "role-save" && (typeof p.key !== "string" || !/^[a-z][a-z0-9_.-]{0,63}$/.test(p.key) || typeof p.name !== "string" || !p.name.trim() || p.name.length > 100 || !Array.isArray(p.permissions) || p.permissions.length > 100 || new Set(p.permissions).size !== p.permissions.length || p.permissions.some(v => typeof v !== "string" || !/^[a-z][a-z0-9_.-]{0,63}$/.test(v)))) throw new OperationFault("invalid");
     if ("locations" in p) p.locations = locationInput(p.locations);

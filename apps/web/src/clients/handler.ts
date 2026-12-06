@@ -1,4 +1,5 @@
 import "server-only";
+import { matchesAppOrigin } from "../auth/request-origin";
 import { NextRequest, NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { CookieMethodsServer, CookieOptions } from "@supabase/ssr";
@@ -37,7 +38,7 @@ export async function handleClients(request: NextRequest, locale: string, deps: 
   try {
     if (!isLocale(locale)) return fail("forbidden", 404);
     const origin = appOrigin(deps.origin());
-    if (request.method !== "POST" || request.nextUrl.origin !== origin || request.headers.get("origin") !== origin) return fail("forbidden", 403);
+    if (request.method !== "POST" || !matchesAppOrigin(request, origin) || request.headers.get("origin") !== origin) return fail("forbidden", 403);
     let input: unknown; try { input = await readBody(request); } catch { return fail("invalid", 400, { form: "invalid" }); }
     if (!isRecord(input) || typeof input.action !== "string" || !["list", "detail", "create", "update", "archive"].includes(input.action)) return fail("invalid", 400);
     const allowed = input.action === "list" ? ["action", "query"] : input.action === "detail" ? ["action", "id"] :

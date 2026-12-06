@@ -13,8 +13,16 @@ export function TeamWorkspace({locale,initial,deliveryEnabled=false}:{locale:Loc
  const memberAction=(m:Member,action:string,input:object)=>op.perform(action,{membershipId:m.id,revision:m.revision,...input});
  return <section className={styles.root} dir={locale==="ar"?"rtl":"ltr"} aria-busy={op.busy}>{op.feedback}<button type="button" disabled={op.busy} onClick={op.refresh}>{c.refresh}</button><p>{c.ownerSafety}</p>
  {data&&<><h2>{c.members}</h2>{!data.members.length&&<p>{c.empty}</p>}<ul>{data.members.map(m=><li key={m.id}><strong>{m.signerName||m.email||m.userId}</strong><p>{c[m.state]} · {m.eligible?c.eligible:c.ineligible}</p><p>{data.roles.filter(r=>m.roles.includes(r.id)).map(r=>r.name).join(" · ")}</p>
- {data.canManage&&<><fieldset disabled={op.locked}><legend>{c.role}</legend><select aria-label={c.role} defaultValue="" onChange={e=>{if(e.target.value)void memberAction(m,"member-role",{roleId:e.target.value});}}><option value="">—</option>{data.roles.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select>
- <button type="button" onClick={()=>void memberAction(m,"member-state",{state:m.state==="active"?"revoked":"active"})}>{m.state==="active"?c.deactivate:c.reactivate}</button></fieldset>
+ {data.canManage&&<><form onSubmit={e=>{
+   e.preventDefault();
+   const fields=new FormData(e.currentTarget),roleId=fields.get("roleId"),change=fields.get("roleChange");
+   if(typeof roleId!=="string"||!roleId||(change!=="add"&&change!=="remove"))return;
+   void memberAction(m,"member-role-set",{roleId,enabled:change==="add"});
+ }}><fieldset disabled={op.locked}><legend>{c.role}</legend>
+ <label>{c.role}<select name="roleId" required defaultValue=""><option value="">—</option>{data.roles.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
+ <label>{locale==="ar"?"تعديل إسناد الدور":"Modifier l’attribution du rôle"}<select name="roleChange" required defaultValue=""><option value="">—</option><option value="add">{locale==="ar"?"إضافة هذا الدور":"Ajouter ce rôle"}</option><option value="remove">{locale==="ar"?"سحب هذا الدور":"Retirer ce rôle"}</option></select></label>
+ <button type="submit">{c.save}</button></fieldset></form>
+ <button type="button" disabled={op.locked} onClick={()=>void memberAction(m,"member-state",{state:m.state==="active"?"revoked":"active"})}>{m.state==="active"?c.deactivate:c.reactivate}</button>
  <form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void memberAction(m,"signer-grant",{enabled:!m.signer,name:String(f.get("name"))});}}><fieldset disabled={op.locked||m.state!=="active"}><legend>{c.signer}</legend><label>{c.signerName}<input name="name" required maxLength={200} defaultValue={m.signerName}/></label><button>{m.signer?c.ungrant:c.grant}</button></fieldset></form></>}
  </li>)}</ul>{data.canManage&&<>
  <form className={styles.panel} onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void op.perform("invite",{email:f.get("email"),roleId:f.get("roleId")},v=>setLink(String((v as {url:string}).url)));}}><fieldset disabled={op.locked}><legend>{c.invite}</legend><label>{c.email}<input name="email" type="email" required maxLength={254} dir="ltr"/></label><label>{c.role}<select name="roleId" required>{data.roles.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label><button>{c.invite}</button></fieldset></form>

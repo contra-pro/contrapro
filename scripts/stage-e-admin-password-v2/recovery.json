@@ -1,0 +1,64 @@
+{
+  "version": 2,
+  "projectRef": "gllsiklbvqpxzucvkehw",
+  "sourceCaseName": "case-e631a12887b84cb9aef5168b1705f306",
+  "sourcePackageSha256": "5c5ba89258cb8e8fa6e330989519325b6fe8a952fa70b046e9c1d6bd17af10bf",
+  "files": [
+    {
+      "path": "operator-binding.json",
+      "sha256": "72f64bde33d2ae1fe63036aa7ad6f784a4e4a600ad316f1c2960031849cdf24a"
+    },
+    {
+      "path": "target-binding.json",
+      "sha256": "4516c74d88ed2e162936bf9bfbd783b71d9f118ea6dae14e6cdd24e81d7c1345"
+    },
+    {
+      "path": "prepare/receipt.json",
+      "sha256": "4516a3a72ee04f0cf3e7ac2965e08b21b1be62e7be7184ef75a7205c5a648713"
+    },
+    {
+      "path": "prepare/operator-exit.json",
+      "sha256": "d19fa3ede17ad10627ad655f857ae6e6a4f45e68c42a57f137bc32625a1fa849"
+    },
+    {
+      "path": "inspect/authorization.json",
+      "sha256": "2bf0c9e95779836ef4b786c24feb441c8b8b220c7e6553c47b50d6567da15968"
+    },
+    {
+      "path": "inspect/used.json",
+      "sha256": "8f8542f47062bb5edc7c5e0305bb4be9faa627360fe7dec32302db54811abbb6"
+    },
+    {
+      "path": "inspect/receipt.json",
+      "sha256": "445b2187c92f57348102c1a9baea0ef7dd041ce014305c35b3f1cb59fcdb5c7f"
+    },
+    {
+      "path": "inspect/operator-exit.json",
+      "sha256": "97fb3e51644ef1f2979801e488f4bb8e588c864d3480ab8ef908125f659a529e"
+    },
+    {
+      "path": "inspect/events.jsonl",
+      "sha256": "6e73c11ce9c0854a727a82316496f4b4eaec101e06bbdd9ffbc502e005c4b496"
+    },
+    {
+      "path": "reset/authorization.json",
+      "sha256": "e1471277085c18c63f5862796196ab7899d76eeb003069ea6da4b61444f96d61"
+    },
+    {
+      "path": "reset/used.json",
+      "sha256": "15b323c9528c05fe3a1461f15cbd2c95cacc3a2e70a5ffdad4deec05abaea981"
+    },
+    {
+      "path": "reset/failure.json",
+      "sha256": "e04d58284a2e90d7fa3577b00be65a2cca70c2aeca38c107c9b138798a524226"
+    },
+    {
+      "path": "reset/operator-exit.json",
+      "sha256": "246e96b97abd842bb82b4b66ee202bdb3c1216246720be08f45139d30ec4f0d1"
+    },
+    {
+      "path": "reset/events.jsonl",
+      "sha256": "b23bbed894966f4fb51d782b0512aadb268518e606f30c614f8be0c54fdc85be"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "version": 2,
+  "profile": "local-json-framing-recovery-no-remote-execution",
+  "originalPackageHash": "84f04d2820bcadebacc42f4c325bc2945467c1a2b7dd28b02cd1fdbb9a838702",
+  "captureDirectory": "C:/Users/lenovo/AppData/Local/ContratPro-Faithful-evidence/capture-20261127T224506Z-4d2d7cb967c14cb786b9bfa44d44a368",
+  "files": [
+    {
+      "path": "scripts/faithful-evidence-v1/package.json",
+      "sha256": "84f04d2820bcadebacc42f4c325bc2945467c1a2b7dd28b02cd1fdbb9a838702"
+    },
+    {
+      "path": "scripts/faithful-evidence-v1/F0-binding.sql",
+      "sha256": "b95d97de7f0b1b6d485f1f70d7604cbd1a079ec69ea7273918288426edf81802"
+    },
+    {
+      "path": "scripts/faithful-evidence-v1/F1-definitions.sql",
+      "sha256": "57a6812762b1e9659e856238c545d5049b44fabb7366542b499907354042620e"
+    },
+    {
+      "path": "scripts/faithful-evidence-v1/F2-expressions.sql",
+      "sha256": "4ab76d23593ed6cca6e9da587bf3c90f09d81a58beb68d2ad90ff143995581af"
+    },
+    {
+      "path": "scripts/faithful-evidence-v1/F3-dependencies.sql",
+      "sha256": "a4f6224e949866f88402daae29852148d0f14d53c7dc609b050884807657ae77"
+    },
+    {
+      "path": "scripts/faithful-evidence-v1/F4-effective-authority.sql",
+      "sha256": "6e6192e8146be48cd266dff962b914aff216de19278aea4418fd9133dc7aa7ca"
+    },
+    {
+      "path": "scripts/faithful-evidence-v1/F5-provider-capabilities.sql",
+      "sha256": "e9853d26a433ed00901341710394d6ddbc58434f28dafcfbea42056d6b30c79e"
+    },
+    {
+      "path": "scripts/faithful-evidence-v1/capture.sql",
+      "sha256": "50c95866c066d72759c69d55b4cb22b71df063d6d3d14419ea3dab66963d1779"
+    },
+    {
+      "path": "scripts/faithful-evidence-v1/manifest.json",
+      "sha256": "170f1ea3d0497e9c9334e6220e8c25ff4c2df62b549800c597c42bc2a388252c"
+    },
+    {
+      "path": "scripts/faithful-evidence-v1/operator.ps1",
+      "sha256": "c8807b522050a5d02036740a24d94da4233039a1e4dfd3493bc12a70c9622901"
+    },
+    {
+      "path": "scripts/faithful-evidence-v1/runner.mjs",
+      "sha256": "2fb670ca2fa2550fbcc21ca2aeb14687312af7b41f1c597b94d36560f395cd5d"
+    },
+    {
+      "path": "scripts/d1-readonly-session.mjs",
+      "sha256": "85b92e4a85ae17fa1350d61ad03438dcd951f0b2f23fe674289de753f30c6e28"
+    },
+    {
+      "path": "scripts/faithful-evidence-recovery-v2/json-documents.mjs",
+      "sha256": "b9dd6a28b7b0a87cc3a2c5a005c84a52b835680f52fe8f61d50355b136b11a4e"
+    },
+    {
+      "path": "scripts/faithful-evidence-recovery-v2/operator.ps1",
+      "sha256": "114701f1984356418bddfb7dbaafe17692bd91a0f9a55593c21188645ba38533"
+    },
+    {
+      "path": "scripts/faithful-evidence-recovery-v2/review-local.mjs",
+      "sha256": "2d1686d6763637e378b2297cf0da9233f8cd2ec26ad8b9e6ce758dfc5486b6b6"
+    }
+  ],
+  "inputFiles": [
+    {
+      "file": "authorization.json",
+      "sha256": "ada46111f9624389d51d93dc6a91d509271cd92762b952dcfd1c573869400dc2"
+    },
+    {
+      "file": "receipt.json",
+      "sha256": "6985782b323576d948ad4e234cc94353b88154f00c6240758e8a89a344ce5748"
+    },
+    {
+      "file": "capture.jsonl",
+      "sha256": "749d7c33624c72bd30200fcbe7ed0129a353830926410003884df63eb9981427"
+    },
+    {
+      "file": "capture.sql",
+      "sha256": "50c95866c066d72759c69d55b4cb22b71df063d6d3d14419ea3dab66963d1779"
+    },
+    {
+      "file": "stderr.private",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

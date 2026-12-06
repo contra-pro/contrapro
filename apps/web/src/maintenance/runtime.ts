@@ -11,7 +11,7 @@ import { Documents } from "../documents/service";
 import { SigningStorage } from "../signing/storage";
 import { SigningEngine } from "../signing/service";
 import { SupabaseSigningRepository } from "../signing/repository";
-import { ContainerDocxConverter } from "../documents/converter";
+import { documentConverter } from "../documents/converter-runtime";
 import { validateKeyReferences } from "./readiness";
 
 export type Task="delivery"|"sheets"|"reconcile"|"inventory"|"lifecycle"|"health"|"rotation"|"cleanup"|"generation"|"finalization";
@@ -66,7 +66,7 @@ export async function executeTask(task:Task,repo:ReturnType<typeof maintenanceRe
   if(env.CONTRATPRO_DOCUMENTS_VERIFIED!=="true"||!env.CONTRATPRO_DOCUMENT_FONT_PATH||!env.CONTRATPRO_DOCUMENT_RENDERER_SECRET)return "disabled";
   const claim=await repo.call<{agencyId:string;lease:string;input:Parameters<Documents["generate"]>[0]}|null>("generation-claim");
   if(claim){const font=new Uint8Array(await readFile(env.CONTRATPRO_DOCUMENT_FONT_PATH));
-   const documents=new Documents(claim.agencyId,{call:<T>(agencyId:string,step:string,input:object)=>repo.call<T>("generation-step",{agencyId,requestId:claim.input.requestId,lease:claim.lease,step,input})},new SigningStorage(null),font,env.CONTRATPRO_DOCX_IMAGE?new ContainerDocxConverter(env.CONTRATPRO_DOCX_IMAGE):undefined,env.CONTRATPRO_DOCUMENT_RENDERER_SECRET);
+   const documents=new Documents(claim.agencyId,{call:<T>(agencyId:string,step:string,input:object)=>repo.call<T>("generation-step",{agencyId,requestId:claim.input.requestId,lease:claim.lease,step,input})},new SigningStorage(null),font,documentConverter(env),env.CONTRATPRO_DOCUMENT_RENDERER_SECRET);
    await documents.generate(claim.input);
   }
  }else if(task==="inventory")await repo.call("inventory");

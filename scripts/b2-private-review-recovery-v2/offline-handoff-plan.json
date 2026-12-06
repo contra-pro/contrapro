@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "status": "PLAN_ONLY_NOT_EXECUTED_OR_PROVISIONED",
+  "currentHostIsolationReady": false,
+  "observedHost": {
+    "os": "Windows 10 Enterprise build 19045",
+    "nonLoopbackAddresses": 7,
+    "upHardwareAdapters": 1,
+    "upVirtualAdapters": 3,
+    "hyperVManagementAndComputeServicesPresent": true,
+    "hyperVCmdletsAvailable": true,
+    "sandboxExecutablePresent": false,
+    "testedPowerShellVersion": "7.7.0",
+    "observedFreeRamBytes": 1874366464
+  },
+  "requiredNativeGate": "all-non-loopback-network-interfaces-down",
+  "minimumSupportedEnvironment": "An owner-approved already-provisioned local Windows host/guest with no non-loopback addresses and no network attachment, PowerShell 7+, exact pinned Node/PostgreSQL resources, 2 GiB free RAM and 10 GiB disk",
+  "supportedIsolationPreparation": {
+    "preferred": "A dedicated local Hyper-V Windows guest created from an already-approved clean VHDX, with ZERO virtual network adapters; no host adapter/firewall modifications",
+    "provisionedInThisBatch": false,
+    "requiredInputs": ["Approved clean Windows VHDX path and SHA-256", "Approved private guest/output location", "Sufficient host memory for at least 4 GiB guest RAM plus host reserve", "Guest PowerShell 7 and exact pinned tools", "Separate VM provisioning and sensitive handoff authorization"],
+    "guestValidation": ["Zero VM network adapters before boot", "Unchanged B2 nativeNetworkIsolated gate passes inside guest", "At least 2 GiB guest free RAM and 10 GiB disk", "No shared clipboard/whole-workspace or whole-installation mapping", "Bound paths, hashes and guest-owner/SYSTEM ACLs verified before rehearsal"]
+  },
+  "hostChangesPerformed": [],
+  "automaticNetworkOrFirewallChanges": false,
+  "sandboxInstalledOnObservedHost": false,
+  "physicalDisconnectAloneGuaranteed": false,
+  "whyPhysicalDisconnectIsInsufficient": "Three active virtual adapters also have non-loopback addresses; the unchanged gate does not ignore virtual adapters",
+  "transferOnlyAfterSeparateAuthorization": {
+    "publicPayload": "Exact manifest files/resources plus the specifically pinned Node, client binaries, client DLLs and public CA. Never copy/map the whole workspace, installation root or user profile",
+    "privatePayload": "Bound original A/B1 evidence, accepted quarantine and original failed marker; later verified recovery results as needed, through owner-controlled encrypted custody",
+    "excluded": [".env", ".env.local", "credential files", "source database passwords", "service-role keys", "other application database directories", "retained D2 cluster"],
+    "destination": "Preserve fixed bindings/paths or prepare a separately reviewed rebinding; rebuild exact private ACLs for guest operator SID plus SYSTEM without weakening host ACLs",
+    "integrity": "Reverify every package/resource/archive/quarantine hash; no original archive authentication replay required when verified accepted bytes are transferred intact"
+  },
+  "additionalAuthorizationNeeded": ["Any isolated guest provisioning/feature installation if no existing environment is available", "Any transfer of sensitive accepted quarantine/evidence", "Actual native initialization/startup/SQL/restore"],
+  "stageD": "BLOCKED"
+}

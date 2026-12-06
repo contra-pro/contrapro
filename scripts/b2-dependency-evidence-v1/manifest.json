@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "scope": "two metadata-only queries; three missing role definitions, incident memberships and upstream role/grantor closure; no routine definitions/PII/credentials",
+  "projectRef": "gllsiklbvqpxzucvkehw",
+  "host": "aws-0-eu-west-1.pooler.supabase.com",
+  "port": 5432,
+  "database": "postgres",
+  "user": "postgres.gllsiklbvqpxzucvkehw",
+  "privateParent": "C:/Users/lenovo/AppData/Local/ContratPro-SameProject-upgrade/attempt-20261128T000836Z-6921e309284844a6a70de667201fcc19",
+  "capturePrefix": "b2-dependency-capture-v1-",
+  "profileSha256": "86ecc9a3652324f6b04508a8e40aea2e90dc6a82a7dc642e91012e9b0832c425",
+  "reviewDirectory": "b2-review-v4-12934edff0d34470ae78093cf743adf1",
+  "expectedHistory": [
+    "20261115000000",
+    "20261115000100",
+    "20261115000200",
+    "20261115000300",
+    "20261115000400",
+    "20261115000500",
+    "20261115000600",
+    "20261116000700",
+    "20261118000800",
+    "20261118000900",
+    "20261118001000",
+    "20261119001100",
+    "20261119001200"
+  ],
+  "expectedFunctions": [
+    {
+      "name": "grant_pg_cron_access",
+      "owner": "supabase_admin",
+      "definitionSha256": "eb3fa2e82a0135bc04a6236f93331911861c91b45d72cba5d9c03c1be2c34b4c"
+    },
+    {
+      "name": "grant_pg_graphql_access",
+      "owner": "supabase_admin",
+      "definitionSha256": "9ec845adab4ba00bbf7740458b6c4461094697023f0f7adc693b373e2ea54f68"
+    },
+    {
+      "name": "grant_pg_net_access",
+      "owner": "supabase_admin",
+      "definitionSha256": "e38c4060751c9695123350596f1cb0d0c943015f3267a2a455d8efe02c711184"
+    },
+    {
+      "name": "pgrst_ddl_watch",
+      "owner": "supabase_admin",
+      "definitionSha256": "66c99caf2c3af1e5160a809bbd7dc47ae9fb7e583d782168a67402965864c0c2"
+    },
+    {
+      "name": "pgrst_drop_watch",
+      "owner": "supabase_admin",
+      "definitionSha256": "853337f0cff2faf3f88c785e0a8a1910b60f9967ed5f9f1f6df4ea0c18a37385"
+    },
+    {
+      "name": "set_graphql_placeholder",
+      "owner": "supabase_admin",
+      "definitionSha256": "b0cadab880dc68f569b3e01057dc6f5acee9d05e122de6f4256130ae330bbcec"
+    }
+  ],
+  "expectedEvents": [
+    {
+      "name": "issue_graphql_placeholder",
+      "routine": "extensions.set_graphql_placeholder()",
+      "event": "sql_drop",
+      "enabled": "O",
+      "owner": "supabase_admin",
+      "tags": [
+        "DROP EXTENSION"
+      ]
+    },
+    {
+      "name": "issue_pg_cron_access",
+      "routine": "extensions.grant_pg_cron_access()",
+      "event": "ddl_command_end",
+      "enabled": "O",
+      "owner": "supabase_admin",
+      "tags": [
+        "CREATE EXTENSION"
+      ]
+    },
+    {
+      "name": "issue_pg_graphql_access",
+      "routine": "extensions.grant_pg_graphql_access()",
+      "event": "ddl_command_end",
+      "enabled": "O",
+      "owner": "supabase_admin",
+      "tags": [
+        "CREATE EXTENSION"
+      ]
+    },
+    {
+      "name": "issue_pg_net_access",
+      "routine": "extensions.grant_pg_net_access()",
+      "event": "ddl_command_end",
+      "enabled": "O",
+      "owner": "supabase_admin",
+      "tags": [
+        "CREATE EXTENSION"
+      ]
+    },
+    {
+      "name": "pgrst_ddl_watch",
+      "routine": "extensions.pgrst_ddl_watch()",
+      "event": "ddl_command_end",
+      "enabled": "O",
+      "owner": "supabase_admin",
+      "tags": null
+    },
+    {
+      "name": "pgrst_drop_watch",
+      "routine": "extensions.pgrst_drop_watch()",
+      "event": "sql_drop",
+      "enabled": "O",
+      "owner": "supabase_admin",
+      "tags": null
+    }
+  ],
+  "missingRoles": [
+    "dashboard_user",
+    "supabase_etl_admin",
+    "supabase_realtime_admin"
+  ],
+  "queryIds": [
+    "B0-binding",
+    "B1-roles"
+  ],
+  "limits": {
+    "clientMs": 60000,
+    "statementMs": 5000,
+    "bytes": 4194304,
+    "roles": 48,
+    "memberships": 160,
+    "authorizationMs": 600000
+  },
+  "tools": {
+    "node": {
+      "path": "C:/Program Files/nodejs/node.exe",
+      "sha256": "3331e1ffe19874215472217c5e94f5a0c6d8e18c4ac7111d3937aa0ad5e9b4a5"
+    },
+    "psql": {
+      "path": "C:/Program Files/PostgreSQL/17/bin/psql.exe",
+      "sha256": "c290c7f0a3335f290f8c18011a1e5afa03ee3cdd628697a5f3e767e5f1d3d10d"
+    },
+    "ca": {
+      "path": "C:/Users/lenovo/Downloads/prod-ca-2021.crt",
+      "sha256": "700723581420dd1ac98fd7e9ac529f0ef210eadcaf87fc868a3ad7d114c2f3b7"
+    }
+  },
+  "sqlSha256": "ec72e4cd47b82ce069efdcc7d65b14dbb8e91079ef43bb2e977405788a8b4642",
+  "stageD": "BLOCKED"
+}

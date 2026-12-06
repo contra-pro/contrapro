@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';import {resolve} from 'node:path';import {lstat,readFile,readdir,realpath} from 'node:fs/promises';
+import {sha,regular,hashFile} from '../b2-private-review-recovery-v2/core.mjs';
+export const sidecars=['before','after','preservation-before','preservation-after'];
+export const sourceId='70afe97b2b8d4d5eb665e844ba47bdbf',sourcePackage='5d960aa844eec23ae11fbc0beca2985643f60f2fb805a45be0bec7750e83e738';
+export async function validateCheckpoints({b,sourceDirectory,sourcePackageHash,sourceFiles}){
+ const path=resolve(b.capture,sourceDirectory),stat=await lstat(path);assert(stat.isDirectory()&&!stat.isSymbolicLink());assert.equal(await realpath(path),path);
+ assert.deepEqual((await readdir(path)).sort(),sourceFiles.map(f=>f.name).sort(),'Source evidence entry set');
+ for(const f of sourceFiles){assert(/^[a-zA-Z0-9_.-]+$/.test(f.name));const p=resolve(path,f.name),s=await lstat(p);assert(s.isFile()&&!s.isSymbolicLink()&&s.size<=4194304);assert.equal(await hashFile(p),f.sha256,'Source evidence changed');}
+ const json=async n=>JSON.parse(await regular(resolve(path,n))),failure=await json('failure-receipt.json');
+ assert.equal(failure.packageHash,sourcePackageHash);assert.equal(failure.stage,'schema-extraction');assert.equal(failure.status,'PRIVATE_REVIEW_FAILED_NO_RETRY');assert.deepEqual(failure.completedSidecars,[...sidecars,'dump-diagnostic']);assert.equal(failure.archiveReauthenticated,false);
+ const start=await json('started.json');assert.equal(start.packageHash,sourcePackageHash);
+ const child=await json('source-schema.json');assert.equal(child.status,'PROCESS_FAILED');assert.equal(child.exitCode,1);assert.equal(child.terminationConfirmed,true);
+ const stderr=await regular(resolve(path,'source-schema.stderr')),stdout=await regular(resolve(path,'source-schema.stdout'));assert.equal(sha(stderr),child.stderrSha256);assert.equal(sha(stdout),child.stdoutSha256);assert.equal(stdout.length,0);assert(/^pg_restore: error: one of -d\/--dbname and -f\/--file must be specified\r?\n$/.test(stderr.toString('utf8')));
+ const exit=await json('operator-node-exit.json');assert.equal(exit.packageHash,sourcePackageHash);assert.equal(exit.exitCode,1);assert.equal(exit.nativeInvocationReturned,true);
+ const events=[];for(const n of sourceFiles.map(f=>f.name).filter(n=>/^progress-\d+\.json$/.test(n)).sort()){const r=await json(n);assert.equal(r.packageHash,sourcePackageHash);assert.equal(r.sequence,events.length+1);events.push(r);}
+ assert.equal(events.at(-1).stage,'schema-extraction');assert.equal(events.at(-1).status,'FAILED');
+ const inputs={},bytes={};for(const name of sidecars){const r=await json('verified-'+name+'.json');assert.equal(r.packageHash,sourcePackageHash);assert.equal(r.status,'SIDECAR_AUTHENTICATED_OUTPUT_BOUND');assert.equal(r.ciphertextSha256,b.reviewRecovery.sidecarCiphertexts[name+'.enc']);assert.equal(await hashFile(resolve(b.capture,name+'.enc')),r.ciphertextSha256);assert.equal(await hashFile(resolve(b.capture,name+'-process.json')),r.processReceiptSha256);
+  const capture=JSON.parse(await regular(resolve(b.capture,name+'-process.json')));assert.equal(capture.outputSha256,r.outputSha256);assert.equal(capture.diagnosticSha256,sha(Buffer.alloc(0)));assert.equal(capture.status,'CAPTURED');assert.equal(capture.exitCode,0);assert.equal(capture.terminationConfirmed,true);
+  bytes[name]=await regular(resolve(path,'verified-'+name+'.stdout'));assert.equal(sha(bytes[name]),r.outputSha256);assert(events.some(e=>e.stage==='authenticate-'+name&&e.status==='AUTHENTICATED'));assert(events.some(e=>e.stage==='persist-'+name&&e.status==='DURABLE'));inputs[name]={...r,sourcePackageHash,sourceDirectory};}
+ const diag=await json('verified-dump-diagnostic.json');assert.equal(diag.status,'AUTHENTICATED_EMPTY');assert.equal(diag.ciphertextSha256,b.reviewRecovery.sidecarCiphertexts['dump-diagnostic.enc']);assert.equal(await hashFile(resolve(b.capture,'dump-diagnostic.enc')),diag.ciphertextSha256);assert(events.some(e=>e.stage==='authenticate-dump-diagnostic'&&e.status==='DURABLE'&&e.completedSidecars===5));
+ assert(bytes.before.equals(bytes.after));assert(bytes['preservation-before'].equals(bytes['preservation-after']));const a=JSON.parse(await regular(resolve(b.capture,'receipt-A.json')));assert.equal(sha(bytes.before),a.compatibilitySha256);assert.equal(sha(bytes['preservation-before']),a.preservationSha256);
+ assert.deepEqual(JSON.parse(await regular(resolve(path,'compatibility.private.json'))),JSON.parse(new TextDecoder('utf8',{fatal:true}).decode(bytes.before)));assert.deepEqual(JSON.parse(await regular(resolve(path,'preservation.private.json'))),new TextDecoder('utf8',{fatal:true}).decode(bytes['preservation-before']).trim().split(/\r?\n/).map(JSON.parse));
+ return {bytes,inputs,sourceDirectory,sourcePackageHash,sidecarsAuthenticatedInSource:5,additionalSensitiveDecryption:false};
+}

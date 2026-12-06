@@ -15,7 +15,15 @@ export function sheetsConfig():OAuthConfig&{gatewaySecret:string}{
   const config={enabled:true,key,gatewaySecret,keyId,historicalKeys,origin,clientId:env.CONTRATPRO_GOOGLE_CLIENT_ID??"",clientSecret:env.CONTRATPRO_GOOGLE_CLIENT_SECRET??""};validateOAuthConfiguration(config);return config;
 }
 export function sheetsServices(client?:SupabaseClient){
-  const config=sheetsConfig(),{url,key}=publicAuthConfig(),backend=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:(input,init)=>fetch(input,{...init,cache:"no-store",signal:AbortSignal.timeout(15000)})}}),workerRepo=new SheetsRepository(backend,config.gatewaySecret,true);
+  const config=sheetsConfig(),{url,key}=publicAuthConfig();
+  const backend=createClient(url,key,{
+    auth:{persistSession:false,autoRefreshToken:false},
+    global:{fetch:(input,init)=>{
+      const deadline=AbortSignal.timeout(15000);
+      return fetch(input,{...init,redirect:"error",cache:"no-store",signal:init?.signal?AbortSignal.any([init.signal,deadline]):deadline});
+    }},
+  });
+  const workerRepo=new SheetsRepository(backend,config.gatewaySecret,true);
   const agency=client?new SheetsRepository(client,config.gatewaySecret):null;
   const actions=["oauth-start","oauth-consume","connect","disconnect"];
   const oauthRepo:Repository={call:<T>(aid:string|null,action:string,input:object)=>{if(actions.includes(action)){if(!agency)throw new SheetsFault("forbidden");return agency.call<T>(aid,action,input);}return workerRepo.call<T>(aid,action,input);}};

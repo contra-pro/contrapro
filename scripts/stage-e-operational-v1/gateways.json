@@ -1,0 +1,9 @@
+[
+ {"id":"a1","table":"app_private.a1_gateway_key","variable":"CONTRATPRO_AGENCY_OPERATIONS_SECRET","consumer":"A1 agency/team/branding/ledger","probe":"normal authenticated team/branding read after provisioning"},
+ {"id":"renderer","table":"app_private.document_renderer_key","variable":"CONTRATPRO_DOCUMENT_RENDERER_SECRET","consumer":"preview/generation/finalization","probe":"parameterized private SQL equality first, later authorized synthetic rendered output"},
+ {"id":"signing","table":"app_private.signing_gateway_key","variable":"CONTRATPRO_SIGNING_SECRET","consumer":"internal agency/client signature gateway","probe":"authorized agency signing read; no invitation send"},
+ {"id":"delivery","table":"app_private.delivery_gateway_key","variable":"CONTRATPRO_DELIVERY_GATEWAY_SECRET","consumer":"delivery gateway/outbox","probe":"authorized metadata read, no materialize/run/reconcile"},
+ {"id":"sheets","table":"app_private.sheets_gateway_key","variable":"CONTRATPRO_SHEETS_GATEWAY_SECRET","consumer":"Sheets agency/worker","probe":"private equality only until HTTPS/OAuth/provider scope ready"},
+ {"id":"billing","table":"app_private.billing_gateway_key","variable":null,"consumer":"future provider transport; current agency/platform JWT RPCs do not consume an environment gateway key","probe":"private equality only; concrete commercial provider adapter remains absent"},
+ {"id":"maintenance","table":"app_private.maintenance_key","variable":"CONTRATPRO_MAINTENANCE_GATEWAY_SECRET","consumer":"maintenance gateway","probe":"private equality only while A5/worker execution remain disabled"}
+]

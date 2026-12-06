@@ -1,4 +1,5 @@
 import "server-only";
+import { matchesAppOrigin } from "../auth/request-origin";
 import { NextRequest,NextResponse } from "next/server";
 import { serverAuthClient } from "../auth/server";
 import { supabaseAgencyContext } from "../auth/identity";
@@ -21,7 +22,7 @@ export async function handleSheets(request:NextRequest,locale:string,callback=fa
     if(context.access.status!=="authorized"||!context.canonical||context.canonical.userId!==context.access.userId)throw new SheetsFault("forbidden");
     const {config,agency,oauth,google,worker}=sheetsServices(client),aid=context.access.agencyId;
     safeOrigin=config.origin;
-    if(request.nextUrl.origin!==config.origin)throw new SheetsFault("forbidden");
+    if(!matchesAppOrigin(request, config.origin))throw new SheetsFault("forbidden");
     if(callback){
       if(request.method!=="GET")throw new SheetsFault("invalid");
       pending.push({name:cookieName,value:"",options:{path:"/",httpOnly:true,secure:true,sameSite:"lax",maxAge:0}});

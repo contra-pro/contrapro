@@ -1,5 +1,7 @@
 # C1 configuration and live integration acceptance
 
+**Current route,2026-11-29:** [managed development migration execution0013–0028 is complete per owner independent postchecks](managed-development-migration-completion.md). [Stage E](stage-e-managed-acceptance-plan.md) is the current ordered functional/security plan and authorization boundary; existing email/Sheets/registration criteria below remain applicable. Do not repeat the old C2/D1 migration/restore preparation sequence. Configuration, real legal release, providers and runtime/worker approvals remain separate; no live acceptance or production readiness is inferred.
+
 This is a future operator checklist, not permission to access Supabase, Resend, Google or a production VPS. No live service acceptance occurred in C1. B2 payments, B3 plans/pricing/limits and B4 final legal validation remain deferred by the owner and must return before commercial launch. B1 internal simple signing is the selected local implementation; external signature providers remain optional and deferred.
 
 ## C2 — exact next infrastructure/worker steps

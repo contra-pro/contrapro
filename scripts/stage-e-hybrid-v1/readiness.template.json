@@ -1,0 +1,19 @@
+{
+  "projectRef": "gllsiklbvqpxzucvkehw",
+  "agencyName": "ContratPro E2 TEST 01",
+  "resourcesReady": false,
+  "profileSha256": "",
+  "evidenceSha256": "",
+  "checks": {
+    "docxConfinement": false,
+    "fontsFrArLicenses": false,
+    "privateStorageAuthority": false,
+    "httpsCallbacks": false,
+    "emailConfiguration": false,
+    "manualWhatsAppDestination": false,
+    "googleSheetsConfiguration": false,
+    "workerBudgetsAndStop": false,
+    "crossTenantFixtureAuthorization": false,
+    "finalActivationProfile": false
+  }
+}

@@ -1,4 +1,5 @@
 import "server-only";
+import { matchesAppOrigin } from "./request-origin";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import type { CookieMethodsServer, CookieOptions } from "@supabase/ssr";
@@ -63,7 +64,7 @@ export async function handleAuth(request: NextRequest, locale: string, operation
   };
   try {
     const origin = appOrigin(dependencies.origin());
-    if (request.nextUrl.origin !== origin) throw new Error("INVALID_ORIGIN");
+    if (!matchesAppOrigin(request, origin)) throw new Error("INVALID_ORIGIN");
     const callbackPath = `/${locale}/auth/callback`;
     const cookieOptions = { path: callbackPath, sameSite: "lax" as const, httpOnly: true,
       secure: origin.startsWith("https:"), maxAge: 600 };
