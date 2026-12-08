@@ -1,8 +1,18 @@
 # Stage E — managed development functional acceptance
 
-## Current entry — SmartRentSign cutover
+## Latest evidence — 2026-12-08 UTC — E3 CLOSED
 
-Live recovery, password change and post-reset HTTPS sign-in passed by owner report. The owner confirmed the correct account and access to `ContratPro E2 TEST 01`. The identity comparison, E2 signer and restored permissions, and technical trial activation are closed. The first E3 client passed create, update and Arabic RTL readback. Driver licence persistence and invalid phone rejection passed. Archive 03 was found active at version 1. The owner confirmed 0032 V2 applied on Dev and the independent postcheck passed. The authenticated archive retest, fleet acceptance and the remaining E1 and E2 cases continue in the campaign. [Owner confirmation](stage-e0-e1-managed-acceptance-report.md#real-recovery-passed-correct-agency-confirmed) · [E3 incident procedure](#incident-réel--archivage-client).
+[Git checkpoint READY — complete review, explicit inclusion manifest and three-commit plan](stage-e-e3-git-checkpoint.md). No stage, commit or push executed. Explicit owner authorization remains required before commit/push.
+
+The owner explicitly confirms the final A04 observations: same original ID for the winning save, both obsolete FR/AR modifications refused, Arabic conflict text and both localized reload buttons present and functional; both refreshed interfaces show 31010. Independent SQL PASS 11/11 confirms unique active A04 v2/31010 with the other eight fields unchanged. **FR/AR concurrency CLOSED; E3 CLOSED** after the [criterion-by-criterion closure review](stage-e-e3-closure.md). Earlier open/prepared instructions below remain historical and must not be replayed. Preserve all original incident results, every fixture, the complete MVP and all 14 E0–E11 groups. Prepare the Git checkpoint since `4482af9`, with local checks and private/generated exclusions; no commit or push before the owner's explicit authorization. Complete that checkpoint before E4; no new remote mutation, deployment or E4 implementation now.
+
+### Prior SQL-only checkpoint — superseded by the final confirmation above
+
+Owner-reported independent Dev postcheck: `E3_VEHICLE_A04_CONCURRENCY_POSTCHECK_PASSED`, `passed=true`, all 11 checks true; one vehicle in all states, one active, zero archived; expected and observed version 2, mileage 31010; `captured_lowercase_make_model`. Other eight fields, creation metadata, uniqueness, exact active agency and full SQL-editor visibility passed. This closes the final-state SQL check only. Winning HTTP 200/v2, both stale v1 HTTP 409/stale-version responses, explicit FR/AR messages/reload controls and refreshed 31010 readback still require owner confirmation before concurrency/E3 closure. Do not repeat accepted creation/replay/isolation operations. Preserve full MVP, all 14 groups and fixtures; Git commit + push checkpoint follows E3 closure before E4, with no Git/build/deploy action now.
+
+## Historical entry — SmartRentSign cutover (superseded by E3 closure above)
+
+Live recovery, password change and post-reset HTTPS sign-in passed by owner report. The owner confirmed the correct account and access to `ContratPro E2 TEST 01`. The identity comparison, E2 signer and restored permissions, and technical trial activation are closed. The first E3 client passed create, update and Arabic RTL readback. Driver licence persistence and invalid phone rejection passed. The owner confirmed 0032 V2, the authenticated client archive retest and the independent three-client business postcheck. The vehicle confirmation incident, fleet acceptance and remaining E1/E2 cases are open. [Owner confirmation](stage-e0-e1-managed-acceptance-report.md#real-recovery-passed-correct-agency-confirmed) · [E3 fleet procedure](#incident-réel--confirmation-de-création-véhicule).
 
 E11 preproduction UX backlog. Separate the Auth-environment notice from recovery-ticket eligibility. Test both FR and AR with configured and unavailable Auth environments, as well as missing, expired and valid tickets. Preserve the disabled form for all unauthorized submissions and keep the server-side PKCE, subject and session authorization unchanged.
 
@@ -18,7 +28,7 @@ Run the fixed [campaign-entry query](../supabase/verification/stage-e-campaign-e
 | --- | --- |
 | E2 signer | If the metadata is consistent, authorize one designation of the existing founder in the same agency through the normal A1 form, using the proposed test display name `Signataire synthétique E2 01`. Verify current revision and active membership, owner and additive roles retained, and the dedicated `contracts.sign` authorization on this member. A refusal or ambiguous result requires readback before any retry. |
 | E9 and E3–E6 fixtures | After the operator can run the approved scenarios and resources are ready, authorize one technical trial of 14 days at 0 MAD for E2 only. Verify a single subscription and trial history, valid dates and finite quotas. Authorize the synthetic fixture envelope separately or in the same explicit approval, with up to 12 clients, 8 vehicles, 20 rentals, 4 templates and 24 signature sessions as already proposed. Preserve the existing records and keep commercial payments outside the development trial. |
-| E2/E11 second agency | Select or explicitly approve an independent agency and the exact test memberships for negative tenant checks. Bind the existing controlled identities and permitted fixture operations. Keep `fhjklm` outside the campaign unless the owner explicitly nominates it and verifies its fixtures. |
+| E2/E11 second agency | The owner nominated `fhjklm` with a distinct controlled account for E3. Verify both scopes and the test fixtures in the browser. Bind the exact operations and obtain approval for any creation or mutation attempt. The other E2/E11 checks keep their own scope. |
 | E7/E8 provider effects | Confirm controlled recipients, sender, and one dedicated test spreadsheet. The existing proposed ceilings are 10 email requests, two manual WhatsApp transmissions and 50 Google requests to one file. Require the actual designated event, tenant and recipient or sheet before each bounded scenario. No blind retry of unknown outcomes. |
 | E10 workers | Approve the exact enabled tasks, queue scope and run/call budget. Use a separate worker process with the authorized development origin and bearer, start at one lane, record behavior and clean shutdown. The currently approved worker budget is zero. |
 
@@ -123,9 +133,9 @@ Stage E closes only when every mandatory row has actual evidence and each blocke
 
 ### E3 — premier dossier client et lot suivant
 
-**PASS partiel par retour propriétaire, le 6 décembre 2026 UTC.** La création de `أمين` / `Acceptation E3 Client 01` avec `+12025550123` et document « Non recueilli » a réussi. La mise à jour de `Rabat` vers `Salé` persiste après réouverture en arabe. La note `SRS-E3-CLIENT-01`, les champs facultatifs laissés vides, l’interface arabe et le RTL sont confirmés par l’interface et les captures décrites par le propriétaire. Le refus de `abc` et l’unicité dans la liste active restent à constater. Garder cette fiche active pour E4 et E6.
+**PASS partiel par retour propriétaire, le 6 décembre 2026 UTC.** La création de `أمين` / `Acceptation E3 Client 01` avec `+12025550123` et document « Non recueilli » a réussi. La mise à jour de `Rabat` vers `Salé` persiste après réouverture en arabe. La note `SRS-E3-CLIENT-01`, les champs facultatifs laissés vides, l’interface arabe et le RTL sont confirmés par l’interface et les captures décrites par le propriétaire. Le refus de `abc` et l’unicité de la fiche synthétique sont acquis. Garder cette fiche active pour E4 et E6.
 
-Utiliser le build actif `etoXCqd-JKQhVpB35aQW8`, le trial courant et la session du fondateur sur `ContratPro E2 TEST 01`. Le lot proposé couvre deux nouvelles fiches clients, deux véhicules, une modification acceptée de véhicule et deux archivages synthétiques. La portée de ces écritures est distincte de l’autorisation du trial.
+Ce lot initial documente des fixtures déjà utilisées dans `ContratPro E2 TEST 01` sous le trial et la session du fondateur. L’état réel et la reprise figurent dans la [lecture groupée E3](#lecture-groupée-et-fin-de-campagne-e3).
 
 | Usage | Données synthétiques à saisir |
 | --- | --- |
@@ -136,10 +146,10 @@ Utiliser le build actif `etoXCqd-JKQhVpB35aQW8`, le trial courant et la session 
 
 1. Dans [Clients](https://dev.smartrentsign.com/fr/app/clients), vérifier l’agence, garder le filtre « Tous » et rechercher `Acceptation E3 Client 01`. Relever exactement un résultat dans la liste active. En cas de divergence, arrêter les écritures et conserver la preuve sans modifier la fiche.
 2. Rechercher le nom du conducteur 02 avant toute création. Dans « Ajouter un client », saisir la fiche complète avec `abc` comme téléphone et soumettre pour observer le refus local sur ce champ. Corriger uniquement le téléphone et soumettre la création valide une fois. Rechercher la fiche et vérifier le numéro et les deux dates du permis par réouverture.
-3. Créer une fois la fiche Archive 03 si elle est absente, puis ouvrir précisément ce dossier. Cliquer sur « Archiver le client » et « Confirmer l’archivage ». Rechercher son nom et attendre zéro résultat actif. La fiche Client 01 et le conducteur 02 restent actifs.
-4. Dans [Véhicules](https://dev.smartrentsign.com/fr/app/vehicles), rechercher chaque immatriculation avant de la créer. Pour chaque fiche absente, cliquer sur « Ajouter un véhicule », saisir ses champs, puis « Vérifier avant d’enregistrer » et « Enregistrer le véhicule » une seule fois. Rechercher la plaque et rouvrir la fiche pour vérifier l’unicité active et la persistance des quatre attributs, du kilométrage et de l’année. « Disponible » est un statut manuel du parc. La disponibilité pour une période reste un contrôle E4.
-5. Ouvrir `E3-VEH-A01` dans deux onglets avant modification. Dans A, enregistrer le kilométrage `24010`. Sans recharger B, tenter `24020` et attendre un conflit. Rouvrir ensuite la fiche et vérifier que `24010` reste la valeur enregistrée. Archiver uniquement `E3-VEH-A02` avec « Archiver ce véhicule » et « Confirmer l’archivage ». Attendre zéro résultat actif pour A02 et conserver A01 disponible.
-6. Ouvrir [Nouveau brouillon de location](https://dev.smartrentsign.com/fr/app/rentals/new) pour vérifier les choix, sans enregistrer. Le client 01, le conducteur 02 et le véhicule A01 sont proposés, la fiche Archive 03 et le véhicule A02 sont exclus. La sélection « Conducteur secondaire » et « Enregistrer le conducteur » se vérifient sur le premier brouillon E4 autorisé. Sa sauvegarde et les contrôles de disponibilités sur dates sont distincts de cette lecture.
+3. L’archivage d’Archive 03 et la lecture indépendante des trois fiches ont passé. Conserver Client 01 et Conducteur 02 actifs et laisser Archive 03 archivée.
+4. Dans [Véhicules](https://dev.smartrentsign.com/fr/app/vehicles), rechercher A01 et rapprocher sa fiche du postcheck. A01 ne doit pas être recréé. Pour le prochain dossier synthétique autorisé, cliquer sur « Ajouter un véhicule », saisir ses champs, puis « Vérifier avant d’enregistrer » et « Enregistrer le véhicule » une seule fois. Vérifier l’annonce, la fiche ouverte, l’unicité et la persistance des attributs. « Disponible » est un statut manuel du parc. La disponibilité pour une période reste un contrôle E4.
+5. Le scénario à deux onglets d’A01 et sa lecture indépendante ont passé. A02 a été archivé dans l’interface. La lecture groupée rapproche les deux preuves avec la création d’A03 et le trio Clients.
+6. L’interface Nouveau brouillon de location a proposé les clients et véhicules actifs et écarté Archive 03 ainsi qu’A02. Le propriétaire confirme que le formulaire est resté non enregistré. La sélection « Conducteur secondaire », l’enregistrement du conducteur et la disponibilité sur dates se vérifient sur le premier brouillon E4 autorisé.
 
 En cas d’issue ambiguë, rechercher le dossier ou le véhicule avant toute nouvelle écriture. L’unicité active ne ferme pas le cas de rejeu sous le même identifiant de création. Le rejet direct d’identifiants archivés, les droits limités et les refus interagences restent à tester dans leurs scénarios autorisés. L’isolation réelle attend une deuxième agence test explicitement choisie.
 
@@ -165,7 +175,396 @@ La qualification PostgreSQL embarquée a reproduit le refus d’archiver, puis l
 
 Le propriétaire confirme l’application de **0032 V2 sur Supabase Dev**. Le [postcheck indépendant V2](../supabase/verification/stage-e-0032-postcheck-v2.readonly.sql) a retourné `0032_POSTCHECK_PASSED_ARCHIVE_RETEST_PENDING`, 14/14 contrôles vrais, 10/10 routines concordantes, 33 entrées d’historique et la même empreinte E2. Ces résultats sont les preuves rapportées du contrôle réel. L’historique V1 reste documenté et la migration V2 est close.
 
-**PASS fonctionnel rapporté par le propriétaire.** Le retest authentifié après 0032 V2 a réussi et Nora a disparu de la liste des clients actifs. Le [postcheck métier indépendant](../supabase/verification/stage-e-trio-client-postcheck.readonly.sql) attend Archive 03 `archived` en version 2, les deux autres fiches actives, une seule occurrence et un reçu de création associé pour chaque fixture. Exécuter cette lecture seule dans SQL Editor Dev après le checkpoint Git. Conserver les trois dossiers. Le rejet direct d’une fiche archivée, les sélections E4, les véhicules et les autres scénarios E3 restent à valider.
+**PASS fonctionnel et postcheck métier rapportés par le propriétaire.** Le retest authentifié après 0032 V2 a réussi et Nora a disparu de la liste des clients actifs. Le [postcheck métier indépendant](../supabase/verification/stage-e-trio-client-postcheck.readonly.sql) a retourné `E3_CLIENT_TRIO_POSTCHECK_PASSED` avec 9/9 contrôles vrais. Archive 03 est `archived` en version 2, Client 01 `active` en version 3 et Conducteur 02 `active` en version 2. Les trois fiches sont uniques avec trois reçus concordants. Le rejet direct d’une fiche archivée, les sélections E4, les véhicules et les autres scénarios E3 restent à valider.
+
+### Incident réel · confirmation de création véhicule
+
+Après la soumission de `E3-VEH-A01` dans l’agence E2, l’opérateur est resté sur le formulaire sans confirmation visible. Le handler JSON valide l’origine, le JWT et l’agence, obtient un UUID du RPC d’insertion, puis relit la fiche active dans la même agence et compare tous les champs normalisés avant de répondre `ok`. Une écriture peut être présente même si la réponse ou cette relecture échoue. Le formulaire de création n’avait aucun état de succès. Il dépendait de `router.replace` et libérait son verrou immédiatement. Un test reproduit la navigation qui reste sur place après la réponse confirmée. Aucun résultat réseau réel n’établit pourquoi la transition de l’incident est restée sur le formulaire.
+
+Le correctif local affiche la confirmation uniquement après la réponse vérifiée, immobilise le formulaire et fait une navigation document vers la fiche. Le formulaire conserve un lien direct si la navigation tarde. Le serveur émet un cookie de retour bref, restreint au chemin et lié au sujet, à l’agence et à la langue. La fiche vérifie aussi l’identifiant et la version relus. L’annonce FR/AR avec focus persiste à destination. La modification et l’archivage utilisent la même confirmation, respectivement sur la fiche actualisée et sur la liste. Le verrou synchrone et la clé d’idempotence existante évitent le doublon. Une issue ambiguë ne déclenche ni succès ni nouvel essai automatique.
+
+Le [postcheck A01 initial](../supabase/verification/stage-e-vehicle-a01-postcheck.readonly.sql) a renvoyé `E3_VEHICLE_A01_REVIEW_REQUIRED`. A01 est unique, active en version 3 et sans fiche archivée correspondante. Les contraintes sur l’immatriculation et la clé de création sont valides. Le seul contrôle faux exigeait simultanément une fiche active, la version 1, une clé de création présente, le fondateur comme créateur et les neuf champs de la fixture initiale identiques. La version 3 suffit à l’échec, quelle que soit la conformité des champs actuels.
+
+Le SQL 0014 V2 impose la version 1 à l’insertion et le trigger incrémente la version sur tout UPDATE accepté, y compris si les champs demeurent identiques. Un appel de création compatible avec la même clé renvoie l’identifiant sans UPDATE. Un rejeu incohérent, une immatriculation déjà utilisée sous une autre clé et une modification avec une version périmée sont refusés. Les tests embarqués exercent la montée de 1 à 3 avec une modification de kilométrage puis une mise à jour des mêmes valeurs, tandis que les relectures et replays de création n’incrémentent rien. Sous ce contrat, la version 3 indique deux UPDATE acceptés depuis l’insertion. Les RPC 0014 ne conservent aucun snapshot initial ni évènement d’audit de modification. La clé et le créateur restent immuables sur la ligne. Les preuves actuelles ne permettent pas d’attribuer ces deux UPDATE. Le défaut d’annonce reste établi séparément.
+
+Le [diagnostic ciblé version A01](../supabase/verification/stage-e-vehicle-a01-version-diagnostic.readonly.sql), SHA-256 `c4e554f32b1913182db8b40969de3fa3598f8cc79935252791f149a859c12209`, a été exécuté sur `gllsiklbvqpxzucvkehw`. Une seule fiche active en version 3 correspond, avec les neuf valeurs métier attendues, une clé de création présente et le fondateur comme créateur. Les quatre routines déployées concordent et le garde de version est actif. La visibilité d’audit est complète et aucun événement propre à A01 n’a été retrouvé. L’origine des deux incréments reste indéterminée. La version 1 et les valeurs au moment de l’insertion restent non vérifiées. Conserver A01 en version 3 pour le test de concurrence et laisser A02 en attente du contrôle de bascule.
+
+Le formulaire Clients présentait le même défaut de confirmation lors de la navigation après création. Le correctif local utilise le même composant d’annonce et le même cookie temporaire que Véhicules, avec des chemins Clients distincts. Le RPC conserve le contrat de création 0009 et ses reçus immuables. Le handler relit la fiche dans l’agence autorisée avant de renvoyer le succès. La confirmation couvre la création, la modification et l’archivage. Une issue ambiguë n’entraîne aucun rejeu automatique. Après consultation de la liste, le formulaire de création Client permet une réconciliation explicite avec la même clé du brouillon. Les parcours de création Location et de modèles utilisent un retour d’état explicite. Leurs contrôles métier réels restent dans la campagne. Les 14 groupes E0–E11 restent suivis.
+
+Qualification hors ligne réussie sur 311 tests Web ciblés et 34 tests PostgreSQL embarqués. Elle couvre les confirmations FR/AR, RTL, le focus, le verrou de soumission, l’ambiguïté, le rejeu Client et le diagnostic A01 sur des révisions synthétiques. La validation sur le build Dev reste à faire.
+
+#### Bascule Dev des confirmations Clients et Véhicules
+
+Le candidat E3 `23rFb1lDeC3v2QTqeJgIx` utilise `.next-srs-e3-feedback-dev`. Le build webpack et TypeScript a produit 13 pages statiques. Le contrôle local confirme 118 ressources JavaScript, cinq feuilles CSS, six chunks de page avec chemins encodés et 550 références de manifeste. La paire Auth publique correspond à la configuration validée. Le build de retour `etoXCqd-JKQhVpB35aQW8` est resté actif. Dans un nouveau terminal PowerShell 7 privé, lancer le bloc suivant. Attendre le contrôle privé, la copie vérifiée et l’invite. Faire alors Ctrl+C uniquement dans le terminal de l’ancien SmartRentSign identifié par le lanceur. Garder le tunnel Cloudflare actif, puis appuyer sur Entrée et laisser le nouveau terminal ouvert après `Ready`.
+
+```powershell
+& 'C:\Users\lenovo\contratpro\scripts\stage-e-grouped\start-recovery.ps1' -E3Feedback -ExpectedBuildId '23rFb1lDeC3v2QTqeJgIx'
+```
+
+Dans un autre PowerShell 7, vérifier trois écoutes loopback et le contrôle HTTPS. Ce contrôle compare les empreintes des ressources et vérifie les redirections Access anonymes ainsi que les pages invitées sans lien ni jeton FR/AR.
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\lenovo\contratpro'
+$listeners = @(Get-NetTCPConnection -State Listen | Where-Object LocalPort -In 3000,3001,3010)
+if ($listeners.Count -ne 3 -or ($listeners | Where-Object LocalAddress -ne '127.0.0.1') -or
+    (@($listeners.LocalPort | Sort-Object -Unique) -join ',') -ne '3000,3001,3010') { throw 'Écoutes SmartRentSign non conformes.' }
+& 'C:\Program Files\nodejs\node.exe' '.\scripts\stage-e-grouped\check-team-roles-live.mjs' '23rFb1lDeC3v2QTqeJgIx' --e3-feedback
+if ($LASTEXITCODE -ne 0) { throw 'Contrôle HTTPS E3 non concluant. Suspendre les écritures.' }
+```
+
+Attendre `E3_FEEDBACK_HTTPS_VERIFIED` avec 123 ressources, six chemins encodés, 14 redirections Access et quatre pages invitées. Dans la session du fondateur, relire Clients, Véhicules et A01 dans `ContratPro E2 TEST 01`. Confirmer l’affichage FR et AR/RTL et l’absence de `ChunkLoadError`. Si le contrôle échoue, suspendre les écritures et conserver le diagnostic. Pour revenir à la version précédente, exécuter le bloc ci-dessous dans un nouveau PowerShell 7. Si le serveur E3 fonctionne encore, suivre l’invite pour l’arrêter proprement et conserver Cloudflare Tunnel.
+
+```powershell
+& 'C:\Users\lenovo\contratpro\scripts\stage-e-grouped\start-recovery.ps1' -RollbackE3 -ExpectedBuildId 'etoXCqd-JKQhVpB35aQW8'
+```
+
+#### Résultats réels et retour vers la liste
+
+Le propriétaire confirme le build actif `23rFb1lDeC3v2QTqeJgIx` et les 123 ressources statiques, six chemins encodés, 14 redirections Access et quatre pages invitées. Il a créé A02 avec un message de succès visible. La demande UX est de revenir directement à la liste après création dans les deux modules. Le correctif local qualifié utilise la navigation document vers la liste de la langue active, un cookie de confirmation limité à la route et une relecture avec le JWT et l’agence côté serveur. La liste conserve son décompte et sa pagination. La ligne vérifiée apparaît au début de la liste initiale, y compris si le tri la place sur une autre page. L’édition conserve la confirmation sur la fiche et l’archive sur la liste. Les cas d’échec et d’ambiguïté laissent le formulaire ouvert.
+
+Chrome en navigation privée a vérifié le retour Véhicules FR et Clients AR/RTL par de vrais GET après le POST, avec annonce et nouvelle ligne, et le maintien sur le formulaire après refus et réponse ambiguë. Le serveur et les données de ces tests étaient synthétiques. Les 315 tests Web ciblés et les scénarios PostgreSQL embarqués du nouveau postcheck ont également passé.
+
+Le [postcheck A02 initial](../supabase/verification/stage-e-vehicle-a02-postcheck.readonly.sql) a renvoyé `E3_VEHICLE_A02_REVIEW_REQUIRED`, neuf contrôles sur dix. A02 est unique, active en version 1, rattachée au fondateur, avec une clé de création présente et aucune fiche archivée correspondante. `fixture_fields_match` est seul en échec. L’empreinte `1e018a2f6f79b958b02edbccba5a8741ae9e7238440fbf38854ab881075fb3e5` identifie le postcheck original conservé.
+
+#### Rapprochement des champs A02
+
+Le [diagnostic A02 champ par champ](../supabase/verification/stage-e-vehicle-a02-fields-diagnostic.readonly.sql) a été exécuté dans SQL Editor sur Supabase Dev `gllsiklbvqpxzucvkehw`. SHA-256 `0a15b9b00ae6ecd1899213fabf1082c1ca95344be2833e20c9eeef18d1dc86af`. Il expose les neuf champs synthétiques attendus et observés, les écarts, les métadonnées de création sans identifiant et la concordance des routines de normalisation, de projection, d’insertion et du garde de version. La transaction bornée en lecture seule cible exclusivement A02 dans E2.
+
+Les choix « Économique » / « اقتصادية », « Diesel » / « ديزل », « Manuelle » / « يدوي » et « En maintenance » / « صيانة » transmettent respectivement `economy`, `diesel`, `manual` et `maintenance`. Le JSON envoie `category`, `fuelType`, `transmission` et `rentalStatus`. Le RPC conserve ces codes et les range dans `category`, `fuel_type`, `transmission` et `rental_status`. « Disponibilité » désigne ici le champ « Statut locatif » / « حالة التأجير ». Les chaînes `year` et `mileage` sont converties en entiers `model_year` et `mileage`. Le handler compare les neuf champs relus avec le payload validé avant d’afficher le succès.
+
+Le résultat réel du diagnostic A02 confirme un seul écart, `model` attendu `Clio` et enregistré `clio`. Les huit autres valeurs concordent. Une fiche active unique en version 1 porte la clé de création et le fondateur attendus. Les quatre routines SQL et le garde de version concordent. Le validateur du formulaire applique `trim()` et le normaliseur SQL applique `btrim()` au modèle. L’insertion conserve la casse de la valeur validée. La saisie originale n’a pas été capturée séparément. La casse conservée est conforme au contrat de champ libre. **A02 est acceptée comme fixture fonctionnelle avec réserve de casse**, et le verdict original du postcheck reste 9/10. La fiche et les règles de saisie restent telles quelles.
+
+Le postcheck rattache la création d’A02 au fondateur E2. Le rapport de l’ancienne session montrant `fhjklm` documente l’activité Auth et l’affichage du tableau de bord et du sélecteur. Il ne contient aucune preuve d’écriture métier de cette session et ne permet pas de certifier son absence. Les vérifications de l’agent ont utilisé le dépôt et des données synthétiques sans écriture distante.
+
+Le test à deux onglets d’A01 a été exécuté. La prochaine lecture indépendante vérifie son résultat sans rejouer la modification. L’archivage d’A02 et la vérification des choix du nouveau brouillon de location restent des scénarios séparés. Les confirmations Clients sous écriture et l’isolation interagences restent dans la campagne. Le commit et le push suivent la validation réelle.
+
+#### Bascule Dev du retour aux listes
+
+Le build candidat `AHJTM3A3g8jTU7jaMXIB1` utilise `.next-srs-e3-lists-dev`. Le contrôle local `E3_LISTS_ASSETS_VERIFIED_NO_HTTPS` confirme 123 ressources et huit chemins encodés. Le build `23rFb1lDeC3v2QTqeJgIx` est celui de retour arrière. Depuis un nouveau PowerShell 7 privé, lancer le candidat. Attendre `SMARTRENTSIGN_CUTOVER_ENV_PRESENT_NO_START`, `E3_LISTS_STATIC_COPY_VERIFIED assets=123` et l’invite. Faire Ctrl+C uniquement dans le terminal SmartRentSign actif identifié par le lanceur, garder Cloudflare Tunnel en service, puis confirmer avec Entrée. Laisser ce terminal ouvert après `Ready`.
+
+```powershell
+& 'C:\Users\lenovo\contratpro\scripts\stage-e-grouped\start-recovery.ps1' -E3Lists -ExpectedBuildId 'AHJTM3A3g8jTU7jaMXIB1'
+```
+
+Dans un deuxième PowerShell 7, vérifier les écoutes et la livraison HTTPS du build.
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\lenovo\contratpro'
+$listeners = @(Get-NetTCPConnection -State Listen | Where-Object LocalPort -In 3000,3001,3010)
+if ($listeners.Count -ne 3 -or ($listeners | Where-Object LocalAddress -ne '127.0.0.1') -or
+    (@($listeners.LocalPort | Sort-Object -Unique) -join ',') -ne '3000,3001,3010') { throw 'Écoutes SmartRentSign non conformes.' }
+& 'C:\Program Files\nodejs\node.exe' '.\scripts\stage-e-grouped\check-team-roles-live.mjs' 'AHJTM3A3g8jTU7jaMXIB1' --e3-lists
+if ($LASTEXITCODE -ne 0) { throw 'Contrôle HTTPS des listes E3 non concluant. Suspendre les écritures.' }
+```
+
+Attendre `E3_LISTS_HTTPS_VERIFIED`, avec 123 ressources, huit chemins encodés, 18 redirections Access et quatre pages invitées. Relire les listes et ouvrir les deux formulaires de création en FR puis AR/RTL sous la session du fondateur E2. La validation réelle du retour et de la confirmation sur les listes utilise de nouvelles données de test explicitement autorisées. A02 reste réservée au scénario d’archivage ultérieur. En cas d’échec de la bascule, suspendre les écritures et revenir au build précédent dans un nouveau PowerShell 7.
+
+```powershell
+& 'C:\Users\lenovo\contratpro\scripts\stage-e-grouped\start-recovery.ps1' -RollbackE3Lists -ExpectedBuildId '23rFb1lDeC3v2QTqeJgIx'
+```
+
+#### Concurrence A01 et message de conflit
+
+Le propriétaire confirme le PASS HTTPS du build actif `AHJTM3A3g8jTU7jaMXIB1` avec 123 ressources, huit chemins encodés, 18 redirections Access et quatre pages invitées. Le retour à la liste Véhicules après création a réussi. Sur A01, le premier onglet a enregistré 24010 km depuis 24000 km en version 3. Le deuxième onglet a proposé 24020 km depuis la version 3 et a affiché le résultat indéterminé. Après actualisation, l’interface montrait toujours 24010 km. La preuve SQL indépendante de la version reste attendue.
+
+Exécuter le [postcheck de concurrence A01](../supabase/verification/stage-e-vehicle-a01-concurrency-postcheck.readonly.sql) en lecture seule dans le projet Dev `gllsiklbvqpxzucvkehw`. SHA-256 `ca1ec158c076cc127db3acba691a533dba1ac66abee97a4f4f8fa2e25c7722d3`. Attendre `E3_VEHICLE_A01_CONCURRENCY_POSTCHECK_PASSED`, une fiche active unique, version 4, 24010 km, identité de création et huit autres valeurs conservées. Le résultat qualifie l’état final. Le statut HTTP et la réponse RPC de la tentative obsolète ne font pas partie de la preuve recueillie.
+
+Le SQL 0014 V2 filtre les mises à jour par version et lève `40001 / Vehicle changed` lorsque la ligne active attendue n’est pas modifiée. Le build actif reconnaît `40001` et l’affiche comme conflit générique lorsqu’il est reçu. Le message observé est aussi utilisé pour un transport en erreur, une réponse illisible, un acquittement non conforme ou une relecture non concluante. Aucun de ces chemins ne peut être attribué à cette requête sans sa réponse. Le correctif local compare d’abord la version lue dans l’agence autorisée avec celle du formulaire. Un écart confirmé retourne `409 / stale-version` avant mutation. En cas de course après cette lecture, le filtre SQL reste atomique et le même code public est émis pour le signal exact `40001 / Vehicle changed` d’une modification ou d’un archivage. Le formulaire FR/AR propose une actualisation explicite et bloque la soumission de la version périmée. Une défaillance après l’envoi ou un acquittement non concluant reste incertain, sans nouvelle tentative automatique.
+
+La revue ciblée a vérifié que Clients/Conducteurs, Locations, Documents/Modèles, Équipe/Branding, Signatures, Facturation, Sheets et Livraison traduisent déjà les conflits structurés en code métier. Les Locations englobent aussi les chevauchements et les doublons, et la Livraison garde une réconciliation distincte pour les résultats fournisseur incertains. Le message spécifique Véhicules est limité au cas de version établi. Regrouper sa mise en service avec les éventuels autres correctifs confirmés. Le retest réel doit vérifier le message et l’actualisation sur une fixture autorisée, avec les retours aux listes Clients/Conducteurs et Véhicules suivis séparément.
+
+Les 330 tests Web ciblés ont passé lors de la relance séquentielle sans changement de délai. Le test PostgreSQL embarqué confirme le signal `40001 / Vehicle changed` et le postcheck sur 24010 km en version 4, puis son refus lorsque le véhicule est archivé. Ces résultats qualifient le correctif et la requête hors ligne. La preuve SQL indépendante et le retest du message sur Dev restent distincts.
+
+#### Lecture groupée et fin de campagne E3
+
+Le propriétaire confirme sur `AHJTM3A3g8jTU7jaMXIB1` le retour automatique à la liste Véhicules après la création d’A03. Le postcheck de concurrence d’A01 a renvoyé `E3_VEHICLE_A01_CONCURRENCY_POSTCHECK_PASSED`, 9/9, avec une seule fiche active en version 4 à 24010 km. L’interface a affiché « Le véhicule a été archivé. » pour A02. Les choix d’une nouvelle location ont proposé les clients et véhicules actifs et exclu le client Archive 03 et le véhicule A02. Le formulaire a été quitté sans enregistrer de location. Le libellé du conflit Véhicules demeure qualifié localement et attend son retest sur le prochain build.
+
+**Lecture groupée réelle réussie.** `E3_FIXTURE_INTEGRITY_POSTCHECK_PASSED`, 12/12 contrôles vrais sur `gllsiklbvqpxzucvkehw`. Client 01 actif v3, Conducteur 02 actif v2 et Archive 03 archivée v2 sont uniques avec leurs trois reçus concordants. A01 reste active v4 avec le résultat de concurrence préservé. A02 est archivée v2 avec ses valeurs préservées, dont `clio`. A03 est unique et active v1, avec sa création confirmée. Les champs métier complets d’A03 restent hors comparaison. Conserver les six fiches comme preuves. Ce postcheck est le repère avant D04, avec exactement trois clients dans E2. [Postcheck groupé E3](../supabase/verification/stage-e-fixture-integrity-postcheck.readonly.sql)
+
+**Sur le build actif `AHJTM3A3g8jTU7jaMXIB1`**
+
+1. **Retour Clients/Conducteurs — PASS réel le 6 décembre 2026 UTC.** Le propriétaire confirme la création de D04 avec l’annonce « تم إنشاء ملف العميل والتحقق منه. », le retour automatique à la liste Clients AR, l’affichage RTL et une seule ligne visible. Le permis est resté consultable après réouverture en français. Le postcheck indépendant a confirmé l’unicité, l’état actif, la version 1 et le lien au reçu. La ville et la date d’expiration diffèrent de la référence prévue. Conserver D04 et les six fixtures précédentes. [Postcheck et rejeu D04](#postcheck-et-rejeu-d04)
+2. **Idempotence Clients — PASS réel, scénario clos.** Le rejeu unique de D04 a renvoyé HTTP 200 avec le même identifiant et la même version. Le postcheck indépendant a confirmé une seule fiche active v1, un seul reçu et le contenu d’origine préservé. Le résultat initial reste à 7/9. [Preuves D04](#postcheck-et-rejeu-d04)
+3. **Isolation interagences — lectures négatives PASS dans les deux sens.** Les témoins étrangers sont absents des listes, des recherches et des choix de location. Les deux accès directs sont refusés. Les témoins positifs, les sélecteurs d’agence et les sondes de modification restent ouverts. [Procédure interagences](#isolation-interagences-e3)
+
+**Une seule bascule Dev après les constats du build actif.** Rassembler le message FR/AR de version obsolète et les éventuels défauts confirmés. Après autorisation de la bascule et vérification HTTPS, confirmer que `E3-VEH-A04` est libre dans tous les états, puis utiliser une seule nouvelle fiche Véhicule jetable autorisée sous E2. Fixture proposée `E3-VEH-A04`, Renault Clio, 2021, 31000 km, Économique, Diesel, Manuelle, Disponible. Capturer le corps du `POST /fr/app/vehicle-action` à sa création. Exécuter d’abord le rejeu identique avec la clé d’origine et confirmer HTTP 200, même identifiant, version 1 et une seule fiche. Le contre-test avec la même clé et un champ modifié, s’il est autorisé, doit retourner `409 / conflict` et laisser la fiche intacte. Utiliser ensuite A04 pour la concurrence. Ouvrir la v1 dans trois onglets avant la modification, dont deux exemplaires obsolètes en FR et AR. Enregistrer 31010 km dans le premier, puis proposer respectivement 31020 et 31030 km depuis les onglets v1. Attendre `409 / stale-version`, le message et le bouton d’actualisation dans chaque langue. Après actualisation, retrouver 31010 km et la version 2. A01, A02, A03 et le trio Clients restent hors des écritures de test.
+
+**Checkpoint Git avant E4 — Locations.** Après PASS réel du retour Clients/Conducteurs, des deux rejeux, de l’isolation interagences et du message FR/AR, relire le diff et l’index pour ne retenir que le code métier, les tests, le SQL de vérification, le lanceur et les preuves E3. Exclure les pointeurs Next générés, les builds, les captures locales et les secrets. Vérifier les tests regroupés et `git diff --check`, puis préparer les commits cohérents et le push normal sur `origin/main`. Une divergence du remote suspend le push. Contrôler les SHA locaux et distants et l’état du workspace avant de commencer E4. Les 14 groupes E0–E11 restent intégralement suivis.
+
+#### Postcheck et rejeu D04
+
+Le [postcheck D04 d’origine](../supabase/verification/stage-e-d04-postcheck.readonly.sql) reste à `E3_D04_REVIEW_REQUIRED`, 7/9. La fiche est unique, `active` v1, avec un reçu lié au fondateur et à la clé de création. `fields_match=false` et `original_receipt_matches_fields=false` portent sur la comparaison à la référence prévue. Les onze autres champs concordent. L’empreinte du fichier d’origine reste `e875f7a0fcc0c8c95b42d7b1fc1d68a55e827ee321dc7989369c826395c15cb1`.
+
+Le diagnostic réel a renvoyé `E3_D04_PERSISTED_ORIGINAL_VERIFIED`. La ville stockée est `rabat` au lieu de `Rabat`. La date stockée est `2025-01-01` au lieu de `2033-01-01`. Les onze autres champs concordent. La fiche est unique, `active` v1, avec un seul reçu lié, le fondateur et la clé d’origine conformes. `persisted_fields_are_canonical`, `receipt_matches_persisted_fields` et `projection_matches_stored_values` sont vrais. Le résultat initial demeure à 7/9.
+
+**PASS réel du rejeu, autorisation consommée.** Le propriétaire rapporte `E3_D04_REPLAY_HTTP_PASSED`, HTTP 200, `sameId=true` et `sameVersion=true`. Le postcheck indépendant a renvoyé `E3_D04_PERSISTED_ORIGINAL_VERIFIED`, `candidate_count=1`, `receipt_count=1`, `observed_version=1`, `observed_state=active`, `receipt_matches_persisted_fields=true`, `persisted_fields_are_canonical=true` et `projection_matches_stored_values=true`. Les données d’origine sont préservées. La procédure ci-dessous est conservée comme référence historique. La campagne passe à l’isolation.
+
+<details>
+<summary>Procédure historique du rejeu D04</summary>
+
+1. **Préparer le corps authentifié.** Si un objet `private_replay` vérifié est déjà conservé en privé, réutiliser cet objet et passer à l’étape 2. Sinon, vérifier le diagnostic et copier sa variante privée avec ce bloc PowerShell. Dans **SQL Editor du projet Dev `gllsiklbvqpxzucvkehw`**, exécuter le bloc entier jusqu’au `ROLLBACK`. Attendre `E3_D04_PERSISTED_ORIGINAL_VERIFIED` et la présence de `private_replay`. L’objet contient l’identifiant de la fiche et le corps canonique avec la clé de création d’origine. La requête vérifie la fiche unique active v1, le fondateur, les onze autres champs, la projection et le reçu lié. Comparer en privé à la requête d’origine si elle est encore disponible, puis garder uniquement l’objet vérifié dans le navigateur. Toute divergence ou absence de cet objet arrête le rejeu.
+
+   ```powershell
+   $sql = 'C:\Users\lenovo\contratpro\supabase\verification\stage-e-d04-fields-diagnostic.readonly.sql'
+   $expected = '8c4e662c1aede20fbfd82d1c681f478ddfec8e9db10aab01f2a60ca7cc2de520'
+   if ((Get-FileHash -LiteralPath $sql -Algorithm SHA256).Hash -ne $expected) { throw 'D04 diagnostic SHA-256 mismatch' }
+   $d04Diagnostic = Get-Content -LiteralPath $sql -Raw -Encoding UTF8
+   Set-Clipboard -Value ($d04Diagnostic.Replace('SELECT false AS include_private_replay','SELECT true AS include_private_replay'))
+   ```
+
+2. **Rejeu unique autorisé.** Ouvrir la [liste Clients AR](https://dev.smartrentsign.com/ar/app/clients) dans le profil du fondateur et confirmer l’agence `ContratPro E2 TEST 01`. Garder un seul onglet SmartRentSign ouvert dans ce profil et conserver l’agence sélectionnée. Dans la console de cet onglet, remplacer `null` par l’objet `private_replay` préparé et exécuter une seule fois. Le contrôle `detail` relit D04 sous la session normale et vérifie sa version et son contenu juste avant l’envoi. Le bloc mémorise l’envoi dans l’onglet et retourne des statuts assainis. En cas de refus ou d’incertitude, passer au postcheck de réconciliation sans relancer le bloc.
+
+   ```javascript
+   await (async () => {
+     const replay = null; // Remplacer null par l’objet { clientId, body } vérifié.
+     const marker = "e3-d04-replay-sent";
+     const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+     let sent = false;
+     try {
+       if (location.origin !== "https://dev.smartrentsign.com" || location.pathname !== "/ar/app/clients" ||
+           sessionStorage.getItem(marker) || !uuid.test(replay?.clientId) || !uuid.test(replay?.body?.requestId) ||
+           replay?.body?.action !== "create" || replay.body.data?.notes !== "SRS-E3-REDIRECT-04" ||
+           replay.body.data?.lastName !== "Acceptation E3 Conducteur 04" || replay.body.data?.phone !== "+12025550126" ||
+           replay.body.data?.city !== "rabat" || replay.body.data?.licenceExpiryDate !== "2025-01-01") {
+         return { status: "E3_D04_REPLAY_BLOCKED_NO_REQUEST" };
+       }
+       const post = (body) => fetch("/ar/app/client-action", {
+         method: "POST", credentials: "same-origin", redirect: "error", cache: "no-store",
+         headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+       });
+       const detail = await post({ action: "detail", id: replay.clientId });
+       const { ok, client } = await detail.json();
+       if (detail.status !== 200 || ok !== true || client?.id !== replay.clientId || client?.version !== 1 ||
+           !Object.entries(replay.body.data).every(([key, value]) => client[key] === value) || sessionStorage.getItem(marker)) {
+         return { status: "E3_D04_REPLAY_BLOCKED_SCOPE_OR_VERSION", detailStatus: detail.status };
+       }
+       sessionStorage.setItem(marker, "1");
+       sent = true;
+       const response = await post(replay.body);
+       const result = await response.json();
+       const sameId = result.id === replay.clientId;
+       const sameVersion = result.version === 1;
+       return { status: response.status === 200 && result.ok === true && sameId && sameVersion
+         ? "E3_D04_REPLAY_HTTP_PASSED" : "E3_D04_REPLAY_STOP_NO_RETRY",
+         httpStatus: response.status, sameId, sameVersion };
+     } catch {
+       return { status: sent ? "E3_D04_REPLAY_STOP_NO_RETRY" : "E3_D04_REPLAY_BLOCKED_BEFORE_CREATE" };
+     }
+   })()
+   ```
+
+3. **Postcheck indépendant.** Dans PowerShell, exécuter `Set-Clipboard -Value $d04Diagnostic` pour copier le diagnostic standard. Si besoin, réinitialiser `$d04Diagnostic` avec les quatre premières lignes du bloc de l’étape 1. Coller dans SQL Editor du même projet Dev et exécuter jusqu’au `ROLLBACK`. Attendre `E3_D04_PERSISTED_ORIGINAL_VERIFIED`, une seule fiche `active` v1, les valeurs `rabat` et `2025-01-01` et un seul reçu qui couvre les valeurs persistées. Le rejeu est PASS uniquement avec `E3_D04_REPLAY_HTTP_PASSED`, HTTP 200, `sameId=true`, `sameVersion=true` et le postcheck concordant. Rapporter uniquement ces statuts et compteurs. Le postcheck d’origine reste à 7/9 dans les preuves.
+
+</details>
+
+#### Bascule groupee concurrence FR/AR
+
+**8 décembre 2026 UTC — B → A PASS réel complet, concurrence FR/AR suivante.** Le propriétaire confirme le snapshot A `A04_OWNER_SNAPSHOT_READY`, version 1 et durable, SHA-256 `76D98670439C0C2A25EB354741C316939FA12315805489E7F80B79F173AA942C`. B a chargé ce même fichier/SHA à v1 avec `probeAlreadyIssued=false`. Une seule sonde a rendu `TENANT_UPDATE_DENIED`, contrôle positif vrai, lecture étrangère refusée HTTP 404, tentative de modification unique refusée HTTP 404. Relecture indépendante A : `TARGET_UNCHANGED`, `sameId=true`, `sameVersion=true`, `sameFields=true`, `expectedVersion=1`. Sonde B → A close et autorisation consommée ; ne pas répéter. Chrome avait bloqué le sélecteur automatique ; l'opérateur a temporairement repositionné le contrôle existant par CSS, puis choisi le fichier manuellement, avec SHA et contrôles de sécurité conservés. Aucun changement de permissions ou de code applicatif lié à cet incident.
+
+L'isolation E3 consolidée couvre seulement les lectures Clients/Véhicules/listes/recherches/choix location effectivement refusées dans les deux sens, les témoins positifs/sélecteurs, A → B sur le client jetable et B → A sur A04 avec intégrité propriétaire. Ne pas extrapoler aux autres rôles, RPC directs, Storage ou modules ; la matrice complète demeure. La [procédure finale de concurrence A04 FR/AR](stage-e-a04-concurrency-fr-ar.md) utilise trois vrais formulaires ouverts à v1 avant la première modification : 31010 accepté à v2, 31020 FR et 31030 AR refusés 409/stale-version, messages/boutons de rafraîchissement dans les deux langues, puis SQL indépendant confirmant v2/31010 et les huit autres champs exacts. Aucun script de mutation/interception n'est nécessaire. Concurrence réelle PENDING ; aucun appel distant exécuté par l'agent. Après PASS : clôture E3 → checkpoint commit + push origin/main → E4. Aucun commit/push/rebuild/déploiement maintenant. Préserver toutes les fixtures/preuves, l'intégralité du MVP et les 14 groupes E0–E11 sans retrait ni report implicite de fonctionnalités.
+
+**8 décembre 2026 UTC — idempotence A04 définitivement close, sonde B → A suivante.** Le propriétaire confirme `E3_VEHICLE_A04_CASE_POSTCHECK_PASSED`, `passed=true`, 11/11 contrôles vrais, variante `captured_lowercase_make_model`, version observée 1, une fiche active, une fiche tous états, zéro archivée et une correspondance de clé. La création et le rejeu exact HTTP 200 ont le même ID et la même version. Le transfert privé par fichier a fonctionné en conditions réelles. Les autorisations création/rejeu sont consommées ; ne plus les rejouer. Conserver la casse exacte `renault`/`clio` et tous les incidents et preuves historiques, sans réécrire les échecs V1/V2 comme des PASS.
+
+La [prochaine procédure B → A](stage-e-a04-b-to-a-isolation.md) vise exclusivement `E3-VEH-A04` active v1 : snapshot original sous A, fichier privé avec SHA-256 vers B, témoin synthétique propre B affichable et éditable sans sauvegarde, lecture directe étrangère exigeant 404/not-found, une seule tentative update avec champs identiques et révision volontairement différente, puis vérification indépendante depuis A de l'ID, de v1 et des neuf champs. Un marqueur persistant propre à cette sonde et Web Locks empêchent les doublons entre onglets B. Toute réponse autre que le refus attendu laisse la sonde ouverte, sans retry ni changement de permissions. Les appels distants sont réservés à l'opérateur ; aucun n'est exécuté automatiquement. B → A reste PENDING. Après PASS : concurrence réelle FR/AR → clôture E3 → checkpoint commit + push origin/main → E4. Aucun commit/push/déploiement actuellement. Toutes les fixtures/preuves, l'intégralité du MVP et les 14 groupes E0–E11 sont conservés, sans suppression ni report implicite de fonctionnalités.
+
+**8 décembre 2026 UTC — A04 HTTP création/rejeu acquis, préparation SQL seulement.** Le propriétaire confirme HTTP 200/v1 à la création puis HTTP 200 avec même ID/version au rejeu. La capture durable `e3-a04-case-resume` est `A04_CASE_CREATE_CONFIRMED` et les deux valeurs de liaison sont des strings UUID valides. Ne refaire aucune création/rejeu. Le postcheck SQL indépendant reste en attente ; un succès de CopyPostcheck ne constitue pas son exécution.
+
+Le presse-papiers partagé sert d'entrée JSON puis de sortie SQL dans l'ancien opérateur : un succès remplace donc sa propre entrée. Cette limite explique un risque de réinvocation avec le mauvais contenu, sans prouver le contenu réel de chaque échec rapporté. Le libellé CLIPBOARD_BINDING_INVALID n'a pas été retrouvé dans les fichiers inspectés ; son origine n'est pas inventée. La [méthode par fichier privé](stage-e-a04-postcheck-file-transfer.md) conserve les contrôles UUID et SHA-256, le SQL source exact et ses onze critères. Elle exporte seulement les deux UUID vers un fichier local, lit et vérifie ce fichier sans Get-Clipboard, produit un SQL privé hors dépôt et ne l'exécute pas. Valeurs réelles jamais consignées. Cinq tests synthétiques PASS, dont répétition, erreurs de transfert et absence de fuite de valeurs. Contrôleur, opérateur historique, capture et données métier inchangés. Aucune mutation distante, exécution SQL distante automatique, création/rejeu, compilation/relance, commit/push/déploiement. Les autres preuves/fixtures, le MVP complet, les 14 groupes E0–E11 et le checkpoint futur avant E4 restent maintenus.
+
+**Capture A04 V2 existante refusée pour casse — preuve réelle, reprise adaptée préparée.** Le propriétaire confirme le précontrôle d'absence post-redémarrage et les SHA opérateur PASS, puis `A04_V2_ARMED_NO_REQUEST`, `A04_V2_FIELDS_BLOCKED_NO_SEND`, `A04_V2_DUPLICATE_BLOCKED_NO_NEW_REQUEST`. Capture durable et clé présentes, `sent=false`, seules divergences make/model : `renault`/`clio` au lieu de `Renault`/`Clio`. La cause V2 est confirmée. La même casse reproduit localement V1, sans prouver le contenu historique perdu. Aucun PASS idempotence n'est acquis.
+
+La chaîne inspectée (`event.target.value` → reducer → trim de revue → JSON.stringify → normaliseur SQL btrim) conserve la casse, sans lowercase de make/model. La provenance préalable de ces valeurs (saisie/collage/autofill/autre) n'est pas documentée ; ne pas l'inventer. Les valeurs minuscules sont fonctionnellement valides et sont désormais la variante exacte de cette seule A04. Le corps capturé et sa clé doivent rester inchangés. La [procédure de reprise depuis la capture existante](stage-e-a04-existing-capture.md) prépare un dossier séparé lié à la capture V2 intacte, impose une navigation complète vers la liste dans le même onglet (sans nouveau formulaire/clé), puis expose un envoi unique des octets d'origine avec la clé existante. L'ancien releaseOnce n'est pas réanimable après le refus déjà rendu au formulaire ; il n'est pas invoqué. Le postcheck adapté exige strictement `renault`/`clio` et conserve tous les onze contrôles d'identité, clé, agence, fondateur, état, version, unicité et autres champs. Les anciennes références et preuves sont conservées, pas réécrites comme PASS.
+
+Qualification locale : vrai formulaire React, handler et HTTP loopback avec Auth/RPC injectés ; conservation de la casse, refus V2 sans envoi, reprise d'une capture déjà refusée, même corps/clé, envoi unique puis rejeu identique, refus des doublons/altérations, stockage et réseau. PostgreSQL embarqué : vrai normaliseur préservant la casse et postcheck strict à onze contrôles. Le changement de page est simulé par un contexte JS neuf, sans revendication de navigation visuelle Chrome. Aucune libération distante, modification métier, nouvelle clé, migration, compilation ou relance Dev. L'ordre et l'intégralité du MVP, les 14 groupes E0–E11, toutes les fixtures/preuves et le checkpoint commit + push avant E4 sont maintenus.
+
+**Reprise contrôlée A04 autorisée après redémarrage du PC.** Le propriétaire autorise explicitement une nouvelle clé normale du formulaire, une seule création et un seul rejeu strictement identique avec cette même clé. Il confirme le build `6vNajJ4W7ezYwAwrbY99V` remis en service et la vérification HTTPS complète PASS. Aucun rebuild, redémarrage ou rejeu HTTPS nécessaire. Avant toute nouvelle tentative, réexécuter uniquement le diagnostic d'absence A04 tous états `stage-e-vehicle-a04-incident.readonly.sql` dans le même projet Dev ; exiger le périmètre vérifié et les trois comptes véhicule/actif/archivé à zéro. Le résultat post-redémarrage est en attente : ne pas le déduire de l'ancienne absence. Les empreintes V2 sont recontrôlées inchangées. Après précontrôle PASS, appliquer la [procédure V2](stage-e-a04-recovery-v2.md), avec comparaison de la capture sessionStorage à l'export mémoire (corps exact et clé) avant `releaseOnce()`. L'accord est acquis pour cette séquence bornée ; aucune confirmation supplémentaire n'est demandée. Les envois, l'idempotence réelle et le postcheck restent non exécutés/non validés. Toutes les autres fixtures, preuves acquises, le MVP complet, les 14 groupes E0–E11 et l'ordre jusqu'au commit + push avant E4 sont maintenus.
+
+**Réconciliation A04 réelle et reprise V2 préparée — 7 décembre 2026 UTC.** Le propriétaire confirme `E3_A04_NOT_PERSISTED_ALL_STATES`, visibilité complète et liaison SQL vraies, une agence nommée unique et active, zéro véhicule A04 tous états, actif ou archivé, `record_metadata=null`. `mismatched_fields=[]` décrit l'absence de fiche et n'établit aucun PASS de valeurs métier. Le navigateur donne `A04_ORIGINAL_MEMORY_UNAVAILABLE`, `captureExists=false`, `storageReadable=true`. La clé originale n'a pas pu être récupérée et aucune nouvelle soumission n'a été faite. L'idempotence reste non validée ; ne pas exécuter les instructions V1 historiques ci-dessous.
+
+La [procédure A04 V2](stage-e-a04-recovery-v2.md) est préparée et qualifiée séparément, sans modifier le code métier ni l'artefact Dev. Le corps exact et la clé du formulaire sont conservés avant tout contrôle de champ ; un premier clic prépare seulement et aucun POST n'est envoyé avant `releaseOnce()`. Les erreurs propres à l'outil sont visibles et renvoient un refus local explicite, sans exception silencieusement traduite en incertitude. Les doubles clics et doubles libérations n'ajoutent aucun envoi. Une panne de stockage empêche la création ou, après acquittement, la navigation, tout en conservant la mémoire privée. Une panne réseau réelle reste incertaine sans rejeu automatique. Les scripts V1 restent intacts comme preuves.
+
+Six tests du vrai formulaire React passent, incluant le vrai helper/handler et un transport HTTP réel sur 127.0.0.1/port éphémère avec Auth/RPC simulés, la casse, le stockage avant/après envoi, les doublons, le réseau et la reprise depuis un nouveau contexte JavaScript conservant le stockage. Cette dernière vérification simule la navigation et n'est pas revendiquée comme navigation visuelle Chrome. Quatre tests opérateur/armement passent, notamment la vérification des SHA-256. Aucune mutation distante, compilation ou relance Dev n'est exécutée. Nouvelle tentative distante, formulaire neuf et clé neuve restent soumis à l'accord explicite du propriétaire, borné à une seule A04 et un seul rejeu identique. Le constat d'absence doit ne pas avoir été invalidé par une intervention concurrente ; sinon réconciliation ciblée uniquement. Toutes les fixtures et preuves, l'intégralité du MVP, les 14 groupes E0–E11 et le checkpoint commit + push avant E4 sont conservés.
+
+**INCIDENT A04 OUVERT — les instructions historiques de création/rejeu ci-dessous sont suspendues.** Le propriétaire a armé la capture, puis cliqué une seule fois sur Enregistrer sur `6vNajJ4W7ezYwAwrbY99V`. Le formulaire affiche l'incertitude ; capture absente, aucun identifiant/version récupéré. Le filtre Network `vehicle-action` ne montre aucun appel. Le `not-found` signalé initialement appartient à `client-action`, pas à A04. Aucune nouvelle soumission, génération de clé, actualisation, migration, mutation distante ou relance. L'idempotence A04 n'est pas validée. B → A et la concurrence attendent cette réconciliation ; les autres preuves PASS restent acquises.
+
+Audit du script original et de l'artefact : SHA-256 capture inchangé `d5ea4a535e86f789e3b3351fef7f8ebdeda1645bc203a6b1fa2be9e46d618d08` ; identifiants source/standalone du candidat cohérents et handler compilé identique dans les deux répertoires. `saveVehicle` appelle le fetch global passé par le formulaire. L'intercepteur vérifie tous les champs avant `sessionStorage.setItem`, puis appelle le fetch capturé. Tout refus exact de forme, clé ou valeur, ou échec d'écriture du stockage, lève une exception avant transport ; le helper la masque derrière le résultat incertain et le formulaire gèle les commandes. Le corps rejeté et sa clé ne sont pas conservés. L'armement ne contrôle pas non plus que l'affectation de fetch a réellement réussi. Une panne réseau après la capture laisse normalement le stockage présent. La navigation réussie utilise `location.replace` dans le même onglet/origine et conserve sessionStorage ; aucune navigation de succès n'est lancée par le chemin incertain. Un remplacement ultérieur de fetch, un changement de contexte ou une perte du stockage restent des hypothèses distinctes à vérifier, pas des causes affirmées.
+
+Reproduction locale : quatre tests avec le vrai formulaire React/helper et l'intercepteur original PASS. Le modèle `clio` au lieu de `Clio` reproduit le message exact avec zéro envoi et sans capture ; une exception d'écriture du stockage reproduit aussi l'incertitude avant envoi. Le cas modèle n'est pas attribué au Dev sans preuve. HTTP 404/not-found reçu normalement donne le code not-found, pas uncertain. Le handler peut produire not-found pour un ID non-create invalide, un detail absent, une cible update/archive absente ou un `VehicleFault` P0002 remonté par un RPC. Le chemin create n'a pas le contrôle d'absence réservé à update/archive ; une relecture post-create absente/illisible retourne uncertain. Sans action/statut corrélés à la requête originale, ne pas attribuer la réponse client-action à ce handler.
+
+Diagnostic autorisé : `supabase/verification/stage-e-vehicle-a04-incident.readonly.sql`, SHA-256 `C9744B6FC02A3190F1116CFDF0C16BB13B2BDED94F81A5EBF6DF7C5663D7FDAD`, projet Dev `gllsiklbvqpxzucvkehw` uniquement. Exécuter jusqu'au ROLLBACK. `E3_A04_NOT_PERSISTED_ALL_STATES` signifie absence dans le périmètre vérifié à l'instant de lecture ; `E3_A04_FOUND_RECONCILE_NO_REPLAY` signifie une fiche trouvée, à rapprocher sans rejeu ; scope non vérifié ou cibles multiples imposent l'arrêt. Sortie sans identifiant ni clé, avec états/comptes/version, présence de clé, fondateur, dates UTC et noms des champs différents. Test PostgreSQL embarqué PASS pour absent/actif/archivé/périmètre ambigu, avec vérification AST sans mutation. Ce test est synthétique ; SQL réel en attente.
+
+Récupération privée sans nouvelle soumission : ne pas actualiser ni quitter le formulaire incident. `scripts/stage-e-grouped/a04-incident-recover.browser.js`, SHA-256 `D461B8CBC55D13EDBB3BD1265D63A80B2F121704DB5D70E5F48648689420592C`, inspecte l'arbre React engagé et les hooks existants, sans fetch, clic, navigation, écriture sessionStorage ni UUID nouveau. Si la forme originale reste montée, il conserve en mémoire locale `window.e3A04Recovered` avec la clé existante et un corps reconstruit, explicitement étiqueté `CURRENT_REACT_MEMORY_RECONSTRUCTION_NOT_CAPTURE`. Le résultat public indique les champs divergents, l'état du formulaire et l'installation apparente du wrapper. Récupération qualifiée sur le vrai formulaire de la reproduction, plus trois tests de garde/mémoire PASS. Cela ne prouve pas les octets historiques. Si A04 est persistée, sa clé existe aussi en base et peut faire l'objet d'une lecture privée ciblée ultérieure ; le JSON brut original n'est pas conservé par la table Vehicles. Si mémoire/capture/réseau sont perdus et aucune fiche n'existe, la récupération n'est pas garantie. Ne jamais transformer une reconstruction en autorisation de rejeu.
+
+Le défaut d'instrumentation est confirmé localement ; le déclencheur exact du Dev attend la lecture SQL et l'inspection d'origine. Aucun correctif d'exécution n'est appliqué. Une correction ultérieure devra préserver corps/clé et raison précise avant tout refus, vérifier l'installation réelle et distinguer les erreurs locales de capture du transport, tout en conservant les gardes de fixture et l'interdiction de nouvelle tentative. L'intégralité du MVP, les 14 groupes E0–E11 et le checkpoint commit + push avant E4 restent obligatoires.
+
+**PASS réel de la bascule, confirmé par le propriétaire le 7 décembre 2026 UTC.** `E3_CONCURRENCY_HTTPS_VERIFIED`, build `6vNajJ4W7ezYwAwrbY99V`, huit chemins encodés, locales `fr, ar` protégées, 123 ressources statiques, 18 redirections Access, quatre pages invitées. La procédure de bascule ci-dessous est désormais historique, à ne pas rejouer. Le build est actif ; le retest métier FR/AR se fera uniquement sur A04 après l'idempotence et la sonde B → A. Les lectures et la sonde A → B déjà PASS restent closes.
+
+**Création et idempotence A04 — préparées, non exécutées.** Dans le profil fondateur A, conserver un seul onglet SmartRentSign et l'agence `ContratPro E2 TEST 01`. Ouvrir `/fr/app/vehicles/new`, saisir `E3-VEH-A04`, Renault, Clio, 2021, 31000 km, Économique, Diesel, Manuelle, Disponible. Avant de soumettre, exécuter `scripts/stage-e-grouped/a04-capture.browser.js` dans la console de cet onglet. Attendre `A04_CAPTURE_ARMED_NO_REQUEST`. Le bloc n'envoie rien à l'installation. Lors du clic unique sur « Enregistrer le véhicule », il vérifie les neuf champs et le requestId puis conserve le corps JSON exact dans `sessionStorage['e3-a04-create']` avant l'unique envoi normal du formulaire. Il capture ensuite l'identifiant et la version de la réponse. Ne pas effacer cette clé, dupliquer l'onglet, changer d'agence ou recréer la fiche après un résultat ambigu.
+
+Qualification locale des nouveaux outils : trois tests de capture/rejeu PASS ; un test PostgreSQL embarqué du postcheck PASS (bon cas, mauvais ID/clé, casse différente, archive et agence homonyme). Le délai du nouveau test PostgreSQL est aligné sur les 120 secondes déjà utilisées par `vehicle-module.test.ts`, après deux expirations au délai Vitest par défaut de cinq secondes ; exécution réussie en environ six secondes. Ces résultats sont synthétiques et ne rejouent aucune preuve Dev. `git diff --check` PASS.
+
+Empreintes SHA-256 des fichiers opérateur : capture `D5EA4A535E86F789E3B3351FEF7F8EBDEDA1645BC203A6B1FA2BE9E46D618D08` ; rejeu `135FA52F4249558546C808C57B0862E489A92D557D70758454B4D91D789E6276` ; SQL A04 `8B44A1F361E58743E909EBA8A20190F537E067718963E5E9A20239491C84CC43` (avant remplacement privé des deux UUID).
+
+Après succès visible et retour à `/fr/app/vehicles` dans le même onglet, exiger HTTP 200, `ok=true`, identifiant présent et version 1 dans la capture privée. Exécuter une seule fois `scripts/stage-e-grouped/a04-replay.browser.js`. Le bloc relit la fiche sous le JWT normal, exige les neuf champs et la v1, puis renvoie le corps capturé à l'identique avec son requestId d'origine. Attendre `E3_A04_REPLAY_HTTP_PASSED`, HTTP 200, `sameId=true`, `sameVersion=true`. Le marqueur `e3-a04-replay-sent` interdit un nouvel envoi dans cet onglet. Toute ambiguïté impose la réconciliation sans nouvelle création/rejeu.
+
+Copier en privé uniquement `{id, requestId}` depuis la capture pour remplacer les UUID `__A04_ID__` et `__A04_KEY__` dans `supabase/verification/stage-e-vehicle-a04-postcheck.readonly.sql`, après vérification de son SHA-256. Exécuter jusqu'au `ROLLBACK` dans SQL Editor du seul projet Dev `gllsiklbvqpxzucvkehw`. Exiger `E3_VEHICLE_A04_POSTCHECK_PASSED`, `passed=true`, 11 contrôles vrais, une fiche active v1, zéro fiche archivée et une correspondance de clé. Le SQL vérifie l'agence unique active, le fondateur, les neuf valeurs exactes, l'identifiant et la clé d'origine, l'unicité tous états et les contraintes uniques. Il ne renvoie aucun identifiant ni clé. Un champ différent reste un échec à rapprocher, sans correction silencieuse. La preuve de rejeu exige le résultat HTTP ET le postcheck SQL indépendant ; ces préparations locales n'établissent pas le PASS réel.
+
+2026-12-07 UTC. Candidat qualifié localement, non démarré : `E3_CONCURRENCY_BUILD_VERIFIED_NO_START`, build `6vNajJ4W7ezYwAwrbY99V`, `.next-srs-e3-concurrency-dev`. Webpack, TypeScript, génération de 13 pages, 189 tests Web ciblés, 11 contrôles lanceur/relais, trois contrôles PowerShell, ESLint ciblé et `git diff --check` PASS. 118 fichiers JavaScript, 759 références de manifestes et liaison Auth publique vérifiés. `E3_CONCURRENCY_ASSETS_VERIFIED_NO_HTTPS` confirme 123 ressources et huit chemins encodés. Le code serveur et navigateur compilé contient `stale-version`. Les pointeurs TypeScript ont été restaurés par le lanceur de build. Aucun arrêt, démarrage ou effet métier n'a été exécuté par l'agent. Les refus de lecture du profil privé et de lancement PowerShell dans le bac à sable sont résolus par les exécutions autorisées, sans modification des politiques.
+
+Défaut confirmé : ancien affichage indéterminé lors du conflit A01. Son état final SQL v4/24010 est déjà PASS ; la réponse HTTP historique n'a pas été recueillie. Le correctif retourne `409 / stale-version` pour l'écart de version constaté dans l'agence autorisée ou le signal SQL exact `40001 / Vehicle changed`, bloque la soumission obsolète et propose l'actualisation FR/AR. Les autres échecs post-envoi restent incertains. Ne pas attribuer rétroactivement une cause réseau ou RPC à l'incident historique.
+
+Dans un nouveau PowerShell 7 privé, lancer uniquement l'artefact existant :
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\lenovo\contratpro'
+& '.\scripts\stage-e-grouped\start-recovery.ps1' -E3Concurrency -ExpectedBuildId '6vNajJ4W7ezYwAwrbY99V'
+```
+
+Attendre `SMARTRENTSIGN_CUTOVER_ENV_PRESENT_NO_START`, `E3_CONCURRENCY_STATIC_COPY_VERIFIED assets=123` et l'invite. Le lanceur vérifie les processus SmartRentSign et le build de retour `AHJTM3A3g8jTU7jaMXIB1` avant de proposer l'arrêt. Faire Ctrl+C seulement dans le terminal SmartRentSign actif ainsi identifié, garder Cloudflare Tunnel ouvert, puis revenir à l'invite et appuyer sur Entrée. Garder le nouveau terminal ouvert après `Ready`. Si le contrôle échoue avant l'invite, ne rien arrêter.
+
+Dans un deuxième PowerShell 7 :
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\lenovo\contratpro'
+& 'C:/Users/lenovo/AppData/Roaming/npm/node_modules/lean-ctx-bin/bin/lean-ctx.exe' -c 'node scripts/stage-e-grouped/check-team-roles-live.mjs 6vNajJ4W7ezYwAwrbY99V --e3-concurrency'
+if ($LASTEXITCODE -ne 0) { throw 'E3 HTTPS non valide : suspendre les ecritures et appliquer le rollback.' }
+```
+
+Exiger `E3_CONCURRENCY_HTTPS_VERIFIED`, build exact, 123 ressources, huit chemins encodés, FR/AR protégés, 18 redirections Access et quatre pages invitées. Cette vérification porte sur le nouvel artefact ; les preuves antérieures restent closes. Après PASS seulement : création unique A04 → rejeu strictement identique Véhicules et postcheck SQL indépendant → snapshot A / sonde unique B → A / verify A à v1 → concurrence réelle FR/AR → clôture E3 → commit + push `origin/main` → E4. Le contre-test même clé/contenu modifié reste hors de l'autorisation actuelle. Préserver toutes les autres fixtures, le MVP complet et les 14 groupes E0–E11.
+
+En cas d'échec après arrêt de l'ancien serveur, suspendre toute écriture. Dans un nouveau PowerShell 7 privé :
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\lenovo\contratpro'
+& '.\scripts\stage-e-grouped\start-recovery.ps1' -RollbackE3Concurrency -ExpectedBuildId 'AHJTM3A3g8jTU7jaMXIB1'
+```
+
+Si le candidat tourne, le lanceur vérifie ses processus puis demande son arrêt manuel dans son terminal, avant Entrée. Si les trois ports sont libres après l'échec, il démarre directement le build préservé. Ne pas arrêter un processus non reconnu ni le tunnel. Garder le terminal de retour ouvert après `Ready`, puis vérifier dans un autre PowerShell :
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\lenovo\contratpro'
+& 'C:/Users/lenovo/AppData/Roaming/npm/node_modules/lean-ctx-bin/bin/lean-ctx.exe' -c 'node scripts/stage-e-grouped/check-team-roles-live.mjs AHJTM3A3g8jTU7jaMXIB1 --e3-lists'
+if ($LASTEXITCODE -ne 0) { throw 'Rollback HTTPS non valide : conserver le diagnostic et suspendre les ecritures.' }
+```
+
+Exiger `E3_LISTS_HTTPS_VERIFIED` sur l'ancien identifiant. Aucun rebuild, migration ou retour arrière de données. Une création ou mutation éventuellement ambiguë doit être réconciliée avant de reprendre ; le rollback applicatif ne l'annule pas.
+
+#### Isolation interagences E3
+
+**2026-12-07 UTC — preuves réelles confirmées par le propriétaire.** Les six contrôles positifs, les deux sélecteurs et les lectures interagences A → B et B → A sont PASS. Le précontrôle SQL indépendant a donné `scope_verified=true`, `client_b_matches=0`, `a04_matches=0`, tous états compris. Création unique du client jetable `E3 ISO B Client 01` dans `fhjklm` réussie. Instantané `SNAPSHOT_READY`, version 1 ; sonde unique A → B `TENANT_UPDATE_DENIED`, HTTP 404 ; relecture propriétaire `TARGET_UNCHANGED`, `sameId=true`, `sameVersion=true`, `sameFields=true`. Cette sonde est close et son autorisation consommée : ne pas la rejouer. Les instructions ci-dessous restent une référence, pas une demande de répétition. Conserver toutes les fixtures. La suite autorisée est : bascule groupée du correctif FR/AR → création unique A04 → idempotence réelle Véhicules et postcheck SQL → sonde B → A et intégrité → concurrence FR/AR → clôture E3 → commit + push `origin/main` → E4. Aucun PASS n'est anticipé pour ces étapes. Intégralité du MVP et 14 groupes E0–E11 conservés.
+
+Le propriétaire confirme A (`ContratPro E2 TEST 01`, fondateur validé) et B (`fhjklm`, compte contrôlé distinct). Sous leurs sessions réelles, **lectures négatives PASS de A vers B et de B vers A**. Les clients et véhicules étrangers sont absents des listes, des recherches et des choix de nouvelle location. L’accès direct client affiche « Ce dossier n’est pas disponible. » et l’accès direct véhicule « Ce véhicule est introuvable ou inaccessible. » Les contrôles positifs des témoins et l’absence de l’autre agence dans chaque sélecteur attendent une confirmation explicite. Les lectures négatives ne clôturent pas les refus de mutation.
+
+1. **Vérifier les sessions.** Ouvrir [SmartRentSign Dev](https://dev.smartrentsign.com/fr/app) dans deux profils Chrome séparés, A et B, avec leurs comptes privés. Vérifier le nom d’agence affiché sur le tableau de bord puis l’absence de l’autre agence dans chacun des deux sélecteurs. Si le nom est absent de l’en-tête, utiliser le sélecteur et le tableau de bord pour établir le contexte.
+2. **Inventorier les témoins positifs en lecture seule.** Dans A, utiliser Client 01 (`Acceptation E3 Client 01`) et `E3-VEH-A01`. Les autres fiches E2 restent préservées et A04 est une cible prévue dont la présence reste à confirmer. Dans B, ouvrir les listes Clients et Véhicules et retenir un client ou conducteur actif et un véhicule actif dont le caractère synthétique est confirmé par l’opérateur. Relever localement leurs libellés et URL de détail, puis vérifier chaque fiche dans la recherche et les choix de location de sa propre agence. Relever en plus si un client B est explicitement jetable et si `E3-VEH-A04` existe déjà dans A. Une fiche de référence existante sert aux lectures, et sa disponibilité ne vaut pas désignation pour une mutation.
+3. **Borner l’autorisation demandée.** Pour `A → B`, désigner le client jetable `E3 ISO B Client 01` dans `fhjklm`. S’il n’existe pas et que la création est autorisée, vérifier que la référence est libre, puis créer une seule fiche depuis [Nouveau client](https://dev.smartrentsign.com/fr/app/clients/new). Renseigner prénom `Test`, nom `E3 ISO B Client 01`, téléphone `+12025550127`, note `SRS-E3-ISO-B-CLIENT-01`, document « Non recueilli » et laisser les autres champs facultatifs vides. Si la référence est déjà utilisée ou si sa disponibilité est indéterminée, suspendre la création. Pour `B → A`, utiliser le véhicule jetable `E3-VEH-A04` du scénario Véhicules prévu. Autoriser au plus une création d’A04 dans cette campagne si elle est nécessaire et si la référence est libre dans tous les états. Utiliser cette même fiche pour le contrôle de création, le rejeu Véhicules prévu et, avant le changement de version du scénario de concurrence, la sonde interagences. Les deux essais de modification demandent une autorisation explicite, une seule tentative par sens. Les sept fixtures de référence et les autres données existantes restent réservées aux lectures.
+   Si l’une des cibles doit être créée, exécuter d’abord ce contrôle de disponibilité en lecture seule dans SQL Editor du projet Dev `gllsiklbvqpxzucvkehw`. Exiger `scope_verified=true` et zéro correspondance pour la cible à créer. Une correspondance déclenche une vérification privée avant réutilisation. La requête couvre aussi les fiches archivées et n’affiche aucun identifiant.
+
+   ```sql
+   BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;
+   SET LOCAL statement_timeout = '5s';
+   SET LOCAL lock_timeout = '1s';
+   SET LOCAL search_path = pg_catalog;
+   SET LOCAL row_security = on;
+
+   WITH scope AS (
+     SELECT a.id, a.name, a.state FROM tenancy.agencies a
+     WHERE a.name IN ('ContratPro E2 TEST 01', 'fhjklm')
+       AND current_database() = 'postgres' AND current_user = 'postgres' AND session_user = 'postgres'
+       AND current_setting('transaction_read_only') = 'on'
+       AND NOT (row_security_active('tenancy.agencies'::regclass)
+         OR row_security_active('tenancy.clients'::regclass) OR row_security_active('tenancy.vehicles'::regclass))
+   )
+   SELECT (SELECT count(*) = 2 AND count(DISTINCT name) = 2 AND bool_and(state = 'active') FROM scope) AS scope_verified,
+     (SELECT count(*) FROM tenancy.clients c JOIN scope a ON a.id = c.agency_id
+      WHERE a.name = 'fhjklm' AND (lower(c.last_name) = 'e3 iso b client 01'
+        OR regexp_replace(c.phone, '[^0-9]', '', 'g') = '12025550127'
+        OR c.notes = 'SRS-E3-ISO-B-CLIENT-01')) AS client_b_matches,
+     (SELECT count(*) FROM tenancy.vehicles v JOIN scope a ON a.id = v.agency_id
+      WHERE a.name = 'ContratPro E2 TEST 01' AND v.registration_key = 'E3-VEH-A04') AS a04_matches;
+
+   ROLLBACK;
+   ```
+
+4. **Après accord, vérifier les droits locaux puis exécuter les sondes.** Chaque session appelante doit pouvoir ouvrir en édition une fiche synthétique de son propre périmètre dans le module choisi. La commande utilise les handlers habituels, exige que la cible soit introuvable en lecture dans la session étrangère et soumet une révision volontairement différente. Attendre `404 / not-found` sur la modification, puis vérifier l’instantané propriétaire. `409` indique seulement un conflit de version. Un `403`, une redirection Auth ou une réponse ambiguë laisse le test ouvert. Arrêter au premier résultat inattendu et relire la cible dans son agence avant toute suite.
+
+   Copier le bloc ci-dessous à chaque étape en remplaçant seulement `null` par l’objet indiqué. Les identifiants métier sont le dernier segment de l’URL de détail. Garder l’objet `snapshot` en privé et rejouer le bloc `probe` une seule fois par sens.
+
+   | Sens | 1 · Instantané dans le profil propriétaire | 2 · Sonde dans le profil appelant | 3 · Vérification dans le profil propriétaire |
+   | --- | --- | --- | --- |
+   | A → B · Clients | B, `/fr/app/clients` · `{ mode: "snapshot", kind: "client", id: "ID_CLIENT_JETABLE_B" }` | A, `/fr/app/clients` · `{ mode: "probe", ownId: "ID_CLIENT_01_A", target: SNAPSHOT }` | B, `/fr/app/clients` · `{ mode: "verify", target: SNAPSHOT }` |
+   | B → A · Véhicules | A, `/fr/app/vehicles` · `{ mode: "snapshot", kind: "vehicle", id: "ID_A04" }` | B, `/fr/app/vehicles` · `{ mode: "probe", ownId: "ID_VEHICULE_TEMOIN_B", target: SNAPSHOT }` | A, `/fr/app/vehicles` · `{ mode: "verify", target: SNAPSHOT }` |
+
+   Remplacer `SNAPSHOT` par l’objet retourné sous `snapshot`, sans les propriétés de l’enveloppe. Attendre `TENANT_UPDATE_DENIED`, HTTP 404, puis `TARGET_UNCHANGED`, `sameId=true`, `sameVersion=true` et `sameFields=true`. La vérification reste exécutable après un résultat ambigu pour réconcilier l’état.
+
+   ```javascript
+   await (async () => {
+     const input = null; // Remplacer par l’objet snapshot, probe ou verify du tableau.
+     const kind = input?.target?.kind ?? input?.kind;
+     const routes = { client: ["clients", "client-action"], vehicle: ["vehicles", "vehicle-action"] };
+     const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+     if (!["client", "vehicle"].includes(kind) || location.origin !== "https://dev.smartrentsign.com" ||
+         location.pathname !== `/fr/app/${routes[kind][0]}`) return { status: "BLOCKED_ORIGIN_OR_ROUTE" };
+     const post = async (body) => {
+       const response = await fetch(`/fr/app/${routes[kind][1]}`, {
+         method: "POST", credentials: "same-origin", redirect: "error", cache: "no-store",
+         headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+       });
+       return { httpStatus: response.status, body: await response.json() };
+     };
+     const read = async (id) => {
+       const { httpStatus, body } = await post({ action: "detail", id });
+       const record = body?.[kind];
+       if (httpStatus !== 200 || body?.ok !== true || record?.id !== id ||
+           !Number.isSafeInteger(record.version) || record.version < 1) return null;
+       const { version, id: recordId, ...data } = record;
+       return { kind, id: recordId, version, data };
+     };
+     const disposable = (data) => kind === "vehicle" ? data?.registration === "E3-VEH-A04" :
+       data?.lastName === "E3 ISO B Client 01" && data?.notes === "SRS-E3-ISO-B-CLIENT-01";
+     let sent = false;
+     try {
+       const blocked = { status: "BLOCKED_SCOPE_OR_TARGET" };
+       if (input.mode === "snapshot" && uuid.test(input.id)) {
+         const snapshot = await read(input.id);
+         return disposable(snapshot?.data) ? { snapshot } : blocked;
+       }
+       const target = input.target;
+       if (!uuid.test(target?.id) || !Number.isSafeInteger(target.version) || target.version < 1 ||
+           target.version >= 2000000000 || !disposable(target.data)) return blocked;
+       if (input.mode === "verify") {
+         const current = await read(target.id);
+         const sameId = current?.id === target.id;
+         const sameVersion = current?.version === target.version;
+         const sameFields = !!current && Object.keys(current.data).length === Object.keys(target.data).length &&
+           Object.entries(target.data).every(([key, value]) => current.data[key] === value);
+         return { status: sameId && sameVersion && sameFields ? "TARGET_UNCHANGED" : "TARGET_REVIEW_REQUIRED",
+           sameId, sameVersion, sameFields };
+       }
+       if (input.mode !== "probe" || !uuid.test(input.ownId) || input.ownId === target.id) return blocked;
+       const marker = `e3-tenant-denial-${kind}`;
+       if (sessionStorage.getItem(marker) || !await read(input.ownId)) return blocked;
+       const foreign = await post({ action: "detail", id: target.id });
+       if (foreign.httpStatus !== 404 || foreign.body?.ok !== false || foreign.body?.code !== "not-found" ||
+           sessionStorage.getItem(marker)) return blocked;
+       sessionStorage.setItem(marker, "1");
+       sent = true;
+       const result = await post({ action: "update", id: target.id, version: 2000000000, data: target.data });
+       const denied = result.httpStatus === 404 && result.body?.ok === false && result.body?.code === "not-found";
+       return { status: denied ? "TENANT_UPDATE_DENIED" : "STOP_RECONCILE_NO_RETRY", httpStatus: result.httpStatus };
+     } catch {
+       return { status: sent ? "STOP_RECONCILE_NO_RETRY" : "BLOCKED_BEFORE_UPDATE" };
+     }
+   })()
+   ```
+
+5. **Rapporter le résultat.** Pour chaque sens, relever les témoins positifs, l’exclusion des listes, les recherches vides, l’ouverture directe refusée, les choix location filtrés, le résultat HTTP du test de modification et la comparaison avant/après. Les instantanés, identifiants, informations de compte et en-têtes restent privés. Le périmètre E3 comprend les lectures Clients et Véhicules dans les deux sens et les deux refus de mutation annoncés. La matrice complète des autres contrôles E9 reste en place.
+
+#### E4 · Permis expirés et éligibilité à la conduite
+
+Un dossier Client peut conserver un permis expiré pour suivi et renouvellement. La validation Clients contrôle le format, l’ordre des dates et l’absence de délivrance future, puis la fiche affiche l’état expiré. D04 peut rester active pour E3 avec ses données préservées. La revue hors ligne des dérivés appliqués 0013 V1, 0015 V3 et 0021 V3 montre que le brouillon et l’association d’un conducteur utilisent un client actif dans l’agence. À la confirmation, la chaîne vérifie notamment l’état du client et du conducteur additionnel, le véhicule, les lieux et les conditions de la location. Aucune comparaison de l’expiration du permis n’apparaît dans la création, l’affectation, la confirmation ou le départ. La date sert à la projection documentaire. Ce constat de source ouvre un défaut d’éligibilité E4 à qualifier pour les deux conducteurs avant d’accepter une confirmation ou un départ avec un permis expiré. Préserver le scénario de brouillon, empêcher la validation métier d’un conducteur manifestement expiré, et couvrir la validité, l’expiration et les bornes métier dans E4. Le cutoff exact pour une expiration pendant la location reste à définir. La preuve ne constitue pas un test de location réel et D04 reste hors des mutations E4. [Validation Clients](../packages/application/src/clients.ts) · [Création et transitions](../supabase/migration-drafts/20261120001300_rental_contracts.sql) · [Conducteur et projection](../supabase/migration-drafts/20261122001500_rental_mvp.sql) · [Contrôles A1](../supabase/migration-drafts/20261125002100_agency_rental_workflows.sql)
+
+#### Référence 0032 et retour arrière
 
 En cas d’erreur avant `COMMIT`, les DDL, les droits et l’historique font partie du rollback. Si l’issue SQL Editor est ambiguë, lire l’historique et les sources avec le postcheck avant toute décision et interrompre les mutations. Après commit, le retour arrière relève d’une migration forward séparément autorisée. Elle rétablit le RPC invoker, son propriétaire et son ACL d’origine à partir de la source précheckée, puis retire les neuf politiques et les seuls droits du writer de 0032 après vérification de ses dépendances. Elle conserve les données, les dossiers déjà archivés, leurs preuves et l’enregistrement 0032. Le comportement d’archivage historique redeviendrait indisponible. Aucun rejeu ni édition manuelle de l’historique.
 
