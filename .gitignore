@@ -31,3 +31,12 @@ apps/web/.next-auth-polish/
 apps/web/.next-srs-dev/
 apps/web/.next-srs-recovery-dev/
 apps/web/.next-srs-team-roles-dev/
+apps/web/.next-srs-e3-feedback-dev/
+apps/web/.next-srs-e3-lists-dev/
+apps/web/.next-srs-e3-concurrency-dev/
+# Private operator exports are local evidence, never checkpoint sources.
+srs-a04-binding*.json
+srs-e3-a04-owner-snapshot*.json
+a04-postcheck.private.sql
+SmartRentSign-A04-private*/
+*.har

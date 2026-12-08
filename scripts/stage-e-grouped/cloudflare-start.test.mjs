@@ -71,6 +71,9 @@ test('only the recovery cutover action can run with recovery diagnostics enabled
     ['StartAfterAccessProof', '1'],
     ['StartRecoveryAfterAccessProof', '0'],
     ['StartTeamRolesAfterAccessProof', '1'],
+    ['StartE3FeedbackAfterAccessProof', '1'],
+    ['StartE3ListsAfterAccessProof', '1'],
+    ['StartE3ConcurrencyAfterAccessProof', '1'],
   ]) {
     const result = spawnSync(process.execPath, [entry, action], {
       env: { ...synthetic, CONTRATPRO_RECOVERY_DIAGNOSTICS: diagnostics },

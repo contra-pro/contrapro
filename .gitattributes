@@ -6,3 +6,7 @@ supabase/migrations/*.sql -text
 supabase/migration-drafts/*.sql -text
 supabase/migration-candidates/**/*.sql -text
 supabase/verification/**/*.sql -text
+# Operator browser tools are SHA-256 pinned in PowerShell and acceptance evidence.
+scripts/stage-e-grouped/a04-*.browser.js -text
+scripts/stage-e-grouped/a04-*.ps1 -text
+docs/stage-e-e3-checkpoint-files.txt -text

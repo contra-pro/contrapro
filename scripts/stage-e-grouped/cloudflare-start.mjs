@@ -47,6 +47,9 @@ async function main() {
     ['StartAfterAccessProof', '.next-srs-dev'],
     ['StartRecoveryAfterAccessProof', '.next-srs-recovery-dev'],
     ['StartTeamRolesAfterAccessProof', '.next-srs-team-roles-dev'],
+    ['StartE3FeedbackAfterAccessProof', '.next-srs-e3-feedback-dev'],
+    ['StartE3ListsAfterAccessProof', '.next-srs-e3-lists-dev'],
+    ['StartE3ConcurrencyAfterAccessProof', '.next-srs-e3-concurrency-dev'],
   ]);
   if (process.argv.length !== 3 || (action !== 'Check' && !distributions.has(action))) {
     throw new Error('CUTOVER_ACTION_REJECTED');
