@@ -32,5 +32,5 @@ it("archive requires confirmation, sends no ownership, and never reports failed 
   expect(host.querySelector('[role="group"]')?.getAttribute("aria-labelledby")).toBe("vehicle-archive-question");
   await act(async () => host.querySelector("button")!.click());
   expect(JSON.parse(send.mock.calls[0]![1].body)).toEqual({ action: "archive", id, version: 2 });
-  expect(host.querySelector('[role="alert"]')?.textContent).toBe(vehicleMessages("fr").uncertain);
+  expect(host.querySelector('[role="alert"]')?.textContent).toBe(vehicleMessages("fr").archiveConflict);
 });

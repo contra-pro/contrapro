@@ -12,9 +12,10 @@ export async function saveVehicle(locale: Locale, body: SaveInput, send: typeof 
     const response = await send(`/${locale}/app/vehicle-action`, { method: "POST", credentials: "same-origin", redirect: "error", cache: "no-store",
       headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const result: unknown = await response.json();
-    if (!isRecord(result)) return { ok: false, code: "uncertain" };
+    if (response.redirected || !isRecord(result)) return { ok: false, code: "uncertain" };
+    if (result.code === "stale-version") return { ok: false, code: body.action === "update" && response.status === 409 && result.ok === false ? "stale-version" : "uncertain" };
     if (!response.ok || result.ok !== true) return { ok: false, code: result.ok === false && vehicleFailureCodes.includes(result.code as VehicleMessageCode) ? result.code as VehicleMessageCode : "uncertain" };
-    if (response.status !== 200 || response.redirected || !isUuid(result.id) || !Number.isSafeInteger(result.version) || (result.version as number) < 1 || (result.version as number) > vehicleVersionLimit
+    if (response.status !== 200 || !isUuid(result.id) || !Number.isSafeInteger(result.version) || (result.version as number) < 1 || (result.version as number) > vehicleVersionLimit
       || (body.action === "update" && (result.id !== body.id || result.version !== body.version + 1))) return { ok: false, code: "uncertain" };
     return { ok: true, id: result.id, version: result.version as number };
   } catch { return { ok: false, code: "uncertain" }; }

@@ -10,8 +10,10 @@ import { clientMessages } from "../i18n/clients";
 import { emptyClient } from "../../../../packages/application/src/clients";
 import type { AgencyContext } from "../auth/identity";
 
-const router = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => router }));
+const navigate = vi.hoisted(() => vi.fn());
+vi.mock("../agency/mutation-feedback", async original => ({
+  ...await original<typeof import("../agency/mutation-feedback")>(), navigateAfterMutation: navigate,
+}));
 vi.mock("next/link", () => ({ default: ({ children, href }: { children: React.ReactNode; href: string }) => createElement("a", { href }, children) }));
 vi.mock("server-only", () => ({}));
 
@@ -36,7 +38,7 @@ afterEach(async () => {
   await act(async () => root.unmount()); host.remove(); vi.unstubAllGlobals();
 });
 
-function fixture() {
+function fixture(locale: "fr" | "ar" = "fr") {
   // Scripted 0009 RPC evidence, not a database/RLS implementation or proof.
   // Exercise the real form -> HTTP handler -> RPC argument/error boundary.
   const originals = new Map<string, string>();
@@ -58,9 +60,9 @@ function fixture() {
   let loseResponse = true;
   const fetch = vi.fn(async (_url: unknown, init?: RequestInit) => {
     if (typeof init?.body !== "string") throw new Error("Expected JSON body");
-    const response = await handleClients(new NextRequest(`${origin}/fr/app/client-action`, {
+    const response = await handleClients(new NextRequest(`${origin}/${locale}/app/client-action`, {
       method: "POST", headers: { origin, "content-type": "application/json" }, body: init.body,
-    }), "fr", deps);
+    }), locale, deps);
     if (loseResponse) { loseResponse = false; throw new Error("Response lost after commit"); }
     return response;
   });
@@ -80,14 +82,31 @@ async function submit() {
 }
 
 describe("client creation retry lifecycle with the real HTTP handler", () => {
+  it("passes the Arabic form's ISO date and trimmed case-preserved city unchanged to the RPC", async () => {
+    const f = fixture("ar");
+    await act(async () => root.render(createElement(ClientForm, { locale: "ar", permissions, requestId: key })));
+    fill();
+    const expiry = host.querySelector<HTMLInputElement>('[name="licenceExpiryDate"]')!;
+    expect(expiry.type).toBe("date");
+    expect(expiry.dir).toBe("ltr");
+    for (const [field, value] of Object.entries({ licenceNumber: "04/33001", licenceIssueDate: "2020-01-01",
+      licenceExpiryDate: "2033-10-02", city: " rABAT " })) {
+      host.querySelector<HTMLInputElement>(`[name="${field}"]`)!.value = value;
+    }
+    await submit();
+    expect(f.fetch.mock.calls[0]![0]).toBe("/ar/app/client-action");
+    expect(f.rpc).toHaveBeenCalledWith("contratpro_client_create", expect.objectContaining({
+      p_details: expect.objectContaining({ licenceIssueDate: "2020-01-01", licenceExpiryDate: "2033-10-02", city: "rABAT" }),
+    }));
+  });
   it("reuses the creation key after a lost response and a server refresh of the mounted draft", async () => {
     const f = fixture(); await render(); fill(); await submit();
     expect(host.textContent).toContain(clientMessages("fr").uncertain);
-    expect(router.replace).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
     await render(refreshedKey); await submit();
     expect(f.rpc.mock.calls.filter(([name]) => name === "contratpro_client_create").map(([, args]) => args.p_key)).toEqual([key, key]);
     expect(f.originals.size).toBe(1);
-    expect(router.replace).toHaveBeenCalledExactlyOnceWith(`/fr/app/clients/${id}`);
+    expect(navigate).toHaveBeenCalledExactlyOnceWith("/fr/app/clients");
   });
   it("keeps the same key for changed payloads after uncertainty so 0009 returns conflict", async () => {
     const f = fixture(); await render(); fill(); await submit();
@@ -95,7 +114,7 @@ describe("client creation retry lifecycle with the real HTTP handler", () => {
     host.querySelector<HTMLTextAreaElement>('[name="notes"]')!.value = "Changed original";
     await submit();
     expect(host.textContent).toContain(clientMessages("fr").conflict);
-    expect(router.replace).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
     expect(f.originals.size).toBe(1);
     expect(f.rpc.mock.calls.filter(([name]) => name === "contratpro_client_create").map(([, args]) => args.p_key)).toEqual([key, key]);
   });
@@ -114,6 +133,6 @@ describe("client creation retry lifecycle with the real HTTP handler", () => {
     await render(refreshedKey); await submit();
     expect(host.textContent).toContain(clientMessages("fr").forbidden);
     expect(f.rpc.mock.calls.filter(([name]) => name === "contratpro_client_create")).toHaveLength(1);
-    expect(router.replace).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
   });
 });

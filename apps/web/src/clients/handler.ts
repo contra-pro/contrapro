@@ -11,6 +11,7 @@ import { isLocale } from "../i18n/locales";
 import { isRecord, isUuid } from "../../../../packages/application/src/agency-management";
 import { clientFields, validateClient, validateClientQuery, type ClientErrors } from "../../../../packages/application/src/clients";
 import { ClientFault, clientRpc, clientDetail, clientPermissions, listClients } from "./data";
+import { mutationFeedback, recordPagePath, type MutationFeedback } from "../agency/mutation-feedback";
 
 type Dependencies = { origin: () => string; client: (cookies: CookieMethodsServer) => SupabaseClient;
   context: (client: SupabaseClient, selection?: { userId: string; agencyId: string }) => Promise<AgencyContext>; ready: () => boolean };
@@ -50,10 +51,14 @@ export async function handleClients(request: NextRequest, locale: string, deps: 
     const context = await deps.context(client, readSelection(request.cookies.get(selectionCookie)?.value));
     if (context.access.status === "signed-out") return fail("signed-out", 401);
     if (context.access.status === "unavailable" || !deps.ready()) return fail("unavailable", 503);
-    if (context.access.status !== "authorized" || !context.canonical) return fail("forbidden", 403);
-    const agencyId = context.access.agencyId;
+    if (context.access.status !== "authorized" || !context.canonical || context.canonical.userId !== context.access.userId) return fail("forbidden", 403);
+    const { agencyId, userId } = context.access;
     const permissions = await clientPermissions(client, agencyId);
     if (!permissions.read || (input.action === "create" && !permissions.create) || (input.action === "update" && !permissions.update) || (input.action === "archive" && !permissions.archive)) return fail("forbidden", 403);
+    const markFeedback = (kind: MutationFeedback, record?: { id: string; version: number }) => {
+      const { name, ...cookie } = mutationFeedback("clients", kind, locale, `${agencyId}:${userId}`, origin, record);
+      pending.set(name, cookie);
+    };
     if (input.action === "list") {
       const query = validateClientQuery(input.query); if (!query) return fail("invalid", 400);
       return reply({ ok: true, page: await listClients(client, agencyId, query) });
@@ -70,7 +75,8 @@ export async function handleClients(request: NextRequest, locale: string, deps: 
       const archived = await clientRpc(client, "contratpro_client_archive", { p_agency_id: agencyId, p_id: id, p_version: input.version });
       if (archived !== true) return fail("uncertain", 503);
       try { if (await clientDetail(client, agencyId, id)) return fail("uncertain", 503); } catch { return fail("uncertain", 503); }
-      return reply({ ok: true, destination: `/${locale}/app/clients` });
+      markFeedback("archived");
+      return reply({ ok: true, destination: recordPagePath("clients", locale) });
     }
     const validation = validateClient(input.data); if (!validation.ok) return fail("invalid", 400, validation.errors);
     // Never trust the old RPC's UUID for replay: it did not compare original data.
@@ -87,6 +93,7 @@ export async function handleClients(request: NextRequest, locale: string, deps: 
       // Create/replay was checked against immutable creation data by the new RPC.
       // Current fields may legitimately have changed since the original creation.
       if (!saved || (input.action === "update" && (clientFields.some(key => saved[key] !== validation.value[key]) || saved.version !== (input.version as number) + 1))) return fail("uncertain", 503);
+      markFeedback(input.action === "create" ? "created" : "saved", saved);
       return reply({ ok: true, id: saved.id, version: saved.version });
     } catch { return fail("uncertain", 503); }
   } catch (error) {

@@ -5,6 +5,7 @@ import type { AgencyContext } from "../auth/identity";
 import { emptyClient, defaultClientQuery } from "../../../../packages/application/src/clients";
 vi.mock("server-only", () => ({}));
 import { handleClients } from "./handler";
+import { mutationFeedbackCookie, readMutationFeedback, readListMutationFeedback } from "../agency/mutation-feedback";
 const origin = "https://contratpro.example";
 const agencyId = "10000000-0000-4000-8000-000000000001";
 const userId = "20000000-0000-4000-8000-000000000001";
@@ -39,6 +40,13 @@ describe("client HTTP boundary — real handler, injected transport only", () =>
     expect((await handleClients(request({ action: "create", requestId: key, data: input }), "fr", f.deps)).status).toBe(403);
     expect(f.rpc).not.toHaveBeenCalled();
   });
+  it("denies mismatched canonical and agency actors before RPCs or feedback", async () => {
+    const f = fixture(undefined, { ...context, canonical: { ...context.canonical!, userId: key } });
+    const response = await handleClients(request({ action: "create", requestId: key, data: input }), "fr", f.deps);
+    expect(response.status).toBe(403);
+    expect(f.rpc).not.toHaveBeenCalled();
+    expect(response.cookies.getAll()).toEqual([]);
+  });
   it.each(["create", "update", "archive"] as const)("requires the scoped %s permission", async action => {
     const f = fixture({ read: true, create: true, update: true, archive: true, [action]: false });
     const response = await handleClients(request({ action, ...(action === "create" ? { requestId: key, data: input } : action === "update" ? { id, version: 1, data: input } : { id, version: 1 }) }), "fr", f.deps);
@@ -67,6 +75,10 @@ describe("client HTTP boundary — real handler, injected transport only", () =>
     expect(f.rpc.mock.calls[2]).toEqual(["contratpro_client_create", { p_agency_id: agencyId, p_key: key, p_details: input }]);
     expect(f.rpc.mock.calls[3]).toEqual(["contratpro_client_detail", { p_agency_id: agencyId, p_id: id }]);
     expect(response.headers.get("cache-control")).toContain("no-store");
+    const cookie = response.cookies.get(mutationFeedbackCookie("clients"));
+    expect(cookie).toMatchObject({ path: "/fr/app/clients", secure: true, httpOnly: true, sameSite: "lax", maxAge: 60 });
+    expect(response.cookies.get(mutationFeedbackCookie("clients", id))).toBeUndefined();
+    expect(await readListMutationFeedback(cookie?.value, "fr", `${agencyId}:${userId}`, async () => record)).toEqual({ kind: "created", record });
   });
   it("validates sensitive fields before any mutation", async () => {
     const f = fixture();
@@ -100,12 +112,14 @@ describe("client HTTP boundary — real handler, injected transport only", () =>
       .mockResolvedValueOnce({ data: true, error: null }).mockResolvedValueOnce({ data: { ...record, version: 2 }, error: null });
     const response = await handleClients(request({ action: "update", id, version: 1, data: input }), "fr", f.deps);
     expect(await response.json()).toEqual({ ok: true, id, version: 2 });
+    expect(readMutationFeedback(response.cookies.get(mutationFeedbackCookie("clients", id))?.value, "fr", `${agencyId}:${userId}`, { id, version: 2 })).toBe("saved");
     expect(f.rpc.mock.calls[1]).toEqual(["contratpro_client_update", { p_agency_id: agencyId, p_id: id, p_version: 1, p_details: input }]);
   });
   it("does not falsely report success if persistence differs or version is stale", async () => {
     const f = fixture();
     const response = await handleClients(request({ action: "update", id, version: 1, data: input }), "fr", f.deps);
     expect(await response.json()).toEqual({ ok: false, code: "uncertain" });
+    expect(response.cookies.getAll()).toEqual([]);
   });
   it.each([["40001", 409, "conflict"], ["P0002", 404, "not-found"], ["42501", 403, "forbidden"]] as const)("maps structured %s errors without licence or identity details", async (code, status, expected) => {
     const f = fixture(); f.rpc.mockResolvedValueOnce({ data: { read: true, create: true, update: true, archive: true }, error: null })
@@ -118,6 +132,9 @@ describe("client HTTP boundary — real handler, injected transport only", () =>
       .mockResolvedValueOnce({ data: true, error: null }).mockResolvedValueOnce({ data: null, error: null });
     const response = await handleClients(request({ action: "archive", id, version: 1 }), "ar", f.deps);
     expect(await response.json()).toEqual({ ok: true, destination: "/ar/app/clients" });
+    const cookie = response.cookies.get(mutationFeedbackCookie("clients"));
+    expect(cookie?.path).toBe("/ar/app/clients");
+    expect(readMutationFeedback(cookie?.value, "ar", `${agencyId}:${userId}`)).toBe("archived");
   });
   it("does not claim archive succeeded if the row remains active", async () => {
     const f = fixture(); const response = await handleClients(request({ action: "archive", id, version: 1 }), "fr", f.deps);

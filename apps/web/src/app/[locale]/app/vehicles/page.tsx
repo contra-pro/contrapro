@@ -1,11 +1,14 @@
 import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
 import { isLocale } from "../../../../i18n/locales";
 import { vehicleMessages } from "../../../../i18n/vehicles";
 import { getVehicleScope } from "../../../../vehicles/server";
-import { listVehicles } from "../../../../vehicles/data";
+import { listVehicles, vehicleDetail } from "../../../../vehicles/data";
 import { AgencyWorkspace } from "../../../../components/agency-workspace";
 import { VehicleGate } from "../../../../components/vehicle-gate";
 import { VehicleList } from "../../../../components/vehicle-list";
+import { MutationFeedbackNotice } from "../../../../components/mutation-feedback";
+import { readListMutationFeedback, mutationFeedbackCookie } from "../../../../agency/mutation-feedback";
 import { validVehiclePage, type VehiclePage } from "../../../../../../../packages/application/src/vehicles";
 
 export default async function VehiclesPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams?: Promise<{ page?: string }> }) {
@@ -16,7 +19,11 @@ export default async function VehiclesPage({ params, searchParams }: { params: P
   let data: VehiclePage | null = null;
   try { data = await listVehicles(scope.client, scope.agencyId, page); } catch { /* Sanitized unavailable state. */ }
   const copy = vehicleMessages(locale);
+  const feedback = data && page === 1 ? await readListMutationFeedback((await cookies()).get(mutationFeedbackCookie("vehicles"))?.value,
+    locale, scope.agencyScope, id => vehicleDetail(scope.client, scope.agencyId, id)) : null;
   return <AgencyWorkspace locale={locale} agencyName={scope.agencyName} agencyScope={scope.agencyScope} title={copy.title}>
-    {data ? <VehicleList key={scope.agencyId} locale={locale} data={data} canCreate={scope.permissions.create} /> : <p role="alert">{copy.unavailable}</p>}
+    {feedback && <MutationFeedbackNotice message={copy[feedback.kind]} />}
+    {data ? <VehicleList key={scope.agencyScope} locale={locale} data={data} canCreate={scope.permissions.create}
+      recent={feedback?.kind === "created" ? feedback.record : null} /> : <p role="alert">{copy.unavailable}</p>}
   </AgencyWorkspace>;
 }

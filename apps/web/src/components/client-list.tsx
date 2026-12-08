@@ -4,10 +4,11 @@ import { useState, type FormEvent } from "react";
 import type { Locale } from "../i18n/locales";
 import { clientMessages } from "../i18n/clients";
 import { isRecord } from "../../../../packages/application/src/agency-management";
-import { defaultClientQuery, validateClientQuery, type ClientPage, type ClientQuery } from "../../../../packages/application/src/clients";
+import { defaultClientQuery, validateClientQuery, type ClientListItem, type ClientPage, type ClientQuery } from "../../../../packages/application/src/clients";
 
-export function ClientList({ locale, initial, canCreate }: { locale: Locale; initial: ClientPage; canCreate: boolean }) {
+export function ClientList({ locale, initial, canCreate, recent }: { locale: Locale; initial: ClientPage; canCreate: boolean; recent?: ClientListItem | null }) {
   const copy = clientMessages(locale); const [page, setPage] = useState(initial); const [busy, setBusy] = useState(false); const [failed, setFailed] = useState(false);
+  const items = recent && page === initial ? [recent, ...page.items.filter(item => item.id !== recent.id)] : page.items;
   async function load(query: ClientQuery) {
     if (busy) return; setBusy(true); setFailed(false);
     try {
@@ -36,10 +37,10 @@ export function ClientList({ locale, initial, canCreate }: { locale: Locale; ini
     {failed && <p role="alert">{copy.unavailable}</p>}
     {busy && <p role="status">{copy.busy}</p>}
     {!failed && <><p aria-live="polite">{copy.results}: {new Intl.NumberFormat(locale).format(page.total)}</p>
-    {!page.items.length ? <p className="status-panel">{page.query.search || page.query.identityType !== "all" ? copy.noResults : copy.empty}</p> :
+    {!items.length ? <p className="status-panel">{page.query.search || page.query.identityType !== "all" ? copy.noResults : copy.empty}</p> :
       <div className="client-table-wrap"><table className="client-table"><caption>{copy.title}</caption><thead><tr>
         <th scope="col">{copy.fields.lastName}</th><th scope="col">{copy.fields.phone}</th><th scope="col">{copy.fields.email}</th><th scope="col">{copy.fields.city}</th>
-      </tr></thead><tbody>{page.items.map(item => <tr key={item.id}>
+      </tr></thead><tbody>{items.map(item => <tr key={item.id}>
         <th scope="row"><Link href={`/${locale}/app/clients/${item.id}`} prefetch={false}>{item.firstName} {item.lastName}</Link></th>
         <td dir="ltr">{item.phone}</td><td dir="ltr">{item.email || "—"}</td><td>{item.city || "—"}</td>
       </tr>)}</tbody></table></div>}

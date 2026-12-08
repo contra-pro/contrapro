@@ -8,6 +8,7 @@ import { vehicleMessages } from "../i18n/vehicles";
 import { agencyAccessMessages } from "../i18n/agency-access";
 import { getAgencyContext } from "../server/agency-access";
 import VehiclesPage from "../app/[locale]/app/vehicles/page";
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
 import { componentAuthClient } from "../auth/server";
 vi.mock("server-only", () => ({}));
 vi.mock("../auth/server", () => ({ componentAuthClient: vi.fn() }));

@@ -12,6 +12,7 @@ import { isRecord, isUuid } from "../../../../packages/application/src/agency-ma
 import { validateVehicleInput, vehicleInputFields, validVehicleSearch, type VehicleErrors } from "../../../../packages/application/src/vehicles";
 import { validVehiclePage, vehicleVersionLimit } from "../../../../packages/application/src/vehicles";
 import { VehicleFault, vehicleRpc, vehicleDetail, vehiclePermissions, listVehicles } from "./data";
+import { mutationFeedback, recordPagePath, type MutationFeedback } from "../agency/mutation-feedback";
 type Dependencies = { origin: () => string; client: (cookies: CookieMethodsServer) => SupabaseClient;
   context: (client: SupabaseClient, selection?: { userId: string; agencyId: string }) => Promise<AgencyContext>; ready: () => boolean };
 const production: Dependencies = { origin: () => appOrigin(process.env.CONTRATPRO_APP_ORIGIN), client: serverAuthClient,
@@ -52,7 +53,11 @@ export async function handleVehicles(request: NextRequest, locale: string, deps:
     if (context.access.status === "unavailable") return fail("unavailable", 503);
     if (context.access.status !== "authorized" || !context.canonical || context.canonical.userId !== context.access.userId) return fail("forbidden", 403);
     if (!deps.ready()) return fail("unavailable", 503);
-    const agencyId = context.access.agencyId; const permissions = await vehiclePermissions(client, agencyId);
+    const { agencyId, userId } = context.access; const permissions = await vehiclePermissions(client, agencyId);
+    const markFeedback = (kind: MutationFeedback, vehicle?: { id: string; version: number }) => {
+      const { name, ...cookie } = mutationFeedback("vehicles", kind, locale, `${agencyId}:${userId}`, origin, vehicle);
+      pending.set(name, cookie);
+    };
     if (!permissions.read || (input.action === "create" && !permissions.create) || (input.action === "update" && !permissions.update) || (input.action === "archive" && !permissions.archive)) return fail("forbidden", 403);
     if (input.action === "list") {
       const search = input.search ?? "";
@@ -66,13 +71,23 @@ export async function handleVehicles(request: NextRequest, locale: string, deps:
     }
     if (input.action === "create" && !isUuid(input.requestId)) return fail("invalid", 400);
     if ((input.action === "update" || input.action === "archive") && (typeof input.version !== "number" || !Number.isSafeInteger(input.version) || input.version < 1 || input.version >= vehicleVersionLimit)) return fail("invalid", 400);
+    const validation = input.action === "archive" ? null : validateVehicleInput(input.data);
+    if (validation && !validation.ok) return fail("invalid", 400, validation.errors);
+    if (input.action === "update" || input.action === "archive") {
+      // Establish an obsolete draft before sending any mutation. The RPC still checks it atomically.
+      const current = await vehicleDetail(client, agencyId, id);
+      if (!current) return fail("not-found", 404);
+      if (current.version !== input.version) return fail("stale-version", 409);
+    }
     if (input.action === "archive") {
       mutationSent = true;
       if (await vehicleRpc(client, "contratpro_vehicle_archive", { p_agency_id: agencyId, p_id: id, p_version: input.version }) !== true) return fail("uncertain", 503);
-      if (await vehicleDetail(client, agencyId, id)) return fail("uncertain", 503);
-      return reply({ ok: true, destination: `/${locale}/app/vehicles` });
+      try { if (await vehicleDetail(client, agencyId, id)) return fail("uncertain", 503); }
+      catch { return fail("uncertain", 503); }
+      markFeedback("archived");
+      return reply({ ok: true, destination: recordPagePath("vehicles", locale) });
     }
-    const validation = validateVehicleInput(input.data); if (!validation.ok) return fail("invalid", 400, validation.errors);
+    if (!validation) return fail("invalid", 400);
     mutationSent = true;
     const result = await vehicleRpc(client, input.action === "create" ? "contratpro_vehicle_create" : "contratpro_vehicle_update",
       input.action === "create" ? { p_agency_id: agencyId, p_key: input.requestId, p_details: validation.value } :
@@ -82,10 +97,11 @@ export async function handleVehicles(request: NextRequest, locale: string, deps:
     try { saved = await vehicleDetail(client, agencyId, input.action === "create" ? result as string : id); }
     catch { return fail("uncertain", 503); }
     if (!saved || vehicleInputFields.some(key => saved[key] !== validation.value[key]) || (input.action === "update" && saved.version !== (input.version as number) + 1)) return fail("uncertain", 503);
+    markFeedback(input.action === "create" ? "created" : "saved", saved);
     return reply({ ok: true, id: saved.id, version: saved.version });
   } catch (error) {
     const code = error instanceof VehicleFault ? error.code : "unavailable";
     const safe = mutationSent && code === "unavailable" ? "uncertain" : code;
-    return fail(safe, safe === "quota" ? 429 : safe === "restricted" ? 402 : safe === "forbidden" ? 403 : safe === "not-found" ? 404 : safe === "conflict" ? 409 : safe === "invalid" ? 400 : 503);
+    return fail(safe, safe === "quota" ? 429 : safe === "restricted" ? 402 : safe === "forbidden" ? 403 : safe === "not-found" ? 404 : safe === "conflict" || safe === "stale-version" ? 409 : safe === "invalid" ? 400 : 503);
   }
 }

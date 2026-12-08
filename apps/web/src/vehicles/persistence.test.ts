@@ -5,6 +5,7 @@ import type { AgencyContext } from "../auth/identity";
 import { handleVehicles } from "./handler";
 import { vehicleDetail, listVehicles, vehiclePermissions } from "./data";
 import { saveVehicle } from "./save";
+import { readMutationFeedback, mutationFeedbackCookie, readListMutationFeedback } from "../agency/mutation-feedback";
 vi.mock("server-only", () => ({}));
 const origin = "https://contratpro.example";
 const agencyId = "10000000-0000-4000-8000-000000000001", otherAgency = "10000000-0000-4000-8000-000000000002";
@@ -39,10 +40,13 @@ describe("vehicle persistence boundary — injected RPC only, not live RLS evide
     expect((await handleVehicles(request({ action: "archive", id, version: 1 }), "fr", denied.deps)).status).toBe(403);
     for (const remaining of [null, record]) {
       const f = fixture(); f.rpc.mockResolvedValueOnce({ data: { read: true, create: false, update: false, archive: true, contractVersion: 2 }, error: null })
-        .mockResolvedValueOnce({ data: true, error: null }).mockResolvedValueOnce({ data: remaining, error: null });
+        .mockResolvedValueOnce({ data: record, error: null }).mockResolvedValueOnce({ data: true, error: null }).mockResolvedValueOnce({ data: remaining, error: null });
       const response = await handleVehicles(request({ action: "archive", id, version: 1 }), "ar", f.deps);
       expect(await response.json()).toEqual(remaining ? { ok: false, code: "uncertain" } : { ok: true, destination: "/ar/app/vehicles" });
-      expect(f.rpc.mock.calls[1]).toEqual(["contratpro_vehicle_archive", { p_agency_id: agencyId, p_id: id, p_version: 1 }]);
+      const feedback = response.cookies.get(mutationFeedbackCookie("vehicles"));
+      expect(readMutationFeedback(feedback?.value, "ar", `${agencyId}:${userId}`)).toBe(remaining ? null : "archived");
+      if (!remaining) expect(feedback?.path).toBe("/ar/app/vehicles");
+      expect(f.rpc.mock.calls[2]).toEqual(["contratpro_vehicle_archive", { p_agency_id: agencyId, p_id: id, p_version: 1 }]);
     }
   });
   it("forwards literal bounded search only within trusted scope", async () => {
@@ -72,7 +76,10 @@ describe("vehicle persistence boundary — injected RPC only, not live RLS evide
     const edit = { ...input, mileage: "12020" };
     expect(await saveVehicle("fr", { action: "update", id, version: 1, data: edit }, send)).toEqual({ ok: true, id, version: 2 });
     expect(await vehicleDetail(f.client, agencyId, id)).toEqual({ ...edit, id, version: 2 });
-    const stale = await handleVehicles(request({ action: "update", id, version: 1, data: input }), "fr", f.deps); expect(stale.status).toBe(409);
+    const stale = await handleVehicles(request({ action: "update", id, version: 1, data: input }), "fr", f.deps);
+    expect(stale.status).toBe(409);
+    expect(await stale.json()).toEqual({ ok: false, code: "stale-version" });
+    expect(f.rpc.mock.calls.filter(([name]) => name === "contratpro_vehicle_update")).toHaveLength(1);
     await expect(vehicleDetail(f.client, otherAgency, id)).rejects.toThrow("forbidden");
   });
   it("creates in trusted agency and only confirms matching independent detail", async () => {
@@ -81,6 +88,10 @@ describe("vehicle persistence boundary — injected RPC only, not live RLS evide
     expect(f.rpc.mock.calls[1]).toEqual(["contratpro_vehicle_create", { p_agency_id: agencyId, p_key: key, p_details: input }]);
     expect(f.rpc.mock.calls[2]).toEqual(["contratpro_vehicle_detail", { p_agency_id: agencyId, p_id: id }]);
     expect(response.headers.get("cache-control")).toContain("no-store");
+    const feedback = response.cookies.get(mutationFeedbackCookie("vehicles"));
+    expect(feedback).toMatchObject({ path: "/fr/app/vehicles", secure: true, httpOnly: true, sameSite: "lax", maxAge: 60 });
+    expect(response.cookies.get(mutationFeedbackCookie("vehicles", id))).toBeUndefined();
+    expect(await readListMutationFeedback(feedback?.value, "fr", `${agencyId}:${userId}`, async () => record)).toEqual({ kind: "created", record });
   });
   it("lists and reads only the current agency", async () => {
     const f = fixture();
@@ -131,10 +142,51 @@ describe("vehicle persistence boundary — injected RPC only, not live RLS evide
   });
   it("updates with optimistic version and requires matching incremented read-back", async () => {
     const f = fixture(); f.rpc.mockResolvedValueOnce({ data: { read: true, create: true, update: true, archive: false, contractVersion: 2 }, error: null })
-      .mockResolvedValueOnce({ data: true, error: null }).mockResolvedValueOnce({ data: { ...record, version: 2 }, error: null });
+      .mockResolvedValueOnce({ data: record, error: null }).mockResolvedValueOnce({ data: true, error: null }).mockResolvedValueOnce({ data: { ...record, version: 2 }, error: null });
     const result = await handleVehicles(request({ action: "update", id, version: 1, data: input }), "fr", f.deps);
     expect(await result.json()).toEqual({ ok: true, id, version: 2 });
-    expect(f.rpc.mock.calls[1]?.[1]).toEqual({ p_agency_id: agencyId, p_id: id, p_version: 1, p_details: input });
+    expect(readMutationFeedback(result.cookies.get(mutationFeedbackCookie("vehicles", id))?.value, "fr", `${agencyId}:${userId}`, { id, version: 2 })).toBe("saved");
+    expect(f.rpc.mock.calls[2]?.[1]).toEqual({ p_agency_id: agencyId, p_id: id, p_version: 1, p_details: input });
+  });
+  it.each(["update", "archive"] as const)("confirms a stale %s inside the authorized agency before sending any write", async action => {
+    const f = fixture(); f.rpc.mockResolvedValueOnce({ data: { read: true, create: false, update: true, archive: true, contractVersion: 2 }, error: null })
+      .mockResolvedValueOnce({ data: { ...record, version: 4 }, error: null });
+    const response = await handleVehicles(request({ action, id, version: 3, ...(action === "update" ? { data: input } : {}) }), "ar", f.deps);
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ ok: false, code: "stale-version" });
+    expect(response.headers.has("set-cookie")).toBe(false);
+    expect(f.rpc.mock.calls.map(([name]) => name)).toEqual(["contratpro_vehicles_permissions", "contratpro_vehicle_detail"]);
+    expect(f.rpc.mock.calls[1]?.[1]).toEqual({ p_agency_id: agencyId, p_id: id });
+  });
+  it.each([null, { ...record, agencyId: otherAgency, version: 4 }])("reveals no conflict metadata for an unavailable or foreign vehicle %#", async detail => {
+    const f = fixture(); f.rpc.mockResolvedValueOnce({ data: { read: true, create: false, update: true, archive: false, contractVersion: 2 }, error: null })
+      .mockResolvedValueOnce({ data: detail, error: null });
+    const response = await handleVehicles(request({ action: "update", id, version: 3, data: input }), "fr", f.deps);
+    expect(await response.json()).toEqual({ ok: false, code: detail ? "unavailable" : "not-found" });
+    expect(f.rpc).toHaveBeenCalledTimes(2);
+  });
+  it.each([
+    [{ code: "40001", message: "Vehicle changed" }, "stale-version", 409],
+    [{ code: "40001", message: "Vehicle conflict" }, "conflict", 409],
+    [{ code: "40001" }, "conflict", 409],
+    [{ message: "Vehicle changed" }, "uncertain", 503],
+    [null, "uncertain", 503],
+  ] as const)("distinguishes atomic concurrent rejection from duplicate and unconfirmed update errors %#", async (error, code, status) => {
+    const f = fixture(); f.rpc.mockResolvedValueOnce({ data: { read: true, create: false, update: true, archive: false, contractVersion: 2 }, error: null })
+      .mockResolvedValueOnce({ data: record, error: null }).mockResolvedValueOnce({ data: null, error });
+    const response = await handleVehicles(request({ action: "update", id, version: 1, data: input }), "fr", f.deps);
+    expect(response.status).toBe(status);
+    expect(await response.json()).toEqual({ ok: false, code });
+    expect(f.rpc).toHaveBeenCalledTimes(3);
+  });
+  it("does not infer a stale request from a newer revision after an unconfirmable write", async () => {
+    const f = fixture(); f.rpc.mockResolvedValueOnce({ data: { read: true, create: false, update: true, archive: false, contractVersion: 2 }, error: null })
+      .mockResolvedValueOnce({ data: record, error: null }).mockResolvedValueOnce({ data: true, error: null })
+      .mockResolvedValueOnce({ data: { ...record, version: 3 }, error: null });
+    const response = await handleVehicles(request({ action: "update", id, version: 1, data: input }), "fr", f.deps);
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ ok: false, code: "uncertain" });
+    expect(f.rpc).toHaveBeenCalledTimes(4);
   });
   it("rejects exhausted or out-of-range PostgreSQL integer versions before writes", async () => {
     for (const version of [2147483647, 2147483648, Number.MAX_SAFE_INTEGER]) {
@@ -155,7 +207,10 @@ describe("vehicle persistence boundary — injected RPC only, not live RLS evide
     for (const detail of [null, { ...record, model: "Other" }, { ...record, agencyId: otherAgency }]) {
       const f = fixture(); f.rpc.mockResolvedValueOnce({ data: { read: true, create: true, update: true, archive: false, contractVersion: 2 }, error: null })
         .mockResolvedValueOnce({ data: id, error: null }).mockResolvedValueOnce({ data: detail, error: null });
-      expect(await (await handleVehicles(request(create), "fr", f.deps)).json()).toEqual({ ok: false, code: "uncertain" });
+      const response = await handleVehicles(request(create), "fr", f.deps);
+      expect(await response.json()).toEqual({ ok: false, code: "uncertain" });
+      expect(response.cookies.get(mutationFeedbackCookie("vehicles", id))).toBeUndefined();
+      expect(response.cookies.get(mutationFeedbackCookie("vehicles"))).toBeUndefined();
       expect(f.rpc).toHaveBeenCalledTimes(3);
     }
     const f = fixture(); f.rpc.mockResolvedValueOnce({ data: { read: true, create: true, update: true, archive: false, contractVersion: 2 }, error: null }).mockRejectedValueOnce(Error("PRIVATE"));
@@ -174,6 +229,18 @@ describe("vehicle persistence boundary — injected RPC only, not live RLS evide
 });
 
 describe("UI save acknowledgement boundary", () => {
+  it("requires a trusted 409 acknowledgement to show a stale-version result", async () => {
+    const send = vi.fn<typeof fetch>();
+    const edit = { action: "update", id, version: 3, data: input } as const;
+    const rejection = { ok: false, code: "stale-version" };
+    send.mockResolvedValueOnce(Response.json(rejection, { status: 409 }));
+    expect(await saveVehicle("ar", edit, send)).toEqual(rejection);
+    send.mockResolvedValueOnce(Response.json(rejection, { status: 503 }));
+    expect(await saveVehicle("ar", edit, send)).toEqual({ ok: false, code: "uncertain" });
+    send.mockResolvedValueOnce(Response.json(rejection, { status: 409 }));
+    expect(await saveVehicle("ar", { action: "create", requestId: key, data: input }, send)).toEqual({ ok: false, code: "uncertain" });
+    expect(send).toHaveBeenCalledTimes(3);
+  });
   it("accepts confirmed create/update responses only, using locale-aware POST without ownership", async () => {
     const send = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ ok: true, id, version: 2 }));
     expect(await saveVehicle("ar", { action: "update", id, version: 1, data: input }, send)).toEqual({ ok: true, id, version: 2 });

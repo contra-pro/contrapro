@@ -1,12 +1,13 @@
 "use client";
 import { useReducer, useRef, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import type { Locale } from "../i18n/locales";
 import { vehicleMessages, type VehicleMessageCode } from "../i18n/vehicles";
 import { saveVehicle } from "../vehicles/save";
 import { vehicleAttributeOptions, vehicleAttributeDefaults, vehicleAttributeFields, type VehicleRecord, type VehiclePermissions, type VehicleAttributes } from "../../../../packages/application/src/vehicles";
 import { VehicleArchive } from "./vehicle-archive";
+import { MutationFeedbackNotice } from "./mutation-feedback";
+import { navigateAfterMutation, recordPagePath } from "../agency/mutation-feedback";
 import { vehicleDraftFields, vehicleDraftLimits, initialVehicleDraftState, vehicleDraftReducer, type VehicleDraft } from "../../../../packages/application/src/vehicle-draft";
 
 export function VehicleDraftReview({ locale, value, attributes }: { locale: Locale; value: VehicleDraft; attributes?: VehicleAttributes }) {
@@ -18,18 +19,18 @@ export function VehicleDraftReview({ locale, value, attributes }: { locale: Loca
 
 /** The same review workflow serves local drafts and explicitly permission-gated persistence. */
 export function VehicleDraftForm({ locale, persistence }: { locale: Locale; persistence?: { permissions: VehiclePermissions; requestId: string; initial?: VehicleRecord } }) {
-  const copy = vehicleMessages(locale); const router = useRouter();
+  const copy = vehicleMessages(locale);
   const [state, dispatch] = useReducer(vehicleDraftReducer, persistence?.initial ? {
     values: Object.fromEntries(vehicleDraftFields.map(field => [field, persistence.initial![field]])) as VehicleDraft, errors: {}, review: null,
   } : initialVehicleDraftState);
-  const [busy, setBusy] = useState(false); const [status, setStatus] = useState<VehicleMessageCode | "saved" | null>(null);
-  const [version, setVersion] = useState(persistence?.initial?.version ?? 1);
-  const [savedRentalStatus, setSavedRentalStatus] = useState(persistence?.initial?.rentalStatus);
+  const [busy, setBusy] = useState(false); const [status, setStatus] = useState<VehicleMessageCode | null>(null);
+  const [confirmed, setConfirmed] = useState<{ path: string; kind: "created" | "saved" } | null>(null);
+  const version = persistence?.initial?.version ?? 1;
   const [creationKey] = useState(persistence?.requestId);
   const [attributes, setAttributes] = useState<VehicleAttributes>(() => persistence?.initial ? Object.fromEntries(vehicleAttributeFields.map(field => [field, persistence.initial![field]])) as VehicleAttributes : { ...vehicleAttributeDefaults });
   const flight = useRef(false);
   const canSave = !!persistence && persistence.permissions.read && (persistence.initial ? persistence.permissions.update : persistence.permissions.create);
-  const frozen = busy || status === "uncertain" || status === "conflict";
+  const frozen = busy || confirmed !== null || status === "uncertain" || status === "conflict" || status === "stale-version";
   const feedback = useRef<HTMLHeadingElement>(null); const summary = useRef<HTMLParagraphElement>(null);
   useEffect(() => { if (state.review) feedback.current?.focus(); else if (Object.keys(state.errors).length) summary.current?.focus(); }, [state.review, state.errors]);
   async function save() {
@@ -39,16 +40,23 @@ export function VehicleDraftForm({ locale, persistence }: { locale: Locale; pers
     const data = { ...state.review, ...attributes };
     const result = await saveVehicle(locale, persistence.initial ? { action: "update", id: persistence.initial.id, version, data } :
       { action: "create", requestId: creationKey, data }, fetch);
-    if (!result.ok) setStatus(result.code);
-    else if (!persistence.initial) router.replace(`/${locale}/app/vehicles/${result.id}`);
-    else { setVersion(result.version); setSavedRentalStatus(attributes.rentalStatus); setStatus("saved"); router.refresh(); }
-    flight.current = false; setBusy(false);
+    setBusy(false);
+    if (!result.ok) {
+      setStatus(result.code);
+      if (result.code !== "uncertain" && result.code !== "conflict" && result.code !== "stale-version") flight.current = false;
+      return;
+    }
+    const path = recordPagePath("vehicles", locale, persistence.initial ? result.id : undefined);
+    setConfirmed({ path, kind: persistence.initial ? "saved" : "created" });
+    navigateAfterMutation(path);
   }
-  const archive = persistence?.initial && persistence.permissions.archive ? <VehicleArchive locale={locale} id={persistence.initial.id} version={version} disabled={frozen || savedRentalStatus === "rented"} /> : null;
+  const archive = persistence?.initial && persistence.permissions.archive ? <VehicleArchive locale={locale} id={persistence.initial.id} version={version} disabled={frozen || persistence.initial.rentalStatus === "rented"} /> : null;
   if (persistence && !canSave) return <section><VehicleDraftReview locale={locale} value={persistence.initial ?? state.values} attributes={attributes} /><p role="status">{copy.forbidden}</p>{archive}</section>;
-  return <section aria-label={copy.prepare}>
+  return <section aria-label={copy.prepare} aria-busy={busy}>
     {!persistence && <p role="status">{copy.notice}</p>}
-    {status && <p role={status === "saved" ? "status" : "alert"}>{copy[status]}</p>}
+    {status && <p role="alert">{copy[status]}</p>}
+    {status === "stale-version" && <button type="button" onClick={() => window.location.reload()}>{copy.reloadRecord}</button>}
+    {confirmed && <><MutationFeedbackNotice message={copy[confirmed.kind]} /><p><a href={confirmed.path}>{confirmed.kind === "created" ? copy.backToList : copy.openSaved}</a></p></>}
     {state.review ? <>
       <h2 tabIndex={-1} ref={feedback}>{persistence ? copy.reviewSaved : copy.reviewTitle}</h2>
       <VehicleDraftReview locale={locale} value={state.review} {...(persistence ? { attributes } : {})} />

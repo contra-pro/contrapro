@@ -1,69 +1,86 @@
 "use client";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useRef, useState, type FormEvent } from "react";
 import type { Locale } from "../i18n/locales";
 import { clientMessages, clientFailureCodes, type ClientMessageCode } from "../i18n/clients";
 import { clientFields, clientLimits, emptyClient, validateClient, type ClientRecord, type ClientPermissions, type ClientErrors, type ClientField } from "../../../../packages/application/src/clients";
 import { isRecord, isUuid } from "../../../../packages/application/src/agency-management";
+import { navigateAfterMutation, recordPagePath, type MutationFeedback } from "../agency/mutation-feedback";
+import { MutationFeedbackNotice } from "./mutation-feedback";
 
 export function ClientForm({ locale, permissions, initial, requestId }: {
   locale: Locale; permissions: ClientPermissions; initial?: ClientRecord; requestId: string;
 }) {
-  const copy = clientMessages(locale); const router = useRouter();
+  const copy = clientMessages(locale);
   // Server refreshes generate a new prop, but retries belong to this same draft.
   const [creationKey] = useState(requestId);
   const [busy, setBusy] = useState(false); const [errors, setErrors] = useState<ClientErrors>({});
-  const [status, setStatus] = useState<ClientMessageCode | "saved" | null>(null);
-  const [version, setVersion] = useState(initial?.version ?? 1);
-  const [confirm, setConfirm] = useState(false); const [archived, setArchived] = useState(false);
+  const [status, setStatus] = useState<ClientMessageCode | "archiveUncertain" | null>(null);
+  const [confirmed, setConfirmed] = useState<{ kind: MutationFeedback; path: string } | null>(null);
+  const [confirm, setConfirm] = useState(false);
+  const flight = useRef(false);
+  const version = initial?.version ?? 1;
+  const frozen = busy || confirmed !== null || (initial !== undefined && status === "uncertain") || status === "archiveUncertain" || status === "conflict";
   const editable = initial ? permissions.update : permissions.create;
   const values = initial ?? emptyClient;
-  async function send(body: object) {
-    const response = await fetch(`/${locale}/app/client-action`, { method: "POST", credentials: "same-origin", cache: "no-store",
-      headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const result: unknown = await response.json();
-    if (!isRecord(result)) { setStatus("uncertain"); return null; }
-    if (!response.ok || result.ok !== true) {
-      setStatus(clientFailureCodes.includes(result.code as ClientMessageCode) ? result.code as ClientMessageCode : "unavailable");
-      if (isRecord(result.errors)) {
-        const safe: ClientErrors = {};
-        for (const key of [...clientFields, "form"] as const) {
-          const code = result.errors[key];
-          if (code === "required" || code === "invalid" || code === "too-long" || code === "date-order" || code === "future-date") safe[key] = code;
+  async function mutate(body: object, kind: MutationFeedback) {
+    flight.current = true;
+    setBusy(true); setStatus(null); setErrors({});
+    const ambiguous = kind === "archived" ? "archiveUncertain" : "uncertain";
+    // Only the creation RPC can reconcile an ambiguous result with the original receipt and key.
+    const canReconcileCreation = kind === "created";
+    let release = canReconcileCreation;
+    try {
+      const response = await fetch(`/${locale}/app/client-action`, { method: "POST", credentials: "same-origin", redirect: "error", cache: "no-store",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const result: unknown = await response.json();
+      if (response.redirected || !isRecord(result)) { setStatus(ambiguous); return; }
+      if (!response.ok && result.ok === false && clientFailureCodes.includes(result.code as ClientMessageCode)) {
+        const code = result.code as ClientMessageCode;
+        setStatus(code === "uncertain" ? ambiguous : code);
+        release = code !== "conflict" && (canReconcileCreation || code !== "uncertain");
+        if (isRecord(result.errors)) {
+          const safe: ClientErrors = {};
+          for (const key of [...clientFields, "form"] as const) {
+            const fieldCode = result.errors[key];
+            if (fieldCode === "required" || fieldCode === "invalid" || fieldCode === "too-long" || fieldCode === "date-order" || fieldCode === "future-date") safe[key] = fieldCode;
+          }
+          setErrors(safe);
         }
-        setErrors(safe);
+        return;
       }
-      return null;
+      if (response.status !== 200 || result.ok !== true) { setStatus(ambiguous); return; }
+      const list = recordPagePath("clients", locale);
+      let path: string;
+      if (kind === "archived") {
+        if (result.destination !== list) { setStatus(ambiguous); return; }
+        path = list;
+      } else {
+        if (!isUuid(result.id) || typeof result.version !== "number" || !Number.isSafeInteger(result.version) || result.version < 1 ||
+          (initial && (result.id !== initial.id || result.version !== version + 1))) { setStatus(ambiguous); return; }
+        path = kind === "created" ? list : recordPagePath("clients", locale, result.id);
+      }
+      release = false;
+      setConfirmed({ kind, path });
+      navigateAfterMutation(path);
+    } catch { setStatus(ambiguous); }
+    finally {
+      if (release) flight.current = false;
+      setBusy(false);
     }
-    return result;
   }
   async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); if (busy || !editable) return;
+    event.preventDefault(); if (frozen || flight.current || !editable) return;
     const parsed = validateClient(Object.fromEntries(new FormData(event.currentTarget)));
     if (!parsed.ok) { setErrors(parsed.errors); setStatus("invalid"); return; }
-    setBusy(true); setErrors({}); setStatus(null);
-    try {
-      const result = await send(initial ? { action: "update", id: initial.id, version, data: parsed.value } : { action: "create", requestId: creationKey, data: parsed.value });
-      if (!result) return;
-      if (!isUuid(result.id) || typeof result.version !== "number" || !Number.isSafeInteger(result.version) || result.version < 1 || (initial && (result.id !== initial.id || result.version !== version + 1))) { setStatus("uncertain"); return; }
-      if (!initial) { router.replace(`/${locale}/app/clients/${result.id}`); return; }
-      setVersion(result.version); setStatus("saved"); router.refresh();
-    } catch { setStatus("uncertain"); } finally { setBusy(false); }
+    await mutate(initial ? { action: "update", id: initial.id, version, data: parsed.value } : { action: "create", requestId: creationKey, data: parsed.value }, initial ? "saved" : "created");
   }
   async function archive() {
-    if (busy || !initial || !permissions.archive || !confirm) return;
-    setBusy(true); setStatus(null);
-    try {
-      const result = await send({ action: "archive", id: initial.id, version });
-      if (!result) return;
-      if (result.destination !== `/${locale}/app/clients`) { setStatus("uncertain"); return; }
-      setArchived(true);
-      // Full no-store navigation clears the sensitive detail UI and replaces its history entry.
-      window.location.replace(result.destination);
-    } catch { setStatus("uncertain"); } finally { setBusy(false); }
+    if (frozen || flight.current || !initial || !permissions.archive || !confirm) return;
+    await mutate({ action: "archive", id: initial.id, version }, "archived");
   }
-  if (archived) return <p role="status">{copy.archived}</p>;
+  if (confirmed) return <><MutationFeedbackNotice message={copy[confirmed.kind]} />
+    <p><a href={confirmed.path}>{confirmed.kind === "saved" ? copy.openSaved : copy.back}</a></p></>;
   const groups: { title: string; fields: ClientField[]; hint?: string }[] = [
     { title: copy.contact, fields: ["firstName", "lastName", "phone", "email", "nationality"] },
     { title: copy.identity, fields: ["identityType", "identityNumber"], hint: copy.documentHint },
@@ -71,13 +88,13 @@ export function ClientForm({ locale, permissions, initial, requestId }: {
     { title: copy.additional, fields: ["address", "city", "notes"] },
   ];
   return <div>
-    {status && <p role={status === "saved" ? "status" : "alert"} className="form-feedback">{copy[status]}</p>}
+    {status && <p role="alert" className="form-feedback">{copy[status]}</p>}
     {initial?.licenceExpiryDate && initial.licenceExpiryDate < new Date().toISOString().slice(0, 10) && <p role="status">{copy.expired}</p>}
     {!editable ? <section><p>{copy.readOnly}</p><dl className="client-details">{clientFields.map(field => <div key={field}>
       <dt>{copy.fields[field]}</dt><dd dir="auto">{field === "identityType" ? copy[values.identityType] : values[field] || "—"}</dd>
     </div>)}</dl></section> : <form onSubmit={save} noValidate className="agency-form client-form" aria-busy={busy}>
       {errors.form && <p role="alert">{copy.errors[errors.form]}</p>}
-      {groups.map((group, index) => <fieldset key={group.title} disabled={busy}>
+      {groups.map((group, index) => <fieldset key={group.title} disabled={frozen}>
         <legend>{group.title}</legend>{group.hint && <p id={`client-hint-${index}`}>{group.hint}</p>}
         <div className="agency-grid">{group.fields.map(field => {
           const required = ["firstName", "lastName", "phone"].includes(field);
@@ -94,13 +111,13 @@ export function ClientForm({ locale, permissions, initial, requestId }: {
           </div>;
         })}</div>
       </fieldset>)}
-      <button type="submit" disabled={busy}>{busy ? copy.busy : initial ? copy.save : copy.create}</button>
+      <button type="submit" disabled={frozen}>{busy ? copy.busy : initial ? copy.save : status === "uncertain" ? copy.retryCreate : copy.create}</button>
     </form>}
     {initial && permissions.archive && <section className="client-archive" aria-label={copy.archive}>
-      {!confirm ? <button type="button" disabled={busy} onClick={() => setConfirm(true)}>{copy.archive}</button> :
+      {!confirm ? <button type="button" disabled={frozen} onClick={() => setConfirm(true)}>{copy.archive}</button> :
         <div role="group" aria-labelledby="archive-question"><h2 id="archive-question">{copy.archiveQuestion}</h2><p>{copy.archiveHint}</p>
-          <button type="button" disabled={busy} onClick={() => void archive()}>{busy ? copy.busy : copy.confirmArchive}</button>{" "}
-          <button type="button" disabled={busy} onClick={() => setConfirm(false)}>{copy.cancel}</button>
+          <button type="button" disabled={frozen} onClick={() => void archive()}>{busy ? copy.busy : copy.confirmArchive}</button>{" "}
+          <button type="button" disabled={frozen} onClick={() => setConfirm(false)}>{copy.cancel}</button>
         </div>}
     </section>}
     <p><Link href={`/${locale}/app/clients`} prefetch={false}>{copy.back}</Link></p>

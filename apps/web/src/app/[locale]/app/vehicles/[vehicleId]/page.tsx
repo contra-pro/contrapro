@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { isLocale } from "../../../../../i18n/locales";
 import { vehicleMessages } from "../../../../../i18n/vehicles";
@@ -7,6 +8,8 @@ import { vehicleDetail } from "../../../../../vehicles/data";
 import { VehicleGate } from "../../../../../components/vehicle-gate";
 import { AgencyWorkspace } from "../../../../../components/agency-workspace";
 import { VehicleDraftForm } from "../../../../../components/vehicle-draft";
+import { MutationFeedbackNotice } from "../../../../../components/mutation-feedback";
+import { readMutationFeedback, mutationFeedbackCookie } from "../../../../../agency/mutation-feedback";
 import { isUuid } from "../../../../../../../../packages/application/src/agency-management";
 import type { VehicleRecord } from "../../../../../../../../packages/application/src/vehicles";
 export default async function VehicleDetails({ params }: { params: Promise<{ locale: string; vehicleId: string }> }) {
@@ -17,7 +20,9 @@ export default async function VehicleDetails({ params }: { params: Promise<{ loc
   try { vehicle = await vehicleDetail(scope.client, scope.agencyId, vehicleId); } catch { failed = true; }
   if (!vehicle && !failed) notFound();
   const copy = vehicleMessages(locale);
+  const feedback = vehicle ? readMutationFeedback((await cookies()).get(mutationFeedbackCookie("vehicles", vehicle.id))?.value, locale, scope.agencyScope, vehicle) : null;
   return <AgencyWorkspace locale={locale} agencyName={scope.agencyName} agencyScope={scope.agencyScope} title={copy.details}>{vehicle ?
-    <VehicleDraftForm key={`${scope.agencyId}:${vehicle.id}:${vehicle.version}`} locale={locale} persistence={{ permissions: scope.permissions, initial: vehicle, requestId: randomUUID() }} /> :
+    <>{feedback && <MutationFeedbackNotice message={copy[feedback]} />}
+      <VehicleDraftForm key={`${scope.agencyId}:${vehicle.id}:${vehicle.version}`} locale={locale} persistence={{ permissions: scope.permissions, initial: vehicle, requestId: randomUUID() }} /></> :
     <p role="alert">{copy.unavailable}</p>}</AgencyWorkspace>;
 }

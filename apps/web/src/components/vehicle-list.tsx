@@ -5,9 +5,10 @@ import type { Locale } from "../i18n/locales";
 import { vehicleMessages } from "../i18n/vehicles";
 import { validVehicleSearch, validVehiclePage, vehicleInputFields, validateVehicleInput, vehiclePageSize, vehicleVersionLimit, type VehiclePage, type VehicleRecord } from "../../../../packages/application/src/vehicles";
 import { isRecord, isUuid } from "../../../../packages/application/src/agency-management";
-export function VehicleList({ locale, data, canCreate }: { locale: Locale; data: VehiclePage; canCreate: boolean }) {
+export function VehicleList({ locale, data, canCreate, recent }: { locale: Locale; data: VehiclePage; canCreate: boolean; recent?: VehicleRecord | null }) {
   const copy = vehicleMessages(locale);
   const [page, setPage] = useState(data), [busy, setBusy] = useState(false), [failed, setFailed] = useState(false);
+  const items = recent && page === data ? [recent, ...page.items.filter(vehicle => vehicle.id !== recent.id)] : page.items;
   const flight = useRef(false);
   async function load(number: number, search: string) {
     if (flight.current) return;
@@ -41,7 +42,7 @@ export function VehicleList({ locale, data, canCreate }: { locale: Locale; data:
     </form>
     {busy && <p role="status">{copy.loading}</p>}{failed && <p role="alert">{copy.unavailable}</p>}
     {!failed && <><p role="status" aria-live="polite">{copy.results}: {new Intl.NumberFormat(locale).format(page.total)}</p>
-    {page.items.length ? <ul>{page.items.map(vehicle => <li key={vehicle.id}>
+    {items.length ? <ul>{items.map(vehicle => <li key={vehicle.id}>
       <Link prefetch={false} href={`/${locale}/app/vehicles/${vehicle.id}`}><bdi>{vehicle.registration}</bdi> — <bdi>{vehicle.make} {vehicle.model}</bdi></Link>
       <span> · {copy.options[vehicle.rentalStatus]}</span>
     </li>)}</ul> : <p role="status">{page.search ? copy.noResults : copy.empty}</p>}

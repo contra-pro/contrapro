@@ -14,10 +14,14 @@ const messages = {
     hint: "Tous les champs sont obligatoires. Le format de l’immatriculation est vérifié, mais ni sa validité légale ni son unicité.",
     back: "Modifier la fiche", clear: "Effacer la fiche", dashboard: "Retour au tableau de bord", invalid: "Vérifiez les champs indiqués.",
     create: "Ajouter un véhicule", details: "Fiche véhicule", save: "Enregistrer le véhicule", saved: "Modifications enregistrées et vérifiées.",
+    created: "Le véhicule a été enregistré et vérifié.", backToList: "Revenir à la liste des véhicules", openSaved: "Ouvrir la fiche enregistrée", archived: "Le véhicule a été archivé.",
+    archiveUncertain: "L’archivage n’a pas pu être confirmé. Vérifiez la liste des véhicules avant toute nouvelle tentative.",
+    archiveConflict: "La fiche a changé ou l’archivage est bloqué. Rouvrez la fiche et vérifiez son statut.",
     busy: "Enregistrement et vérification…", confirm: "Vérifier avant d’enregistrer", reviewSaved: "Vérifier les informations", list: "Retour aux véhicules",
     unavailable: "La gestion des véhicules n’est pas disponible. Aucune sauvegarde ne peut être confirmée.", forbidden: "Vous n’avez pas l’autorisation d’effectuer cette opération.",
     "signed-out": "Votre session a expiré. Reconnectez-vous.", "not-found": "Ce véhicule est introuvable ou inaccessible.",
     conflict: "Cette immatriculation existe déjà dans l’agence, ou la fiche a été modifiée. Consultez la liste avant de réessayer.",
+    "stale-version": "Cette fiche a changé depuis son ouverture. Actualisez-la avant de réessayer.", reloadRecord: "Actualiser la fiche",
     uncertain: "L’enregistrement n’a pas pu être confirmé. Consultez la liste avant toute nouvelle tentative. Aucun nouvel essai automatique n’a été effectué.",
     empty: "Aucun véhicule enregistré dans cette agence.", previous: "Précédent", next: "Suivant", loading: "Chargement des véhicules…",
     fields: { registration: "Immatriculation", make: "Marque", model: "Modèle", year: "Année du modèle", mileage: "Kilométrage (km)" },
@@ -37,10 +41,14 @@ const messages = {
     hint: "جميع الحقول إلزامية. يتم التحقق من صيغة رقم التسجيل فقط، دون تأكيد صحته القانونية أو عدم تكراره.",
     back: "تعديل البطاقة", clear: "مسح البطاقة", dashboard: "العودة إلى لوحة التحكم", invalid: "تحقق من الحقول المشار إليها.",
     create: "إضافة سيارة", details: "بطاقة السيارة", save: "حفظ السيارة", saved: "تم حفظ التعديلات والتحقق منها.",
+    created: "تم حفظ السيارة والتحقق منها.", backToList: "العودة إلى قائمة السيارات", openSaved: "فتح البطاقة المحفوظة", archived: "تمت أرشفة السيارة.",
+    archiveUncertain: "تعذر تأكيد الأرشفة. تحقّق من قائمة السيارات قبل أي محاولة أخرى.",
+    archiveConflict: "تغيّرت البطاقة أو تعذّرت الأرشفة. أعد فتح البطاقة وتحقّق من حالتها.",
     busy: "جارٍ الحفظ والتحقق…", confirm: "التحقق قبل الحفظ", reviewSaved: "مراجعة المعلومات", list: "العودة إلى السيارات",
     unavailable: "إدارة السيارات غير متاحة. لا يمكن تأكيد أي عملية حفظ.", forbidden: "ليس لديك إذن بإجراء هذه العملية.",
     "signed-out": "انتهت صلاحية جلستك. سجّل الدخول مجدداً.", "not-found": "السيارة غير موجودة أو لا يمكنك الوصول إليها.",
     conflict: "رقم التسجيل موجود في الوكالة أو تم تعديل البطاقة. راجع القائمة قبل المحاولة مجدداً.",
+    "stale-version": "تم تغيير هذه البطاقة منذ فتحها. أعد تحميلها قبل المحاولة مجدداً.", reloadRecord: "إعادة تحميل البطاقة",
     uncertain: "تعذر تأكيد الحفظ. راجع القائمة قبل أي محاولة أخرى. لم تُجرَ أي محاولة تلقائية.",
     empty: "لا توجد سيارات مسجلة في هذه الوكالة.", previous: "السابق", next: "التالي", loading: "جارٍ تحميل السيارات…",
     fields: { registration: "رقم التسجيل", make: "العلامة التجارية", model: "الطراز", year: "سنة الطراز", mileage: "المسافة المقطوعة (كم)" },
@@ -48,5 +56,5 @@ const messages = {
   },
 };
 export const vehicleMessages = (locale: Locale) => ({...messages[locale],quota:locale === "ar" ? "تم بلوغ حد الاشتراك. راجع صفحة الفوترة." : "Limite de l’abonnement atteinte. Consultez la facturation.",restricted:locale === "ar" ? "الاشتراك مقيد. تبقى السجلات محفوظة." : "Abonnement restreint. Les données restent conservées."});
-export const vehicleFailureCodes = ["quota", "restricted", "invalid", "forbidden", "unavailable", "uncertain", "conflict", "not-found", "signed-out"] as const;
+export const vehicleFailureCodes = ["quota", "restricted", "invalid", "forbidden", "unavailable", "uncertain", "conflict", "stale-version", "not-found", "signed-out"] as const;
 export type VehicleMessageCode = typeof vehicleFailureCodes[number];

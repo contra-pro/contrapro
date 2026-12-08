@@ -16,6 +16,8 @@ import { agencyAccessMessages } from "../i18n/agency-access";
 import { emptyClient } from "../../../../packages/application/src/clients";
 
 vi.mock("server-only", () => ({}));
+// Pages read request-scoped confirmation cookies; this offline journey has none.
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
 vi.mock("../server/agency-access", () => ({ getAgencyContext: vi.fn(), getAgencyAccess: vi.fn() }));
 vi.mock("../auth/server", () => ({ componentAuthClient: vi.fn(), serverAuthClient: () => { throw new Error("LIVE_CLIENT_FORBIDDEN"); } }));
 vi.mock("../auth/session-sync", () => ({ SessionSync: () => null }));
