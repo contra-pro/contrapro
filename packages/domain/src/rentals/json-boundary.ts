@@ -15,7 +15,7 @@ class BoundaryError extends Error {
 }
 
 /** Convert a JSON number lexeme only after proving its exact value is a safe integer. */
-function exactInteger(token: string): number {
+export function exactInteger(token: string): number {
   const parts = /^(-?)([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?$/.exec(token)!;
   const fraction = parts[3] ?? "";
   let digits = (parts[2]! + fraction).replace(/^0+/, "");

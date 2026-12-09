@@ -1,0 +1,2 @@
+import type {Locale} from '../i18n/locales';
+export const journalPendingCopy=(locale:Locale)=>locale==='ar'?'يوجد أمر محفوظ غير محسوم لهذه العملية. راجع الأوامر المحفوظة أو اطلب من مشغّل مخوّل التحقق منه قبل أي إجراء جديد.':'Une commande conservée reste à rapprocher pour cette opération. Consultez les commandes conservées ou demandez à un opérateur habilité de la vérifier avant toute nouvelle action.';
