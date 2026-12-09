@@ -1,4 +1,5 @@
 "use client";
+import {eligibleSigningArtifacts} from "./model";
 import { useEffect,useRef,useState,useSyncExternalStore } from "react";
 import type { Locale } from "../i18n/locales";
 import type { Artifact } from "../documents/model";
@@ -39,17 +40,18 @@ function FilePreview({blob,close,locale}:{blob:Blob;close:()=>void;locale:Locale
 // on subscription. The token is held only in this page's JS memory, not storage.
 let invitationMemory="";
 function subscribeInvitation(listener:()=>void){const read=()=>{const value=new URLSearchParams(window.location.hash.slice(1)).get("token");window.history.replaceState(null,"",window.location.pathname);if(value&&/^[a-f0-9]{64}$/.test(value)){invitationMemory=value;listener();}};read();window.addEventListener("hashchange",read);return()=>window.removeEventListener("hashchange",read);}
-export function AgencySigning({locale,rentalId,artifacts,deliveryEnabled=false}:{locale:Locale;rentalId:string;artifacts:Artifact[];deliveryEnabled?:boolean}){
+export function AgencySigning({locale,rentalId,artifacts,deliveryEnabled=false,rentalVersion,canStart=true}:{locale:Locale;rentalId:string;artifacts:Artifact[];deliveryEnabled?:boolean;rentalVersion?:number;canStart?:boolean}){
   const c=signingMessages(locale),op=useOperation(locale),[sessions,setSessions]=useState<Session[]|null>(null),[selected,setSelected]=useState(""),[assurance,setAssurance]=useState<Assurance>("simple");
   const [blob,setBlob]=useState<Blob|null>(null),[invite,setInvite]=useState<{url:string;code:string}|null>(null),[loadError,setLoadError]=useState(false);
-  const refresh=async()=>setSessions(await sendSigning(locale,"list",{rentalId}) as Session[]);
+  const eligible=eligibleSigningArtifacts(artifacts,rentalVersion);
+  const refresh=async()=>{setSessions(await sendSigning(locale,"list",{rentalId}) as Session[]);setLoadError(false);};
   useEffect(()=>{let live=true;sendSigning(locale,"list",{rentalId}).then(v=>{if(live)setSessions(v as Session[]);}).catch(()=>{if(live)setLoadError(true);});return()=>{live=false;};},[locale,rentalId]);
-  async function command(action:string,input:object){const value=await sendSigning(locale,action,op.command(action,input));await refresh();return value;}
+  async function command(action:string,input:object){if(action==="create"&&(!canStart||!eligible.some(a=>a.id===(input as {artifactId?:unknown}).artifactId)))throw Error("modified-document");const value=await sendSigning(locale,action,op.command(action,input));await refresh();return value;}
   return <section className={styles.root} dir={locale==="ar"?"rtl":"ltr"}><h2>{c.title}</h2>{op.feedback}{loadError&&<p role="alert">{c.errors.forbidden}</p>}
-    <fieldset disabled={op.busy}><legend>{c.start}</legend><label>{c.artifact}<select value={selected} onChange={e=>setSelected(e.target.value)}><option value="">—</option>{artifacts.filter(a=>a.status==="issued").map(a=><option key={a.id} value={a.id}>{a.rentalVersion} · {a.createdAt}</option>)}</select></label>
+    <fieldset disabled={op.busy||!canStart||loadError||sessions===null}><legend>{c.start}</legend><label>{c.artifact}<select value={selected} onChange={e=>setSelected(e.target.value)}><option value="">—</option>{eligible.map(a=><option key={a.id} value={a.id}>{a.rentalVersion} · {a.createdAt}</option>)}</select></label>
       <label>{c.assurance}<select value={assurance} onChange={e=>setAssurance(e.target.value as Assurance)}><option value="simple">{c.simple}</option><option disabled value="external-advanced">{c.advanced}</option><option disabled value="external-qualified-requested">{c.qualified}</option></select></label>
-      <button disabled={!selected} onClick={()=>void op.run(async()=>{await command("create",{artifactId:selected,assurance,providerId:null});})}>{c.start}</button><button onClick={()=>void op.run(refresh)}>{c.reload}</button>
-    </fieldset>{!sessions?<p role="status">{c.loading}</p>:!sessions.length?<p>{c.empty}</p>:sessions.map(s=><article key={s.id}><h3>{c.states[s.state]}</h3><p>{c.expires}: <bdi>{s.expiresAt}</bdi></p>
+      <button disabled={!selected||!eligible.some(a=>a.id===selected)} onClick={()=>void op.run(async()=>{await command("create",{artifactId:selected,assurance,providerId:null});})}>{c.start}</button>
+    </fieldset><button disabled={op.busy} onClick={()=>void op.run(refresh)}>{c.reload}</button>{!sessions?<p role="status">{c.loading}</p>:!sessions.length?<p>{c.empty}</p>:sessions.map(s=><article key={s.id}><h3>{c.states[s.state]}</h3><p>{c.expires}: <bdi>{s.expiresAt}</bdi></p>
       <button disabled={op.busy} onClick={()=>void op.run(async()=>setBlob(await sendSigning(locale,"document",{sessionId:s.id},undefined,true) as Blob))}>{c.preview}</button>
       {s.state==="awaiting_agency"&&<SignatureCapture key={`${s.id}:${s.version}`} locale={locale} documentLocale={s.locale} checksum={s.original.checksum} disabled={op.busy} onSign={value=>void op.run(async()=>{await command("agency-sign",{sessionId:s.id,version:s.version,capture:value});})}/>}
       {["agency_signed","awaiting_client"].includes(s.state)&&<button disabled={op.busy} onClick={()=>void op.run(async()=>{const v=await command(s.state==="agency_signed"?"invite":"renew",{sessionId:s.id,version:s.version}) as {url:string;code:string};if(!deliveryEnabled)setInvite(v);})}>{s.state==="agency_signed"?c.invite:c.renew}</button>}

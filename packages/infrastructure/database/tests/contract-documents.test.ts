@@ -241,6 +241,22 @@ it("private documents: tenant and owner authorization, immutable versions, defau
     const finalChecksum="f".repeat(64),finalKey=`${agency}/issued/${sid}/${finalChecksum}.pdf`;
     await signing("stage-final",{tokenHash,requestId:uuid(90),version:5,key:finalKey,checksum:finalChecksum,intent:{originalChecksum:checksum}},true);
     expect((await signing("complete",{tokenHash,requestId:uuid(91),version:5,checksum:finalChecksum},true)).value).toMatchObject({state:"completed",version:6,final:{checksum:finalChecksum}});
+    // E4.1 forward guard against a real completed synthetic signing chain.
+    // Renewal changes the current client only, never an issued/signed artefact.
+    const historical = async () => (await db.query<{v:string}>(`SELECT jsonb_build_object(
+      'snapshots',(SELECT jsonb_agg(to_jsonb(x) ORDER BY version) FROM app_private.rental_document_versions x WHERE contract_id=$1),
+      'artifacts',(SELECT jsonb_agg(to_jsonb(x) ORDER BY id) FROM app_private.contract_artifacts x WHERE rental_id=$1),
+      'signed',(SELECT to_jsonb(x) FROM app_private.signing_sessions x WHERE id=$2),
+      'objects',(SELECT jsonb_agg(to_jsonb(x) ORDER BY key) FROM app_private.signing_objects x WHERE session_id=$2))::text v`,[rental.id,sid])).rows[0]!.v;
+    const preserved = await historical();
+    await db.query("INSERT INTO tenancy.agency_settings(agency_id,default_locale,time_zone,currency) VALUES($1,'fr','UTC','MAD')",[agency]);
+    const e4 = read("supabase/migration-candidates/sql-editor-0033-driver-eligibility/20261208003300_rental_driver_eligibility.sql");
+    await db.exec(`BEGIN; ${e4.split("-- E4.1 IMPLEMENTATION BEGIN\n")[1]!.split("-- E4.1 IMPLEMENTATION END")[0]} COMMIT;`);
+    await expect(asUser("SELECT public.contratpro_rental_extend($1,$2,2,$3,$4::jsonb) AS value",[agency,rental.id,uuid(950),JSON.stringify({end:"2026-12-03T09:00:00Z"})])).rejects.toMatchObject({code:"P4L03"});
+    expect(await historical()).toBe(preserved);
+    await asUser("SELECT public.contratpro_client_update($1,$2,1,$3::jsonb) AS value",[agency,client,JSON.stringify({firstName:"Synthetic",lastName:"Driver",phone:"+212600000000",email:"",nationality:"",identityType:"none",identityNumber:"",licenceNumber:"E4/RENEWED",licenceIssueDate:"2020-01-01",licenceExpiryDate:"2035-12-31",address:"",city:"",notes:""})]);
+    expect(await historical()).toBe(preserved);
+    expect((await signing("get",{sessionId:sid})).value).toMatchObject({state:"completed",version:6,final:{checksum:finalChecksum}});
     await db.query("UPDATE app_private.sheets_jobs SET not_before=clock_timestamp() WHERE agency_id=$1 AND contract_id=$2",[agency,rental.id]);
     const finalExport=await sheets("claim",{},true) as {lease:string;sequence:number};
     expect(finalExport.sequence).toBeGreaterThan(agencyExport.sequence);
@@ -347,7 +363,10 @@ it("private documents: tenant and owner authorization, immutable versions, defau
     await sheets("configure",{revision:2,enabled:false});expect(await sheets("claim",{},true)).toBeNull();
     await sheets("configure",{revision:3,enabled:true,destination:{...sheetsDestination,sheetId:99,revision:4}});
     // Synthetic clock-relative fixture only; production handover keeps its period guard.
+    await db.exec("BEGIN");
+    await db.query("SELECT set_config('request.jwt.claim.sub',$1,true)",[subject]);
     await db.query("UPDATE tenancy.rental_contracts SET starts_at=clock_timestamp()-interval '1 hour',ends_at=clock_timestamp()+interval '1 day',version=version+1 WHERE agency_id=$1 AND id=$2",[agency,rental.id]);
+    await db.exec("COMMIT");
     const staleSheets=await sheets("claim",{},true) as {lease:string};expect(staleSheets).toMatchObject({known:false,snapshot:{signatureVersion:0,values:{agencySignature:"pending",clientSignature:"pending",completion:"not-started"}}});
     await asUser("SELECT public.contratpro_rental_start($1,$2,4,$3) AS value",[agency,rental.id,uuid(302)]);
     expect(await sheets("arm",{contractId:rental.id,lease:staleSheets.lease,fingerprint:"d".repeat(64)},true)).toBe(false);

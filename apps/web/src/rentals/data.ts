@@ -2,14 +2,17 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { isRecord, isUuid } from "../../../../packages/application/src/agency-management";
 import { readRentalDetail, type RentalState } from "../../../../packages/application/src/rentals/detail";
 import { parseRentalTimestamp } from "../../../../packages/domain/src/rentals/timestamps";
+import { driverFailure, type DriverFailure } from "./driver-eligibility";
+import { inspectionFailure, type InspectionFailure } from "../../../../packages/application/src/rentals/operational-inspection";
+import {documentFailure,type DocumentFailure} from './workflow';
 export const rentalStates: readonly RentalState[] = ["brouillon", "confirme", "en_cours", "termine", "annule"];
-export type RentalFailure = "forbidden" | "not-found" | "invalid" | "conflict" | "unavailable" | "uncertain" | "quota" | "restricted";
+export type RentalFailure = DriverFailure | InspectionFailure | DocumentFailure | "command-pending" | "forbidden" | "not-found" | "invalid" | "conflict" | "unavailable" | "uncertain" | "quota" | "restricted";
 export class RentalFault extends Error { constructor(readonly code: RentalFailure) { super(code); } }
 export const validPage = (page: unknown): page is number => typeof page === "number" && Number.isInteger(page) && page >= 1 && page <= 10000;
 export async function rentalRpc(client: SupabaseClient, name: string, args: Record<string, unknown>): Promise<unknown> {
   const { data, error } = await client.rpc(name, args);
-  if (error) throw new RentalFault(error.code === "PBL01" ? "quota" : error.code === "PBL02" ? "restricted" : error.code === "42501" ? "forbidden" : error.code === "P0002" ? "not-found" :
-    ["40001", "23P01", "23505"].includes(error.code) ? "conflict" : error.code === "22023" ? "invalid" : "unavailable");
+  if (error) throw new RentalFault((error.code==="P3703"?"command-pending":null) ?? driverFailure(error.code) ?? inspectionFailure(error.code) ?? documentFailure(error.code) ?? (error.code === "PBL01" ? "quota" : error.code === "PBL02" ? "restricted" : error.code === "42501" ? "forbidden" : error.code === "P0002" ? "not-found" :
+    ["40001", "23P01", "23505"].includes(error.code) ? "conflict" : error.code === "22023" ? "invalid" : "unavailable"));
   return data as unknown;
 }
 export async function rentalCapabilities(client: SupabaseClient, agencyId: string) {

@@ -15,17 +15,23 @@ import { parseRentalCreateJson } from "../../../../packages/domain/src/rentals/j
 import { parseRentalTimestamp } from "../../../../packages/domain/src/rentals/timestamps";
 import { RentalFault, rentalRpc, rentalCapabilities, rentalList, rentalDetail, rentalChoices, validPage } from "./data";
 import { archiveQuery } from "./archive-model";
+import { isDriverFailure } from "./driver-eligibility";
+import { isInspectionFailure, validOperationalInspection } from "../../../../packages/application/src/rentals/operational-inspection";
+import { parseExactCommandJson } from "../../../../packages/domain/src/rentals/command-json";
+import { rentalCommandArguments } from "./command-arguments";
+import {isDocumentFailure,readWorkflow} from './workflow';
+import {journalRuntimeClient} from './journal-runtime';
 type Dependencies = { origin: () => string; client: (cookies: CookieMethodsServer) => SupabaseClient;
-  context: (client: SupabaseClient, selection?: { userId: string; agencyId: string }) => Promise<AgencyContext>; ready: () => boolean };
+  context: (client: SupabaseClient, selection?: { userId: string; agencyId: string }) => Promise<AgencyContext>; ready: () => boolean; inspectionsReady?: () => boolean;commandsReady?:()=>boolean;workflowReady?:()=>boolean };
 const production: Dependencies = { origin: () => appOrigin(process.env.CONTRATPRO_APP_ORIGIN), client: serverAuthClient,
   context: (client, selection) => supabaseAgencyContext(client, process.env.CONTRATPRO_AUTH_ACCESS_VERIFIED === "true", Date.now, selection),
-  ready: () => process.env.CONTRATPRO_RENTALS_VERIFIED === "true" };
+   ready: () => process.env.CONTRATPRO_RENTALS_VERIFIED === "true", inspectionsReady: () => process.env.CONTRATPRO_RENTAL_INSPECTIONS_VERIFIED === "true",commandsReady:()=>process.env.CONTRATPRO_RENTAL_COMMANDS_VERIFIED==="true",workflowReady:()=>process.env.CONTRATPRO_RENTAL_WORKFLOW_VERIFIED==='true' };
 async function readBody(request: NextRequest): Promise<unknown> {
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json" || !request.body) throw Error();
   const reader = request.body.getReader(); const decoder = new TextDecoder("utf-8", { fatal: true }); let text = "", size = 0;
   try { for (;;) { const chunk = await reader.read(); if (chunk.done) break; size += chunk.value.byteLength;
     if (size > 16384) { void reader.cancel().catch(() => {}); throw Error(); } text += decoder.decode(chunk.value, { stream: true });
-  } return JSON.parse(text + decoder.decode()) as unknown; } finally { reader.releaseLock(); }
+  } return parseExactCommandJson(text + decoder.decode(), 16384); } finally { reader.releaseLock(); }
 }
 export async function handleRentals(request: NextRequest, locale: string, deps: Dependencies = production) {
   const pending = new Map<string, { value: string; options: CookieOptions }>(); let sent = false;
@@ -41,20 +47,27 @@ export async function handleRentals(request: NextRequest, locale: string, deps: 
     if (!deps.ready()) return fail("unavailable", 503);
     let body: unknown; try { body = await readBody(request); } catch { return fail("invalid", 400); }
     if (!isRecord(body) || typeof body.action !== "string") return fail("invalid", 400);
-    const shapes: Record<string, string[]> = { archive:["action","input"],"archive-mark":["action","input"],list: ["action", "page"], detail: ["action", "id"], document: ["action", "id"],
+    const shapes: Record<string, string[]> = {workflow:["action","id"],reconcile:["action","command"], inspections:["action","id"],inspect:["action","id","version","requestId","vehicleVersion","stage","inspection"],archive:["action","input"],"archive-mark":["action","input"],list: ["action", "page"], detail: ["action", "id"], document: ["action", "id"],
       choices: ["action", "kind", "search", "page"], create: ["action", "requestId", "data"], update: ["action", "id", "version", "requestId", "data"],
       driver: ["action", "id", "version", "requestId", "clientId"], extend: ["action", "id", "version", "requestId", "end"],
       confirm: ["action", "id", "version", "requestId"], start: ["action", "id", "version", "requestId"],
       complete: ["action", "id", "version", "requestId", "returnConfirmed"], cancel: ["action", "id", "version", "requestId"] };
     const allowed = shapes[body.action];
     if (!allowed || Object.keys(body).length !== allowed.length || Object.keys(body).some(key => !allowed.includes(key))) return fail("invalid", 400);
-    const client = deps.client({ getAll: () => request.cookies.getAll(), setAll: cookies => { for (const cookie of cookies) {
+    let client = deps.client({ getAll: () => request.cookies.getAll(), setAll: cookies => { for (const cookie of cookies) {
       request.cookies.set(cookie.name, cookie.value); pending.set(cookie.name, cookie); } } });
     const context = await deps.context(client, readSelection(request.cookies.get(selectionCookie)?.value));
     if (context.access.status === "signed-out") return fail("signed-out", 401);
     if (context.access.status === "unavailable") return fail("unavailable", 503);
     if (context.access.status !== "authorized" || !context.canonical || context.canonical.userId !== context.access.userId) return fail("forbidden", 403);
+    client=journalRuntimeClient(client,context);
     const agencyId = context.access.agencyId; await rentalCapabilities(client, agencyId);
+    if(body.action==="reconcile"){
+      if(!deps.commandsReady?.())return fail("unavailable",503);
+      const args=rentalCommandArguments(agencyId,body.command),value=await rentalRpc(client,"contratpro_rental_command_result",args);
+      if(!isRecord(value)||!["confirmed","not-recorded"].includes(String(value.status))||value.status==="confirmed"&&(!isRecord(value.result)||value.result.id!==args.p_id||value.result.version!==args.p_version+1))return fail("unavailable",503);
+      return reply({ok:true,value});
+    }
     if(body.action==="archive"||body.action==="archive-mark"){
       if(process.env.CONTRATPRO_A4_VERIFIED!=="true")return fail("unavailable",503);
       if(!isRecord(body.input))return fail("invalid",400);
@@ -77,10 +90,21 @@ export async function handleRentals(request: NextRequest, locale: string, deps: 
       return fail(result.code, result.code === "quota" ? 429 : result.code === "restricted" ? 402 : result.code === "forbidden" ? 403 : result.code === "conflict" ? 409 : result.code === "uncertain" ? 503 : 400);
     }
     if (!isUuid(body.id)) return fail("not-found", 404);
+    if(body.action==='workflow'){
+      if(!deps.workflowReady?.())return fail('unavailable',503);
+      return reply({ok:true,value:readWorkflow(await rentalRpc(client,'contratpro_rental_workflow',{p_agency_id:agencyId,p_id:body.id}))});
+    }
+    if (["inspect", "inspections"].includes(body.action) && !deps.inspectionsReady?.()) return fail("unavailable", 503);
+    if (body.action === "inspections") return reply({ ok: true, value: await rentalRpc(client, "contratpro_rental_inspections", { p_agency_id: agencyId, p_id: body.id }) });
     if (body.action === "detail") { const value = await rentalDetail(client, agencyId, body.id); return value ? reply({ ok: true, value }) : fail("not-found", 404); }
     if (body.action === "document") return reply({ ok: true, value: await rentalRpc(client, "contratpro_rental_document", { p_agency_id: agencyId, p_id: body.id }) });
     if (!isUuid(body.requestId) || typeof body.version !== "number" || !Number.isInteger(body.version) || body.version < 1 || body.version >= 2147483647) return fail("invalid", 400);
     const args: Record<string, unknown> = { p_agency_id: agencyId, p_id: body.id, p_version: body.version, p_request_id: body.requestId };
+    if (body.action === "inspect") {
+      if (!["departure", "return"].includes(String(body.stage)) || !validOperationalInspection(body.inspection)
+        || typeof body.vehicleVersion !== "number" || !Number.isInteger(body.vehicleVersion) || body.vehicleVersion < 1 || body.vehicleVersion >= 2147483647) return fail("invalid", 400);
+      args.p_stage = body.stage; args.p_vehicle_version = body.vehicleVersion; args.p_inspection = body.inspection;
+    }
     if (body.action === "update") {
       if (typeof body.data !== "string") return fail("invalid", 400);
       const parsed = parseRentalCreateJson(body.data); if (!parsed.ok) return fail("invalid", 400);
@@ -102,6 +126,6 @@ export async function handleRentals(request: NextRequest, locale: string, deps: 
   } catch (error) {
     let code = error instanceof RentalFault ? error.code : "unavailable";
     if (sent && code === "unavailable") code = "uncertain";
-    return fail(code, code === "quota" ? 429 : code === "restricted" ? 402 : code === "forbidden" ? 403 : code === "not-found" ? 404 : code === "conflict" ? 409 : code === "invalid" ? 400 : 503);
+    return fail(code, isDriverFailure(code) || isInspectionFailure(code) || isDocumentFailure(code) ? 422 : code === "quota" ? 429 : code === "restricted" ? 402 : code === "forbidden" ? 403 : code === "not-found" ? 404 : ["conflict","command-pending"].includes(code) ? 409 : code === "invalid" ? 400 : 503);
   }
 }

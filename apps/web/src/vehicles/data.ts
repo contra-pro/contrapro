@@ -9,7 +9,7 @@ export async function vehicleRpc(client: SupabaseClient, name: string, args: Rec
     const code: unknown = result.error.code;
     if (code === "40001" && result.error.message === "Vehicle changed" &&
         (name === "contratpro_vehicle_update" || name === "contratpro_vehicle_archive")) throw new VehicleFault("stale-version");
-    throw new VehicleFault(code === "PBL01" ? "quota" : code === "PBL02" ? "restricted" : code === "42501" ? "forbidden" : code === "P0002" ? "not-found" : code === "40001" || code === "23505" ? "conflict" : code === "22023" ? "invalid" : "unavailable");
+    throw new VehicleFault(code === "PBL01" ? "quota" : code === "PBL02" ? "restricted" : code === "42501" ? "forbidden" : code === "P0002" ? "not-found" : code === "40001" || code === "23505" ? "conflict" : code === "22023" || code === "P4V02" ? "invalid" : "unavailable");
   }
   return result.data as unknown;
 }

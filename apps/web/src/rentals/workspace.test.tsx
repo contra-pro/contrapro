@@ -4,6 +4,8 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { RentalDetailScreen, RentalEditor, RentalListScreen, sendRental } from "./workspace";
 import type { RentalView } from "./data";
+import { rentalMessages } from "./messages";
+import { driverSqlFailures } from "./driver-eligibility";
 const id = "30000000-0000-4000-8000-000000000001", key = "40000000-0000-4000-8000-000000000001";
 const rental: RentalView = { id, agency_id: key, secondaryClientId: null, client_id: key, vehicle_id: id, version: 2, state: "en_cours", contract_number: "CTR-2026-0001",
   starts_at: "2026-12-01T09:00:00Z", ends_at: "2026-12-02T09:00:00Z", daily_rate_minor: "10000", deposit_minor: "0", total_minor: "10000", billable_days: 1,
@@ -69,4 +71,25 @@ it("retains the exact body and key on an explicit uncertain creation retry", asy
 it("marks transport failures as uncertain and never retries automatically", async () => {
   vi.stubGlobal("fetch", vi.fn(async () => { throw Error("lost response"); }));
   await expect(sendRental("fr", { action: "list", page: 1 })).rejects.toThrow(); expect(fetch).toHaveBeenCalledTimes(1);
+});
+it.each(Object.values(driverSqlFailures))("preserves known %s through the actual fetch adapter", async code => {
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ ok: false, code }), { status: 422 })));
+  await expect(sendRental("fr", { action: "confirm" })).rejects.toThrow(code);
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+it.each((["fr", "ar"] as const).flatMap(locale => Object.values(driverSqlFailures).map(code => ({ locale, code }))))("displays accessible $code in $locale and preserves the single submission lock", async ({ locale, code }) => {
+  const copy = rentalMessages(locale);
+  const send = vi.fn(async (_locale, body: object) => {
+    if ((body as { action: string }).action === "detail") return { ...rental, state: "confirme" };
+    throw Error(code);
+  });
+  await act(async () => root.render(<RentalDetailScreen locale={locale} id={id} send={send} />));
+  await act(async () => host.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click());
+  await click(copy.handover); await click(locale === "ar" ? "تأكيد العملية" : "Confirmer l’opération");
+  expect(host.querySelector('[role="status"]')?.textContent).toContain(copy.licences[code]);
+  expect(document.activeElement?.getAttribute("role")).toBe("status");
+  expect(host.textContent).not.toContain(copy.uncertain);
+  expect(host.querySelector(`[dir=${locale === "ar" ? "rtl" : "ltr"}]`)).not.toBeNull();
+  expect(send.mock.calls.filter(([, body]) => (body as { action: string }).action === "start")).toHaveLength(1);
+  expect([...host.querySelectorAll("button")].find(b => b.textContent === copy.handover)?.disabled).toBe(true);
 });

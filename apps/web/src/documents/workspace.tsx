@@ -85,7 +85,7 @@ export function TemplateLibrary({ locale, a1Enabled=false,a2Enabled=false }: { l
     </li>)}</ul>}{url && <Preview url={url} locale={locale} close={() => setUrl("")} />}
   </div>;
 }
-export function RentalDocuments({ locale, rentalId, rentalVersion, signingEnabled=false,deliveryEnabled=false,a2Enabled=false }: { locale: Locale; rentalId: string; rentalVersion: number; signingEnabled?:boolean;deliveryEnabled?:boolean;a2Enabled?:boolean }) {
+export function RentalDocuments({ locale, rentalId, rentalVersion, signingEnabled=false,deliveryEnabled=false,a2Enabled=false,canGenerate=true }: { locale: Locale; rentalId: string; rentalVersion: number; signingEnabled?:boolean;deliveryEnabled?:boolean;a2Enabled?:boolean;canGenerate?:boolean }) {
   const c = documentMessages(locale), status = useStatus(locale), [templates, setTemplates] = useState<Template[]>([]), [history, setHistory] = useState<Artifact[]>([]);
   const [selected, setSelected] = useState(""), [date, setDate] = useState(() => new Date().toISOString().slice(0, 10)), [custom, setCustom] = useState<Record<string, string>>({}), [url, setUrl] = useState("");
   const [retry, setRetry] = useState<object | null>(null);
@@ -94,19 +94,19 @@ export function RentalDocuments({ locale, rentalId, rentalVersion, signingEnable
   const refresh = async () => setHistory(await sendDocument(locale, "history", { rentalId }) as Artifact[]);
   useEffect(() => { let live = true; Promise.all([sendDocument(locale, "list"), sendDocument(locale, "history", { rentalId }), sendDocument(locale, "selection", { rentalId }),a2Enabled?sendDocument(locale,"confirmed-input",{rentalId}):Promise.resolve(null)]).then(([t, h, selected,binding]) => { if (live) { const items = (t as Template[]).filter(x => !x.archived || !!binding); setTemplates(items); setHistory(h as Artifact[]);setConfirmed(!!binding);if(binding){const input=binding as {templateVersionId:string;custom:Record<string,string>;issueDate:string};setSelected(input.templateVersionId);setCustom(input.custom);setDate(input.issueDate);}else setSelected(typeof selected === "string" && items.some(x => x.versions.some(v => v.id === selected)) ? selected : (items.find(x => x.isDefault) ?? items[0])?.versions[0]?.id ?? ""); } }).catch(() => { if (live) setLoadError(true); }); return () => { live = false; }; }, [locale, rentalId,a2Enabled]);
   const version = templates.flatMap(t => t.versions).find(v => v.id === selected);
-  async function generate(kind: "draft" | "issued") { const input = retry ?? { rentalId, rentalVersion, templateVersionId: selected, requestId: crypto.randomUUID(), issueDate: date, custom, status: kind };
+  async function generate(kind: "draft" | "issued") { if(!canGenerate)return;const input = retry ?? { rentalId, rentalVersion, templateVersionId: selected, requestId: crypto.randomUUID(), issueDate: date, custom, status: kind };
     setRetry(input); try { await sendDocument(locale, "generate", input); setRetry(null); await refresh(); }
     catch (error) { if (error instanceof Error && error.message !== "unavailable") setRetry(null); throw error; } }
-  return <section className={styles.root} dir={locale === "ar" ? "rtl" : "ltr"}><h2>{c.history}</h2>{status.feedback}<p>{c.unsigned}</p>
+  return <section className={styles.root} dir={locale === "ar" ? "rtl" : "ltr"}><h2>{c.history}</h2>{status.feedback}<p>{locale==='ar'?'إصدار PDF لا يعني توقيعه. راجع حالة التوقيعات بشكل منفصل.':'Émettre un PDF ne signifie pas le signer. Consultez séparément l’état des signatures.'}</p>
     {loadError && <p role="alert">{c.errors.unavailable}</p>}
-    <fieldset disabled={status.busy || !!retry}><legend>{c.template}</legend><label>{c.template}<select disabled={confirmed} value={selected} onChange={e => { setSelected(e.target.value); setCustom({}); }}><option value="">—</option>{templates.flatMap(t => t.versions.map(v => <option key={v.id} value={v.id}>{t.name} · {v.revision}</option>))}</select></label>
+    <fieldset disabled={status.busy || !!retry || !canGenerate}><legend>{c.template}</legend><label>{c.template}<select disabled={confirmed} value={selected} onChange={e => { setSelected(e.target.value); setCustom({}); }}><option value="">—</option>{templates.flatMap(t => t.versions.map(v => <option key={v.id} value={v.id}>{t.name} · {v.revision}</option>))}</select></label>
       <label>{c.issueDate}<input disabled={confirmed} type="date" value={date} onChange={e => setDate(e.target.value)} required /></label>
       {version?.config.custom.map(k => <label key={k}>{k}<input disabled={confirmed} maxLength={2000} value={custom[k] ?? ""} onChange={e => setCustom({ ...custom, [k]: e.target.value })} /></label>)}
       <button disabled={!selected} onClick={() => void status.run(() => generate("draft"))}>{c.generate}</button><button disabled={!selected} onClick={() => void status.run(() => generate("issued"))}>{c.issue}</button>
     </fieldset>{retry && <button disabled={status.busy} onClick={() => void status.run(() => generate("draft"))}>{c.retry}</button>}
     <ul>{history.map(a => <li key={a.id}>{a.status === "issued" ? locale === "ar" ? "صادر" : "Émis" : locale === "ar" ? "مسودة" : "Brouillon"} · {a.rentalVersion} · <bdi>{a.createdAt}</bdi> · <bdi>{a.checksum}</bdi><button disabled={status.busy} onClick={() => void status.run(async () => setUrl(URL.createObjectURL(await sendDocument(locale, "download", { id: a.id }, true) as Blob)))}>{c.preview} / {c.download}</button></li>)}</ul>
     {url && <Preview url={url} locale={locale} close={() => setUrl("")} />}
-    {signingEnabled&&<AgencySigning locale={locale} rentalId={rentalId} artifacts={history} deliveryEnabled={deliveryEnabled}/>}
+    {signingEnabled&&<AgencySigning locale={locale} rentalId={rentalId} artifacts={history} rentalVersion={rentalVersion} canStart={canGenerate} deliveryEnabled={deliveryEnabled}/>}
   </section>;
 }
 export function RentalTemplateChoice({ locale, rentalId }: { locale: Locale; rentalId: string | null }) {

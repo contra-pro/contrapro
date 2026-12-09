@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AgencyContext } from "../auth/identity";
 import { handleRentals } from "./handler";
 import { rentalDetail } from "./data";
+import { driverSqlFailures } from "./driver-eligibility";
 vi.mock("server-only", () => ({}));
 const origin = "https://contratpro.example", agencyId = "10000000-0000-4000-8000-000000000001", userId = "20000000-0000-4000-8000-000000000001";
 const id = "30000000-0000-4000-8000-000000000001", key = "40000000-0000-4000-8000-000000000001";
@@ -26,6 +27,14 @@ function fixture() {
 const request = (body: unknown, suppliedOrigin = origin) => new NextRequest(`${origin}/fr/app/rental-action`, { method: "POST", headers: { "content-type": "application/json", origin: suppliedOrigin }, body: JSON.stringify(body) });
 const create = { action: "create", requestId: key, data: JSON.stringify(input) };
 describe("authenticated rental persistence boundary (injected transport only)", () => {
+  it.each(Object.entries(driverSqlFailures))("returns explicit HTTP 422 for %s without retry or private detail", async (sqlState, code) => {
+    const f = fixture();
+    f.rpc.mockResolvedValueOnce({ data: { contractVersion: 2, read: true, write: true }, error: null })
+      .mockResolvedValueOnce({ data: null, error: { code: sqlState, message: "PRIVATE_DRIVER_DATA" } });
+    const response = await handleRentals(request({ action: "confirm", id, version: 1, requestId: key }), "ar", f.deps);
+    expect(response.status).toBe(422); expect(await response.json()).toEqual({ ok: false, code });
+    expect(f.rpc).toHaveBeenCalledTimes(2); expect(f.rpc.mock.calls[1]?.[1].p_agency_id).toBe(agencyId);
+  });
   it("uses the trusted agency and existing exact creation service", async () => {
     const f = fixture(), response = await handleRentals(request(create), "fr", f.deps);
     expect(response.status).toBe(200); expect(response.headers.get("cache-control")).toContain("no-store");

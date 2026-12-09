@@ -1,6 +1,6 @@
 import { isRecord, isUuid } from "../../../../packages/application/src/agency-management";
 export class OperationFault extends Error {
-  constructor(readonly code: "invalid" | "forbidden" | "not-found" | "conflict" | "expired" | "quota" | "restricted" | "unavailable") { super(code); }
+  constructor(readonly code: "command-pending" | "invalid" | "forbidden" | "not-found" | "conflict" | "expired" | "quota" | "restricted" | "unavailable") { super(code); }
 }
 export const methods = ["cash", "bank-transfer", "card", "cheque", "other"] as const;
 export const kinds = ["advance", "payment", "deposit-in", "deposit-out", "reversal"] as const;
@@ -11,7 +11,7 @@ export type Branding = { legalName: string; commercialName: string; representati
 export type Member = { id: string; userId: string; email?: string | null; state: "active" | "revoked"; revision: number; roles: string[]; signer: boolean; signerName: string; eligible: boolean };
 export type Role = { id: string; key: string; name: string; permissions: string[] };
 export type Team = { canManage: boolean; members: Member[]; roles: Role[]; permissions: string[]; invitations: { id: string; email: string; roleId: string; state: string; expiresAt: string; deliveryState?:string|null }[] };
-export type RentalOperations = { revision: number; locations: Locations | null; signerId: string | null; payments: Payment[]; paidMinor: string; remainingMinor: string; depositHeldMinor: string; status: string; canPay: boolean; state: string; eligibleSigners: { id: string; name: string }[] };
+export type RentalOperations = { revision: number; locations: Locations | null; signerId: string | null; payments: Payment[]; paidMinor: string; remainingMinor: string; depositHeldMinor: string; totalMinor?:string;depositPlannedMinor?:string;status: string; canPay: boolean; state: string; eligibleSigners: { id: string; name: string }[] };
 export function shape(value: unknown, keys: readonly string[]): asserts value is Record<string, unknown> {
   if (!isRecord(value) || Object.keys(value).length !== keys.length || Object.keys(value).some(k => !keys.includes(k))) throw new OperationFault("invalid");
 }
@@ -34,6 +34,7 @@ export function paymentInput(v: unknown): PaymentInput {
   return { kind: v.kind as Payment["kind"], amountMinor: v.amountMinor, method: v.method as Payment["method"], date: v.date, reference, reason, reverses: v.reverses as string | null };
 }
 export function balances(total: string, entries: Pick<Payment, "id" | "kind" | "amountMinor" | "reverses">[]) {
+  if(typeof total!=="string"||!/^(0|[1-9][0-9]{0,18})$/.test(total)||BigInt(total)>1000000000000000000n)throw new OperationFault("invalid");
   let paid = 0n, held = 0n;
   const deltas = new Map<string, { paid: bigint; held: bigint }>(); const reversed = new Set<string>();
   for (const e of entries) {
@@ -54,6 +55,7 @@ export function readRentalOperations(v: unknown): RentalOperations {
   if (!isRecord(v) || typeof v.totalMinor !== "string" || !/^(0|[1-9][0-9]{0,18})$/.test(v.totalMinor) || !Array.isArray(v.payments) ||
     typeof v.revision !== "number" || !Number.isInteger(v.revision) || v.revision < 0 || typeof v.canPay !== "boolean" || !["brouillon","confirme","en_cours","termine","annule"].includes(String(v.state)) ||
     !(v.signerId === null || isUuid(v.signerId)) || !Array.isArray(v.eligibleSigners) || !v.eligibleSigners.every(s => isRecord(s) && isUuid(s.id) && typeof s.name === "string" && s.name.length <= 200)) throw new OperationFault("unavailable");
+  if(BigInt(v.totalMinor)>1000000000000000000n||v.depositPlannedMinor!==undefined&&(typeof v.depositPlannedMinor!=="string"||!/^(0|[1-9][0-9]{0,12})$/.test(v.depositPlannedMinor)||BigInt(v.depositPlannedMinor)>1000000000000n))throw new OperationFault("unavailable");
   const payments = v.payments.map(p => {
     if (!isRecord(p) || !isUuid(p.id)) throw new OperationFault("unavailable");
     return { ...paymentInput({kind:p.kind,amountMinor:p.amountMinor,method:p.method,date:p.date,reference:p.reference,reason:p.reason,reverses:p.reverses}),id:p.id };
@@ -61,5 +63,6 @@ export function readRentalOperations(v: unknown): RentalOperations {
   const expected = balances(v.totalMinor,payments);
   if (Object.entries(expected).some(([k,value])=>v[k]!==value)) throw new OperationFault("unavailable");
   const locations = v.locations === null ? null : locationInput(v.locations);
-  return {revision:v.revision,canPay:v.canPay,state:String(v.state),signerId:v.signerId as string|null,eligibleSigners:v.eligibleSigners as {id:string;name:string}[],payments,locations,...expected};
+  if(typeof v.depositPlannedMinor==="string"&&BigInt(expected.depositHeldMinor)>BigInt(v.depositPlannedMinor))throw new OperationFault("unavailable");
+  return {revision:v.revision,canPay:v.canPay,state:String(v.state),signerId:v.signerId as string|null,eligibleSigners:v.eligibleSigners as {id:string;name:string}[],payments,locations,totalMinor:v.totalMinor,...(typeof v.depositPlannedMinor==="string"?{depositPlannedMinor:v.depositPlannedMinor}:{}),...expected};
 }

@@ -1,0 +1,112 @@
+"use client";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { isRecord, isUuid } from "../../../../packages/application/src/agency-management";
+import { validOperationalInspection, isInspectionFailure, type InspectionHistory, type InspectionStage, type OperationalInspection } from "../../../../packages/application/src/rentals/operational-inspection";
+import type { Locale } from "../i18n/locales";
+import { dateTime } from "../i18n/presentation";
+import { ConfirmAction } from "../components/confirm-action";
+import { UnsavedChanges } from "../components/unsaved-changes";
+import { inspectionCopy } from "./inspection-copy";
+import { rentalMessages } from "./messages";
+import { isDriverFailure } from "./driver-eligibility";
+import type { RentalView } from "./data";
+import styles from "./workspace.module.css";
+type Sender = (locale: Locale, body: object) => Promise<unknown>;
+function history(value: unknown): InspectionHistory {
+  if (!isRecord(value) || !Array.isArray(value.items) || value.items.length > 2 || !isRecord(value.vehicle)
+    || !Number.isInteger(value.vehicle.version) || Number(value.vehicle.version) < 1 || !Number.isInteger(value.vehicle.mileage)
+    || typeof value.legacyDepartureMissing !== "boolean" || typeof value.physicallyOut !== "boolean" || !["active", "archived"].includes(String(value.vehicle.state))
+    || !["unknown", "available", "rented", "maintenance", "unavailable"].includes(String(value.vehicle.rentalStatus))) throw Error("unavailable");
+  const stages = new Set();
+  for (const item of value.items) {
+    if (!isRecord(item) || !["departure", "return"].includes(String(item.stage)) || stages.has(item.stage) || !validOperationalInspection(item.payload)
+      || !isUuid(item.actorMembershipId) || typeof item.recordedAt !== "string" || !Number.isInteger(item.rentalVersion)
+      || typeof item.legacyDepartureMissing !== "boolean") throw Error("unavailable");
+    stages.add(item.stage);
+  }
+  return value as InspectionHistory;
+}
+export function RentalInspectionPanel({ locale, rental, send, onSaved, onBusyChange }: { locale: Locale; rental: RentalView; send: Sender; onSaved: () => void; onBusyChange?: (busy: boolean) => void }) {
+  const copy = inspectionCopy(locale), general = rentalMessages(locale);
+  const [data, setData] = useState<InspectionHistory | null>(null), [failed, setFailed] = useState(false), [generation, reload] = useState(0);
+  useEffect(() => { let alive = true; send(locale, { action: "inspections", id: rental.id }).then(value => {
+    if (alive) { setData(history(value)); setFailed(false); }
+  }).catch(() => { if (alive) setFailed(true); }); return () => { alive = false; }; }, [locale, rental.id, rental.version, send, generation]);
+  if (failed) return <section role="alert"><p>{general.unavailable}</p><button onClick={() => { setFailed(false); reload(x => x + 1); }}>{copy.reload}</button></section>;
+  if (!data) return <p role="status">{general.loading}</p>;
+  const stage = rental.state === "confirme" ? "departure" : rental.state === "en_cours" ? "return" : null;
+  return <section className={styles.panel} dir={locale === "ar" ? "rtl" : "ltr"}><h3>{copy.title}</h3>
+    <p>{copy.operational}: {copy.statuses[data.vehicle.rentalStatus as keyof typeof copy.statuses]}{data.vehicle.state === "archived" ? ` · ${copy.archived}` : ""} · {copy.physical}: {data.physicallyOut ? copy.occupied : copy.returned}</p>
+    {stage && <InspectionForm key={`${rental.id}:${rental.version}:${generation}`} locale={locale} rental={rental} data={data} stage={stage} send={send} onSaved={onSaved} {...(onBusyChange ? { onBusyChange } : {})} onReload={() => { setData(null); onSaved(); }} />}
+    <h4>{copy.history}</h4>{!data.items.length && <p>{copy.missing}</p>}
+    {data.items.map(item => <section key={item.stage}><h5>{copy[item.stage]}</h5>
+      <InspectionSummary locale={locale} value={item.payload} />
+      <p>{copy.recorded}: <bdi>{dateTime(locale,item.recordedAt)}</bdi> · v{item.rentalVersion}</p>
+      <p>{copy.operator} <bdi>{item.actorMembershipId}</bdi></p>{item.legacyDepartureMissing && <p>{copy.legacy}</p>}
+    </section>)}
+  </section>;
+}
+function InspectionSummary({ locale, value }: { locale: Locale; value: OperationalInspection }) {
+  const copy = inspectionCopy(locale);
+  return <dl><dt>{copy.mileage}</dt><dd><bdi>{value.mileage}</bdi></dd><dt>{copy.fuel}</dt><dd><bdi>{value.fuelLevel}/4</bdi></dd>
+    <dt>{copy.exterior}</dt><dd>{value.exterior === "good" ? copy.good : copy.attention}</dd><dt>{copy.interior}</dt><dd>{value.interior === "good" ? copy.good : copy.attention}</dd>
+    <dt>{copy.damagePresent}</dt><dd>{value.damagePresent ? value.damage : copy.no}</dd><dt>{copy.notes}</dt><dd>{value.notes || "—"}</dd>
+    <dt>{copy.occurredAt}</dt><dd><bdi>{value.occurredAt}</bdi></dd><dt>{copy.fit}</dt><dd>{value.roadworthy ? copy.yes : (locale === "ar" ? "لا" : "Non")}</dd></dl>;
+}
+function InspectionForm({ locale, rental, data, stage, send, onSaved, onReload, onBusyChange }: { locale: Locale; rental: RentalView; data: InspectionHistory; stage: InspectionStage; send: Sender; onSaved: () => void; onReload: () => void; onBusyChange?: (busy: boolean) => void }) {
+  const copy = inspectionCopy(locale), general = rentalMessages(locale), id = useId(), flight = useRef(false), ref = useRef<HTMLParagraphElement>(null);
+  const [mileage, setMileage] = useState(String(data.vehicle.mileage)), [fuel, setFuel] = useState(""), [exterior, setExterior] = useState(""), [interior, setInterior] = useState("");
+  const [damagePresent, setDamagePresent] = useState(""), [damage, setDamage] = useState(""), [notes, setNotes] = useState("");
+  const [occurredAt, setOccurredAt] = useState(() => new Date().toISOString()), [fit, setFit] = useState(false), [legacy, setLegacy] = useState(false);
+  const [returned, setReturned] = useState(false);
+  const [review, setReview] = useState<OperationalInspection | null>(null), [pending, setPending] = useState(false), [locked, setLocked] = useState(false), [message, setMessage] = useState("");
+  useEffect(() => { if (message) ref.current?.focus(); }, [message]);
+  const alive = useRef(true); useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const attempt = useRef<object | null>(null);
+  const [dirty, setDirty] = useState(false);
+  function prepare(event: FormEvent) {
+    event.preventDefault(); if (flight.current || locked || review) return;
+    const value = { mileage: /^(0|[1-9][0-9]{0,6})$/.test(mileage) ? Number(mileage) : NaN, fuelLevel: fuel === "" ? NaN : Number(fuel), exterior, interior,
+      damagePresent: damagePresent === "yes", damage: damagePresent === "yes" ? damage : "", notes, occurredAt, roadworthy: fit, legacyAcknowledged: legacy };
+    if (!validOperationalInspection(value) || !damagePresent) { setMessage(copy.errors["inspection-required"]); return; }
+    if (stage === "return" && !returned) { setMessage(copy.errors["inspection-required"]); return; }
+    if (value.mileage < data.vehicle.mileage) { setMessage(copy.errors["inspection-mileage"]); return; }
+    if (data.legacyDepartureMissing && (!legacy || !notes.trim())) { setMessage(copy.errors["inspection-legacy"]); return; }
+    if (stage === "departure" && (!fit || exterior !== "good" || interior !== "good")) { setMessage(copy.errors["vehicle-operationally-unavailable"]); return; }
+    setMessage(""); setReview(value);
+  }
+  async function submit() {
+    if (!review || flight.current || locked) return;
+    flight.current = true; setPending(true); onBusyChange?.(true);
+    attempt.current ??= { action: "inspect", id: rental.id, version: rental.version, requestId: crypto.randomUUID(), vehicleVersion: data.vehicle.version, stage, inspection: review };
+    try {
+      const result = await send(locale, attempt.current);
+      if (!isRecord(result) || result.id !== rental.id || result.version !== rental.version + 1) throw Error("uncertain");
+      if (alive.current) { setLocked(true); setMessage(copy.recorded); onSaved(); }
+    } catch (error) {
+      if (!alive.current) return;
+      const code = error instanceof Error ? error.message : "uncertain";
+      setMessage(isInspectionFailure(code) ? copy.errors[code] : isDriverFailure(code) ? general.licences[code] : code === "conflict" ? general.conflict : code === "forbidden" ? general.forbidden : general.uncertain);
+      setLocked(true);
+    } finally { flight.current = false; onBusyChange?.(false); if (alive.current) setPending(false); }
+  }
+  return <form onSubmit={prepare} onChange={() => setDirty(true)} noValidate aria-busy={pending}><UnsavedChanges when={dirty && !locked} locale={locale} /><h4>{copy[stage]}</h4><p>{copy.operator}</p>{stage === "return" && <p>{copy.financial}</p>}
+    <fieldset disabled={pending || locked || !!review}><legend>{copy[stage]}</legend>
+      <label htmlFor={`${id}-mileage`}>{copy.mileage}<input id={`${id}-mileage`} dir="ltr" inputMode="numeric" maxLength={7} value={mileage} onChange={e => setMileage(e.target.value)} required /></label>
+      <label htmlFor={`${id}-fuel`}>{copy.fuel}<select id={`${id}-fuel`} required value={fuel} onChange={e => setFuel(e.target.value)}><option value="">{copy.choose}</option>{[0,1,2,3,4].map(n => <option key={n} value={n}>{n}/4</option>)}</select></label>
+      {([["exterior",copy.exterior,exterior,setExterior],["interior",copy.interior,interior,setInterior]] as const).map(([key,label,value,set]) => <label key={key} htmlFor={`${id}-${key}`}>{label}<select id={`${id}-${key}`} required value={value} onChange={e => set(e.target.value)}><option value="">{copy.choose}</option><option value="good">{copy.good}</option><option value="needs-attention">{copy.attention}</option></select></label>)}
+      <label htmlFor={`${id}-damage-present`}>{copy.damagePresent}<select id={`${id}-damage-present`} required value={damagePresent} onChange={e => setDamagePresent(e.target.value)}><option value="">{copy.choose}</option><option value="yes">{copy.yes}</option><option value="no">{copy.no}</option></select></label>
+      {damagePresent === "yes" && <label htmlFor={`${id}-damage`}>{copy.damage}<input id={`${id}-damage`} required maxLength={2000} value={damage} onChange={e => setDamage(e.target.value)} /></label>}
+      <label htmlFor={`${id}-notes`}>{copy.notes}<input id={`${id}-notes`} maxLength={2000} value={notes} onChange={e => setNotes(e.target.value)} /></label>
+      <label htmlFor={`${id}-time`}>{copy.occurredAt}<input id={`${id}-time`} dir="ltr" required maxLength={40} value={occurredAt} onChange={e => setOccurredAt(e.target.value)} /></label>
+      <label><input type="checkbox" checked={fit} onChange={e => setFit(e.target.checked)} />{copy.fit}</label>
+      {stage === "return" && <label><input type="checkbox" checked={returned} onChange={e => setReturned(e.target.checked)} />{general.returnConfirmed}</label>}
+      {data.legacyDepartureMissing && <label><input type="checkbox" checked={legacy} onChange={e => setLegacy(e.target.checked)} />{copy.legacy}</label>}
+    </fieldset>
+    <p ref={ref} tabIndex={-1} role="status" aria-live="polite">{message}</p>
+    {!review ? <button disabled={locked || pending} type="submit">{copy.review}</button> : <section><h5>{copy.summary}</h5><InspectionSummary locale={locale} value={review} />
+      <button type="button" disabled={locked || pending} onClick={() => { attempt.current = null; setReview(null); }}>{copy.edit}</button>
+      <ConfirmAction label={pending ? copy.pending : copy.confirm} title={copy.summary} description={stage === "return" ? copy.financial : copy.operator} confirm={copy.confirm} cancel={copy.cancel} disabled={locked || pending} onConfirm={() => void submit()} /></section>}
+    {locked && <button type="button" disabled={pending} onClick={onReload}>{copy.reload}</button>}
+  </form>;
+}

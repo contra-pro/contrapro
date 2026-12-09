@@ -1,5 +1,6 @@
 import { isRecord, isUuid } from "../../../../packages/application/src/agency-management";
 import type { Artifact, Zone } from "../documents/model";
+import {parseRentalTimestamp} from '../../../../packages/domain/src/rentals/timestamps';
 import { drawing, drawingNotice, type Drawing } from "./representation";
 export class SigningFault extends Error {
   constructor(readonly code: "invalid" | "forbidden" | "not-found" | "conflict" | "expired" | "consumed" | "rate-limited" | "verification-failed" | "unsupported-assurance" | "modified-document" | "unavailable" | "reconciliation-required" | "quota" | "restricted") { super(code); }
@@ -7,6 +8,14 @@ export class SigningFault extends Error {
 export const states = ["awaiting_agency", "agency_signed", "awaiting_client", "client_signed", "finalization_pending", "completed", "expired", "declined", "cancelled", "failed", "reconciliation_required"] as const;
 export type SigningState = typeof states[number];
 export type Assurance = "simple" | "external-advanced" | "external-qualified-requested";
+/** UI proposal only: PostgreSQL still rechecks version/latest issued artifact. */
+export function eligibleSigningArtifacts(artifacts:Artifact[],rentalVersion?:number):Artifact[]{
+ const issued=artifacts.filter(a=>a.status==='issued');if(rentalVersion===undefined)return issued;
+ try{const dates=issued.map(a=>({artifact:a,time:parseRentalTimestamp(a.createdAt)}));if(!dates.length)return[];
+  const latest=dates.reduce((max,x)=>x.time>max?x.time:max,dates[0]!.time);
+  return dates.filter(x=>x.time===latest&&x.artifact.rentalVersion===rentalVersion).map(x=>x.artifact);
+ }catch{return[];}
+}
 export type Capture = { typedName: string; reviewed: true; identityConfirmed: true; consent: true; consentVersion: "simple-fr-v1" | "simple-ar-v1"; reviewedChecksum: string; drawing?:Drawing; drawingNotice?:string; executionRecordVersion?:"b1-v1" };
 export type SignatureRecord = Capture & { method: "typed"; assurance: "simple"; artifactChecksum: string; fontHash: string; at: string; actor: string; authority: string; verification: string };
 export type ProviderSignatureRecord={method:"provider";assurance:Exclude<Assurance,"simple">;operationId:string;artifactChecksum:string;at:string;providerId:string;transactionId:string;evidenceChecksum:string;typedName?:never;fontHash?:never};

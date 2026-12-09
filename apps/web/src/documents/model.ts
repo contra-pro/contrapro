@@ -2,7 +2,7 @@ import { isRecord, isUuid } from "../../../../packages/application/src/agency-ma
 import { validContractLogo } from "../../../../packages/application/src/rentals/contract-settings";
 
 export class DocumentFault extends Error {
-  constructor(readonly code: "invalid" | "forbidden" | "not-found" | "conflict" | "unsupported" | "missing-values" | "conversion-failed" | "unavailable" | "quota" | "restricted") { super(code); }
+  constructor(readonly code: "command-pending" | "invalid" | "forbidden" | "not-found" | "conflict" | "unsupported" | "missing-values" | "conversion-failed" | "unavailable" | "quota" | "restricted") { super(code); }
 }
 export const fields = ["agency.name", "agency.legalName", "agency.commercialName", "agency.representativeName", "agency.representativeRole", "agency.signerName", "agency.ice", "agency.ifNumber", "agency.rc", "agency.address", "agency.city", "agency.phone", "agency.email","agency.country","agency.postalCode","agency.website","agency.rcCity","agency.businessStructure",
   ...["primaryDriver", "secondaryDriver"].flatMap(p => ["fullName", "identityNumber", "drivingLicenseNumber", "licenceIssueDate", "licenceExpiryDate", "nationality", "address", "city", "phone", "email"].map(f => `${p}.${f}`)),

@@ -15,13 +15,16 @@ import { DocumentFault } from "./model";
 import { maxUpload, pdf } from "./uploads";
 import { documentConverter } from "./converter-runtime";
 import { clause } from "./clauses";
+import {journalRuntimeClient,journalEnabled} from '../rentals/journal-runtime';
+import {parseExactCommandJson} from '../../../../packages/domain/src/rentals/command-json';
 
 export async function boundedJson(request: NextRequest) {
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json" || !request.body) throw new DocumentFault("invalid");
   const reader = request.body.getReader(), chunks: Uint8Array[] = []; let size = 0;
   try { for (;;) { const part = await reader.read(); if (part.done) break; size += part.value.length;
     if (size > 14 * 1024 * 1024) { void reader.cancel().catch(() => {}); throw new DocumentFault("invalid"); } chunks.push(part.value); }
-    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks))) as unknown;
+    const text=new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks)),parsed:unknown=JSON.parse(text);
+    return isRecord(parsed)&&['select','draft-configure'].includes(String(parsed.action))?parseExactCommandJson(text,14*1024*1024):parsed;
   } finally { reader.releaseLock(); }
 }
 export async function handleDocuments(request: NextRequest, locale: string) {
@@ -33,9 +36,10 @@ export async function handleDocuments(request: NextRequest, locale: string) {
     const origin = appOrigin(process.env.CONTRATPRO_APP_ORIGIN);
     if (request.method !== "POST" || !matchesAppOrigin(request, origin) || request.headers.get("origin") !== origin) throw new DocumentFault("forbidden");
     if (process.env.CONTRATPRO_DOCUMENTS_VERIFIED !== "true") throw new DocumentFault("unavailable");
-    const client = serverAuthClient({ getAll: () => request.cookies.getAll(), setAll: values => { for (const c of values) { request.cookies.set(c.name, c.value); pending.push(c); } } });
+    let client = serverAuthClient({ getAll: () => request.cookies.getAll(), setAll: values => { for (const c of values) { request.cookies.set(c.name, c.value); pending.push(c); } } });
     const context = await supabaseAgencyContext(client, process.env.CONTRATPRO_AUTH_ACCESS_VERIFIED === "true", Date.now, readSelection(request.cookies.get(selectionCookie)?.value));
     if (context.access.status !== "authorized" || !context.canonical || context.canonical.userId !== context.access.userId) throw new DocumentFault("forbidden");
+    client=journalRuntimeClient(client,context);
     const agencyId = context.access.agencyId, repo = new SupabaseDocumentRepository(client), store = new SupabasePrivateStorage(client, agencyId);
     const caps = await repo.call<unknown>(agencyId, "capabilities", {});
     if (!isRecord(caps) || caps.contractVersion !== 1 || caps.privateStorage !== true) throw new DocumentFault("unavailable");
@@ -46,6 +50,7 @@ export async function handleDocuments(request: NextRequest, locale: string) {
     if (body.action === "cleanup" && process.env.CONTRATPRO_STORAGE_CLEANUP_VERIFIED !== "true") throw new DocumentFault("unavailable");
     if (["clauses","clause-save","draft-configure","draft-input","preview-state","preview-generate","preview-download","confirmed-input"].includes(body.action) && process.env.CONTRATPRO_A2_VERIFIED !== "true") throw new DocumentFault("unavailable");
     const input = body.input;
+    if(['select','draft-configure'].includes(body.action)&&!journalEnabled())delete input.requestId;
     const font = ["generate","preview-generate"].includes(body.action) && process.env.CONTRATPRO_DOCUMENT_FONT_PATH ? new Uint8Array(await readFile(process.env.CONTRATPRO_DOCUMENT_FONT_PATH)) : new Uint8Array();
     const converter = documentConverter();
     const service = new Documents(agencyId, repo, store, font, converter, process.env.CONTRATPRO_DOCUMENT_RENDERER_SECRET);

@@ -1,0 +1,10 @@
+import {readFileSync,existsSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const sha=x=>createHash('sha256').update(x).digest('hex');
+export function sourceHash(path,namespace,name){const source=readFileSync(path,'utf8').replaceAll('\r\n','\n'),start=source.indexOf(`FUNCTION ${namespace}.${name}(`);if(start<0)throw Error('Missing function');const tail=source.slice(start),m=/\bAS\s+(\$[a-zA-Z0-9_]*\$)/i.exec(tail);if(!m)throw Error('Missing body');const from=m.index+m[0].length;return sha(tail.slice(from,tail.indexOf(m[1],from)));}
+const prior='supabase/migration-drafts/20261125002200_contract_previews_clauses.sql',candidate='supabase/migration-candidates/sql-editor-0036-rental-workflow/20261209003600_rental_workflow.sql';
+for(const [schema,name] of [['app_private','a2_fingerprint'],['app_private','a2_confirmation_guard'],['public','contratpro_documents']])console.log('predecessor '+schema+'.'+name+' '+sourceHash(prior,schema,name));
+{const raw=readFileSync(prior,'utf8').replaceAll('\r\n','\n'),tail=raw.slice(raw.indexOf('FUNCTION public.contratpro_documents(')),m=/\bAS\s+(\$[a-zA-Z0-9_]*\$)/i.exec(tail),from=m.index+m[0].length;
+const body=tail.slice(from,tail.indexOf(m[1],from)).replace('  SELECT input INTO binding FROM app_private.contract_draft_inputs WHERE agency_id=p_agency_id AND rental_id=rid;',"  PERFORM pg_advisory_xact_lock(hashtextextended('e44:projection:'||p_agency_id::text,0));\n  SELECT input INTO binding FROM app_private.contract_draft_inputs WHERE agency_id=p_agency_id AND rental_id=rid;");console.log('candidate public.contratpro_documents '+sha(body));}
+for(const [schema,name] of [['app_private','a2_fingerprint'],['app_private','a2_confirmation_guard'],['app_private','e44_projection_fence'],['app_private','e44_document_readiness'],['public','contratpro_rental_workflow']])console.log(schema+'.'+name+' '+sourceHash(candidate,schema,name));
+for(const file of [candidate,'supabase/verification/stage-e-e4-workflow.readonly.sql','supabase/verification/stage-e-e4-workflow-postcheck.readonly.sql'])if(existsSync(file))console.log(file+' '+sha(readFileSync(file)));

@@ -18,6 +18,9 @@ import { email } from "../delivery/model";
 import { queueTeamEmail } from "../delivery/team";
 import { deliveryConfig } from "../delivery/runtime";
 import {pendingInvitationCookie} from '../registration/invitation';
+import { parseExactCommandJson } from "../../../../packages/domain/src/rentals/command-json";
+import { rentalCommandInput, rentalCommandConfirmed, rentalCommandNames } from "./rental-command";
+import {journalRuntimeClient} from '../rentals/journal-runtime';
 type Dependencies = { ready(): boolean; secret(): string; origin(): string; delivery?():{encryptionKey:string;keyId:string};client(cookies: CookieMethodsServer): SupabaseClient; context(client: SupabaseClient, selection?: { userId: string; agencyId: string }): Promise<AgencyContext>; repository(client: SupabaseClient, secret: string): OperationsRepository };
 const production: Dependencies = { ready: () => process.env.CONTRATPRO_A1_VERIFIED === "true", secret: () => process.env.CONTRATPRO_AGENCY_OPERATIONS_SECRET ?? "", origin: () => appOrigin(process.env.CONTRATPRO_APP_ORIGIN), client: serverAuthClient,
   context: (client, selection) => supabaseAgencyContext(client, process.env.CONTRATPRO_AUTH_ACCESS_VERIFIED === "true", Date.now, selection), repository: (client, secret) => new SupabaseOperationsRepository(client, secret), delivery:()=>deliveryConfig(true) };
@@ -25,10 +28,11 @@ async function body(request: NextRequest) {
   if (!request.body || request.headers.get("content-type")?.split(";")[0] !== "application/json") throw new OperationFault("invalid");
   const reader = request.body.getReader(), chunks: Uint8Array[] = []; let size = 0;
   try { for (;;) { const p = await reader.read(); if (p.done) break; size += p.value.length; if (size > 400000) { void reader.cancel().catch(() => {}); throw new OperationFault("invalid"); } chunks.push(p.value); }
-    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks))) as unknown;
+    return parseExactCommandJson(new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks)));
   } catch { throw new OperationFault("invalid"); } finally { reader.releaseLock(); }
 }
 const shapes: Record<string, string[]> = {
+  "rental-command-result": ["command", "input"],
   team: [], branding: [], rental: ["rentalId"], invite: ["requestId", "email", "roleId"], accept: ["token"], "invite-revoke": ["requestId", "invitationId"], "invite-email":["requestId","invitationId"],
   "member-state": ["requestId", "membershipId", "revision", "state"], "member-role-set": ["requestId", "membershipId", "revision", "roleId", "enabled"], "signer-grant": ["requestId", "membershipId", "revision", "enabled", "name"],
   "role-save": ["requestId", "roleId", "key", "name", "permissions"], "branding-save": ["requestId", "revision", "profile"], "logo-upload": ["requestId", "revision", "data"], "logo-remove": ["requestId", "revision"],
@@ -44,6 +48,10 @@ export async function handleOperations(request: NextRequest, locale: string, dep
     const parsed = await body(request); shape(parsed, ["action", "input"]);
     if (typeof parsed.action !== "string" || !Object.hasOwn(shapes, parsed.action)) throw new OperationFault("invalid");
     const action = parsed.action; shape(parsed.input, shapes[action]!); const p = { ...parsed.input };
+    if (action === "rental-command-result") {
+      if (typeof p.command !== "string") throw new OperationFault("invalid");
+      p.input = rentalCommandInput(p.command, p.input);
+    }
     for (const k of ["requestId", "membershipId", "roleId", "rentalId", "invitationId"]) if (k in p && !isUuid(p[k])) throw new OperationFault("invalid");
     if ("revision" in p && (typeof p.revision !== "number" || !Number.isInteger(p.revision) || p.revision < 0 || p.revision >= 2147483647)) throw new OperationFault("invalid");
     if (action === "member-state" && !["active", "revoked"].includes(String(p.state))) throw new OperationFault("invalid");
@@ -54,9 +62,10 @@ export async function handleOperations(request: NextRequest, locale: string, dep
     if (action === "payment") p.payment = paymentInput(p.payment);
     if (action === "branding-save") p.profile = brandingInput(p.profile);
     if (action === "rental-create" && !validateRentalCreateInput(p.details).ok) throw new OperationFault("invalid");
-    const client = deps.client({ getAll: () => request.cookies.getAll(), setAll: values => { for (const c of values) { request.cookies.set(c.name, c.value); pending.push(c); } } });
+    let client = deps.client({ getAll: () => request.cookies.getAll(), setAll: values => { for (const c of values) { request.cookies.set(c.name, c.value); pending.push(c); } } });
     const context = await deps.context(client, readSelection(request.cookies.get(selectionCookie)?.value));
     if (!context.canonical) throw new OperationFault("forbidden");
+    if(context.access.status==='authorized')client=journalRuntimeClient(client,context);
     const repo = deps.repository(client, deps.secret());
     if (action === "accept") {
       if (typeof p.token !== "string") throw new OperationFault("invalid"); const digest = invitationDigest(p.token);
@@ -83,6 +92,10 @@ export async function handleOperations(request: NextRequest, locale: string, dep
       if (typeof p.data !== "string") throw new OperationFault("invalid");
       return reply({ ok: true, value: await saveLogo(client, repo, agencyId, { requestId: String(p.requestId), revision: Number(p.revision), data: p.data }) });
     }
-    return reply({ ok: true, value: await repo.call(agencyId, action, p) });
+    const value = await repo.call(agencyId, action, p);
+    if ((rentalCommandNames as readonly string[]).includes(action) && !rentalCommandConfirmed(action, p, value)) throw new OperationFault("unavailable");
+    if (action === "rental-command-result" && (!isRecord(value) || !["confirmed", "not-recorded"].includes(String(value.status))
+      || value.status === "confirmed" && !rentalCommandConfirmed(String(p.command), p.input as Record<string, unknown>, value.result))) throw new OperationFault("unavailable");
+    return reply({ ok: true, value });
   } catch (e) { const code = e instanceof OperationFault ? e.code : isRecord(e) && e.code === "invalid" ? "invalid" : "unavailable"; return reply({ ok: false, code }, code === "forbidden" ? 403 : code === "not-found" ? 404 : code === "invalid" || code === "expired" ? 422 : code === "conflict" ? 409 : code === "quota" ? 429 : code === "restricted" ? 402 : 503); }
 }
