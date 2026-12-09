@@ -1,5 +1,84 @@
 # ContratPro MVP tracker
 
+## Current — 2026-12-09 UTC — PRIVATE COMMAND JOURNAL LOCAL QUALIFIED
+
+The owner-approved variant A is implemented and locally qualified: separate durable AES-256-GCM envelope, server decryption outside PostgreSQL, independently keyed HMAC verified by pgcrypto, T1 without business effects and atomic T2 effect/existing receipt/journal outcome. [Exact protocol, evidence, limitations and activation prerequisites](stage-e-e4-private-command-journal-implementation.md). The earlier architecture stop below is historical and resolved.
+
+Local evidence: 1302 Web regression tests PASS (four pre-existing conditional skips), final targeted 96 PASS (overlapping, not additive), 42 native PostgreSQL scenarios and 12/12 independent metadata checks PASS; four final FR/AR browser views PASS including fresh-process/profile discovery after complete closure, no automatic replay, RTL/keyboard/accessibility and composed readbacks. Browser HTTP/Storage and Auth fixtures are explicitly synthetic; no managed Dev acceptance is claimed. TypeScript, module ESLint, diff check, cryptographic guard mutation detection and preservation checks PASS.
+
+0037 SHA-256 E93971F24FC14E285050C3D09A39669C3C8E81525BDA8298C3BE61B7652D5705; none of 0033–0037 is applied to Dev. 0033–0036, both Next pointers, dedicated historical proofs and immutable 84-file manifest remain preserved. The separate proposed current inclusion manifest has 110 files including itself; no staging, commit or push. Activation still requires approved target/history/backup checks, pgcrypto/ACL and key provisioning/recovery, coordinated E4 artifact/cutover/HTTPS and separately authorized real fixtures/scenarios. No remote mutation, real key, provider/worker, Dev build/restart/deployment or E4.6. Full MVP, all 14 E0–E11 groups and documentary arbitrations remain required.
+
+
+## Historical — variant A implementation progress, superseded above
+
+The owner explicitly accepted variant A: authenticated application decryption outside PostgreSQL, separately keyed attestation verified by PostgreSQL, and atomic T2 business effect/receipt/journal outcome. This supersedes the earlier cryptographic design stop below; it is not a new Dev activation authorization. The journal-specific durable envelope does not expire unresolved commands and leaves Delivery encryption unchanged.
+
+The new 0037 candidate and server crypto/service/transport are being qualified locally. Current evidence includes 33 targeted Web tests and a 24-case native PostgreSQL pass including A2, inspections, payments, archive/unarchive, direct legacy denial, current identity revocation, two-connection contention and termination of the identified test backend before commit. These are intermediate synthetic results, not final qualification; retention, full permission/concurrency coverage, recovery UI/browser and final integrity checks remain open. Historical E4.5/E4.4 results are preserved separately, never added as new journal results.
+
+No remote mutation, Dev migration/key, provider/worker, fixture change, build/restart/deployment, commit/push or E4.6. Full MVP and all 14 E0–E11 groups remain required. The historical 84-file manifest is immutable; a distinct current proposal will be updated after qualification.
+
+
+## Historical — cryptographic boundary stop, resolved by explicit variant A approval
+
+The owner accepted the design principles and authorized local implementation/qualification, covering mutable rental commands including rental-specific A2 and archive, current permissions/revocation, cross-operator conflict scopes, 30-day terminal payload retention, no expiry of unresolved commands and authenticated application encryption with keys separated from data. [Entry-point inventory and conditional stop report](stage-e-e4-private-command-journal-implementation.md) records the exact remaining architecture decision.
+
+Before implementation, source analysis found that the accepted SQL dispatcher cannot read an application-encrypted persisted command while the encryption key remains outside PostgreSQL. The existing Delivery AES-GCM envelope also enforces a fixed expiry unsuitable for unresolved commands. Under the owner's explicit stop clause, the proposed adaptation (server decryption, attested plaintext/ciphertext/context binding checked by PostgreSQL, business effect/receipt/journal result still atomic in T2) awaits validation. No alternative authority boundary is silently selected; no journal code, 0037 candidate or key has been created.
+
+All E4.5 results and E4.4 browser evidence remain historical PASS; no new journal tests are claimed and unchanged suites are not rerun. Migrations 0033–0036 and both Next pointers are unchanged. The historical 84-file manifest remains byte-identical; newly amended documentation requires a distinct current proposal, not silent regeneration of that baseline. No remote mutation, Dev migration, fixture creation, provider/worker, business permission/RLS change, build/restart/deployment, commit/push or E4.6. Full MVP, all 14 E0–E11 groups and amendment/new-signature arbitrations remain required.
+
+
+## Current — 2026-12-09 UTC — E4.5 integrated local PASS; Dev activation preparation gates remain
+
+[E4.5 integrated qualification and operator preparation](stage-e-e4-integrated-qualification.md) records accepted E4.4 and the new local executions: 2,506 Web/backend tests in 162 files, 860 database tests in 41 files, 14 offline operations tests, sequential complete guarded 0033→0036 installation with independent phase checks, 12/12 integrated metadata checks and five native concurrency cases PASS. One new targeted synthetic preservation-query test also PASS; do not add overlapping historical suite counts. TypeScript and full ESLint of both workspaces PASS. The local baseline is explicitly representative, not deployed-history provenance or managed Supabase parity.
+
+All four migration hashes and E4.1–4.4 evidence remain unchanged; none of 0033–0036 is applied to Dev. Final E4.4 browser evidence is reused because the qualified harness and its original 875 source entries remain unchanged; the Windows root mechanism remains undetermined. E3 remains CLOSED at pushed checkpoint `b1942c5f8c04820b8bca069e7da6d371faced981`. Both Next pointers and fixtures are preserved. The explicit proposed Git inclusion manifest splits application/tests, PostgreSQL/migrations, tools/public SQL and docs; no staging/commit/push.
+
+Do not declare end-to-end Dev activation ready: existing build/cutover/HTTPS scripts expose E3 modes, not a qualified E4 mode. Future activation also needs real target/history checks and verified Dev backup/recovery. Durable recovery after full browser closure and renewal/extension amendment/new-signature policies require owner decisions before their real scenarios. Procedures and bounded E4.6 fixtures are proposals only. No remote SQL, fixture creation, provider/worker, business permission/RLS change, build/restart/deployment or E4.6. Full MVP and all 14 E0–E11 groups remain required.
+
+
+## Current — 2026-12-09 UTC — E4.4 LOCAL QUALIFIED after targeted browser diagnosis
+
+[Final E4.4 browser diagnosis and source-bound evidence](stage-e-e4-composed-workflow.md#résolution-ciblée-du-blocage-navigateur--9-décembre-2026-utc): minimal isolated reproduction identifies Edge GPU/renderer failure in the restricted command context before application loading. The same Edge 158.0.4370.61 / CDP 1.3 / Node 24.15.0 / ws 8.17.1 passes in the authorized host context with browser security unchanged. Final React FR/AR at 320/1440 px: 4/4 PASS, RTL, keyboard focus, accessible names, no overflow or application-console errors, composed readbacks. Source manifest SHA-256 F0E52D83FBE1B24B3841099D742CC63F684BCF7632101759E2ACF95FF7E592B3 binds 875 unchanged application/packages/SQL/pointer/profile files before/after.
+
+The 1,365 Web tests, 130 PostgreSQL tests, five native scenarios, 0036 local installation and E4.1–3 evidence remain preserved, not rerun unnecessarily. Only the browser harness, a minimal diagnostic script and five documents changed in this mission. Earlier blocked entries and all failed/successful runs remain historical evidence. No application or migration correction was needed for this infrastructure issue. 0033–0036 are NOT applied to Dev; Next pointers and E3 fixtures are unchanged.
+
+Local qualification is not managed JWT/RLS/HTTPS or E5/E6/provider acceptance. Durable private recovery after full browser closure and documentary arbitrations remain required before their real scenarios. Full MVP and all 14 E0–E11 groups remain required. No remote mutation, security weakening, dependency/system change, provider, worker, commit/push, Dev rebuild/restart/deployment. E4.5 is not started and requires separate authorization.
+
+
+## Historical — 2026-12-09 UTC — E4.4 browser blockage, superseded above
+
+**E4.4 LOCAL QUALIFICATION BLOCKED:** 1,365 Web tests (67 files), 130 PostgreSQL tests (11 files), five native concurrency cases, guarded installation/readbacks, TypeScript and targeted lint PASS. Final browser requalification times out at CDP Network.enable; the earlier four-view PASS is preserved but does not qualify the latest state. No E4.5 authorization is inferred.
+
+[E4.4 composed workflow report](stage-e-e4-composed-workflow.md) records the integrated rental/document corrections, state/action matrix, FR/AR UI, synthetic PostgreSQL/PDF tests, native concurrency, new guarded 0036 candidate and independent readbacks. The owner explicitly chose to block confirmation of an archived selected template: select an active template and regenerate the preview. The supported no-template mode remains available; confirmed historical versions and signed bytes are preserved. Confirmation, signature, operational return and financial settlement remain distinct.
+
+0033/0034/0035 and their dedicated evidence are preserved; none of 0033–0036 is applied to Dev. The new workflow flag is closed by default. E3 remains CLOSED at the completed/pushed checkpoint `b1942c5f8c04820b8bca069e7da6d371faced981`. Local results do not establish managed JWT/RLS/HTTPS, provider Storage or E5/E6 acceptance. The report distinguishes real PDF/SQL execution from simulated HTTP/Storage and records the browser harness outcome without converting timeouts into PASS.
+
+Before real uncertain-outcome acceptance, authorize and qualify durable private original-command recovery or independent reconciliation after complete browser closure; memory-only recovery is not durable and an absent receipt is not proof of non-execution. Renewal amendments, extension/new-signature policy and versioned inspection annex remain required. E4.5 is a proposed next qualification lot only, not started. No remote effect, E3 fixture change, permission widening, provider/worker/VPS, commit/push, Dev rebuild/restart/deployment. Full MVP and all 14 E0–E11 groups remain required.
+
+
+## Current — 2026-12-09 UTC — E4.3 local financial commands; real acceptance pending
+
+E4.1 and E4.2 LOCAL QUALIFIED are accepted and preserved. [E4.3 financial exactness, complete command/receipt matrix, local qualification and future sequential acceptance](stage-e-e4-financial-commands.md) records the current local lot. Exact raw JSON numeric validation now precedes JS conversion; MAD centime limits and started-24h pricing are preserved. A1 append-only accounting, payment/deposit bounds, reasoned unique reversals and distinct operational/financial closure remain unchanged. The 0035 candidate adds atomic lifecycle receipts and private receipt reconciliation, preserves historical receipts and the 0033/0034 guards, and does not rewrite business rows.
+
+Local evidence: 1,224 Web tests in 43 files, 110 PostgreSQL tests in 10 files, 13 native concurrency scenarios, guarded forward installation/pre/postchecks and replay refusal, TypeScript, targeted ESLint, exact-parser mutation detection and preservation checks. These are synthetic local results; real managed JWT/RLS/HTTPS and FR/AR operator acceptance remain open. Commands with an uncertain outcome retain their original key/payload; an absent receipt is not final proof of non-execution.
+
+0033, 0034 and 0035 are NOT applied to Dev. Future activation requires separate authorization, exact artifact/hash binding, the sequence 0033 → 0034 → 0035, coordinated application/flags/HTTPS and separately bounded E4 fixtures/commands with independent private-bound readbacks. No E3 fixture is modified. E3 remains CLOSED at the completed/pushed checkpoint `b1942c5f8c04820b8bca069e7da6d371faced981`. No remote effect, permission widening, provider/worker/VPS use, commit/push, Dev rebuild/restart/deployment or E4.4. Full MVP and all 14 E0–E11 groups remain required; the documentary amendment after licence renewal and the versioned inspection annex remain in scope.
+
+
+## Current — 2026-12-09 UTC — E4.2 local operational availability and inspections
+
+The owner accepts E4.1 LOCAL QUALIFIED (207 Web/backend, 58 PostgreSQL and four native races, with 0033 SHA unchanged) and authorizes E4.2 locally only. [E4.2 architecture, matrices, immutable inspections, tests, hashes and future Dev gates](stage-e-e4-operational-inspections.md) is the current entry. The forward 0034 candidate is prepared after 0033; neither is applied to Dev. E3 remains CLOSED at checkpoint `b1942c5f8c04820b8bca069e7da6d371faced981`.
+
+E4.2 adds authoritative admission using the existing vehicle states, calendar and physical-occupancy checks, atomic departure/return inspections and monotonic master mileage, private immutable history, explicit historical-missing-departure handling and FR/AR forms/messages. Return preserves restrictions, debts, held deposits and ledger. No financial rule is changed; document snapshots remain historical and real inspection annex/export integration retains its documentary acceptance gate. No E4.3 work, remote SQL/migration/mutation/fixture, business permission change, commit/push, Dev rebuild/restart/deployment or VPS use. E4.1 proofs, fixtures, historical migrations and both preexisting Next pointers are preserved. Full MVP and all 14 E0–E11 groups remain mandatory; local qualification does not close real E4 acceptance.
+
+## Current — 2026-12-08 UTC — E4.1 local driver eligibility
+
+The owner accepted E4.0 and authorized **E4.1 local implementation and synthetic local qualification only**. Reference checkpoint: `b1942c5f8c04820b8bca069e7da6d371faced981`; E3 remains CLOSED and its fixtures/evidence must not be replayed or changed. The historical checkpoint-preparation instructions below are superseded by the owner's completed/pushed checkpoint confirmation.
+
+[E4.1 implementation, rules, evidence and future Dev gates](stage-e-e4-driver-eligibility.md) records the common PostgreSQL transition guard, licence/timezone concurrency fence, specific accessible FR/AR refusals, forward candidate 0033 and independent read-only checks. Local qualification is distinct from managed acceptance: 0033 is **not applied**, the running Dev artifact is unchanged, and E4 is not CLOSED. No remote SQL, fixture, permission, build, restart, deployment, commit or push is authorized/executed in this lot. The two preexisting generated Next pointers are preserved.
+
+**Approved business rules, preserved as MVP requirements:** expired/incomplete driver records and drafts are allowed; confirmation, departure and extension require the current principal and designated secondary licences to cover the whole rental. Expiration is inclusive through the agency-local expiry date, exclusive at next midnight; missing expiry is not validity. Renewal can restore admission without rewriting issued/signed parties; replacement after confirmation remains controlled and traceable. Future E4.2 must admit available/free vehicles and eligible future reservations for rented vehicles, reject maintenance/unavailable/unknown/archived admission, preserve physical return, persist departure/return inspections and coherent mileage/history. Future financial lots must separate operational and financial closure, allow physical return with unpaid balances/held deposits, and retain ledger/outstanding amounts without automatic financial settlement. These approved future requirements are not implemented by E4.1. The full MVP and all **14 E0–E11 acceptance groups** remain mandatory.
+
 ## Current — E3 CLOSED; Git checkpoint preparation before E4
 
 [Git checkpoint READY: complete inclusion manifest, exclusions, validation results and three-commit plan](stage-e-e3-git-checkpoint.md). No stage/commit/push executed; owner authorization required before commit/push.

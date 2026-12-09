@@ -1,0 +1,463 @@
+{
+  "status": "PROPOSED_LOCAL_QUALIFICATION_NO_STAGING_NO_COMMIT_NO_PUSH",
+  "base": "b1942c5f8c04820b8bca069e7da6d371faced981",
+  "historicalManifest": {
+    "path": "docs/stage-e-e4-git-inclusion-manifest.json",
+    "sha256": "da6fff29bac5ecb5fc5fa4ed7f0f89a40a4bb1c87c44787e6b7e104af835be1f",
+    "byteIdentical": true
+  },
+  "newJournalImplementation": true,
+  "migration0037Created": true,
+  "exclusions": [
+    "apps/web/next-env.d.ts",
+    "apps/web/tsconfig.json"
+  ],
+  "privateAndGenerated": "Private JSON/SQL/captures, environment, temporary artifacts and builds are excluded. No git add . or -A.",
+  "self": "One additional documentation file, no recursive self hash",
+  "groups": {
+    "application-and-tests": [
+      {
+        "path": "apps/web/src/app/[locale]/app/journal-action/route.ts",
+        "sha256": "2721aac25f0cfb5e48c9b039396a221ac8d91a3ea359c02a04755abaa25a4d57"
+      },
+      {
+        "path": "apps/web/src/documents/client.ts",
+        "sha256": "46e8bbaf05beb5e1f98be242244495853c63ab8b4b572a39edbd0984acbd70f9"
+      },
+      {
+        "path": "apps/web/src/documents/composed-ui.test.tsx",
+        "sha256": "54a00e4a539f3b7a80e7cd10a43c3be50fdf183356c6336fff830ab4ffba49cd"
+      },
+      {
+        "path": "apps/web/src/documents/draft-workspace.tsx",
+        "sha256": "7ea1f685e16b341df99f998e71c8cf42022312a0f7c76035f41d424caed8dc02"
+      },
+      {
+        "path": "apps/web/src/documents/handler.ts",
+        "sha256": "52217fc407724694378925e4228f48d78b5fae29bc9fbffed4a2e1b721c8c0d3"
+      },
+      {
+        "path": "apps/web/src/documents/messages.ts",
+        "sha256": "62fa5cfa9795b32dc0d67a18d42d1cfb440421925490b12874b2ad3154c41299"
+      },
+      {
+        "path": "apps/web/src/documents/model.ts",
+        "sha256": "78f647d2e0730b7d2426f9e5650ef8ea10d45f6545d1f9b0607958283c992525"
+      },
+      {
+        "path": "apps/web/src/documents/repository.ts",
+        "sha256": "3e7a0b1feb9dcba9d5fed537f76ea06f2f10fd6f32c64a68e9ec3b0da6300ada"
+      },
+      {
+        "path": "apps/web/src/documents/workspace.tsx",
+        "sha256": "fc33cda8f10331a01f85981eaae19ef0cee516b274c2cab54e061feb7ced4c5c"
+      },
+      {
+        "path": "apps/web/src/operations/client.tsx",
+        "sha256": "679b98dbae305b14f2ae915040ca4f27a0f8767288bddfa74b832f837fc1c4d5"
+      },
+      {
+        "path": "apps/web/src/operations/copy.ts",
+        "sha256": "5208b9829ef4d85116aade5080e8ccb670502f8735f185a9b8c6b377a010a7e4"
+      },
+      {
+        "path": "apps/web/src/operations/e4-command-ui.test.tsx",
+        "sha256": "d25c4c42b3c082d0f271b346d11159898270ac3066acbc48c601f42151934f57"
+      },
+      {
+        "path": "apps/web/src/operations/e4-financial-boundary.test.ts",
+        "sha256": "08eda7b9b04fd22af29c1d5c3e59390303d77e5cbfcfdb9a1202a23c70a49df7"
+      },
+      {
+        "path": "apps/web/src/operations/handler.ts",
+        "sha256": "a59c318168de0d32ca8fa8924b4e6d4914aa3ccc7212b07765e98ea7d9fafd43"
+      },
+      {
+        "path": "apps/web/src/operations/model.ts",
+        "sha256": "2ddcaa9a906d5eb80bd7a272874d6133c6f182e742a7a0326ee86c2989e89643"
+      },
+      {
+        "path": "apps/web/src/operations/rental-command.ts",
+        "sha256": "78a8dc69f169f6c72d905be707b9e3b50e52f93ac77b6e7cd2db98469cf7a971"
+      },
+      {
+        "path": "apps/web/src/operations/rental.tsx",
+        "sha256": "679cb36f732ed8ce2644ebaec695698890271309a0eb9c233ec6f48b98dd88ec"
+      },
+      {
+        "path": "apps/web/src/operations/repository.ts",
+        "sha256": "c1f0296807bca73d089a13287dd6300f93a8b222c9eaae3ad6ffbd0f6cd470f1"
+      },
+      {
+        "path": "apps/web/src/rentals/command-arguments.ts",
+        "sha256": "e39e481eca843ecbebf6c79e96ef2610b7a8d7666ef098eac56bb302f61e2fb0"
+      },
+      {
+        "path": "apps/web/src/rentals/command-handler.test.ts",
+        "sha256": "d9b956b2fd28478f99aa1d0405946e7820d286f5b7d7b038e504b35b1c9c2300"
+      },
+      {
+        "path": "apps/web/src/rentals/command-result.test.tsx",
+        "sha256": "bcd70b4aaf092c5ab689ea0af375de4e79c0223a495fc6df228c3763dbdecc89"
+      },
+      {
+        "path": "apps/web/src/rentals/command-result.tsx",
+        "sha256": "146efa3f15eee0cd50a3c85ca0ab71819a28fdb9bca8c5206c480a7dd27e00b2"
+      },
+      {
+        "path": "apps/web/src/rentals/composed-handler.test.ts",
+        "sha256": "d61248ea8b692b6a662fbdb35df741abea1c75db0057849b260894c7f853c3d2"
+      },
+      {
+        "path": "apps/web/src/rentals/composed-workspace.test.tsx",
+        "sha256": "8cbb2619db11e4321a8422469262326f189e693f491fb64d21278f88c49fae3a"
+      },
+      {
+        "path": "apps/web/src/rentals/data.ts",
+        "sha256": "cf80fe88abda0dfa11b62f592a84b5c4d66534da450373e3d74cbca10665be9c"
+      },
+      {
+        "path": "apps/web/src/rentals/driver-eligibility.test.ts",
+        "sha256": "7746ccce50fd8e969144b7f74814d393055640701a8466b6ddb4e1e912663625"
+      },
+      {
+        "path": "apps/web/src/rentals/driver-eligibility.ts",
+        "sha256": "16cc59cf3826b2d9f3fe63243a1f2b7d02350b97045698ff6c5fe0a322d88219"
+      },
+      {
+        "path": "apps/web/src/rentals/handler.ts",
+        "sha256": "70ba2a28866c9e46988098cf933e493788a363ee1be6f7669c29d634ae061c28"
+      },
+      {
+        "path": "apps/web/src/rentals/inspection-copy.ts",
+        "sha256": "d0a9f4d4f81cedd619e07ec82e27cecdb296322af33c9094befd74c7a3bc5056"
+      },
+      {
+        "path": "apps/web/src/rentals/inspection-handler.test.ts",
+        "sha256": "0235848d554a86a152643730831d6ccbc6abec5fb2a61276a76d9e548d27ac9c"
+      },
+      {
+        "path": "apps/web/src/rentals/inspection-workspace.test.tsx",
+        "sha256": "18e2d03a7f81569d933ee6c2cba2b97eac7a29caa4213ca29ea2b086fd6e2f2f"
+      },
+      {
+        "path": "apps/web/src/rentals/inspection-workspace.tsx",
+        "sha256": "4b7c371c29b4c6ae3951d1ad8672d6d552ba7ea3d62099d32f6dc340a8a6cd34"
+      },
+      {
+        "path": "apps/web/src/rentals/journal-copy.ts",
+        "sha256": "9aa6735b178c7d7fcc1f1398d91960ce09f1e88dae1686116085e5210d4b4b3a"
+      },
+      {
+        "path": "apps/web/src/rentals/journal-crypto.test.ts",
+        "sha256": "a3f8f4209bf1d6352eec86e7fba96e24846770b90092a2af11814bfdfeeb3a5d"
+      },
+      {
+        "path": "apps/web/src/rentals/journal-crypto.ts",
+        "sha256": "62f08b7bbb5424a841235a1266466ebc71985504a84683b41e4d82889b64e855"
+      },
+      {
+        "path": "apps/web/src/rentals/journal-handler.test.ts",
+        "sha256": "089c1a1401337bbf5c8da812e74d457c1aa42ffa633315765fd720d104cdea3e"
+      },
+      {
+        "path": "apps/web/src/rentals/journal-handler.ts",
+        "sha256": "5579953794f6889828df599389b41e84d2e30b82720ce7e333a7ed56f0924810"
+      },
+      {
+        "path": "apps/web/src/rentals/journal-recovery.test.tsx",
+        "sha256": "eafd7e515c59db2a5d468a80204fb48d5c9ecae64e6d733294543d33414c4d09"
+      },
+      {
+        "path": "apps/web/src/rentals/journal-recovery.tsx",
+        "sha256": "ada2535f4d9cfcd7295fa85b938f352ce9184a8cb0eda8240bb9bc9d5f696dcf"
+      },
+      {
+        "path": "apps/web/src/rentals/journal-runtime.ts",
+        "sha256": "ca91bdd46c3e12af942e6a213ea7f2bb224767a435e7e86c610cde5036ee2011"
+      },
+      {
+        "path": "apps/web/src/rentals/journal-service.test.ts",
+        "sha256": "c302815453ab41d9d4a1d8b9c4d1c535800ff6269160af8f061fce039c326f33"
+      },
+      {
+        "path": "apps/web/src/rentals/journal-service.ts",
+        "sha256": "7699d49f6b77aafab3457e76959634adeeffa9cdaa295c7a6f1bbf725db6f61d"
+      },
+      {
+        "path": "apps/web/src/rentals/journal-transport.test.ts",
+        "sha256": "097bf3b70fdcfbec9ae8eeb88ee30b1145935420487389cb043baaa867498f45"
+      },
+      {
+        "path": "apps/web/src/rentals/journal-transport.ts",
+        "sha256": "10209f219d197d2e040e8a4483dae0bb5aee2faac7f5d97ae14c692b8a175e39"
+      },
+      {
+        "path": "apps/web/src/rentals/messages.ts",
+        "sha256": "ad766035de165ed690dbee50c26384345cd01aa5d11305a1e505d563e6fe6745"
+      },
+      {
+        "path": "apps/web/src/rentals/operational.test.ts",
+        "sha256": "5fd37630f51b9334439631cfd4f0b6ac224e227641d340454e5642cdadf008a8"
+      },
+      {
+        "path": "apps/web/src/rentals/page.tsx",
+        "sha256": "c8a36d5ec240e5dc67f6dd9b82bb94316740698fd0d9e3abcb7af40992e52624"
+      },
+      {
+        "path": "apps/web/src/rentals/persistence.test.ts",
+        "sha256": "425fd975418bf252e0b2b47899da3f7280c0655517c19d80e1523ef218b204e8"
+      },
+      {
+        "path": "apps/web/src/rentals/workflow.ts",
+        "sha256": "6a355bffb81777cb0cfe04cb5bfad89b824d0022aa0c3485cfb8a9ff4bd2af54"
+      },
+      {
+        "path": "apps/web/src/rentals/workspace.test.tsx",
+        "sha256": "62f474d5f39330ddd44e19ca22b1865d7e78e9b35d4a459ff6b0e4fd14366842"
+      },
+      {
+        "path": "apps/web/src/rentals/workspace.tsx",
+        "sha256": "23ac6678b35c1fa280077d22db31400dd01d277ff2fcae3b25003f04f1536f7c"
+      },
+      {
+        "path": "apps/web/src/signing/model.ts",
+        "sha256": "dea013e31d0ae90387b4fe932ba24e2e4c84d668f202585c78c4be6951bf3af7"
+      },
+      {
+        "path": "apps/web/src/signing/workspace.tsx",
+        "sha256": "18770e603b16d6f89d039d7d4359e19c0a2ff2eec5d3e284e348f3352f218a9f"
+      },
+      {
+        "path": "apps/web/src/vehicles/data.ts",
+        "sha256": "2b83f51e39c9c660cd4880eefe5f90d334ca4b0737b81c84f065343182475d48"
+      },
+      {
+        "path": "packages/application/src/rentals/operational-inspection.ts",
+        "sha256": "4c08a47790db763a88607b0da3a6a0adb6dec26059016e71589b2d692e9cf062"
+      },
+      {
+        "path": "packages/domain/src/rentals/command-json.ts",
+        "sha256": "c38100ebee693de147611f7967b3239d770a9110df899093ae98ce3cafe17e63"
+      },
+      {
+        "path": "packages/domain/src/rentals/json-boundary.ts",
+        "sha256": "fba5fcc2d906ad08fe732b266f78e17f45f4c97686ece02578be1203fbdf3525"
+      }
+    ],
+    "documentation": [
+      {
+        "path": "docs/mvp-completion-plan.md",
+        "sha256": "e4b824b5950f1d931c5332f61ad737d4e7d2fc6e33ac26dca5ac8abed917e898"
+      },
+      {
+        "path": "docs/mvp-scope-reconciliation.md",
+        "sha256": "f64d8c03130b43c93ee826db9db983e8e9033b112e614ec5615dd4a0f3c58add"
+      },
+      {
+        "path": "docs/mvp-tracker.md",
+        "sha256": "9ac1b29098c26fd512492ef659e65dbdb1690f045fddcf7840914f864223dbf5"
+      },
+      {
+        "path": "docs/stage-e-e4-composed-workflow.md",
+        "sha256": "428e84e275b1999262cc9c18dfba57f7ab186e682a5f4080dddfa3e95e7bf05c"
+      },
+      {
+        "path": "docs/stage-e-e4-driver-eligibility.md",
+        "sha256": "102d8113ed2ae757cc5c87afa598c966c15cc9fc3ae3db094bd033306a534212"
+      },
+      {
+        "path": "docs/stage-e-e4-financial-commands.md",
+        "sha256": "d48808f0a6dee9ea264c150e035c1d4de552cb8a3604a449e0a0298bc259d239"
+      },
+      {
+        "path": "docs/stage-e-e4-git-inclusion-manifest.json",
+        "sha256": "da6fff29bac5ecb5fc5fa4ed7f0f89a40a4bb1c87c44787e6b7e104af835be1f"
+      },
+      {
+        "path": "docs/stage-e-e4-integrated-qualification.md",
+        "sha256": "d7c4c2327a583f236315c87ab1195a6568a653e81079e3c118a3cc5623931f91"
+      },
+      {
+        "path": "docs/stage-e-e4-operational-inspections.md",
+        "sha256": "d5fcc6a077e4369809ff4177431ee12c39d494809dc0769f6a08880280b2d1d2"
+      },
+      {
+        "path": "docs/stage-e-e4-private-command-journal-design.md",
+        "sha256": "a978cfb410a8dcfc40a11dafe7ec6fc265ee7b77e8602bf1c19fd0642828040d"
+      },
+      {
+        "path": "docs/stage-e-e4-private-command-journal-implementation.md",
+        "sha256": "2b7821adc8138f8a3e89eddb46ec7ce0ae6c7a9bf2c603e4c74796a07c6080f5"
+      },
+      {
+        "path": "docs/stage-e-managed-acceptance-plan.md",
+        "sha256": "685b106e9eaaf49a14bf0cf62d979b33936695fe07c2a2753a5f88a17ac038ff"
+      }
+    ],
+    "postgresql-and-migrations": [
+      {
+        "path": "packages/infrastructure/database/tests/contract-documents.test.ts",
+        "sha256": "3f32f87e0daf5231bebe80fad39391ee852d7c8002630f4357dedc649a6d3af2"
+      },
+      {
+        "path": "packages/infrastructure/database/tests/e4-composed.test.ts",
+        "sha256": "6fd710ec5dc7bb68aa3f77d0681665d73ae59288823efa0edaddf42cd00cfcdb"
+      },
+      {
+        "path": "packages/infrastructure/database/tests/e4-driver-eligibility.test.ts",
+        "sha256": "54ce4f8a1926a5d4fc3e22fc9f305d5637e0ee2f747e20103936fe9fc438ba5c"
+      },
+      {
+        "path": "packages/infrastructure/database/tests/e4-existing-fixtures-readback.test.ts",
+        "sha256": "6e8a422165fe51683c1aec91eaa64f3b4ebd355c1f86bffefff39e068667e83f"
+      },
+      {
+        "path": "packages/infrastructure/database/tests/e4-financial.test.ts",
+        "sha256": "5f3f27536252bccc4c10c8586c7f310c66bc927cd67bb0a8a0525b3937bedbcc"
+      },
+      {
+        "path": "packages/infrastructure/database/tests/e4-operational.test.ts",
+        "sha256": "f4ee52243124cec2df16fc8acdbaa68f330f4f9f845fc07c3391fd2fe516bebd"
+      },
+      {
+        "path": "packages/infrastructure/database/tests/fixtures/e4-composed.ts",
+        "sha256": "1fded4445a2c778881005c05b9c7a2fa21d4eb9ec7198d961adfb5a1e8aa2ff9"
+      },
+      {
+        "path": "packages/infrastructure/database/tests/fixtures/e4-eligibility.ts",
+        "sha256": "c627b6583a8082a7754f09012271bc766cfe66fb1235ebfffa61a8afbcdbaea2"
+      },
+      {
+        "path": "packages/infrastructure/database/tests/fixtures/e4-financial.ts",
+        "sha256": "0f819c84da7edb9d86868df720888fd0db08bb1ef22efd066be0bf36f6b05ddd"
+      },
+      {
+        "path": "packages/infrastructure/database/tests/fixtures/e4-operational.ts",
+        "sha256": "180c23c121ec124136650ea27b7f31157aa0f8f69db4d88c6c65662ff35ae6e0"
+      },
+      {
+        "path": "supabase/migration-candidates/sql-editor-0033-driver-eligibility/20261208003300_rental_driver_eligibility.sql",
+        "sha256": "ac023fc70f3c3cd2d09cf45f9049ae0b82d607c76189bd3636e2cf8fc084c925"
+      },
+      {
+        "path": "supabase/migration-candidates/sql-editor-0034-rental-inspections/20261208003400_rental_inspections.sql",
+        "sha256": "789bea6c13a241f27c6a4465d43c11f7a3ad3c8be1a1cbab3fed66bd0f5f582b"
+      },
+      {
+        "path": "supabase/migration-candidates/sql-editor-0035-rental-commands/20261209003500_rental_commands.sql",
+        "sha256": "0835442491c2372544302826ac4089e6ab51d061a51faa862d4ccc65f9270525"
+      },
+      {
+        "path": "supabase/migration-candidates/sql-editor-0036-rental-workflow/20261209003600_rental_workflow.sql",
+        "sha256": "7ff2df5d9fe8b1fba12ae3f2874eaabbfce824e63859a6d056d0197f7458dde9"
+      },
+      {
+        "path": "supabase/migration-candidates/sql-editor-0037-private-command-journal/20261209003700_private_command_journal.sql",
+        "sha256": "e93971f24fc14e285050c3d09a39669c3c8e81525bda8298c3be61b7652d5705"
+      }
+    ],
+    "tools-and-public-sql": [
+      {
+        "path": "scripts/stage-e-grouped/e4-cdp-minimal.local.mjs",
+        "sha256": "693ab10d02d538b45363b17a4997c4b13fbf6406a386d2aa576f823cc9e230a2"
+      },
+      {
+        "path": "scripts/stage-e-grouped/e4-driver-concurrency.local.mjs",
+        "sha256": "93d2e5c4663b8b6d9a4a35a0888e045602b2872ed64dff8a9e50b1205110183c"
+      },
+      {
+        "path": "scripts/stage-e-grouped/e4-financial-artifacts.local.mjs",
+        "sha256": "f51a651693295da8b83f70d359b094c1b8d3832fed0e8af42b387408cafbbbb8"
+      },
+      {
+        "path": "scripts/stage-e-grouped/e4-financial-concurrency.local.mjs",
+        "sha256": "197f72184dd64c13b9dd67a684c541c675a0e3995905bb1011ba15f2e2b2a8ac"
+      },
+      {
+        "path": "scripts/stage-e-grouped/e4-integrated-qualification.local.mjs",
+        "sha256": "effa6902afff20647764bfbfef3344a4224b5decf639b708e3dedf3a7a9c7d85"
+      },
+      {
+        "path": "scripts/stage-e-grouped/e4-operational-artifacts.local.mjs",
+        "sha256": "11a505b6fa439af3ae32667d8ca8cc3ffd807db1231b512654a07ed0513ac502"
+      },
+      {
+        "path": "scripts/stage-e-grouped/e4-operational-concurrency.local.mjs",
+        "sha256": "82b68c04e90006c8db7e0b342c6f3751cdb2f40cdd1b2c896687ccadbfda30b6"
+      },
+      {
+        "path": "scripts/stage-e-grouped/e4-source-contract.local.mjs",
+        "sha256": "351bd6a42ce8136e080731a90d34a494be6c44418daed7b5e26d785739f53c24"
+      },
+      {
+        "path": "scripts/stage-e-grouped/e4-workflow-artifacts.local.mjs",
+        "sha256": "bce99f819b6846d22019596419eb69958da5393d27109cff2bfe7dfb6abb989d"
+      },
+      {
+        "path": "scripts/stage-e-grouped/e4-workflow-browser.local.mjs",
+        "sha256": "526d642fa1cd45755d50f92fb9f803d31e11fac5910d9860f2b861180039b454"
+      },
+      {
+        "path": "scripts/stage-e-grouped/e4-workflow-concurrency.local.mjs",
+        "sha256": "60a2b1007f36cae098c7151bdfb9dcfcd08e80ef5080b203c32078c0e8d113f8"
+      },
+      {
+        "path": "scripts/stage-e-grouped/private-journal-browser.local.mjs",
+        "sha256": "e0a9e7aa85a199f3ee96213349a3fab7bdefca98ad6dac9a6d44731b7d0da96b"
+      },
+      {
+        "path": "scripts/stage-e-grouped/private-journal-native.local.mjs",
+        "sha256": "f2bd5868f3f5a26cf2f3c81e1f407afd12592bbde8320bf3d30ffb1570b201f4"
+      },
+      {
+        "path": "scripts/stage-e-grouped/private-journal-scenarios.local.mjs",
+        "sha256": "da631f20b5e83a72272f632ec99f9f2bb8c5f09832fc4f3197da6f411f2f7f68"
+      },
+      {
+        "path": "supabase/verification/stage-e-e4-driver-eligibility.readonly.sql",
+        "sha256": "efebe685ac0e62037a266dd6dd897b5d63dd3ef87836d97f53aa277a2c737d78"
+      },
+      {
+        "path": "supabase/verification/stage-e-e4-driver-transition.readonly.sql",
+        "sha256": "419402da1b62be87add129bacdc24423485ba07e24ae119daf0f51945c731570"
+      },
+      {
+        "path": "supabase/verification/stage-e-e4-existing-fixtures.readonly.sql",
+        "sha256": "abdcec51a515c10eba11a461962d8412a3826146bee147e609062af4042c44a6"
+      },
+      {
+        "path": "supabase/verification/stage-e-e4-financial-postcheck.readonly.sql",
+        "sha256": "ad7c63faf1cf1e0e193bb84e3000d81a2278a02c77c71dd76ea04887c44ae012"
+      },
+      {
+        "path": "supabase/verification/stage-e-e4-financial.readonly.sql",
+        "sha256": "21c463ced7827bcfd847459145cda9d96c5fb204fb78e0a141e79bf01788abdb"
+      },
+      {
+        "path": "supabase/verification/stage-e-e4-inspection-postcheck.readonly.sql",
+        "sha256": "e75b67d8e4b6f77acb0398a533299f1f3bf53764bfc9698f5104f73a6a518b67"
+      },
+      {
+        "path": "supabase/verification/stage-e-e4-integrated.readonly.sql",
+        "sha256": "77f64d20a770cca6d339e5010dae8edc414230edac5fe4c2e7c3022eae9a76ab"
+      },
+      {
+        "path": "supabase/verification/stage-e-e4-operational.readonly.sql",
+        "sha256": "5864788e26867614ddb6f8d5505fae6e2848f72dff69b54932f7ddc78acb0ba1"
+      },
+      {
+        "path": "supabase/verification/stage-e-e4-workflow-postcheck.readonly.sql",
+        "sha256": "cef44a1dcdf468eab558832f0cb711feb1b6911577c174de7bf9a6531f9eddf8"
+      },
+      {
+        "path": "supabase/verification/stage-e-e4-workflow.readonly.sql",
+        "sha256": "2dbd13650baa3a13dee5422f59c4682c14f4a1d2b90d61a362fec9a9b6173d54"
+      },
+      {
+        "path": "supabase/verification/stage-e-private-command-journal.readonly.sql",
+        "sha256": "9a33acb5092b6990d1bfc1a471fb57b157fe672f411707890f21fb613a9bbc62"
+      }
+    ]
+  }
+}
