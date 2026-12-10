@@ -8,15 +8,16 @@ type Database=Parameters<typeof financialFixture>[0];
 
 /** Actual document service/renderer and PostgreSQL; only object bytes are an
  * explicit in-memory Storage fake. No provider, worker or remote credentials. */
-export async function composedFixture(db:Database){
- const f=await financialFixture(db),secret='6'.repeat(64),objects=new Map<string,Uint8Array>();
+export async function composedFixture(db:Database,provided?:Awaited<ReturnType<typeof financialFixture>>,documentCommand?:(action:string,input:object)=>Promise<unknown>){
+ const f=provided??await financialFixture(db),secret='6'.repeat(64),objects=new Map<string,Uint8Array>();
  // A dedicated synthetic plan enables the existing Storage quota admission.
  // Keep its real trigger active; never widen an end-user permission or edit
  // a previously qualified plan fixture.
  const plan=f.key();await db.query(`INSERT INTO app_private.billing_plans SELECT (jsonb_populate_record(NULL::app_private.billing_plans,to_jsonb(p)||jsonb_build_object('id',$1::text,'plan_key','e44_documents','features',p.features||'["storage"]'::jsonb))).* FROM app_private.billing_plans p WHERE plan_key='e4_local'`,[plan]);
  await db.query('UPDATE app_private.billing_subscriptions SET plan_id=$1 WHERE agency_id IN($2,$3)',[plan,f.agency,f.other]);
  await db.query('INSERT INTO app_private.document_renderer_key(secret) VALUES($1)',[secret]);
- const doc=<T=Record<string,unknown>>(action:string,input:object={},sub=f.subject,agency=f.agency)=>f.asUser<T>('SELECT public.contratpro_documents($1,$2,$3::jsonb) AS value',[agency,action,input],sub);
+ const doc=<T=Record<string,unknown>>(action:string,input:object={},sub=f.subject,agency=f.agency)=>documentCommand&&sub===f.subject&&agency===f.agency&&['select','draft-configure'].includes(action)
+  ?documentCommand(action,input) as Promise<T>:f.asUser<T>('SELECT public.contratpro_documents($1,$2,$3::jsonb) AS value',[agency,action,input],sub);
  let failUpload=false,losePreviewReply=false;
  const repo:DocumentRepository={async call<T>(agency:string,action:string,input:object){const result=await doc<T>(action,input,f.subject,agency);if(action==='preview-finish'&&losePreviewReply){losePreviewReply=false;throw Error('Synthetic preview response lost after commit');}return result;}};
  const store:PrivateStorage={
