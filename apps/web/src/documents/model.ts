@@ -7,7 +7,8 @@ export class DocumentFault extends Error {
 export const fields = ["agency.name", "agency.legalName", "agency.commercialName", "agency.representativeName", "agency.representativeRole", "agency.signerName", "agency.ice", "agency.ifNumber", "agency.rc", "agency.address", "agency.city", "agency.phone", "agency.email","agency.country","agency.postalCode","agency.website","agency.rcCity","agency.businessStructure",
   ...["primaryDriver", "secondaryDriver"].flatMap(p => ["fullName", "identityNumber", "drivingLicenseNumber", "licenceIssueDate", "licenceExpiryDate", "nationality", "address", "city", "phone", "email"].map(f => `${p}.${f}`)),
   "vehicle.registrationNumber", "vehicle.make", "vehicle.model", "vehicle.year", "vehicle.mileage", "rental.start", "rental.end", "rental.billableDays", "rental.pickup", "rental.returnLocation",
-  "rental.dailyRateMinor", "rental.depositMinor", "rental.totalMinor", "rental.paidMinor", "rental.remainingMinor", "rental.depositHeldMinor", "rental.currency", "rental.payment", "rental.paymentMethod", "rental.paymentDate", "rental.paymentReference", "contract.number", "contract.issueDate"] as const;
+  "rental.dailyRateMinor", "rental.depositMinor", "rental.totalMinor", "rental.paidMinor", "rental.remainingMinor", "rental.depositHeldMinor", "rental.currency", "rental.payment", "rental.paymentMethod", "rental.paymentDate", "rental.paymentReference", "contract.number", "contract.issueDate",
+  "amendment.reference","amendment.rootReference","amendment.rootOriginalChecksum","amendment.rootFinalChecksum","amendment.oldEnd","amendment.newEnd","amendment.oldTotalMinor","amendment.newTotalMinor","amendment.differenceMinor"] as const;
 export type Mapping = { field: string; required: boolean; page: number; x: number; y: number; width: number; height: number; fontSize: number; rtl: boolean };
 export type Zone = Omit<Mapping, "field" | "required" | "fontSize" | "rtl"> & { party: "agency" | "client" };
 export type Configuration = { locale: "fr" | "ar"; mappings: Mapping[]; signatures: Zone[]; custom: string[]; clauseVersions?: string[]; clauses?: import("./clauses").ClauseVersion[]; agencyLogo?: boolean; logo?: { data: string; page: number; x: number; y: number; width: number; height: number } | null };
@@ -41,9 +42,10 @@ export function resolveValues(snapshot: unknown, agencyId: string, rentalId: str
   const values: Record<string, string> = Object.create(null);
   for (const key of fields) {
     const [group, name] = key.split(".") as [string, string];
-    const parent = group === "rental" ? snapshot.terms : group === "contract" ? { number: snapshot.number, issueDate } : snapshot.parties[group];
+    const parent = group === "rental" ? snapshot.terms : group === "contract" ? { number: snapshot.number, issueDate } : group==='amendment'?snapshot.amendment:snapshot.parties[group];
     const value = isRecord(parent) ? parent[name] : null;
     if (name.endsWith("Minor")) {
+      if(group==='amendment'&&snapshot.amendment===undefined)continue;
       if ((value === null || value === undefined) && ["paidMinor","remainingMinor","depositHeldMinor"].includes(name)) continue;
       if (typeof value !== "string" || !/^(0|[1-9][0-9]{0,18})$/.test(value)) throw new DocumentFault("invalid");
       const n = BigInt(value); values[key] = `${n / 100n}.${(n % 100n).toString().padStart(2, "0")}`;

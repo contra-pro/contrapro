@@ -50,12 +50,14 @@ export async function handleDocuments(request: NextRequest, locale: string) {
     if (body.action === "cleanup" && process.env.CONTRATPRO_STORAGE_CLEANUP_VERIFIED !== "true") throw new DocumentFault("unavailable");
     if (["clauses","clause-save","draft-configure","draft-input","preview-state","preview-generate","preview-download","confirmed-input"].includes(body.action) && process.env.CONTRATPRO_A2_VERIFIED !== "true") throw new DocumentFault("unavailable");
     const input = body.input;
+    if(input.amendmentId!==undefined&&(typeof input.amendmentId!=='string'||process.env.CONTRATPRO_RENTAL_AMENDMENTS_VERIFIED!=='true'||!journalEnabled()))throw new DocumentFault('unavailable');
     if(['select','draft-configure'].includes(body.action)&&!journalEnabled())delete input.requestId;
     const font = ["generate","preview-generate"].includes(body.action) && process.env.CONTRATPRO_DOCUMENT_FONT_PATH ? new Uint8Array(await readFile(process.env.CONTRATPRO_DOCUMENT_FONT_PATH)) : new Uint8Array();
     const converter = documentConverter();
     const service = new Documents(agencyId, repo, store, font, converter, process.env.CONTRATPRO_DOCUMENT_RENDERER_SECRET);
     let value: unknown;
-    if (body.action === "clauses") value = await repo.call(agencyId, "clauses", {});
+    if (body.action === 'amendment-input') {if(typeof input.amendmentId!=='string')throw new DocumentFault('invalid');value=await repo.call(agencyId,'amendment-input',{rentalId:input.rentalId,amendmentId:input.amendmentId});}
+    else if (body.action === "clauses") value = await repo.call(agencyId, "clauses", {});
     else if (body.action === "clause-save") value = await repo.call(agencyId, "clause-save", { id: input.id, expectedRevision: input.expectedRevision, ...clause(input) });
     else if (body.action === "list") value = await service.list();
     else if (body.action === "cleanup") value = await service.cleanupOrphans();
@@ -72,16 +74,16 @@ export async function handleDocuments(request: NextRequest, locale: string) {
       if (typeof input.templateId !== "string") throw new DocumentFault("invalid");
       value = body.action === "archive" ? await service.archive(input.templateId) : await service.setDefault(input.templateId);
     } else if (["select","selection","draft-configure","draft-input","preview-state","confirmed-input"].includes(body.action)) value = await repo.call(agencyId, body.action, input);
-    else if (body.action === "preview-generate") value = await service.preview(String(input.rentalId),String(input.requestId));
+    else if (body.action === "preview-generate") value = await service.preview(String(input.rentalId),String(input.requestId),typeof input.amendmentId==='string'?input.amendmentId:undefined);
     else if (body.action === "history") value = await service.history(String(input.rentalId));
     else if (body.action === "generate") {
       if (typeof input.rentalId !== "string" || typeof input.templateVersionId !== "string" || typeof input.rentalVersion !== "number" || typeof input.requestId !== "string" ||
         typeof input.issueDate !== "string" || !isRecord(input.custom) || !["draft", "issued"].includes(String(input.status))) throw new DocumentFault("invalid");
       value = await service.generate({ rentalId: input.rentalId, templateVersionId: input.templateVersionId, rentalVersion: input.rentalVersion, requestId: input.requestId,
-        issueDate: input.issueDate, custom: input.custom as Record<string, string>, status: input.status as "draft" | "issued" });
+        issueDate: input.issueDate, custom: input.custom as Record<string, string>, status: input.status as "draft" | "issued",...(typeof input.amendmentId==='string'?{amendmentId:input.amendmentId}:{}) });
     } else if (["download","preview","preview-download"].includes(body.action)) {
       let bytes: Uint8Array;
-      if (body.action === "preview-download") bytes = await service.downloadPreview(String(input.rentalId),String(input.requestId));
+      if (body.action === "preview-download") bytes = await service.downloadPreview(String(input.rentalId),String(input.requestId),typeof input.amendmentId==='string'?input.amendmentId:undefined);
       else if (body.action === "download") bytes = await service.download(String(input.id));
       else { const version = await repo.call<{ originalKey: string; format: string }>(agencyId, "version", { id: input.id });
         if (version.format !== "pdf") throw new DocumentFault("unsupported"); bytes = await store.get(version.originalKey); await pdf(bytes); }

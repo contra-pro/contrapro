@@ -21,11 +21,12 @@ import { parseExactCommandJson } from "../../../../packages/domain/src/rentals/c
 import { rentalCommandArguments } from "./command-arguments";
 import {isDocumentFailure,readWorkflow} from './workflow';
 import {journalRuntimeClient} from './journal-runtime';
+import {amendmentInput,readAmendment} from './amendments';
 type Dependencies = { origin: () => string; client: (cookies: CookieMethodsServer) => SupabaseClient;
-  context: (client: SupabaseClient, selection?: { userId: string; agencyId: string }) => Promise<AgencyContext>; ready: () => boolean; inspectionsReady?: () => boolean;commandsReady?:()=>boolean;workflowReady?:()=>boolean };
+  context: (client: SupabaseClient, selection?: { userId: string; agencyId: string }) => Promise<AgencyContext>; ready: () => boolean; inspectionsReady?: () => boolean;commandsReady?:()=>boolean;workflowReady?:()=>boolean;amendmentsReady?:()=>boolean };
 const production: Dependencies = { origin: () => appOrigin(process.env.CONTRATPRO_APP_ORIGIN), client: serverAuthClient,
   context: (client, selection) => supabaseAgencyContext(client, process.env.CONTRATPRO_AUTH_ACCESS_VERIFIED === "true", Date.now, selection),
-   ready: () => process.env.CONTRATPRO_RENTALS_VERIFIED === "true", inspectionsReady: () => process.env.CONTRATPRO_RENTAL_INSPECTIONS_VERIFIED === "true",commandsReady:()=>process.env.CONTRATPRO_RENTAL_COMMANDS_VERIFIED==="true",workflowReady:()=>process.env.CONTRATPRO_RENTAL_WORKFLOW_VERIFIED==='true' };
+   ready: () => process.env.CONTRATPRO_RENTALS_VERIFIED === "true", inspectionsReady: () => process.env.CONTRATPRO_RENTAL_INSPECTIONS_VERIFIED === "true",commandsReady:()=>process.env.CONTRATPRO_RENTAL_COMMANDS_VERIFIED==="true",workflowReady:()=>process.env.CONTRATPRO_RENTAL_WORKFLOW_VERIFIED==='true',amendmentsReady:()=>process.env.CONTRATPRO_RENTAL_AMENDMENTS_VERIFIED==='true'&&process.env.CONTRATPRO_PRIVATE_COMMAND_JOURNAL_VERIFIED==='true' };
 async function readBody(request: NextRequest): Promise<unknown> {
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json" || !request.body) throw Error();
   const reader = request.body.getReader(); const decoder = new TextDecoder("utf-8", { fatal: true }); let text = "", size = 0;
@@ -47,7 +48,7 @@ export async function handleRentals(request: NextRequest, locale: string, deps: 
     if (!deps.ready()) return fail("unavailable", 503);
     let body: unknown; try { body = await readBody(request); } catch { return fail("invalid", 400); }
     if (!isRecord(body) || typeof body.action !== "string") return fail("invalid", 400);
-    const shapes: Record<string, string[]> = {workflow:["action","id"],reconcile:["action","command"], inspections:["action","id"],inspect:["action","id","version","requestId","vehicleVersion","stage","inspection"],archive:["action","input"],"archive-mark":["action","input"],list: ["action", "page"], detail: ["action", "id"], document: ["action", "id"],
+    const shapes: Record<string, string[]> = {amendments:['action','id'],amendment:['action','id','version','requestId','input'],workflow:["action","id"],reconcile:["action","command"], inspections:["action","id"],inspect:["action","id","version","requestId","vehicleVersion","stage","inspection"],archive:["action","input"],"archive-mark":["action","input"],list: ["action", "page"], detail: ["action", "id"], document: ["action", "id"],
       choices: ["action", "kind", "search", "page"], create: ["action", "requestId", "data"], update: ["action", "id", "version", "requestId", "data"],
       driver: ["action", "id", "version", "requestId", "clientId"], extend: ["action", "id", "version", "requestId", "end"],
       confirm: ["action", "id", "version", "requestId"], start: ["action", "id", "version", "requestId"],
@@ -90,6 +91,21 @@ export async function handleRentals(request: NextRequest, locale: string, deps: 
       return fail(result.code, result.code === "quota" ? 429 : result.code === "restricted" ? 402 : result.code === "forbidden" ? 403 : result.code === "conflict" ? 409 : result.code === "uncertain" ? 503 : 400);
     }
     if (!isUuid(body.id)) return fail("not-found", 404);
+    if(body.action==='amendments'||body.action==='amendment'){
+      if(!deps.amendmentsReady?.())return fail('unavailable',503);
+      if(body.action==='amendments'){
+        const rows=await rentalRpc(client,'contratpro_rental_amendments',{p_agency_id:agencyId,p_id:body.id});
+        if(!Array.isArray(rows)||rows.length>1000000)return fail('unavailable',503);
+        const value=rows.map(readAmendment);if(value.some(a=>a.rentalId!==body.id))return fail('unavailable',503);
+        return reply({ok:true,value});
+      }
+      if(!isUuid(body.requestId)||!Number.isSafeInteger(body.version)||Number(body.version)<1||Number(body.version)>2147483646)return fail('invalid',400);
+      let input;try{input=amendmentInput(body.input);}catch{return fail('invalid',400);}
+      sent=true;
+      const value=readAmendment(await rentalRpc(client,'contratpro_rental_command',{p_agency_id:agencyId,p_id:body.id,p_version:body.version,p_request_id:body.requestId,p_operation:'extend',p_data:{amendment:input}}));
+      if(value.rentalId!==body.id||input.action!=='propose'&&value.id!==input.amendmentId||input.action==='propose'&&value.id!==body.requestId)return fail('uncertain',503);
+      return reply({ok:true,value});
+    }
     if(body.action==='workflow'){
       if(!deps.workflowReady?.())return fail('unavailable',503);
       return reply({ok:true,value:readWorkflow(await rentalRpc(client,'contratpro_rental_workflow',{p_agency_id:agencyId,p_id:body.id}))});
@@ -126,6 +142,6 @@ export async function handleRentals(request: NextRequest, locale: string, deps: 
   } catch (error) {
     let code = error instanceof RentalFault ? error.code : "unavailable";
     if (sent && code === "unavailable") code = "uncertain";
-    return fail(code, isDriverFailure(code) || isInspectionFailure(code) || isDocumentFailure(code) ? 422 : code === "quota" ? 429 : code === "restricted" ? 402 : code === "forbidden" ? 403 : code === "not-found" ? 404 : ["conflict","command-pending"].includes(code) ? 409 : code === "invalid" ? 400 : 503);
+    return fail(code, code==='amendment-required'||isDriverFailure(code) || isInspectionFailure(code) || isDocumentFailure(code) ? 422 : code === "quota" ? 429 : code === "restricted" ? 402 : code === "forbidden" ? 403 : code === "not-found" ? 404 : ["conflict","command-pending"].includes(code) ? 409 : code === "invalid" ? 400 : 503);
   }
 }

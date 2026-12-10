@@ -1,0 +1,46 @@
+"use client";
+import {useCallback,useEffect,useRef,useState} from 'react';
+import type {Locale} from '../i18n/locales';
+import {sendDocument} from '../documents/client';
+import type {Template} from '../documents/model';
+import {readAmendment,type Amendment,type AmendmentInput} from './amendments';
+import {isRecord} from '../../../../packages/application/src/agency-management';
+import styles from './workspace.module.css';
+import documentStyles from '../documents/workspace.module.css';
+type Sender=(locale:Locale,body:object)=>Promise<unknown>;
+const send:Sender=async(locale,body)=>{
+ const r=await fetch(`/${locale}/app/rental-action`,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const v:unknown=await r.json();if(r.redirected||!isRecord(v)||!r.ok||v.ok!==true)throw Error('uncertain');return v.value;
+};
+const labels={fr:{title:'Avenants contractuels',reload:'Actualiser les avenants',prepare:'Proposer la prolongation',apply:'Appliquer l’avenant',cancel:'Annuler la proposition',end:'Nouvelle fin proposée',template:'Modèle d’avenant',issue:'Date d’émission',current:'Conditions actuelles',proposed:'Conditions proposées',difference:'Différence tarifaire',hold:'Créneau supplémentaire réservé provisoirement',pinned:'Réservation conservée après consentement complet ; aucune expiration automatique.',uncertain:'Résultat incertain : consulter la reprise des commandes avant toute nouvelle tentative.',error:'Les avenants ne peuvent pas être vérifiés. Actualisez.',empty:'Aucun avenant.',preview:'Préparer l’aperçu',issueDocument:'Émettre l’avenant',history:'Consultez les documents et signatures ci-dessous ; une proposition ou une signature ne modifie pas les conditions appliquées.',states:{proposed:'Proposé — non appliqué',partially_signed:'Agence signée — client en attente',consented:'Deux consentements — PDF à finaliser',finalized:'PDF finalisé — prêt à appliquer',applied:'Avenant appliqué',declined:'Refusé',cancelled:'Annulé',expired:'Expiré',resolution_required:'Consentement conservé — résolution nécessaire'}},
+ ar:{title:'الملاحق التعاقدية',reload:'تحديث الملاحق',prepare:'اقتراح التمديد',apply:'تطبيق الملحق',cancel:'إلغاء الاقتراح',end:'النهاية الجديدة المقترحة',template:'نموذج الملحق',issue:'تاريخ الإصدار',current:'الشروط الحالية',proposed:'الشروط المقترحة',difference:'فرق السعر',hold:'الفترة الإضافية محجوزة مؤقتاً',pinned:'يبقى الحجز بعد موافقة الطرفين دون انتهاء تلقائي.',uncertain:'النتيجة غير مؤكدة: راجع استرداد الأوامر قبل أي محاولة جديدة.',error:'تعذر التحقق من الملاحق. حدّث البيانات.',empty:'لا يوجد ملحق.',preview:'إعداد المعاينة',issueDocument:'إصدار الملحق',history:'راجع الوثائق والتوقيعات أدناه؛ الاقتراح أو التوقيع لا يغيّر الشروط المطبقة.',states:{proposed:'مقترح — غير مطبق',partially_signed:'الوكالة وقعت — في انتظار العميل',consented:'موافقة الطرفين — إنهاء PDF مطلوب',finalized:'PDF نهائي — جاهز للتطبيق',applied:'تم تطبيق الملحق',declined:'مرفوض',cancelled:'ملغى',expired:'منتهي',resolution_required:'الموافقة محفوظة — الحل مطلوب'}}};
+const mad=(s:string)=>`${BigInt(s)/100n}.${(BigInt(s)%100n).toString().padStart(2,'0')}`;
+export function RentalAmendments({locale,rentalId,version,send:request=send,documents=sendDocument,onApplied}:{locale:Locale;rentalId:string;version:number;send?:Sender;documents?:typeof sendDocument;onApplied?:()=>void}){
+ const c=labels[locale],[items,setItems]=useState<Amendment[]|null>(null),[templates,setTemplates]=useState<Template[]>([]),[template,setTemplate]=useState(''),[end,setEnd]=useState(''),[issue,setIssue]=useState(''),[custom,setCustom]=useState<Record<string,string>>({}),[busy,setBusy]=useState(false),[blocked,setBlocked]=useState(false),[status,setStatus]=useState('');
+ const flight=useRef(false),feedback=useRef<HTMLParagraphElement>(null);
+ const [previewUrl,setPreviewUrl]=useState('');
+ useEffect(()=>()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);},[previewUrl]);
+ const refresh=useCallback(async()=>{const v=await request(locale,{action:'amendments',id:rentalId});if(!Array.isArray(v))throw Error();const rows=v.map(readAmendment);if(rows.some(a=>a.rentalId!==rentalId))throw Error();setItems(rows);},[request,locale,rentalId]);
+ useEffect(()=>{let active=true;void request(locale,{action:'amendments',id:rentalId}).then(v=>{if(!Array.isArray(v))throw Error();const rows=v.map(readAmendment);if(rows.some(a=>a.rentalId!==rentalId))throw Error();if(active)setItems(rows);}).catch(()=>{if(active)setStatus(c.error);});void documents(locale,'list').then(v=>{if(active&&Array.isArray(v))setTemplates(v as Template[]);}).catch(()=>{});return()=>{active=false;};},[locale,rentalId,request,documents,c.error]);
+ useEffect(()=>{if(status)feedback.current?.focus();},[status]);
+ const run=async(work:()=>Promise<void>,mutation=false)=>{if(flight.current||mutation&&blocked)return;flight.current=true;setBusy(true);setStatus('');try{await work();}catch{if(mutation){setBlocked(true);setStatus(c.uncertain);}else setStatus(c.error);}finally{flight.current=false;setBusy(false);}};
+ const command=async(input:AmendmentInput)=>{const a=readAmendment(await request(locale,{action:'amendment',id:rentalId,version,requestId:crypto.randomUUID(),input}));await refresh();if(a.state==='applied')onApplied?.();};
+ const selected=templates.flatMap(t=>t.archived?[]:t.versions).find(v=>v.id===template);
+ const active=items?.some(a=>!['applied','declined','cancelled','expired'].includes(a.state));
+ return <section className={`${styles.root} ${styles.panel} ${styles.amendments}`} dir={locale==='ar'?'rtl':'ltr'} aria-label={c.title}><h3>{c.title}</h3><p>{c.history}</p>
+ <p ref={feedback} role="status" aria-live="polite" tabIndex={-1}>{status}</p><button type="button" disabled={busy} onClick={()=>void run(refresh)}>{c.reload}</button>
+ {items===null?<p aria-busy="true">{locale==='ar'?'جار تحميل الملاحق…':'Chargement des avenants…'}</p>:!items.length?<p>{c.empty}</p>:items.map(a=><article key={a.id}>
+ <h4><bdi>{a.reference}</bdi></h4><p>{c.states[a.state]}</p><dl><dt>{a.state==='applied'?(locale==='ar'?'قبل التطبيق':'Avant application'):c.current}</dt><dd><bdi>{a.oldEnd} · {mad(a.oldTotalMinor)} MAD</bdi></dd><dt>{a.state==='applied'?(locale==='ar'?'الشروط المطبقة':'Conditions appliquées'):c.proposed}</dt><dd><bdi>{a.newEnd} · {mad(a.newTotalMinor)} MAD</bdi></dd><dt>{c.difference}</dt><dd><bdi>{mad(a.differenceMinor)} MAD</bdi></dd></dl>
+ {a.pinned&&a.state!=='applied'?<p>{c.pinned}</p>:['proposed','partially_signed'].includes(a.state)&&<p>{c.hold} : <bdi>{a.oldEnd} → {a.newEnd} · {a.deadline}</bdi></p>}
+ {a.state==='proposed'&&<><button disabled={busy||blocked} onClick={()=>void run(async()=>{await documents(locale,'preview-generate',{rentalId,amendmentId:a.id,requestId:a.id});setPreviewUrl(URL.createObjectURL(await documents(locale,'preview-download',{rentalId,amendmentId:a.id,requestId:a.id},true) as Blob));})}>{c.preview}</button>
+ <button disabled={busy||blocked} onClick={()=>void run(async()=>{const v:unknown=await documents(locale,'amendment-input',{rentalId,amendmentId:a.id});if(!isRecord(v))throw Error();await documents(locale,'generate',{...v,rentalId,amendmentId:a.id,rentalVersion:a.baseVersion,requestId:a.id,status:'issued'});await refresh();},true)}>{c.issueDocument}</button></>}
+ {['finalized','resolution_required'].includes(a.state)&&<button disabled={busy||blocked} onClick={()=>void run(()=>command({action:'apply',amendmentId:a.id}),true)}>{a.state==='resolution_required'?(locale==='ar'?'إعادة فحص الملحق وتطبيقه':'Réexaminer et appliquer l’avenant'):c.apply}</button>}
+ {!a.pinned&&['proposed','partially_signed'].includes(a.state)&&<button disabled={busy||blocked} onClick={()=>void run(()=>command({action:'cancel',amendmentId:a.id}),true)}>{c.cancel}</button>}
+ </article>)}
+ {previewUrl&&<section><a href={previewUrl} download="avenant-apercu.pdf">{locale==='ar'?'تنزيل المعاينة':'Télécharger l’aperçu'}</a><button onClick={()=>setPreviewUrl('')}>{locale==='ar'?'إغلاق المعاينة':'Fermer l’aperçu'}</button><iframe title={c.preview} src={previewUrl} className={documentStyles.preview}/></section>}
+ <form onSubmit={e=>{e.preventDefault();void run(async()=>{await command({action:'propose',end:new Date(end).toISOString(),templateVersionId:template,issueDate:issue,custom});},true);}}><fieldset disabled={busy||blocked||active||items===null}><legend>{c.prepare}</legend>
+ <label>{c.end}<input type="datetime-local" required value={end} onChange={e=>setEnd(e.target.value)}/></label><label>{c.template}<select required value={template} onChange={e=>{setTemplate(e.target.value);setCustom({});}}><option value="">—</option>{templates.filter(t=>!t.archived).flatMap(t=>t.versions.map(v=><option key={v.id} value={v.id}>{t.name} · {v.revision}</option>))}</select></label>
+ <label>{c.issue}<input type="date" required value={issue} onChange={e=>setIssue(e.target.value)}/></label>
+ {selected?.config.custom.map(key=><label key={key}>{key}<input maxLength={2000} value={custom[key]??''} onChange={e=>setCustom({...custom,[key]:e.target.value})}/></label>)}
+ <button disabled={!template||!issue||!end} type="submit">{c.prepare}</button></fieldset></form></section>;
+}

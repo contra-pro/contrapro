@@ -20,4 +20,7 @@
 .root form form { padding:0; border:0; }
 .check { display: flex !important; align-items: center; gap: .6rem; }
 .check input { width: 1.2rem; }
+.amendments fieldset, .amendments article { display: grid; gap: 1rem; min-inline-size: 0; }
+.amendments dl { grid-template-columns: minmax(0,1fr); }
+.amendments dd { margin-inline-start: 0; }
 @media(max-width:600px) { .grid { grid-template-columns: 1fr; } .root form, .panel { padding: .8rem; } }

@@ -15,6 +15,7 @@ import { inspectionCopy } from "./inspection-copy";
 import { RentalInspectionPanel } from "./inspection-workspace";
 import { RentalCommandResult } from "./command-result";
 import {isDocumentFailure,readWorkflow,workflowCopy,vehicleCanReserve,type Workflow} from "./workflow";
+import {RentalAmendments} from './amendment-workspace';
 import styles from "./workspace.module.css";
 import { RentalDocuments, RentalTemplateChoice } from "../documents/workspace";
 import { DraftPreview } from "../documents/draft-workspace";
@@ -31,7 +32,7 @@ export async function sendRental(locale: Locale, body: object) {
   const response = await fetch(`/${locale}/app/rental-action`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const result: unknown = await response.json();
   if (response.redirected || !isRecord(result)) throw Error("uncertain");
-  if (!response.ok || result.ok !== true) throw Error(typeof result.code === "string" && (isDriverFailure(result.code) || isInspectionFailure(result.code) || isDocumentFailure(result.code) || ["command-pending", "quota", "restricted", "invalid", "invalid-input", "forbidden", "conflict", "not-found"].includes(result.code)) ? result.code : "uncertain");
+  if (!response.ok || result.ok !== true) throw Error(typeof result.code === "string" && (isDriverFailure(result.code) || isInspectionFailure(result.code) || isDocumentFailure(result.code) || ['amendment-required',"command-pending", "quota", "restricted", "invalid", "invalid-input", "forbidden", "conflict", "not-found"].includes(result.code)) ? result.code : "uncertain");
   return result.value as unknown;
 }
 type Sender = typeof sendRental;
@@ -39,6 +40,7 @@ function useFeedback(locale: Locale) {
   const [message, setMessage] = useState(""); const ref = useRef<HTMLParagraphElement>(null); const copy = rentalMessages(locale);
   useEffect(() => { if (message) ref.current?.focus(); }, [message]);
   const failure = (error: unknown) => { const code = error instanceof Error ? error.message : "uncertain";
+    if(code==='amendment-required'){setMessage(locale==='ar'?'العقد موقع. أنشئ ملحقاً ووقّعه ثم طبّقه قبل تغيير الشروط.':'Le contrat est signé. Préparez, signez puis appliquez un avenant pour modifier ses conditions.');return;}
     setMessage(isDocumentFailure(code) ? workflowCopy(locale).errors[code] : isDriverFailure(code) ? copy.licences[code] : isInspectionFailure(code) ? inspectionCopy(locale).errors[code] : code === "command-pending" ? copy["command-pending"] : code === "quota" ? copy.quota : code === "restricted" ? copy.restricted : code === "invalid" || code === "invalid-input" ? copy.invalid : code === "conflict" ? copy.conflict : code === "forbidden" ? copy.forbidden : copy.uncertain); };
   return { message, setMessage, failure, element: <p ref={ref} tabIndex={-1} role="status" aria-live="polite">{message}</p> };
 }
@@ -141,7 +143,7 @@ export function RentalEditor({ locale, initial, send = sendRental, onSaved, docu
   </form>{documentsEnabled && !(initial&&a2Enabled) && <RentalTemplateChoice locale={locale} rentalId={initial?.id??created} />}</section>;
 }
 
-export function RentalDetailScreen({ locale, id, send = sendRental, documentsEnabled = false, signingEnabled=false,deliveryEnabled=false,sheetsEnabled=false,a1Enabled=false,a2Enabled=false,inspectionsEnabled=false,commandsEnabled=false,workflowEnabled=false }: { locale: Locale; id: string; send?: Sender; documentsEnabled?: boolean; signingEnabled?:boolean;deliveryEnabled?:boolean;sheetsEnabled?:boolean;a1Enabled?:boolean;a2Enabled?:boolean;inspectionsEnabled?:boolean;commandsEnabled?:boolean;workflowEnabled?:boolean }) {
+export function RentalDetailScreen({ locale, id, send = sendRental, documentsEnabled = false, signingEnabled=false,deliveryEnabled=false,sheetsEnabled=false,a1Enabled=false,a2Enabled=false,inspectionsEnabled=false,commandsEnabled=false,workflowEnabled=false,amendmentsEnabled=false }: { locale: Locale; id: string; send?: Sender; documentsEnabled?: boolean; signingEnabled?:boolean;deliveryEnabled?:boolean;sheetsEnabled?:boolean;a1Enabled?:boolean;a2Enabled?:boolean;inspectionsEnabled?:boolean;commandsEnabled?:boolean;workflowEnabled?:boolean;amendmentsEnabled?:boolean }) {
   const copy = rentalMessages(locale), feedback = useFeedback(locale); const [rental, setRental] = useState<RentalView | null>(null);
   const [generation, reload] = useState(0), [failed, setFailed] = useState(false), [pending, setPending] = useState(false), [blocked, setBlocked] = useState(false);
   const [approved, approve] = useState(false), [returned, returnVehicle] = useState(false), [end, setEnd] = useState(""), [driver, setDriver] = useState("");
@@ -199,6 +201,7 @@ export function RentalDetailScreen({ locale, id, send = sendRental, documentsEna
     </section>}
     {blocked && commandsEnabled && unresolvedCommand && <RentalCommandResult locale={locale} command={unresolvedCommand} send={send} onConfirmed={()=>{command.current=null;setUnresolvedCommand(null);setBlocked(false);feedback.setMessage(copy.saved);setRental(null);setDocument(undefined);approve(false);reload(v=>v+1);}}/>}
     {feedback.element}<button disabled={pending} onClick={() => { setRental(null); if(!command.current)setBlocked(false); setDocument(undefined); approve(false); reload(generation + 1); }}>{copy.reload}</button>
+    {amendmentsEnabled&&!draft&&<RentalAmendments locale={locale} rentalId={id} version={rental.version} send={send} onApplied={()=>{setRental(null);reload(generation+1);}}/>}
     <div id="rental-documents"/>{documentsEnabled && !draft && <RentalDocuments key={`${id}:${rental.version}`} locale={locale} rentalId={id} rentalVersion={rental.version} canGenerate={rental.state!=="annule"} signingEnabled={signingEnabled} deliveryEnabled={deliveryEnabled} a2Enabled={a2Enabled} />}
     {sheetsEnabled && <SheetsDashboard key={`sheets:${id}:${rental.version}`} locale={locale} contractId={id} />}
     <section className={styles.panel}><h3>{copy.document}</h3><p>{copy.documentHint}</p><p>{w.separate}</p>
