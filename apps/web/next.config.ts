@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
   ...(process.env.A6_AUTH_POLISH_VERIFY === "1" ? {distDir: ".next-auth-polish",typescript:{tsconfigPath:"tsconfig.auth-review.json"}} : {}),
   ...(process.env.NODE_ENV === "production" && process.env.CONTRATPRO_SRS_DEV_BUILD === "1" ? { distDir: ".next-srs-dev" } : {}),
   ...(process.env.NODE_ENV === "production" && process.env.CONTRATPRO_SRS_DEV_BUILD === "recovery" ? { distDir: ".next-srs-recovery-dev" } : {}),
-  ...(process.env.NODE_ENV === "production" && ["team-roles", "e3-feedback", "e3-lists", "e3-concurrency"].includes(process.env.CONTRATPRO_SRS_DEV_BUILD ?? "") ? {
+  ...(process.env.NODE_ENV === "production" && ["team-roles", "e3-feedback", "e3-lists", "e3-concurrency", "e4"].includes(process.env.CONTRATPRO_SRS_DEV_BUILD ?? "") ? {
     distDir: `.next-srs-${process.env.CONTRATPRO_SRS_DEV_BUILD}-dev`,
     experimental: { cpus: 1, webpackMemoryOptimizations: true },
   } : {}),

@@ -91,7 +91,8 @@ try{
  const integrated=await a.query(readFileSync('supabase/verification/stage-e-e4-integrated.readonly.sql','utf8'));const final=integrated.find(x=>x.rows?.[0]?.e4_integrated_installation)?.rows[0].e4_integrated_installation;assert.equal(final?.passed,true);writeFileSync(join(home,'integrated-installation.json'),JSON.stringify(final,null,2));console.log('E45_INTEGRATED_POSTCHECK_PASSED');
 
  const scenarios=join(home,'journal-scenarios.mjs');
- await build({entryPoints:['scripts/stage-e-grouped/private-journal-scenarios.local.mjs'],bundle:true,platform:'node',format:'esm',packages:'external',outfile:scenarios,logLevel:'silent'});
+ const amendmentMode=process.argv.includes('--amendments');
+ await build({entryPoints:[amendmentMode?'scripts/stage-e-grouped/amendments-journal.local.mjs':'scripts/stage-e-grouped/private-journal-scenarios.local.mjs'],bundle:true,platform:'node',format:'esm',packages:'external',outfile:scenarios,logLevel:'silent',...(amendmentMode?{plugins:[{name:'fixture-source-urls',setup(builder){builder.onLoad({filter:/\.ts$/},args=>({contents:readFileSync(args.path,'utf8').replaceAll('import.meta.url',JSON.stringify(pathToFileURL(args.path).href)),loader:'ts'}));}}]}:{})});
  await import(pathToFileURL(scenarios).href).then(m=>m.runJournalScenarios({a,b,observer,f,home,actor,waiting,apid,bpid}));
 }finally{
  for(const c of connections){await c.query('ROLLBACK').catch(()=>{});await c.end().catch(()=>{});}

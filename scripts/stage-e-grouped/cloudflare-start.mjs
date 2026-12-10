@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { validatePublicConfig } from '../../apps/web/src/auth/config.ts';
 import { createIngress, host } from './cloudflare-ingress.mjs';
 import { flagNames } from './configuration.mjs';
+import {prepareStart,freePorts} from './e4-dev-operations.mjs';
 
 const required = [
   'CONTRATPRO_AUTH_FLOW_SECRET', 'CONTRATPRO_PLATFORM_AUTH_SERVICE_KEY',
@@ -50,11 +51,16 @@ async function main() {
     ['StartE3FeedbackAfterAccessProof', '.next-srs-e3-feedback-dev'],
     ['StartE3ListsAfterAccessProof', '.next-srs-e3-lists-dev'],
     ['StartE3ConcurrencyAfterAccessProof', '.next-srs-e3-concurrency-dev'],
+    ['StartE4AfterAccessProof', '.next-srs-e4-dev'],
   ]);
   if (process.argv.length !== 3 || (action !== 'Check' && !distributions.has(action))) {
     throw new Error('CUTOVER_ACTION_REJECTED');
   }
   validateCutoverEnvironment(process.env);
+  if(action==='StartE4AfterAccessProof'){
+    prepareStart(process.env);
+    await freePorts();
+  }
   if (action === 'Check') {
     console.log('SMARTRENTSIGN_CUTOVER_ENV_PRESENT_NO_START');
     return;
