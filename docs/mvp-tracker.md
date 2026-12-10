@@ -1,5 +1,21 @@
 # ContratPro MVP tracker
 
+## Current — 2026-12-10 UTC — final E4 local candidate and guarded activation preparation
+
+[Final candidate, integrated coverage, six migration hashes, resources, tools and operator gates](stage-e-e4-final-candidate.md). Accepted documentary and private-journal evidence is preserved separately; all 29 documentary sources remain exact. New targeted finance-during-consent and platform-inventory SQL tests PASS; guarded E4 build/start/HTTPS preparation is tested on synthetic artifacts/local HTTP, without compiling or starting Dev. Actual artifact, managed lineage/ACL/keys, current backup/isolated restoration, quotas, templates/Storage/signatures and HTTPS remain future authorized gates. No remote operation, staging/commit/push or E4.6. [New exact inclusion/commit proposal](stage-e-e4-final-inclusion-manifest.json) preserves the historical 84/110 manifests and both Next pointers. E4 stays open; all 14 E0–E11 groups and full MVP remain required.
+
+## Current — 2026-12-10 UTC — E4 documentary amendments LOCAL QUALIFIED
+
+[Implementation, state matrix, evidence and activation gates](stage-e-e4-documentary-amendments-implementation.md). A distinct signed amendment precedes any application of a fully signed rental extension; 24 h provisional hold, no automatic expiry after full consent, finalized PDF/current authority/eligibility/availability checks and atomic receipt/journal outcome. Physical return and append-only finance remain preserved. Renewal coverage uses current and immutable historical observations without inventing a gap-free licence history. No new principal/contracting-party substitution right. 1,366 Web regressions PASS (four pre-existing conditional skips), final overlapping 54 targeted PASS, 31 new SQL cases qualified, nine native scenarios and integrated T1/T2/guarded installation plus independent 11/11 readbacks PASS; final FR/AR browser 4/4 PASS with synthetic HTTP/Auth/Storage boundaries. 0038 SHA-256 `56DED2DD55CA27B303C13A1794CB42373B7AB64D8E9162455B0A32241BA0F985`. Historical migrations/manifests/pointers remain byte-identical; no remote activation, E4.6, commit or push. E4 remains open and all 14 E0–E11 groups remain required.
+
+## Historical — 2026-12-10 UTC — documentary amendments local implementation in progress
+
+The owner approved the [documentary principles and local implementation](stage-e-e4-documentary-amendments-design.md). In particular, full consent pins the provisional hold without automatic expiry; application requires finalized PDF and current authorized operator checks. Initial SQL/rendering/consent/UI slices are under qualification; 0038 remains guarded and non-installable. No overall qualification, Dev activation, E4.6, commit or push is claimed. Preserve 0033–0037, historical manifests/proofs, Next pointers, fixtures and all 14 E0–E11 groups.
+
+## Current — 2026-12-09 UTC — documentary amendments design awaiting decision
+
+Owner-accepted E4 Git checkpoint: `6a8a436730bc8d2ce23c783df41ff25afe687f39`, pushed and verified. [Local amendments audit and proposed decisions](stage-e-e4-documentary-amendments-design.md) records reusable document/signing/journal mechanisms, actual gaps, extension effect/availability, licence renewal, driver roles and E4/E5/E6 prerequisites. Recommendations are **PROPOSED**, not approved business rules or implementation authorization. E4 remains open; E4.6 has not started. No business/migration/pointer change, remote effect, commit or push in this design mission. Historical entries below remain evidence of their original stages; all 14 E0–E11 groups and the full MVP remain required.
+
 ## Current — 2026-12-09 UTC — PRIVATE COMMAND JOURNAL LOCAL QUALIFIED
 
 The owner-approved variant A is implemented and locally qualified: separate durable AES-256-GCM envelope, server decryption outside PostgreSQL, independently keyed HMAC verified by pgcrypto, T1 without business effects and atomic T2 effect/existing receipt/journal outcome. [Exact protocol, evidence, limitations and activation prerequisites](stage-e-e4-private-command-journal-implementation.md). The earlier architecture stop below is historical and resolved.

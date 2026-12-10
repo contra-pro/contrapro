@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "dateUtc": "2026-12-10",
+  "baseline": "6a8a436730bc8d2ce23c783df41ff25afe687f39",
+  "purpose": "Local documentary-amendment qualification source seal; not a Git staging or activation authorization",
+  "sourceCount": 29,
+  "sources": [
+    {
+      "path": "apps/web/src/documents/amendment.test.ts",
+      "sha256": "b4a4b528b668b82867e0c4a7b7ef0c9fc075240fb895dc6a074900dfee84a43f"
+    },
+    {
+      "path": "apps/web/src/documents/amendment.ts",
+      "sha256": "470ad794071c3fdabbfbc7ceb89842351d510ed5ab2e60c80e5a52791bb827e7"
+    },
+    {
+      "path": "apps/web/src/documents/field-labels.ts",
+      "sha256": "0c4bda6b428f76ad7b5636398cc62912ba147907ba7d5da8a7020cd8fc9a2671"
+    },
+    {
+      "path": "apps/web/src/documents/handler.ts",
+      "sha256": "cb3bc82b965df1c40d23e2c48bcff00b471f17c8a84f78d2c6f25e569ade12c3"
+    },
+    {
+      "path": "apps/web/src/documents/model.ts",
+      "sha256": "a9285ee43574c7b6ae258d8b6ca6e9ccd94e67789f311544e88104f8ced1a04c"
+    },
+    {
+      "path": "apps/web/src/documents/service.ts",
+      "sha256": "74a07cb433e09f487e2dae2424b1a032e757a45c56f450123e26f060005025e2"
+    },
+    {
+      "path": "apps/web/src/rentals/amendment-handler.test.ts",
+      "sha256": "0e72071bfb6db4f2535417d7acceeb23e71cb86b225914475ad20a3fb3b0c1a3"
+    },
+    {
+      "path": "apps/web/src/rentals/amendment-workspace.test.tsx",
+      "sha256": "5ab65392ac02f3c76ded147d6713040aba4ab885b531e46f4d92f05f67c5c1b7"
+    },
+    {
+      "path": "apps/web/src/rentals/amendment-workspace.tsx",
+      "sha256": "181caa9bada95d764f5bb107b9b65fa1db59f4c27208e3539f4594b8678a11b0"
+    },
+    {
+      "path": "apps/web/src/rentals/amendments.test.ts",
+      "sha256": "6ddb70a1772c150c2167b6fc0db0f9ee78a2c3ab3e8d3c8f7126f5fe9bf52035"
+    },
+    {
+      "path": "apps/web/src/rentals/amendments.ts",
+      "sha256": "eed84f00c467de793d73525640196b256db44fe4df0b28505a113f8d48de9745"
+    },
+    {
+      "path": "apps/web/src/rentals/data.ts",
+      "sha256": "5196e036027d95c218237f680e526a901927772008a4b89aaae2f78e0c1a4b88"
+    },
+    {
+      "path": "apps/web/src/rentals/handler.ts",
+      "sha256": "00319795ca112b90e2d00dcf5a7756f5bb4c78619f7f3b4c0ec7ca8f31ed369b"
+    },
+    {
+      "path": "apps/web/src/rentals/page.tsx",
+      "sha256": "243309ee325a750b92cf316e2c2a6e8112b237abe5cc4e4d2b538ed4e073dc72"
+    },
+    {
+      "path": "apps/web/src/rentals/workspace.module.css",
+      "sha256": "bc7d7620918dbf93cc4f432e6e4526a93ceec4cc10dc8af695939f48ce56d117"
+    },
+    {
+      "path": "apps/web/src/rentals/workspace.tsx",
+      "sha256": "6a7ed1fa60e66d366b4822edc66399a4c03f7f4ade92ae51278f28daf9cbc015"
+    },
+    {
+      "path": "packages/infrastructure/database/tests/e4-amendment-ceremony.test.ts",
+      "sha256": "62a73ac26c0080896e58aa0457936b2b4b2d122b882fa9b57fc1dfc6d87829e4"
+    },
+    {
+      "path": "packages/infrastructure/database/tests/e4-amendment-eligibility.test.ts",
+      "sha256": "4ecc8a6fe00c94045fbc34e22fc09534a66715f0fabb351f1c23d4555e52cb43"
+    },
+    {
+      "path": "packages/infrastructure/database/tests/e4-amendment-kernel.test.ts",
+      "sha256": "4721efa0b8a6252f83fd62cf0608168a24134feb9af498dda992da94b2e3645c"
+    },
+    {
+      "path": "packages/infrastructure/database/tests/e4-amendment-reservations.test.ts",
+      "sha256": "6d609ecbe5c2f5672487bf59b0a59121e917a8a06f2bd0fef2475b480c9bd811"
+    },
+    {
+      "path": "packages/infrastructure/database/tests/fixtures/e4-amendments.ts",
+      "sha256": "b32f42a24cb4cda1c829ff33ad1394ec06bc0c169948fa3c601461fe785eaeaf"
+    },
+    {
+      "path": "packages/infrastructure/database/tests/fixtures/e4-composed.ts",
+      "sha256": "1f204e632698df9b7c983b78ac4701ee4d40721e360fbe1d1e1f63a955927c5a"
+    },
+    {
+      "path": "scripts/stage-e-grouped/amendments-journal.local.mjs",
+      "sha256": "1038fe1b00eda22e10a9ac2726ff16073f23e679db669f00d82da7efa1aace7f"
+    },
+    {
+      "path": "scripts/stage-e-grouped/amendments-native.local.mjs",
+      "sha256": "46441770dce4a3e3a6efcf49f9cc78f200d8c5a4ba273f1d9c7128719f025e53"
+    },
+    {
+      "path": "scripts/stage-e-grouped/private-journal-browser.local.mjs",
+      "sha256": "63493b3845792a0f4c0bfc5db4179ed51381c0abd6d5ee83ebfe68ad998b9878"
+    },
+    {
+      "path": "scripts/stage-e-grouped/private-journal-native.local.mjs",
+      "sha256": "7c2be7cf89df73d5c38a534be045286c8b0b07e1a688229d105320aa7a67d659"
+    },
+    {
+      "path": "supabase/migration-candidates/sql-editor-0038-documentary-amendments/20261209003800_documentary_amendments.sql",
+      "sha256": "56ded2dd55ca27b303c13a1794cb42373b7ab64d8e9162455b0a32241ba0f985"
+    },
+    {
+      "path": "supabase/verification/stage-e-e4-amendment-applied.readonly.sql",
+      "sha256": "46c71b5c022bca257d7924674c0af3b2a22c9306b7374a36e42ecd20b077b010"
+    },
+    {
+      "path": "supabase/verification/stage-e-e4-amendments.readonly.sql",
+      "sha256": "6ae2605c033ee6cdb182e27b452685ee0c17e88625f716312d25fde135436c0c"
+    }
+  ],
+  "preservedReferences": {
+    "apps/web/next-env.d.ts": "b0a129f7067ec708742c2768ae5a7733b1442ba080df7721764923699bfc915b",
+    "apps/web/tsconfig.json": "ba04a3878a10292fd68a161728d7e9bd3aee090d20cc486387dd435abf970379",
+    "docs/stage-e-e4-git-inclusion-manifest.json": "da6fff29bac5ecb5fc5fa4ed7f0f89a40a4bb1c87c44787e6b7e104af835be1f",
+    "docs/stage-e-e4-private-command-journal-inclusion-manifest.json": "fb6876eee4439e4423e69f9d9c2963290867cc73b003a94367ded60133179cb2",
+    "supabase/migration-candidates/sql-editor-0033-driver-eligibility/20261208003300_rental_driver_eligibility.sql": "ac023fc70f3c3cd2d09cf45f9049ae0b82d607c76189bd3636e2cf8fc084c925",
+    "supabase/migration-candidates/sql-editor-0034-rental-inspections/20261208003400_rental_inspections.sql": "789bea6c13a241f27c6a4465d43c11f7a3ad3c8be1a1cbab3fed66bd0f5f582b",
+    "supabase/migration-candidates/sql-editor-0035-rental-commands/20261209003500_rental_commands.sql": "0835442491c2372544302826ac4089e6ab51d061a51faa862d4ccc65f9270525",
+    "supabase/migration-candidates/sql-editor-0036-rental-workflow/20261209003600_rental_workflow.sql": "7ff2df5d9fe8b1fba12ae3f2874eaabbfce824e63859a6d056d0197f7458dde9",
+    "supabase/migration-candidates/sql-editor-0037-private-command-journal/20261209003700_private_command_journal.sql": "e93971f24fc14e285050c3d09a39669c3c8e81525bda8298c3be61b7652d5705"
+  },
+  "evidence": {
+    "browser": ".tmp/private-journal-browser/1796919048798-8176/result.json",
+    "browserSourceManifestSha256": "0e3cfe3b3780c3344ffeae86dfcbd2b67c0e9da88ea5cb8bc6749e1a93c62206",
+    "nativeConcurrency": ".tmp/amendments-native/1796919328926-14648/result.json",
+    "nativeJournal": ".tmp/private-journal-native/1796919118269-7148/amendment-journal-increment.json",
+    "independentInstallation": ".tmp/private-journal-native/1796919118269-7148/amendment-installation-independent.json",
+    "independentApplied": ".tmp/private-journal-native/1796919118269-7148/amendment-applied-independent.json"
+  },
+  "boundaries": [
+    "Native PostgreSQL with representative synthetic history; not managed Supabase provenance",
+    "Actual React/rendering/consent engines; HTTP/Auth/Storage boundaries explicitly synthetic",
+    "No remote activation, E4.6, commit or push"
+  ],
+  "excluded": [
+    "pre-existing Next pointers",
+    "historical 84/110 manifests",
+    "private files and credentials",
+    "temporary clusters/browser profiles/generated artifacts",
+    "documentation and this seal itself"
+  ]
+}

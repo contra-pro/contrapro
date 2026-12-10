@@ -1,5 +1,21 @@
 # ContratPro MVP scope reconciliation
 
+## Current — 2026-12-10 UTC — final candidate composition; no scope reduction
+
+[Final coverage and activation boundaries](stage-e-e4-final-candidate.md) preserves accepted E4.1–E4.5, private journal and documentary evidence without adding overlapping counts. Two new SQL composition/inventory tests and local synthetic tool qualification supplement the unchanged application/migration sources. Candidate compilation, actual Dev keys/backup/restoration/Storage/HTTPS and E4.6 remain separately authorized future work. No real provider, worker, fixture, migration, deployment or Git operation is inferred. The full 14-group E0–E11 MVP remains required, including UI/UX/mobile/FR/AR, security/admin, PDF/DOCX and inspection annexes, signature evidence, Email/WhatsApp, Sheets, subscriptions/commercial pricing, legal review, backup/restoration, independent production and pilot. Historical manifests/pointers and E3 fixtures remain preserved.
+
+## Current — 2026-12-10 UTC — documentary local qualification; full scope preserved
+
+The [local implementation report](stage-e-e4-documentary-amendments-implementation.md) binds the approved extension/hold/consent/application rules to source hashes and actual local SQL/PDF/signing/native/browser executions. Administrative renewal preserves prior observations and signed snapshots; driver/contracting-party rights are not silently expanded. Physical return, unpaid balances, deposits and append-only history remain separate. Synthetic boundaries are explicit, so E5/E5-S/E6/E6-E real acceptance and all 14 E0–E11 groups remain required. No feature is declared complete solely from a mock; no E4 closure, E4.6, remote activation, commit or push is inferred. 0033–0037 and both historical manifests remain unchanged.
+
+## Historical — 2026-12-10 UTC — approved amendments, no scope reduction
+
+The [owner-approved local implementation](stage-e-e4-documentary-amendments-design.md) supersedes the earlier pending-decision status. Preserve original signed bytes and evidence, separate proposed/consented/finalized/applied conditions, pin reservations after full consent, preserve physical return and append-only accounting, and verify licence continuity without inventing it. No new principal/contracting-party substitution right. Current slices are not full qualification; E4.6 and remote activation remain unauthorized. PDF/DOCX, private Storage, real E5/E6/E6-E and all 14 groups remain required.
+
+## Current — 2026-12-09 UTC — documentary scope preserved; decisions pending
+
+Checkpoint `6a8a436730bc8d2ce23c783df41ff25afe687f39` is owner-accepted as pushed/verified. [Amendments audit](stage-e-e4-documentary-amendments-design.md) distinguishes current immediate operational extension from proposed signed contractual changes, immutable root/signature history from future amendment subjects, and administrative licence updates from eligibility/consent. No proposal is an accepted rule; no feature is waived. PDF and DOCX, private Storage, real signing/evidence, inspection annexes and the complete 14-group E0–E11 scope remain required. No E4.6, implementation or remote activation is authorized by this report; historical evidence below is retained.
+
 ## Current — 2026-12-09 UTC — PRIVATE COMMAND JOURNAL LOCAL QUALIFIED
 
 The owner-approved variant A is implemented and locally qualified: separate durable AES-256-GCM envelope, server decryption outside PostgreSQL, independently keyed HMAC verified by pgcrypto, T1 without business effects and atomic T2 effect/existing receipt/journal outcome. [Exact protocol, evidence, limitations and activation prerequisites](stage-e-e4-private-command-journal-implementation.md). The earlier architecture stop below is historical and resolved.

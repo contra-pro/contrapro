@@ -1,5 +1,21 @@
 # ContratPro finite MVP completion plan
 
+## Current — 2026-12-10 UTC — final local preparation before separately authorized activation
+
+[Final E4 candidate and sequential preparation](stage-e-e4-final-candidate.md): review the exact new manifest, then authorize target/history/backup/recovery checks, private key provisioning, candidate build and coordinated 0033→0038 migration/cutover as distinct bounded actions. E4-specific tooling is now locally exercised with synthetic resources; no actual E4 build/HTTPS or managed activation is claimed. The bounded E4.6 plan covers drafts, eligibility/availability, inspection, documentary consent/application, finance, recovery, isolation and FR/AR with independent postchecks; fixtures and document/Storage budget require explicit approval after current quota reads. No E4.6 has begun. E5 PDF/DOCX/generation, E6 signatures/proofs, E7 delivery, E8 Sheets, E9 billing and E10–E11 operations remain intact, with all 14 groups and commercial/legal/production/pilot gates.
+
+## Current — 2026-12-10 UTC — documentary local lot qualified; owner review next
+
+[Qualified implementation and remaining activation prerequisites](stage-e-e4-documentary-amendments-implementation.md) records reusable A2/rendering/signing/journal adapters, immutable roots/successive amendments, consent-pinned holds, atomic application and explicit resolution after return or eligibility loss. Local native/public-gateway and browser qualification PASS; real Supabase/Storage/HTTPS and full E5/E6 are not inferred. The next step is owner review, then separately authorized target/history/backup/key checks, coordinated artifact/flags/HTTPS and bounded real scenarios. E4.6 has not begun; no commit/push or remote activation. Full PDF/DOCX, E5-S/E6-E and all 14 groups remain required. Historical no-installable statements below describe earlier construction only.
+
+## Historical — 2026-12-10 UTC — approved documentary implementation, qualification open
+
+Implement and qualify the owner-approved [amendment lifecycle](stage-e-e4-documentary-amendments-design.md), reusing existing engines. Initial slices are in progress; the complete forward installation, integrated journal, native races and browser acceptance remain required before a global verdict. No Dev activation or E4.6; no commit/push. The signed hold must not expire automatically. E4/E5/E6 and the full 14-group scope remain open as applicable; no requirement is waived.
+
+## Current — 2026-12-09 UTC — documentary amendments design awaiting decision
+
+The owner accepted the pushed E4 checkpoint `6a8a436730bc8d2ce23c783df41ff25afe687f39`. [Amendments design and minimal implementation sequence](stage-e-e4-documentary-amendments-design.md) is a local source audit, not implementation: decide effect timing/availability holds, licence dates/materiality and driver/contracting-party roles before any forward schema or adapter changes. Reuse A2/rendering/private Storage/signing and T1/T2 rather than duplicate engines. E4.6 and Dev activation require separate approval; E4 remains open. Full PDF/DOCX, E5-S, E6/E6-E and all 14 E0–E11 groups remain required. Historical qualification proofs and 0033–0037 are preserved.
+
 ## Current — 2026-12-09 UTC — PRIVATE COMMAND JOURNAL LOCAL QUALIFIED
 
 The owner-approved variant A is implemented and locally qualified: separate durable AES-256-GCM envelope, server decryption outside PostgreSQL, independently keyed HMAC verified by pgcrypto, T1 without business effects and atomic T2 effect/existing receipt/journal outcome. [Exact protocol, evidence, limitations and activation prerequisites](stage-e-e4-private-command-journal-implementation.md). The earlier architecture stop below is historical and resolved.
