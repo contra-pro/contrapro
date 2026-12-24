@@ -4,7 +4,7 @@ const bytes=new Uint8Array([37,80,68,70,45]),aid='40000000-0000-4000-8000-000000
 const intent={operationId:'40000000-0000-4000-8000-000000000002',key:aid+'/originals/40000000-0000-4000-8000-000000000003/'+byteHash(bytes)+'.pdf',mime:'application/pdf',publication:{kind:'documents' as const,agencyId:aid,action:'save',input:{}}};
 function fixture(state:Ticket['state']='reserved'){
  const events:string[]=[],stored={value:bytes};
- const ledger:AdmissionLedger={begin:vi.fn(async(_facts:UploadFacts)=>{events.push('begin');return {id:intent.operationId,fence:aid,state,receipt:{revision:1}}}),claim:vi.fn(async()=>{events.push('claim')}),finalize:vi.fn(async()=>{events.push('finalize');return {revision:1}})};
+ const ledger:AdmissionLedger={begin:vi.fn(async(_facts:UploadFacts)=>{void _facts;events.push('begin');return {id:intent.operationId,fence:aid,state,receipt:{revision:1}}}),claim:vi.fn(async()=>{events.push('claim')}),finalize:vi.fn(async()=>{events.push('finalize');return {revision:1}})};
  const backend:ByteBackend={put:vi.fn(async()=>{events.push('put')}),read:vi.fn(async()=>{events.push('read');return stored.value})};
  return {engine:new UploadAdmission(ledger,backend),ledger,backend,events,stored};
 }

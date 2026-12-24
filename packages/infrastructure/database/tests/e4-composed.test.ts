@@ -81,10 +81,10 @@ describe('E4.4 composed PostgreSQL and actual local PDF renderer, fake Storage',
   expect(await f.doc('preview-state',{rentalId:r.id})).toBeNull();await denyUnchanged(()=>f.confirm(r),'P4D01');
   expect((await db.query<{lease_until:unknown;artifact:unknown}>('SELECT lease_until,artifact FROM app_private.contract_previews WHERE agency_id=$1 AND request_id=$2',[f.agency,key])).rows[0]).toMatchObject({lease_until:null,artifact:null});
  });
- it('actual PDF renderer failure cannot publish a preview or confirmation',async()=>{
+ it('an out-of-page placement is refused before any preview or confirmation',async()=>{
   const r=await f.fresh(),first=await f.template();
-  const invalid=await f.service.save({templateId:f.key(),expectedRevision:0,name:'Synthetic out-of-page render',sourceVersionId:first.id,config:{...first.config,mappings:[{...first.config.mappings[0]!,x:590,width:100}]}});
-  await f.configure(r.id,invalid.id);await expect(f.service.preview(r.id,f.key())).rejects.toMatchObject({code:'invalid'});
+  await f.configure(r.id,first.id);
+  await expect(f.service.save({templateId:f.key(),expectedRevision:0,name:'Synthetic out-of-page render',sourceVersionId:first.id,config:{...first.config,mappings:[{...first.config.mappings[0]!,x:590,width:100}]}})).rejects.toMatchObject({code:'invalid'});
   expect(await f.doc('preview-state',{rentalId:r.id})).toBeNull();await denyUnchanged(()=>f.confirm(r),'P4D01');
   expect((await db.query<{n:number}>('SELECT count(*)::integer AS n FROM app_private.contract_artifacts WHERE rental_id=$1',[r.id])).rows[0]!.n).toBe(0);
  });

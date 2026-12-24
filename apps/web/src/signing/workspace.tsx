@@ -52,20 +52,19 @@ export function AgencySigning({locale,rentalId,artifacts,deliveryEnabled=false,r
   const [blob,setBlob]=useState<Blob|null>(null),[invite,setInvite]=useState<{url:string;code:string}|null>(null),[loadError,setLoadError]=useState<"forbidden"|"unavailable"|null>(null);
   const eligible=eligibleSigningArtifacts(artifacts,rentalVersion);
   const sequence=useRef(0);
-  const refresh=useCallback(async()=>{
+  const refresh=useCallback(()=>{
     const current=++sequence.current;
-    try{
-      const result=await sendSigning(locale,"list",{rentalId});
+    return sendSigning(locale,"list",{rentalId}).then(result=>{
       if(current!==sequence.current)return;
       if(!Array.isArray(result)||result.some(s=>!s||s.rentalId!==rentalId))throw Error("unavailable");
       setSessions(result);setLoadError(null);
-    }catch(error){
+    }).catch((error:unknown)=>{
       if(current!==sequence.current)return;
       setSessions(null);
       setLoadError(error instanceof Error&&error.message==="forbidden"?"forbidden":"unavailable");
-    }
+    });
   },[locale,rentalId]);
-  useEffect(()=>{void refresh();return()=>{sequence.current++;};},[refresh]);
+  useEffect(()=>{const counter=sequence;void refresh();return()=>{counter.current++;};},[refresh]);
   async function command(action:string,input:object){if(action==="create"&&(!canStart||!eligible.some(a=>a.id===(input as {artifactId?:unknown}).artifactId)))throw Error("modified-document");const value=await sendSigning(locale,action,op.command(action,input));await refresh();return value;}
   return <section className={styles.root} dir={locale==="ar"?"rtl":"ltr"}><h2>{c.title}</h2>{op.feedback}{loadError&&<p role="alert">{c.errors[loadError]}</p>}
     <fieldset disabled={op.busy||!canStart||!!loadError||sessions===null}><legend>{c.start}</legend><label>{c.artifact}<select value={selected} onChange={e=>setSelected(e.target.value)}><option value="">—</option>{eligible.map(a=><option key={a.id} value={a.id}>{a.rentalVersion} · {a.createdAt}</option>)}</select></label>
