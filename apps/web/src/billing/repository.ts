@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { BillingFault } from "./model";
 import { gatewayMac, type BillingGateway } from "./provider";
 export function billingError(code: string) {
-  return new BillingFault(code === "42501" ? "forbidden" : ["40001","23505"].includes(code) ? "conflict" : code === "PBL01" ? "quota" : code === "PBL02" ? "restricted" : ["22023","22P02","22003","23514","23502","P0002","P0003"].includes(code) ? "invalid" : "unavailable");
+  return new BillingFault(code === "42501" ? "forbidden" : ["40001","23P01","23505"].includes(code) ? "conflict" : code === "PBL01" ? "quota" : code === "PBL02" ? "restricted" : ["22023","22P02","22003","23514","23502","P0002","P0003"].includes(code) ? "invalid" : "unavailable");
 }
 export class BillingRepository {
   constructor(private client: SupabaseClient) {}

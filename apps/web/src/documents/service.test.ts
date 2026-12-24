@@ -27,6 +27,25 @@ async function harness() {
 }
 const input = { rentalId: rental, templateVersionId: vid, rentalVersion: 1, requestId, issueDate: "2026-11-24", custom: {}, status: "issued" as const };
 describe("document storage consistency", () => {
+  it("rejects an unrelated issuance receipt before performing a second write",async()=>{
+    const h=await harness();
+    const issued=await h.service.generate(input);
+    issued.rentalId=vid;
+    await expect(h.service.generate(input)).rejects.toThrow("unavailable");
+    expect(h.calls.filter(x=>x==="finish")).toHaveLength(1);
+    expect(h.calls.filter(x=>x==="reserve")).toHaveLength(1);
+  });
+  it("previews only the exact authorized original and detects byte substitution",async()=>{
+    const {service,objects,version,calls}=await harness();
+    const original=await service.originalPdf(vid);
+    expect(sha256(original)).toBe(version.checksum);
+    await expect(service.originalPdf(tid)).rejects.toThrow("forbidden");
+    objects.set(version.originalKey,original.slice(1));
+    await expect(service.originalPdf(vid)).rejects.toThrow("conflict");
+    version.agencyId=rental;
+    await expect(service.originalPdf(vid)).rejects.toThrow("forbidden");
+    expect(calls).toEqual(Array(4).fill("version"));
+  });
   it("renders actual draft data through the shared pipeline without issuance or signing actions",async()=>{
     const h=await harness();await h.service.preview(rental,requestId);
     expect(h.calls).toEqual(["preview-begin","preview-reserve","preview-finish"]);

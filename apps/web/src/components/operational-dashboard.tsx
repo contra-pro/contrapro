@@ -1,15 +1,19 @@
+import { formatRentalMad } from "../rentals/form";
+import type { CollectionSummary } from "./collection-summary";
+import { rentalWeek, type FleetSummary } from "./fleet-summary";
+import { casablancaDisplay } from "../rentals/casablanca-zone";
 import Link from "next/link";
-import {OpIcon} from "./operational-icon";
+import {DashboardActions} from "./dashboard-actions";
 import {DailyPriorities} from "./daily-priorities";
 import {OperationalVisualizations} from './operational-visualizations';
-import {operationalKpis,latestActivity} from './dashboard-projection';
+import {operationalRows,latestActivity} from './dashboard-projection';
 import {RentalDashboard} from './rental-dashboard';
 import type {RentalPage} from '../rentals/data';
 import type { Locale } from "../i18n/locales";
 import { dateTime } from "../i18n/presentation";
 import { type Overview } from "./operational-model";
 
-export function OperationalDashboard({ locale, data, at, rentals=null, unavailable=false }: { locale: Locale; data: Overview; at: number; rentals?:RentalPage|null; unavailable?:boolean }) {
+export function OperationalDashboard({ locale, data, at, collections=null, fleet=null, rentals=null, unavailable=false }: { locale: Locale; data: Overview; at: number; collections?:CollectionSummary; fleet?:FleetSummary; rentals?:RentalPage|null; unavailable?:boolean }) {
   const ar = locale === "ar";
   const labels: Record<string, string> = ar ? {
     rentals: "عمليات الكراء", active: "كراء جارٍ", pickups: "استلام خلال 24 ساعة أو متأخر", returns: "إرجاع خلال 24 ساعة أو متأخر", drafts: "مسودات للمراجعة", activity: "آخر تحديثات العقود",
@@ -24,14 +28,31 @@ export function OperationalDashboard({ locale, data, at, rentals=null, unavailab
     failed: "Échec", bounced: "E-mail rejeté", uncertain: "Résultat incertain", pending: "En attente", processing: "En traitement", paused: "En pause", "reconciliation-required": "Synchronisation à réconcilier",
     brouillon: "Brouillon", confirme: "Confirmé", en_cours: "En cours", termine: "Terminé", annule: "Annulé",
   };
-  const counts=operationalKpis(data),recent=latestActivity(data);
-  const kpiLabels=ar?['كراء جارٍ','التسليم خلال 24 ساعة','الإرجاع خلال 24 ساعة','توقيعات منتظرة','مسودات','للإنهاء']:['Locations en cours','Départs sous 24 h','Retours sous 24 h','Signatures attendues','Brouillons','À finaliser'];
+  const groups=operationalRows(data),recent=latestActivity(data);
+  const week = rentalWeek(rentals, at);
+  const noOverview = groups.every(group=>group===null);
+  const civil=casablancaDisplay(at);
+  const evening=civil.getUTCHours()>=18;
+  const date=new Intl.DateTimeFormat(ar?"ar-MA":"fr-FR",{dateStyle:"full",timeZone:"UTC"}).format(civil);
+  const kpiLabels=noOverview?(ar?["المتاحة","قيد الكراء","تسليمات اليوم","استرجاعات اليوم","للتحصيل","للتوقيع"]:["Disponibles","En location","Départs du jour","Retours du jour","À encaisser","À signer"]):ar?['كراء جارٍ','متابعة التسليم','متابعة الإرجاع','توقيعات منتظرة','مسودات','للإنهاء']:['Locations en cours','Départs à suivre','Retours à suivre','Signatures attendues','Brouillons','À finaliser'];
 
-  return <section aria-labelledby="operations-title" className="rental-dashboard v41-dashboard">
-    <div className="cp-dashboard-intro"><div><h1>{ar?'مساحة عمل الوكالة':'Votre agence, en mouvement'}</h1><p>{ar?'متابعة العقود والأولويات اليومية':'Retrouvez vos contrats et vos priorités du jour.'}</p></div><Link className="dashboard-primary-action" href={`/${locale}/app/rentals`} prefetch={false}>{ar?'فتح العقود':'Ouvrir les contrats'}</Link></div>
-    <div className="op-kpis">{counts.map((count,i)=><article className={`op-kpi op-kpi-${i}`} key={i}><span className="op-kpi-icon" aria-hidden="true"><OpIcon index={i}/></span><div className="op-kpi-copy"><span className="op-kpi-label">{kpiLabels[i]}</span><strong className="op-kpi-value">{count??'—'}</strong><small className="op-kpi-help">{ar?'نتائج المتابعة المعروضة فقط':'Résultats de suivi affichés uniquement'}</small></div></article>)}</div>
+  return <section aria-labelledby="operations-title" className="v41-dashboard">
+    <div className="sr-heading"><div><h1>{evening?(ar?"مساء الخير":"Bonsoir"):(ar?"صباح الخير":"Bonjour")}</h1><p>{date} · {ar?"الدار البيضاء":"Casablanca"}</p></div>{rentals && <div className="mp-actions">
+      <Link href="#operations-title">{ar?'الجدول':'Planning'}</Link>
+      <Link className="dashboard-primary-action sr-new" href={`/${locale}/app/rentals/new`} prefetch={false}>{ar?'عقد جديد':'Nouveau contrat'}</Link>
+    </div>}</div>
+    <DashboardActions locale={locale} groups={groups} titles={kpiLabels} counts={noOverview ? [fleet?.available,fleet?.rented,week?.[0]?.pickups,week?.[0]?.returns,collections ? collections.partial+collections.unpaid : undefined] : []}/>
+
+    <div className="mp-panels">
+      <section className="mp-box mp-chart"><div className="mp-title"><h2>{ar?"المداخيل المحصلة":"Encaissements"}</h2></div>
+        {collections ? <div className="mp-plot ui4-empty"><Link prefetch={false} href={"/"+locale+"/app/archive"}>{ar?"العقود المؤكدة والجارية والمنتهية":"Contrats confirmés, en cours et terminés"}</Link><span>{ar?"مسددة":"Soldés"} {collections.paid} · {ar?"دفع جزئي":"Partiels"} {collections.partial} · {ar?"غير مسددة":"Non réglés"} {collections.unpaid}</span>{collections.receivedMinor !== undefined && collections.dueMinor !== undefined && <span>{ar?"المحصّل":"Encaissé"} <bdi>{formatRentalMad(BigInt(collections.receivedMinor))}</bdi> · {ar?"المتبقي":"Reste à encaisser"} <bdi>{formatRentalMad(BigInt(collections.dueMinor))}</bdi></span>}</div> : <><strong>—</strong><div className="mp-plot ui4-empty">{ar?"بيانات التحصيل غير متاحة":"Encaissements indisponibles"}</div></>}</section>
+      <section className="mp-box mp-fleet"><div className="mp-title"><h2>{ar?"إشغال الأسطول":"Occupation du parc"}</h2></div>
+        {fleet ? <div className="ui4-empty"><span className="ui4-ring">{fleet.rented}/{fleet.total}</span><Link href={`/${locale}/app/vehicles`} prefetch={false}>{ar?"قيد الكراء":"En location"} · {ar?"صيانة":"Maintenance"} {fleet.maintenance}</Link>{fleet.reserved!==undefined&&<Link href={`/${locale}/app/rentals`} prefetch={false}>{ar?"سيارات محجوزة الآن أو لاحقاً":"Véhicules réservés maintenant ou à venir"} {fleet.reserved} · {ar?"تأخر الإرجاع":"Retours en retard"} {fleet.overdue}</Link>}</div> : <div className="ui4-empty"><span className="ui4-ring" aria-hidden="true">—</span>{ar?"بيانات الأسطول غير متاحة":"Occupation indisponible"}</div>}</section>
+    </div>
+    <section className="mp-box ui4-planning"><h2>{ar?"جدول المركبات":"Planning des véhicules"}</h2>
+      {week ? <div className="table-region"><table><thead><tr><th>{ar?"التاريخ":"Date"}</th><th>{ar?"التسليم":"Départs"}</th><th>{ar?"الاسترجاع":"Retours"}</th></tr></thead><tbody>{week.map(row=><tr key={row.date}><th scope="row"><bdi>{row.date}</bdi></th><td>{row.pickups}</td><td>{row.returns}</td></tr>)}</tbody></table></div> : <p>{ar?"الجدول الكامل غير متاح":"Planning complet indisponible"}</p>}</section>
     <DailyPriorities locale={locale} data={data} at={at}/>
-        <OperationalVisualizations locale={locale} rows={rentals?.items??null} data={data} at={at}/>
-    <div className="v41-recent-grid"><RentalDashboard locale={locale} data={rentals} now={at} unavailable={unavailable} compact/><section className="op-panel"><h2>{ar?'آخر النشاطات':'Activité récente'}</h2><p>{ar?'آخر تحديثات النتائج المعروضة':'Dernières modifications des résultats affichés'}</p>{data.rentals.status!=='ready'?<p role="status">{ar?'البيانات غير متاحة':'Données indisponibles'}</p>:recent.length?<ul>{recent.map((r,i)=><li key={r.id+':'+i}><Link href={`/${locale}/app/rentals/${r.id}`} prefetch={false}><bdi>{r.reference??(ar?'مسودة':'Brouillon')}</bdi></Link><p>{labels[r.state]} · <bdi>{r.at?dateTime(locale,r.at):'—'}</bdi></p></li>)}</ul>:<p>{ar?'لا توجد تحديثات في النتائج المعروضة':'Aucune modification dans les résultats affichés'}</p>}</section></div>
+    <OperationalVisualizations locale={locale} rows={rentals?.items??null} data={data} at={at}/>
+    <div className="v41-recent-grid"><RentalDashboard locale={locale} data={rentals} now={at} unavailable={unavailable} compact/><section className="op-panel"><h2>{ar?'آخر النشاطات':'Activité récente'}</h2><p>{data.rentals.status!=='ready'&&rentals?(ar?'أحدث العقود حسب الإنشاء':'Derniers contrats par date de création'):(ar?'آخر تحديثات النتائج المعروضة':'Dernières modifications des résultats affichés')}</p>{data.rentals.status!=='ready'&&rentals?.items.length?<ul>{rentals.items.slice(0,5).map(r=><li key={r.id}><Link prefetch={false} href={`/${locale}/app/rentals/${r.id}`}><bdi>{r.contract_number??labels.brouillon}</bdi> · {labels[r.state]}</Link></li>)}</ul>:data.rentals.status!=='ready'?<p role="status">{ar?'البيانات غير متاحة':'Données indisponibles'}</p>:recent.length?<ul>{recent.map((r,i)=><li key={r.id+':'+i}><Link href={`/${locale}/app/rentals/${r.id}`} prefetch={false}><bdi>{r.reference??(ar?'مسودة':'Brouillon')}</bdi></Link><p>{labels[r.state]} · <bdi>{r.at?dateTime(locale,r.at):'—'}</bdi></p></li>)}</ul>:<p>{ar?'لا توجد تحديثات في النتائج المعروضة':'Aucune modification dans les résultats affichés'}</p>}</section></div>
   </section>;
 }

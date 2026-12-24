@@ -17,6 +17,11 @@ export async function saveLogo(client: SupabaseClient, repo: OperationsRepositor
   const bytes = await logoBytes(input.data), checksum = createHash("sha256").update(bytes).digest("hex"), reserve = derivedRequest(input.requestId, "logo-reserve");
   const key = `${agencyId}/originals/${reserve}/${checksum}.png`;
   await repo.call(agencyId, "logo-reserve", { requestId: reserve, revision: input.revision, checksum, key });
+  if(process.env.CONTRATPRO_UPLOAD_ADMISSION_VERIFIED==="true"){
+    const {AdmissionStorage}=await import("../storage-admission/runtime");
+    const {publishBytes}=await import("../storage-admission/publication");
+    return publishBytes(repo,new AdmissionStorage(client),agencyId,"logo-set",{...input,key,checksum},key,bytes,"image/png");
+  }
   const bucket = client.storage.from("contract-documents");
   const { error } = await bucket.upload(key, bytes, { contentType: "image/png", upsert: false });
   if (error) {

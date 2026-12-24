@@ -1,3 +1,4 @@
+import {AdmissionFault} from '../storage-admission/core';
 import "server-only";
 import { matchesAppOrigin } from "../auth/request-origin";
 import { readFile } from "node:fs/promises";
@@ -68,5 +69,5 @@ export async function handleSigning(request:NextRequest,locale:string,guest=fals
     else if(action==="decline" && guest && token)value=publicSigningView(await engine.command(null,"decline",{version:Number(p.version),requestId:String(p.requestId)},token));
     else throw new SigningFault("invalid");
     return json({ok:true,value});
-  }catch(error){const code=error instanceof SigningFault?error.code:"unavailable";return json({ok:false,code},code==="quota"?429:code==="restricted"?402:code==="forbidden"?403:code==="not-found"?404:code==="rate-limited"?429:code==="conflict"?409:code==="unavailable" || code==="reconciliation-required"?503:422);}
+  }catch(error){const code=error instanceof SigningFault||error instanceof AdmissionFault?error.code:"unavailable";return json({ok:false,code},code==="quota"?429:code==="restricted"?402:code==="forbidden"?403:code==="not-found"?404:code==="rate-limited"?429:code==="conflict"?409:code==="unavailable" || code==="reconciliation-required"?503:422);}
 }

@@ -19,6 +19,10 @@ it.each(['fr','ar'] as const)('composes real detail, draft preview and no-model 
   if(b.action==='confirm')return Response.json({ok:false,code:'document-template-unavailable'},{status:422});throw Error('Unexpected request');
  }));
  await act(async()=>root.render(<RentalDetailScreen locale={locale} id={id} workflowEnabled documentsEnabled a2Enabled/>));
+ expect(host.querySelectorAll("#rental-documents")).toHaveLength(1);
+ expect(host.querySelector("#rental-documents")?.textContent).toContain(workflowCopy(locale).noTemplate);
+ expect(host.querySelector('a[href="#rental-sheets"]')).toBeNull();
+ expect(host.querySelector('a[href="#rental-finance"]')).toBeNull();
  expect(host.textContent).toContain(workflowCopy(locale).noTemplate);expect(host.textContent).toContain('Synthetic principal');expect(host.textContent).not.toContain(locale==='fr'?'seront raccordés':'سيتم ربط');
  await act(async()=>host.querySelector<HTMLInputElement>('#rental-workflow + section input[type="checkbox"]')!.click());expect(button(rentalMessages(locale).confirm).disabled).toBe(false);
  await act(async()=>button(rentalMessages(locale).confirm).click());await act(async()=>button(locale==='ar'?'تأكيد العملية':'Confirmer l’opération').click());

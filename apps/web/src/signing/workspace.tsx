@@ -1,6 +1,7 @@
 "use client";
 import {eligibleSigningArtifacts} from "./model";
-import { useEffect,useRef,useState,useSyncExternalStore } from "react";
+import {actionValue,pdfDownload} from "../documents/response";
+import { useCallback,useEffect,useRef,useState,useSyncExternalStore } from "react";
 import type { Locale } from "../i18n/locales";
 import type { Artifact } from "../documents/model";
 import { consent,type Capture,type Session,type SigningState,type Assurance } from "./model";
@@ -13,8 +14,14 @@ import { DrawingPad } from "./drawing-pad";
 import { drawingNotice,type Drawing } from "./representation";
 type PublicSession={id:string;version:number;state:SigningState;locale:Locale;clientName:string;expiresAt:string;reviewChecksum:string;originalChecksum:string;assurance:Assurance;finalChecksum:string|null;clientVerified?:boolean};
 export async function sendSigning(locale:Locale,action:string,input:object,token?:string,binary=false):Promise<unknown>{
-  const response=await fetch(token?`/${locale}/sign/action`:`/${locale}/app/signing-action`,{method:"POST",credentials:token?"omit":"same-origin",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,input,...(token?{token}:{})})});
-  if(response.redirected)throw Error("unavailable");if(!response.ok){const e=await response.json();throw Error(e.code??"unavailable");}return binary?response.blob():(await response.json()).value;
+  const response=await fetch(token?`/${locale}/sign/action`:`/${locale}/app/signing-action`,{method:"POST",redirect:"error",credentials:token?"omit":"same-origin",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,input,...(token?{token}:{})})});
+  if(response.redirected)throw Error("unavailable");if(!response.ok){const e=await response.json();throw Error(e.code??"unavailable");}
+  if(!binary)return actionValue(response);
+  if(action!=="evidence")return pdfDownload(response);
+  if(token||response.headers.get("content-type")?.split(";")[0]!=="application/json")throw Error("unavailable");
+  const blob=await response.blob(),proof=JSON.parse(await blob.text());
+  if(!("sessionId" in input)||proof?.session?.id!==input.sessionId||proof.integrity?.algorithm!=="sha256-chain")throw Error("unavailable");
+  return blob;
 }
 function useOperation(locale:Locale){const c=signingMessages(locale),[busy,setBusy]=useState(false),[message,setMessage]=useState("");const flight=useRef(false),ids=useRef(new Map<string,string>());
   const command=(action:string,input:object)=>{const key=JSON.stringify({action,input});if(!ids.current.has(key))ids.current.set(key,crypto.randomUUID());return {...input,requestId:ids.current.get(key)!};};
@@ -42,16 +49,29 @@ let invitationMemory="";
 function subscribeInvitation(listener:()=>void){const read=()=>{const value=new URLSearchParams(window.location.hash.slice(1)).get("token");window.history.replaceState(null,"",window.location.pathname);if(value&&/^[a-f0-9]{64}$/.test(value)){invitationMemory=value;listener();}};read();window.addEventListener("hashchange",read);return()=>window.removeEventListener("hashchange",read);}
 export function AgencySigning({locale,rentalId,artifacts,deliveryEnabled=false,rentalVersion,canStart=true}:{locale:Locale;rentalId:string;artifacts:Artifact[];deliveryEnabled?:boolean;rentalVersion?:number;canStart?:boolean}){
   const c=signingMessages(locale),op=useOperation(locale),[sessions,setSessions]=useState<Session[]|null>(null),[selected,setSelected]=useState(""),[assurance,setAssurance]=useState<Assurance>("simple");
-  const [blob,setBlob]=useState<Blob|null>(null),[invite,setInvite]=useState<{url:string;code:string}|null>(null),[loadError,setLoadError]=useState(false);
+  const [blob,setBlob]=useState<Blob|null>(null),[invite,setInvite]=useState<{url:string;code:string}|null>(null),[loadError,setLoadError]=useState<"forbidden"|"unavailable"|null>(null);
   const eligible=eligibleSigningArtifacts(artifacts,rentalVersion);
-  const refresh=async()=>{setSessions(await sendSigning(locale,"list",{rentalId}) as Session[]);setLoadError(false);};
-  useEffect(()=>{let live=true;sendSigning(locale,"list",{rentalId}).then(v=>{if(live)setSessions(v as Session[]);}).catch(()=>{if(live)setLoadError(true);});return()=>{live=false;};},[locale,rentalId]);
+  const sequence=useRef(0);
+  const refresh=useCallback(async()=>{
+    const current=++sequence.current;
+    try{
+      const result=await sendSigning(locale,"list",{rentalId});
+      if(current!==sequence.current)return;
+      if(!Array.isArray(result)||result.some(s=>!s||s.rentalId!==rentalId))throw Error("unavailable");
+      setSessions(result);setLoadError(null);
+    }catch(error){
+      if(current!==sequence.current)return;
+      setSessions(null);
+      setLoadError(error instanceof Error&&error.message==="forbidden"?"forbidden":"unavailable");
+    }
+  },[locale,rentalId]);
+  useEffect(()=>{void refresh();return()=>{sequence.current++;};},[refresh]);
   async function command(action:string,input:object){if(action==="create"&&(!canStart||!eligible.some(a=>a.id===(input as {artifactId?:unknown}).artifactId)))throw Error("modified-document");const value=await sendSigning(locale,action,op.command(action,input));await refresh();return value;}
-  return <section className={styles.root} dir={locale==="ar"?"rtl":"ltr"}><h2>{c.title}</h2>{op.feedback}{loadError&&<p role="alert">{c.errors.forbidden}</p>}
-    <fieldset disabled={op.busy||!canStart||loadError||sessions===null}><legend>{c.start}</legend><label>{c.artifact}<select value={selected} onChange={e=>setSelected(e.target.value)}><option value="">—</option>{eligible.map(a=><option key={a.id} value={a.id}>{a.rentalVersion} · {a.createdAt}</option>)}</select></label>
+  return <section className={styles.root} dir={locale==="ar"?"rtl":"ltr"}><h2>{c.title}</h2>{op.feedback}{loadError&&<p role="alert">{c.errors[loadError]}</p>}
+    <fieldset disabled={op.busy||!canStart||!!loadError||sessions===null}><legend>{c.start}</legend><label>{c.artifact}<select value={selected} onChange={e=>setSelected(e.target.value)}><option value="">—</option>{eligible.map(a=><option key={a.id} value={a.id}>{a.rentalVersion} · {a.createdAt}</option>)}</select></label>
       <label>{c.assurance}<select value={assurance} onChange={e=>setAssurance(e.target.value as Assurance)}><option value="simple">{c.simple}</option><option disabled value="external-advanced">{c.advanced}</option><option disabled value="external-qualified-requested">{c.qualified}</option></select></label>
       <button disabled={!selected||!eligible.some(a=>a.id===selected)} onClick={()=>void op.run(async()=>{await command("create",{artifactId:selected,assurance,providerId:null});})}>{c.start}</button>
-    </fieldset><button disabled={op.busy} onClick={()=>void op.run(refresh)}>{c.reload}</button>{!sessions?<p role="status">{c.loading}</p>:!sessions.length?<p>{c.empty}</p>:sessions.map(s=><article key={s.id}><h3>{c.states[s.state]}</h3><p>{c.expires}: <bdi>{s.expiresAt}</bdi></p>
+    </fieldset><button disabled={op.busy} onClick={()=>void op.run(refresh)}>{c.reload}</button>{loadError?null:!sessions?<p role="status">{c.loading}</p>:!sessions.length?<p>{c.empty}</p>:sessions.map(s=><article key={s.id}><h3>{c.states[s.state]}</h3><SignatureSteps locale={locale} state={s.state}/><p>{c.expires}: <bdi>{s.expiresAt}</bdi></p>
       <button disabled={op.busy} onClick={()=>void op.run(async()=>setBlob(await sendSigning(locale,"document",{sessionId:s.id},undefined,true) as Blob))}>{c.preview}</button>
       {s.state==="awaiting_agency"&&<SignatureCapture key={`${s.id}:${s.version}`} locale={locale} documentLocale={s.locale} checksum={s.original.checksum} disabled={op.busy} onSign={value=>void op.run(async()=>{await command("agency-sign",{sessionId:s.id,version:s.version,capture:value});})}/>}
       {["agency_signed","awaiting_client"].includes(s.state)&&<button disabled={op.busy} onClick={()=>void op.run(async()=>{const v=await command(s.state==="agency_signed"?"invite":"renew",{sessionId:s.id,version:s.version}) as {url:string;code:string};if(!deliveryEnabled)setInvite(v);})}>{s.state==="agency_signed"?c.invite:c.renew}</button>}
@@ -63,12 +83,22 @@ export function AgencySigning({locale,rentalId,artifacts,deliveryEnabled=false,r
       {deliveryEnabled&&<DeliveryPanel key={`${s.id}:${s.version}`} locale={locale} sessionId={s.id}/>}
     </article>)}{invite&&<section><p>{c.delivery}</p><label>{c.link}<textarea readOnly value={invite.url} dir="ltr"/></label><label>{c.code}<input readOnly value={invite.code} dir="ltr"/></label></section>}{blob&&<FilePreview blob={blob} locale={locale} close={()=>setBlob(null)}/>}</section>;
 }
+function SignatureSteps({locale,state}:{locale:Locale;state:string}){
+ const ar=locale==="ar";
+ const stage=["awaiting_agency","agency_signed","awaiting_client","client_signed","finalization_pending","reconciliation_required","completed"].indexOf(state);
+ if(stage<0)return null;
+ const current=stage===0?0:stage<=2?1:2;
+ return <ol className="workflow-steps" aria-label={ar?"مراحل التوقيع":"Étapes de signature"}>
+  {(ar?["توقيع الوكالة","توقيع العميل","النسخة النهائية"]:["Signature agence","Signature client","Document final"]).map((label,i)=>
+   <li key={label} aria-current={i===current?"step":undefined}>{label}</li>)}
+ </ol>;
+}
 export function ClientSigning({locale:initialLocale}:{locale:Locale}){
   const [locale,setLocale]=useState(initialLocale),c=signingMessages(locale),op=useOperation(locale),token=useSyncExternalStore(subscribeInvitation,()=>invitationMemory,()=>""),[session,setSession]=useState<PublicSession|null>(null),[code,setCode]=useState(""),[challenge,setChallenge]=useState(""),[blob,setBlob]=useState<Blob|null>(null),[loadError,setLoadError]=useState("");
   useEffect(()=>{if(!token)return;let live=true;sendSigning(initialLocale,"get",{},token).then(s=>{if(live)setSession(s as PublicSession);}).catch(e=>{if(live)setLoadError(e instanceof Error?e.message:"unavailable");});return()=>{live=false;};},[token,initialLocale]);
   const refresh=async()=>setSession(await sendSigning(locale,"get",{},token) as PublicSession);
   return <main className={styles.root} lang={locale} dir={locale==="ar"?"rtl":"ltr"}><a href="#signing-document" className="skip-link">{locale==="ar"?"الانتقال إلى العقد":"Aller au contrat"}</a><p className="brand" dir="ltr">SmartRentSign</p><h1>{c.title}</h1><nav aria-label={locale==="ar"?"اللغة":"Langue"}><button aria-pressed={locale==="fr"} onClick={()=>setLocale("fr")}>Français</button><button aria-pressed={locale==="ar"} onClick={()=>setLocale("ar")}>العربية</button></nav>
-    {op.feedback}{loadError&&<p role="alert">{c.errors[loadError as keyof typeof c.errors]??c.errors.unavailable}</p>}{!token?<p>{c.missing}</p>:<><button disabled={op.busy} onClick={()=>void op.run(refresh)}>{c.reload}</button>{!session?<p role="status">{c.loading}</p>:<><h2 id="signing-document">{locale==="ar"?"مراجعة العقد والتوقيع":"Revue et signature du contrat"}</h2><p><StatusBadge tone={session.state==="completed"?"success":"neutral"}>{c.states[session.state]}</StatusBadge></p><p>{session.clientName}</p><p>{c.limit}</p><p>{c.expires}: <bdi>{dateTime(locale,session.expiresAt)}</bdi></p>
+    {op.feedback}{loadError&&<p role="alert">{c.errors[loadError as keyof typeof c.errors]??c.errors.unavailable}</p>}{!token?<p>{c.missing}</p>:<><button disabled={op.busy} onClick={()=>void op.run(refresh)}>{c.reload}</button>{!session?<p role="status">{c.loading}</p>:<><h2 id="signing-document">{locale==="ar"?"مراجعة العقد والتوقيع":"Revue et signature du contrat"}</h2><SignatureSteps locale={locale} state={session.state}/><p><StatusBadge tone={session.state==="completed"?"success":"neutral"}>{c.states[session.state]}</StatusBadge></p><p>{session.clientName}</p><p>{c.limit}</p><p>{c.expires}: <bdi>{dateTime(locale,session.expiresAt)}</bdi></p>
       {session.clientVerified&&["awaiting_client","client_signed","finalization_pending","reconciliation_required","completed"].includes(session.state)&&<button disabled={op.busy} onClick={()=>void op.run(async()=>setBlob(await sendSigning(locale,"document",{},token,true) as Blob))}>{c.preview}</button>}
       {session.state==="awaiting_client"&&<><p>{locale==="ar"?"أدخل رمز التحقق المكون من 8 أرقام الذي تلقيته عبر قناة منفصلة. لا تشارك الرمز أو الرابط.":"Saisissez le code à 8 chiffres reçu par un canal distinct. Ne partagez ni le code ni le lien."}</p><form onSubmit={e=>{e.preventDefault();void op.run(async()=>{const result=await sendSigning(locale,"verify",op.command("verify",{code}),token) as {challengeId:string;session:PublicSession};setChallenge(result.challengeId);setSession(result.session);setCode("");});}}><label>{c.code}<input dir="ltr" inputMode="numeric" autoComplete="one-time-code" type="password" pattern="[0-9]{8}" minLength={8} maxLength={8} value={code} onChange={e=>setCode(e.target.value)} required/></label><button disabled={op.busy}>{c.verify}</button></form>
         {challenge&&<SignatureCapture locale={locale} documentLocale={session.locale} checksum={session.reviewChecksum} disabled={op.busy} onSign={value=>void op.run(async()=>{setSession(await sendSigning(locale,"client-sign",op.command("client-sign",{version:session.version,challengeId:challenge,capture:value}),token) as PublicSession);setChallenge("");})}/>}

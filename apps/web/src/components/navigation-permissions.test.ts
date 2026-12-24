@@ -21,10 +21,11 @@ const rawOwner = { clients: false, vehicles: false, rentals: true, templates: tr
 const read = { read: true, create: false, update: false, archive: false };
 const denied = { read: false, create: false, update: false, archive: false };
 type Reply = { data: unknown; error: unknown };
-function fixture(options: { raw?: unknown; clients?: Reply; vehicles?: Reply; navigation?: Reply } = {}) {
+function fixture(options: { raw?: unknown; clients?: Reply; vehicles?: Reply; navigation?: Reply; billing?:Reply } = {}) {
   const rpc = vi.fn(async (name: string, args: Record<string, unknown>) => {
     if (args.p_agency_id !== agencyId) return { data: null, error: { code: "42501" } };
     if (name === "contratpro_navigation") return options.navigation ?? { data: options.raw ?? rawOwner, error: null };
+    if (name === "contratpro_billing_agency" && args.p_action==="history" && options.billing) return options.billing;
     if (name === "contratpro_clients_permissions") return options.clients ?? { data: read, error: null };
     if (name === "contratpro_vehicles_permissions") return options.vehicles ?? { data: { ...read, contractVersion: 2 }, error: null };
     throw Error("Unexpected RPC: no mutation or provider call permitted");
@@ -39,6 +40,16 @@ beforeEach(() => {
   for (const name of ["RENTALS", "DOCUMENTS", "DELIVERY", "SHEETS", "BILLING", "A1"]) vi.stubEnv(`CONTRATPRO_${name}_VERIFIED`, "false");
 });
 afterEach(() => { vi.unstubAllEnvs(); vi.resetAllMocks(); });
+it("checks billing.view only when navigation is missing and returns no ledger data",async()=>{
+ vi.stubEnv("CONTRATPRO_A4_VERIFIED","true");vi.stubEnv("CONTRATPRO_BILLING_VERIFIED","true");
+ const navigation={data:null,error:{code:"PGRST202"}};
+ fixture({navigation,billing:{data:{total:1,items:["private-ledger-row"]},error:null}});
+ const result=await (await GET()).json();
+ expect(result.capabilities.billing).toBe(true);
+ expect(JSON.stringify(result)).not.toContain("private-ledger-row");
+ fixture({navigation,billing:{data:null,error:{code:"42501"}}});
+ expect((await (await GET()).json()).capabilities.billing).toBe(false);
+});
 
 describe("current-JWT navigation permissions — isolated synthetic RPC boundary", () => {
   it.each(["false", "true", "TRUE", ""])("Archives requires rentals permission plus exact A4 flag %j", async flag => {
@@ -121,6 +132,13 @@ describe("current-JWT navigation permissions — isolated synthetic RPC boundary
     fixture({ raw }); for (const key of ["RENTALS", "DOCUMENTS", "DELIVERY", "SHEETS", "BILLING", "A1"]) vi.stubEnv(`CONTRATPRO_${key}_VERIFIED`, "true");
     const result = (await (await GET()).json()).capabilities;
     expect(result).toMatchObject({ rentals: true, templates: true, delivery: false, sheets: false, billing: false, team: true, branding: true });
+  });
+  it("uses only independent verified reads when the projection is absent", async () => {
+    fixture({ navigation: { data: null, error: { code: "PGRST202" } }, clients: { data: denied, error: null } });
+    vi.stubEnv("CONTRATPRO_RENTALS_VERIFIED", "true");
+    const result = await (await GET()).json();
+    expect(result.capabilities).toEqual(Object.fromEntries(modules.map(k => [k, k === "vehicles"])));
+    expect(result.features.archive).toBe(false);
   });
   it("retains navigation RPC error handling before any enrichment", async () => {
     const rpc = fixture({ navigation: { data: rawOwner, error: { code: "42501" } } });

@@ -71,6 +71,7 @@ it("streams only the bounded input and PDF through a local isolated job and conf
   expect(await new ContainerDocxConverter(image, observe).convert(source)).toEqual(new Uint8Array(binary));
   expect(Buffer.concat(received)).toEqual(Buffer.from(source));
   const create = commands()[2]!;
+  expect(fake.exec.mock.calls[2]?.[2]).toMatchObject({timeout:30000,shell:false});
   expect(create).toEqual(expect.arrayContaining([
     "--pull=never", "--network=none", "--read-only", "--cap-drop=ALL", "--memory=512m", "--memory-swap=512m",
     "--cpus=1", "--pids-limit=64", "--user=65534:65534", "--log-driver=none", "--init", image,
@@ -103,8 +104,10 @@ it("retains its lock and withholds output if a stopped container cannot be recon
 });
 
 it("retains intent on ambiguous creation and never removes a container by an unverified identity", async () => {
-  simulate((args, normal) => args[0] === "create" ? Error("timeout") : normal());
-  await expect(new ContainerDocxConverter(image).convert(source)).rejects.toThrow("conversion-failed");
+  simulate((args, normal) => args[0] === "create" ? Object.assign(Error("private error"),{killed:true}) : normal());
+  const diagnose=vi.fn();
+  await expect(new ContainerDocxConverter(image,undefined,diagnose).convert(source)).rejects.toThrow("conversion-failed");
+  expect(diagnose).toHaveBeenCalledWith({stage:"create",exitCode:null,cause:"killed"});
   expect(commands()).toHaveLength(3);
   expect(fake.rmdir).not.toHaveBeenCalled();
 });

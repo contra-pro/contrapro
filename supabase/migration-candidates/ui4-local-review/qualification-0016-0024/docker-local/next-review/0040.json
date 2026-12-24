@@ -1,0 +1,50 @@
+{
+  "file": "local-candidates/e46-storage-admission-0040-v2/database/20261215004000_application_storage_admission_v1.sql",
+  "sha256": "84ee90e24730a86f3b5ce04c13bf1a2ad783af1fcaee268fd114ee5d1ccf00c5",
+  "version": "0040",
+  "execute": false,
+  "prerequisite": "0039",
+  "pins": [
+    "20261213003900",
+    "20261215004000"
+  ],
+  "affected": [
+    "a40_admitted_read",
+    "a40_no_anonymous_read",
+    "a40_no_direct_delete",
+    "a40_no_direct_insert",
+    "a40_no_direct_update",
+    "a40_reference_fence",
+    "a40_storage_guard",
+    "app_private.a40_admitted",
+    "app_private.a40_billing",
+    "app_private.a40_cleanup_owner",
+    "app_private.a40_context",
+    "app_private.a40_delete_context",
+    "app_private.a40_maintenance",
+    "app_private.a40_publish_a1",
+    "app_private.a40_publish_documents",
+    "app_private.a40_reference_fence",
+    "app_private.a40_release",
+    "app_private.a40_storage_guard",
+    "app_private.a40_template_reserve",
+    "app_private.a40_unreferenced",
+    "app_private.a40_worker",
+    "app_private.a40_worker_context",
+    "app_private.upload_deletions",
+    "app_private.upload_objects",
+    "app_private.upload_tickets",
+    "public.contratpro_a1",
+    "public.contratpro_documents",
+    "public.contratpro_maintenance_worker",
+    "public.contratpro_signing_agency",
+    "public.contratpro_signing_public",
+    "public.contratpro_upload_admission"
+  ],
+  "requiresLocalAdaptation": [
+    "storage.objects",
+    "contratpro_documents",
+    "GRANTED BY postgres",
+    "contract_generation_jobs"
+  ]
+}

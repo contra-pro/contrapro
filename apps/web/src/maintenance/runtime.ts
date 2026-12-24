@@ -5,7 +5,7 @@ import { publicAuthConfig } from "../auth/config";
 import { deliveryConfig,createDeliveryWorker,workerRepository } from "../delivery/runtime";
 import { sheetsConfig,sheetsServices } from "../sheets/runtime";
 import { keyRing,rotateEnvelope } from "./keys";
-import type { Envelope } from "../delivery/model";
+import { DeliveryFault, type Envelope } from "../delivery/model";
 import { readFile } from "node:fs/promises";
 import { Documents } from "../documents/service";
 import { SigningStorage } from "../signing/storage";
@@ -35,8 +35,18 @@ export async function executeTask(task:Task,repo:ReturnType<typeof maintenanceRe
  }else if(task==="reconcile"){
   if(env.CONTRATPRO_SHEETS_VERIFIED!=="true"&&(env.CONTRATPRO_DELIVERY_VERIFIED!=="true"||env.CONTRATPRO_RESEND_VERIFIED!=="true"))return "disabled";
   const next=await repo.call<{delivery:string|null;sheets:{agencyId:string;contractId:string}|null}>("reconcile-next");
-  if(next.delivery&&env.CONTRATPRO_DELIVERY_VERIFIED==="true"&&env.CONTRATPRO_RESEND_VERIFIED==="true")await createDeliveryWorker().reconcile(next.delivery);
+  // reconcile-next already advanced both cursors. An inconclusive delivery
+  // observation must not starve Sheets. Preserve the lease failure for backoff.
+  let uncertain: DeliveryFault | undefined;
+  if(next.delivery&&env.CONTRATPRO_DELIVERY_VERIFIED==="true"&&env.CONTRATPRO_RESEND_VERIFIED==="true"){
+   try { await createDeliveryWorker().reconcile(next.delivery); }
+   catch(error){
+    if(!(error instanceof DeliveryFault) || error.code!=="uncertain")throw error;
+    uncertain=error;
+   }
+  }
   if(next.sheets&&env.CONTRATPRO_SHEETS_VERIFIED==="true")await sheetsServices().worker.reconcile(next.sheets.agencyId,next.sheets.contractId);
+  if(uncertain)throw uncertain;
  }else if(task==="rotation"){
   const item=await repo.call<{consumer:"delivery"|"sheets";id:string;aad:string;target:string;envelope:Envelope}|null>("rotation-next");
   if(item){const c=item.consumer==="delivery"?deliveryConfig(true):sheetsConfig(),ring="encryptionKey" in c?keyRing(c.keyId,c.encryptionKey,c.historicalKeys):keyRing(c.keyId,c.key,c.historicalKeys);

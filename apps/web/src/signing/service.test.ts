@@ -6,6 +6,14 @@ import { digest,invitation,verifyEvidence } from "./crypto";
 import { consent,type Session,type SignatureRecord,type SigningRepository } from "./model";
 import { signatureFontHash,signaturePdf } from "./pdf";
 const aid="11111111-1111-4111-8111-111111111111",sid="22222222-2222-4222-8222-222222222222",rid="33333333-3333-4333-8333-333333333333",req="44444444-4444-4444-8444-444444444444",secret="a".repeat(64);
+it.each(["agency","folder","checksum"])("rejects an inconsistent %s before reading signing bytes",async mismatch=>{
+  const {engine,session,objects}=await setup();
+  const ref=session.intermediate!;
+  const bytes=objects.get(ref.key)!;
+  ref.key=mismatch==="agency"?ref.key.replace(aid,sid):mismatch==="folder"?ref.key.replace("/issued/","/originals/"):ref.key.replace(ref.checksum,"a".repeat(64));
+  objects.set(ref.key,bytes);
+  await expect(engine.document(aid,sid)).rejects.toThrow("forbidden");
+});
 async function setup(state:Session["state"]="client_signed"){
   const doc=await PDFDocument.create();doc.addPage([595,842]);const original=await doc.save({useObjectStreams:false}),hash=digest(original),key=`${aid}/issued/${rid}/${hash}.pdf`;
   const cap={typedName:"Agency Person",reviewed:true as const,identityConfirmed:true as const,consent:true as const,consentVersion:consent.fr.version,reviewedChecksum:hash,executionRecordVersion:"b1-v1" as const};

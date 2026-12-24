@@ -7,6 +7,8 @@ import { isRecord, isUuid } from "../../../../packages/application/src/agency-ma
 import { validateRentalCreateInput } from "../../../../packages/domain/src/rentals/create-input";
 import { parseRentalTimestamp } from "../../../../packages/domain/src/rentals/timestamps";
 import type { RentalChoice, RentalPage, RentalView } from "./data";
+import {LocalTime} from "./local-time";
+import {calculateRentalPrice} from "../../../../packages/domain/src/rentals/pricing";
 import { formatRentalMad } from "./form";
 import { rentalMessages } from "./messages";
 import { isDriverFailure } from "./driver-eligibility";
@@ -26,7 +28,7 @@ import { RentalOperationsPanel } from "../operations/rental";
 import { ConfirmAction } from "../components/confirm-action";
 import { UnsavedChanges } from "../components/unsaved-changes";
 import { LoadingState,ErrorState,StatusBadge,Pagination } from "../components/ui";
-import { dateTime,money } from "../i18n/presentation";
+import { rentalDateTime as dateTime,money } from "../i18n/presentation";
 
 export async function sendRental(locale: Locale, body: object) {
   const response = await fetch(`/${locale}/app/rental-action`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -58,8 +60,8 @@ export function RentalListScreen({ locale, send = sendRental }: { locale: Locale
  </div>;
 }
 
-function Choices({ locale, kind, label, value, onChange, send, disabled = false, optional = false }: {
-  locale: Locale; kind: "client" | "vehicle"; label: string; value: string; onChange: (id: string) => void; send: Sender; disabled?: boolean; optional?: boolean;
+function Choices({ locale, kind, label, value, onChange, send, disabled = false, optional = false, exclude }: {
+  locale: Locale; kind: "client" | "vehicle"; label: string; value: string; onChange: (id: string) => void; send: Sender; disabled?: boolean; optional?: boolean; exclude?:string;
 }) {
   const copy = rentalMessages(locale), id = useId(); const [search, setSearch] = useState(""); const [query, setQuery] = useState(""); const [page, setPage] = useState(1);
   const [choices, setChoices] = useState<{ items: RentalChoice[]; total: number }>({ items: [], total: 0 }); const [error, setError] = useState(false);
@@ -67,13 +69,13 @@ function Choices({ locale, kind, label, value, onChange, send, disabled = false,
   useEffect(() => { let alive = true; send(locale, { action: "choices", kind, search: query, page }).then(data => {
     if (alive) { setChoices(data as typeof choices); setError(false); }
   }).catch(() => { if (alive) setError(true); }); return () => { alive = false; }; }, [locale, kind, query, page, send]);
-  const selectedChoice = selected ?? (value ? { id: value, label: value } : null);
+  const selectedChoice = selected?.id===value?selected:(value?{id:value,label:locale==="ar"?"الاختيار الحالي":"Sélection actuelle"}:null);
   const items = selectedChoice && !choices.items.some(item => item.id === selectedChoice.id) ? [selectedChoice, ...choices.items] : choices.items;
   return <div className={styles.panel}>
     <label htmlFor={`${id}-search`}>{copy.search} · {label}<input id={`${id}-search`} value={search} maxLength={100} disabled={disabled} onChange={e => setSearch(e.target.value)} /></label>
     <button type="button" disabled={disabled} onClick={() => { setPage(1); setQuery(search); }}>{copy.search}</button>
     <label htmlFor={id}>{label}<select id={id} value={value} required={!optional} disabled={disabled} onChange={e => { onChange(e.target.value); setSelected(items.find(item => item.id === e.target.value) ?? null); }}>
-      <option value="">{optional ? copy.none : copy.choose}</option>{items.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
+      <option value="">{optional ? copy.none : copy.choose}</option>{items.map(item => <option disabled={item.id===exclude} key={item.id} value={item.id}>{item.label}</option>)}</select></label>
     {error && <p role="alert">{copy.unavailable}</p>}<div className={styles.actions}>
       <button type="button" disabled={disabled || page === 1} onClick={() => setPage(page - 1)}>{copy.previous}</button>
       <button type="button" disabled={disabled || page >= 10000 || page * 20 >= choices.total} onClick={() => setPage(page + 1)}>{copy.next}</button></div>
@@ -97,6 +99,11 @@ export function RentalEditor({ locale, initial, send = sendRental, onSaved, docu
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const data = { clientId, vehicleId, start, end, dailyRateMinor: amount(rate), depositMinor: amount(deposit) };
   const review = validateRentalCreateInput(data);
+  let estimate=null;
+  if(data.dailyRateMinor!==null&&data.depositMinor!==null&&start&&end){
+    try{estimate=calculateRentalPrice({startMicroseconds:parseRentalTimestamp(start),endMicroseconds:parseRentalTimestamp(end),
+      dailyRateMinor:BigInt(data.dailyRateMinor),depositMinor:BigInt(data.depositMinor)});}catch{/* Incomplete or invalid interval. */}
+  }
   const dirty=!created&&(pending||locked||clientId!==(initial?.client_id??"")||vehicleId!==(initial?.vehicle_id??"")||start!==(initial?.starts_at??"")||end!==(initial?.ends_at??"")||rate!==(initial?madInput(initial.daily_rate_minor):"")||deposit!==(initial?madInput(initial.deposit_minor):"0")||!!pickup||!!returnLocation);
   async function submit(event: FormEvent) {
     event.preventDefault(); if (busy.current || created || (locked && (!!initial || !retryAllowed))) return;
@@ -127,15 +134,22 @@ export function RentalEditor({ locale, initial, send = sendRental, onSaved, docu
     <ol className="workflow-steps" aria-label={locale==="ar"?"مراحل العقد":"Étapes du contrat"}>{(locale==="ar"?["المسودة","النموذج والمعاينة","التأكيد","الإصدار والتوقيع"]:["Brouillon","Modèle et aperçu","Confirmation","Émission et signature"]).map((step,i)=><li key={step} aria-current={i===0?"step":undefined}>{step}</li>)}</ol>
     {!initial && <div className={styles.grid}><Choices locale={locale} kind="client" label={copy.client} value={clientId} onChange={setClient} send={send} disabled={locked || pending} />
       <Choices locale={locale} kind="vehicle" label={copy.vehicle} value={vehicleId} onChange={setVehicle} send={send} disabled={locked || pending} /></div>}
-    <p id={`${id}-hint`}>{copy.periodHint}</p>
+    <p id={`${id}-hint`}>{locale==="ar"?"توقيت الدار البيضاء تلقائي. تحتسب كل فترة 24 ساعة بدأت.":"Heure de Casablanca automatique. Toute tranche de 24 h commencée est facturée."}</p>
     {a1Enabled&&!initial&&<fieldset disabled={locked||pending} className={styles.grid}><legend>{a1Copy.terms}</legend><label>{a1Copy.pickup}<input required maxLength={400} value={pickup} onChange={e=>setPickup(e.target.value)}/></label><label>{a1Copy.returnLocation}<input required maxLength={400} value={returnLocation} onChange={e=>setReturnLocation(e.target.value)}/></label></fieldset>}
     <fieldset disabled={locked || pending} className={styles.grid} aria-describedby={`${id}-hint`}>
       <legend>{locale==="ar"?"مدة الكراء والتسعير":"Période et tarification"}</legend>
-      {([["start", copy.start, start, setStart], ["end", copy.end, end, setEnd], ["rate", copy.rate, rate, setRate], ["deposit", copy.deposit, deposit, setDeposit]] as const).map(([key, label, value, setter]) =>
-        <label key={key} htmlFor={`${id}-${key}`}>{label}<input id={`${id}-${key}`} dir="ltr" value={value} required maxLength={40} aria-invalid={feedback.message === copy.invalid && !review.ok || undefined}
-          aria-describedby={`${id}-hint`} onChange={e => setter(e.target.value)} /></label>)}
+      <LocalTime initial={initial?.starts_at??""} label={copy.start} locale={locale} change={setStart}/>
+      <LocalTime initial={initial?.ends_at??""} label={copy.end} locale={locale} change={setEnd}/>
+      {([["rate",copy.rate,rate,setRate],["deposit",copy.deposit,deposit,setDeposit]] as const).map(([key,label,value,setter])=>
+        <label key={key}>{label}<input dir="ltr" required inputMode="decimal" maxLength={14} value={value} onChange={e=>setter(e.target.value)}/></label>)}
+      {start&&end&&Date.parse(end)<=Date.parse(start)&&<p role="alert">{locale==="ar"?"يجب أن يكون الإرجاع بعد التسليم.":"Le retour doit suivre le départ."}</p>}
     </fieldset>
-    {review.ok && <p>{copy.days}: {review.value.billableDays} · {copy.total}: {formatRentalMad(review.value.rentalTotalMinor)}</p>}
+    {estimate&&<section className="srs-total" aria-live="polite">
+      <span>{copy.days} · {estimate.billableDays} × <bdi>{formatRentalMad(estimate.dailyRateMinor)}</bdi></span>
+      <strong>{copy.total} · <bdi>{formatRentalMad(estimate.rentalTotalMinor)}</bdi></strong>
+      {!initial&&<span>{locale==="ar"?"المتبقي قبل أي دفعة":"Solde avant versement"} · <bdi>{formatRentalMad(estimate.rentalTotalMinor)}</bdi></span>}
+      <span>{copy.deposit} · <bdi>{formatRentalMad(estimate.depositMinor)}</bdi> ({locale==="ar"?"منفصل":"à part"})</span>
+    </section>}
     {feedback.element}
     {created ? <Link href={`/${locale}/app/rentals/${created}`}>{copy.reload}</Link> : <button type="submit" disabled={pending || (locked && (!!initial || !retryAllowed))}>{pending ? copy.pending : locked && retryAllowed ? copy.retry : initial ? copy.update : copy.save}</button>}
     {locked && initial && <button type="button" onClick={() => window.location.reload()}>{copy.reload}</button>}
@@ -145,7 +159,7 @@ export function RentalEditor({ locale, initial, send = sendRental, onSaved, docu
 
 export function RentalDetailScreen({ locale, id, send = sendRental, documentsEnabled = false, signingEnabled=false,deliveryEnabled=false,sheetsEnabled=false,a1Enabled=false,a2Enabled=false,inspectionsEnabled=false,commandsEnabled=false,workflowEnabled=false,amendmentsEnabled=false }: { locale: Locale; id: string; send?: Sender; documentsEnabled?: boolean; signingEnabled?:boolean;deliveryEnabled?:boolean;sheetsEnabled?:boolean;a1Enabled?:boolean;a2Enabled?:boolean;inspectionsEnabled?:boolean;commandsEnabled?:boolean;workflowEnabled?:boolean;amendmentsEnabled?:boolean }) {
   const copy = rentalMessages(locale), feedback = useFeedback(locale); const [rental, setRental] = useState<RentalView | null>(null);
-  const [generation, reload] = useState(0), [failed, setFailed] = useState(false), [pending, setPending] = useState(false), [blocked, setBlocked] = useState(false);
+  const [generation, reload] = useState(0), [failed, setFailed] = useState<false|"denied"|"temporary">(false), [pending, setPending] = useState(false), [blocked, setBlocked] = useState(false);
   const [approved, approve] = useState(false), [returned, returnVehicle] = useState(false), [end, setEnd] = useState(""), [driver, setDriver] = useState("");
   const [previewReady,setPreviewReady]=useState(false),[workflow,setWorkflow]=useState<Workflow|null>(null),[workflowFailed,setWorkflowFailed]=useState(false);
   const displayedVersion=rental?.version,w=workflowCopy(locale);
@@ -155,9 +169,26 @@ export function RentalDetailScreen({ locale, id, send = sendRental, documentsEna
   const [unresolvedCommand,setUnresolvedCommand]=useState<object|null>(null);
   const [document, setDocument] = useState<unknown>(undefined); const flight = useRef(false); const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
-  useEffect(() => { let active = true; send(locale, { action: "detail", id }).then(value => { if (active) { setRental(value as RentalView); setDriver((value as RentalView).secondaryClientId ?? ""); setFailed(false); } }).catch(() => { if (active) setFailed(true); }); return () => { active = false; }; }, [locale, id, send, generation]);
+  useEffect(() => { let active = true; send(locale, { action: "detail", id }).then(value => { if (active) { setRental(value as RentalView); setDriver((value as RentalView).secondaryClientId ?? ""); setEnd(""); setFailed(false); } }).catch(error => { if (active) setFailed(error instanceof Error && ["not-found","forbidden"].includes(error.message)?"denied":"temporary"); }); return () => { active = false; }; }, [locale, id, send, generation]);
+  const [clock,setClock]=useState(()=>Date.now());
+  useEffect(()=>{
+    if(rental?.state!=="confirme" || inspectionsEnabled)return;
+    let timer:ReturnType<typeof setTimeout>;
+    const tick=()=>{
+      clearTimeout(timer);
+      const now=Date.now();
+      setClock(now);
+      const next=now<Date.parse(rental.starts_at)?Date.parse(rental.starts_at):Date.parse(rental.ends_at);
+      if(next>now)timer=setTimeout(tick,Math.min(next-now,86400000));
+    };
+    tick();
+    window.addEventListener("focus",tick);
+    return ()=>{clearTimeout(timer);window.removeEventListener("focus",tick)};
+  },[rental,inspectionsEnabled]);
   async function mutate(action: string) {
-    if (!rental || flight.current || blocked || !approved) return;
+    if(action==="start" && rental && !(Date.now()>=Date.parse(rental.starts_at)&&Date.now()<Date.parse(rental.ends_at)))return;
+    if (!rental || flight.current || blocked || !approved || (action==="start"&&rental.physicalUnavailable)) return;
+    if(action==="driver"&&driver===rental.client_id){feedback.setMessage(copy.invalid);return;}
     if (action === "extend") { try { if (parseRentalTimestamp(end) <= parseRentalTimestamp(rental.ends_at)) throw Error(); } catch { feedback.setMessage(copy.invalid); return; } }
     flight.current = true; setPending(true);
     try { if(action==='confirm'&&workflowEnabled){const current=await checkWorkflow();if(!vehicleCanReserve(current))throw Error('vehicle-operationally-unavailable');if(!current.document.ready)throw Error(current.document.reason==='template-unavailable'?'document-template-unavailable':'document-preview-required');}command.current={ action, id, version: rental.version, requestId: crypto.randomUUID(),
@@ -166,18 +197,27 @@ export function RentalDetailScreen({ locale, id, send = sendRental, documentsEna
       if (!alive.current) return;
       if(!isRecord(value)||value.id!==id||value.version!==rental.version+1)throw Error("uncertain");
       command.current=null;
-      setRental(value as RentalView); setDocument(undefined); approve(false); returnVehicle(false); feedback.setMessage(copy.saved);
+      setRental(value as RentalView); setEnd(""); setDocument(undefined); approve(false); returnVehicle(false); feedback.setMessage(copy.saved);
     } catch (error) { if (alive.current) { const code=error instanceof Error?error.message:"uncertain";if(isDocumentFailure(code)||isDriverFailure(code)||isInspectionFailure(code)||["invalid","invalid-input","forbidden","conflict","not-found","quota","restricted"].includes(code))command.current=null;else if(["driver","confirm","cancel","extend"].includes(action))setUnresolvedCommand(command.current);feedback.failure(error); setBlocked(true); } }
     finally { flight.current = false; if (alive.current) setPending(false); }
   }
+  if (failed==="denied") return <ErrorState title={locale==="ar"?"العقد غير موجود أو غير متاح لهذه الوكالة.":"Contrat introuvable ou inaccessible pour cette agence."}><Link href={`/${locale}/app/rentals`}>{copy.back}</Link></ErrorState>;
   if (failed) return <ErrorState title={copy.unavailable}><button type="button" onClick={()=>{setFailed(false);reload(v=>v+1);}}>{copy.reload}</button></ErrorState>;
   if (!rental) return <LoadingState label={copy.loading}/>;
   const workflowCurrent=!workflowFailed&&workflow?.rentalVersion===rental.version;
+  const early=clock<Date.parse(rental.starts_at);
+  const outside=early || !(clock<Date.parse(rental.ends_at));
   const draft = rental.state === "brouillon", reserved = ["confirme", "en_cours"].includes(rental.state);
   return <div className={styles.root} dir={locale === "ar" ? "rtl" : "ltr"} aria-busy={pending}><Link href={`/${locale}/app/rentals`}>{copy.back}</Link>
     <UnsavedChanges when={!!unresolvedCommand} locale={locale}/>
     <h2><bdi>{rental.contract_number ?? copy.draft}</bdi></h2><p><StatusBadge tone={rental.state==="termine"?"success":rental.state==="brouillon"?"neutral":"warning"}>{copy.states[rental.state]}</StatusBadge></p>
-    <nav className="detail-navigation" aria-label={locale==="ar"?"أقسام العقد":"Sections du contrat"}><a href="#rental-summary">{locale==="ar"?"ملخص":"Résumé"}</a><a href="#rental-workflow">{locale==="ar"?"الإجراءات":"Actions"}</a><a href="#rental-documents">{copy.document}</a></nav>
+    <nav className="detail-navigation" aria-label={locale==="ar"?"أقسام العقد":"Sections du contrat"}><a href="#rental-summary">{locale==="ar"?"ملخص":"Résumé"}</a><a href="#rental-workflow">{locale==="ar"?"الإجراءات":"Actions"}</a>{a1Enabled&&<a href="#rental-finance">{locale==="ar"?"الدفعات والضمان":"Paiements et caution"}</a>}
+      <a href="#rental-documents">{copy.document}</a>{sheetsEnabled&&<a href="#rental-sheets">Google Sheets</a>}</nav>
+    {rental.state==="confirme"&&rental.physicalUnavailable&&<p role="alert">
+      {rental.overdueConflict
+        ? (locale==="ar"?"تأخر إرجاع المركبة في عقد آخر. لا يمكن تسليمها قبل تسجيل الإرجاع.":"Retour en retard sur un autre contrat. Enregistrez le retour avant de remettre le véhicule.")
+        : (locale==="ar"?"لم تُرجع المركبة بعد. تحقق من الإرجاع قبل التسليم.":"Véhicule non restitué. Vérifiez le retour avant le départ.")}
+    </p>}
     <dl id="rental-summary"><dt>{copy.start}</dt><dd><bdi>{dateTime(locale,rental.starts_at)}</bdi></dd><dt>{copy.end}</dt><dd><bdi>{dateTime(locale,rental.ends_at)}</bdi></dd>
       <dt>{copy.client}</dt><dd><Link href={`/${locale}/app/clients/${rental.client_id}`}>{locale==="ar"?"فتح ملف العميل":"Ouvrir la fiche client"}</Link></dd>
       {rental.secondaryClientId && <><dt>{copy.secondary}</dt><dd><Link href={`/${locale}/app/clients/${rental.secondaryClientId}`}>{locale === "ar" ? "فتح ملف السائق الثاني" : "Ouvrir la fiche du conducteur secondaire"}</Link></dd></>}
@@ -185,25 +225,27 @@ export function RentalDetailScreen({ locale, id, send = sendRental, documentsEna
       <dt>{copy.days}</dt><dd>{rental.billable_days}</dd><dt>{copy.total}</dt><dd><bdi>{money(locale,rental.total_minor)}</bdi></dd><dt>{copy.deposit}</dt><dd><bdi>{money(locale,rental.deposit_minor)}</bdi></dd></dl>
     <p>{copy.immutable}</p>{workflowEnabled&&(!workflowCurrent?<p role="status">{w.unknown}</p>:<section aria-label={locale==='ar'?'ملخص قبل العملية':'Récapitulatif avant opération'}><dl><dt>{copy.client}</dt><dd><bdi>{workflow.primaryLabel}</bdi></dd><dt>{copy.secondary}</dt><dd><bdi>{workflow.secondaryLabel??copy.none}</bdi></dd><dt>{copy.vehicle}</dt><dd><bdi>{workflow.vehicleLabel}</bdi> · {inspectionCopy(locale).statuses[workflow.vehicleStatus as keyof ReturnType<typeof inspectionCopy>["statuses"]]}{!workflow.vehicleActive?` · ${inspectionCopy(locale).archived}`:""}</dd><dt>{w.signed}</dt><dd>{workflow.completedSignatures??"—"}</dd><dt>{w.pending}</dt><dd>{workflow.pendingSignatures??"—"}</dd></dl><p>{w.separate}</p>{reserved&&<p>{w.renewal}</p>}</section>)}{rental.physicalUnavailable && <p role="alert">{copy.physical}</p>}
     {inspectionsEnabled && <RentalInspectionPanel key={`inspections:${id}:${rental.version}`} locale={locale} rental={rental} send={send} onBusyChange={busy => { flight.current = busy; setPending(busy); }} onSaved={() => { setRental(null); setDocument(undefined); approve(false); reload(v => v + 1); }} />}
-    {a1Enabled&&<RentalOperationsPanel key={`operations:${id}:${rental.version}`} locale={locale} rentalId={id} onTermsChanged={()=>{setPreviewReady(false);setRental(null);reload(v=>v+1);}}/>}
+    {a1Enabled&&<div id="rental-finance"><RentalOperationsPanel key={`operations:${id}:${rental.version}`} locale={locale} rentalId={id} plannedDeposit={rental.deposit_minor} onTermsChanged={()=>{setPreviewReady(false);setRental(null);reload(v=>v+1);}}/></div>}
     {draft && !blocked && <RentalEditor key={`${id}:${rental.version}`} locale={locale} initial={rental} send={send} documentsEnabled={documentsEnabled} a2Enabled={a2Enabled} commandsEnabled={commandsEnabled} onSaved={() => { setRental(null); reload(value => value + 1); }} />}
-    {draft && <Choices locale={locale} kind="client" optional label={copy.secondary} value={driver} onChange={setDriver} send={send} disabled={blocked || pending} />}
-    {documentsEnabled && a2Enabled && draft && <DraftPreview key={`preview:${id}:${rental.version}`} locale={locale} rentalId={id} onReady={setPreviewReady} {...(workflowEnabled?{checkConfirmation:checkWorkflow}:{})}/>}
+    {draft && <Choices locale={locale} kind="client" optional exclude={rental.client_id} label={copy.secondary} value={driver} onChange={setDriver} send={send} disabled={blocked || pending} />}
+    {draft&&driver===rental.client_id&&<p role="alert">{locale==="ar"?"اختر سائقاً ثانياً مختلفاً عن السائق الرئيسي.":"Le conducteur secondaire doit être différent du conducteur principal."}</p>}
+    {documentsEnabled && a2Enabled && draft && <div id="rental-documents"><DraftPreview key={`preview:${id}:${rental.version}`} locale={locale} rentalId={id} onReady={setPreviewReady} {...(workflowEnabled?{checkConfirmation:checkWorkflow}:{})}/></div>}
     <div id="rental-workflow"/>{(draft || reserved) && <section className={styles.panel}>
       <label className={styles.check}><input type="checkbox" checked={approved} onChange={e => approve(e.target.checked)} disabled={blocked || pending} />{copy.confirmAction}</label>
-      <div className={styles.actions}>{draft && <><button disabled={!approved || pending || blocked} onClick={() => void mutate("driver")}>{copy.driver}</button>
+      <div className={styles.actions}>{draft && <><button disabled={!approved || pending || blocked || driver===rental.client_id} onClick={() => void mutate("driver")}>{copy.driver}</button>
         <ConfirmAction label={copy.confirm} title={copy.confirm} description={copy.immutable} confirm={locale==="ar"?"تأكيد العملية":"Confirmer l’opération"} cancel={locale==="ar"?"رجوع":"Revenir"} disabled={!approved||pending||blocked||(workflowEnabled?(!workflowCurrent||!workflow||!vehicleCanReserve(workflow)||!workflow.document.ready||documentsEnabled&&a2Enabled&&!previewReady):documentsEnabled&&a2Enabled&&!previewReady)} onConfirm={()=>void mutate("confirm")}/></>}
-        {rental.state === "confirme" && !inspectionsEnabled && <ConfirmAction label={copy.handover} title={copy.handover} description={copy.confirmAction} confirm={locale==="ar"?"تأكيد العملية":"Confirmer l’opération"} cancel={locale==="ar"?"رجوع":"Revenir"} disabled={!approved||pending||blocked} onConfirm={()=>void mutate("start")}/>}
+        {rental.state==="confirme" && !inspectionsEnabled && outside && <p role="status">{early?(locale==="ar"?"يمكن تسليم السيارة ابتداءً من ":"Remise possible à partir du "):(locale==="ar"?"انتهت فترة الكراء في ":"Période de remise terminée le ")}<bdi>{dateTime(locale,early?rental.starts_at:rental.ends_at)}</bdi></p>}
+      {rental.state === "confirme" && !inspectionsEnabled && <ConfirmAction label={copy.handover} title={copy.handover} description={copy.confirmAction} confirm={locale==="ar"?"تأكيد العملية":"Confirmer l’opération"} cancel={locale==="ar"?"رجوع":"Revenir"} disabled={!approved||pending||blocked||outside||rental.physicalUnavailable} onConfirm={()=>void mutate("start")}/>}
         {rental.state !== "en_cours" && <ConfirmAction label={copy.cancel} title={copy.cancel} description={copy.immutable} confirm={locale==="ar"?"تأكيد الإلغاء":"Confirmer l’annulation"} cancel={locale==="ar"?"رجوع":"Revenir"} disabled={!approved||pending||blocked} onConfirm={()=>void mutate("cancel")}/>}</div>
-      {reserved && <><label>{copy.end}<input dir="ltr" value={end} maxLength={32} disabled={pending || blocked} onChange={e => setEnd(e.target.value)} /></label><button disabled={!approved || pending || blocked} onClick={() => void mutate("extend")}>{copy.extend}</button></>}
+      {reserved && <><fieldset disabled={pending||blocked}><LocalTime key={rental.version} initial="" label={locale==="ar"?"موعد الإرجاع الجديد بتوقيت الدار البيضاء":"Nouveau retour, heure de Casablanca"} locale={locale} change={setEnd}/></fieldset><button disabled={!approved || pending || blocked || !end} onClick={() => void mutate("extend")}>{copy.extend}</button></>}
       {rental.state === "en_cours" && !inspectionsEnabled && <><label className={styles.check}><input type="checkbox" checked={returned} disabled={pending || blocked} onChange={e => returnVehicle(e.target.checked)} />{copy.returnConfirmed}</label>
         <ConfirmAction label={copy.complete} title={copy.complete} description={copy.returnConfirmed} confirm={locale==="ar"?"تأكيد العملية":"Confirmer l’opération"} cancel={locale==="ar"?"رجوع":"Revenir"} disabled={!approved||!returned||pending||blocked} onConfirm={()=>void mutate("complete")}/></>}
     </section>}
     {blocked && commandsEnabled && unresolvedCommand && <RentalCommandResult locale={locale} command={unresolvedCommand} send={send} onConfirmed={()=>{command.current=null;setUnresolvedCommand(null);setBlocked(false);feedback.setMessage(copy.saved);setRental(null);setDocument(undefined);approve(false);reload(v=>v+1);}}/>}
     {feedback.element}<button disabled={pending} onClick={() => { setRental(null); if(!command.current)setBlocked(false); setDocument(undefined); approve(false); reload(generation + 1); }}>{copy.reload}</button>
     {amendmentsEnabled&&!draft&&<RentalAmendments locale={locale} rentalId={id} version={rental.version} send={send} onApplied={()=>{setRental(null);reload(generation+1);}}/>}
-    <div id="rental-documents"/>{documentsEnabled && !draft && <RentalDocuments key={`${id}:${rental.version}`} locale={locale} rentalId={id} rentalVersion={rental.version} canGenerate={rental.state!=="annule"} signingEnabled={signingEnabled} deliveryEnabled={deliveryEnabled} a2Enabled={a2Enabled} />}
-    {sheetsEnabled && <SheetsDashboard key={`sheets:${id}:${rental.version}`} locale={locale} contractId={id} />}
+    {!(documentsEnabled && a2Enabled && draft)&&<div id="rental-documents"/>}{documentsEnabled && !draft && <RentalDocuments key={`${id}:${rental.version}`} locale={locale} rentalId={id} rentalVersion={rental.version} canGenerate={rental.state!=="annule"} signingEnabled={signingEnabled} deliveryEnabled={deliveryEnabled} a2Enabled={a2Enabled} />}
+    {sheetsEnabled && <div id="rental-sheets"><SheetsDashboard key={`sheets:${id}:${rental.version}`} locale={locale} contractId={id} /></div>}
     <section className={styles.panel}><h3>{copy.document}</h3><p>{copy.documentHint}</p><p>{w.separate}</p>
       <button disabled={pending} onClick={() => { void send(locale, { action: "document", id }).then(setDocument).catch(feedback.failure); }}>{copy.document}</button>
       {document !== undefined && (isRecord(document) && isRecord(document.parties) ? <dl>

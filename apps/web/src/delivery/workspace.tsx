@@ -1,6 +1,7 @@
 "use client";
+import {pdfDownload} from "../documents/response";
 import Link from "next/link";
-import { useEffect,useRef,useState,useSyncExternalStore } from "react";
+import { useEffect,useRef,useState } from "react";
 import type { Locale } from "../i18n/locales";
 import type { Channel,DeliveryJob } from "./model";
 import { deliveryCopy } from "./copy";
@@ -43,14 +44,32 @@ export function DeliveryPanel({locale,sessionId}:{locale:Locale;sessionId:string
   </section>;
 }
 export function DeliveryDashboard({locale}:{locale:Locale}){const c=deliveryCopy(locale),op=useAction(locale),[page,setPage]=useState(1),[filter,setFilter]=useState("all"),[value,setValue]=useState<{items:DeliveryJob[];total:number}|null>(null),[selected,setSelected]=useState(""),[loadError,setLoadError]=useState(false);
-  useEffect(()=>{let live=true;sendDelivery(locale,"dashboard",{page,filter}).then(v=>{if(live){setValue(v as typeof value);setLoadError(false);}}).catch(()=>{if(live)setLoadError(true);});return()=>{live=false;};},[locale,page,filter]);
-  return <div className={styles.root} dir={locale==="ar"?"rtl":"ltr"}>{op.feedback}<label>{c.title}<select value={filter} onChange={e=>{setFilter(e.target.value);setPage(1);}}><option value="all">{c.all}</option>{Object.entries(c.states).map(([key,text])=><option key={key} value={key}>{text}</option>)}</select></label>
-    <button disabled={op.busy} onClick={()=>void op.run(async()=>{setValue(await sendDelivery(locale,"dashboard",{page,filter}) as typeof value);setLoadError(false);})}>{c.refresh}</button>
-    {loadError?<p role="alert">{c.errors.unavailable}</p>:!value?<p role="status">{c.loading}</p>:<><ul>{value.items.map(j=><li key={j.id}>{c.purpose[j.purpose]} · {j.channel==="email"?c.states[j.state]:c.manual[j.manualStatus]}<button onClick={()=>setSelected(j.sessionId)}>{c.details}</button><Link href={`/${locale}/app/rentals/${j.rentalId}`} prefetch={false}>{j.rentalId}</Link></li>)}</ul>{!value.items.length&&<p>{c.empty}</p>}<button disabled={page===1} onClick={()=>setPage(page-1)}>{c.previous}</button><button disabled={page*20>=value.total} onClick={()=>setPage(page+1)}>{c.next}</button></>}
+  const [refreshCount,refresh]=useState(0);
+  function clearPage(){setSelected("");setLoadError(false);setValue(null);}
+  useEffect(()=>{let live=true;sendDelivery(locale,"dashboard",{page,filter}).then(v=>{if(live){const result=v as NonNullable<typeof value>;if(!result||!Array.isArray(result.items)||!Number.isSafeInteger(result.total)||result.total<result.items.length||result.items.some(j=>!j||!j.id||typeof j.purpose!=="string"))throw Error("unavailable");setValue(result);setLoadError(false);}}).catch(()=>{if(live)setLoadError(true);});return()=>{live=false;};},[locale,page,filter,refreshCount]);
+  return <div className={styles.root} dir={locale==="ar"?"rtl":"ltr"}>{op.feedback}<label>{c.title}<select value={filter} onChange={e=>{clearPage();setFilter(e.target.value);setPage(1);}}><option value="all">{c.all}</option>{Object.entries(c.states).map(([key,text])=><option key={key} value={key}>{text}</option>)}</select></label>
+    <button disabled={op.busy} onClick={()=>{clearPage();refresh(n=>n+1);}}>{c.refresh}</button>
+    {loadError?<p role="alert">{c.errors.unavailable}</p>:!value?<p role="status">{c.loading}</p>:<><ul>{value.items.map(j=><li key={j.id}>{c.purpose[j.purpose]} · {j.channel==="email"?c.states[j.state]:c.manual[j.manualStatus]}{j.sessionId&&<button onClick={()=>setSelected(j.sessionId)}>{c.details}</button>}{j.rentalId&&<Link href={`/${locale}/app/rentals/${j.rentalId}`} prefetch={false}>{j.rentalId}</Link>}</li>)}</ul>{!value.items.length&&<p>{c.empty}</p>}<button disabled={page===1} onClick={()=>{clearPage();setPage(page-1);}}>{c.previous}</button><button disabled={page*20>=value.total} onClick={()=>{clearPage();setPage(page+1);}}>{c.next}</button></>}
     {selected&&<DeliveryPanel key={selected} locale={locale} sessionId={selected}/>}</div>;
 }
-let downloadToken="";function subscribeDownload(listener:()=>void){const read=()=>{const value=new URLSearchParams(window.location.hash.slice(1)).get("access");window.history.replaceState(null,"",window.location.pathname);if(value&&/^[a-f0-9]{64}$/.test(value)){downloadToken=value;listener();}};read();window.addEventListener("hashchange",read);return()=>window.removeEventListener("hashchange",read);}
-export function FinalContractAccess({locale}:{locale:Locale}){const c=deliveryCopy(locale),op=useAction(locale),token=useSyncExternalStore(subscribeDownload,()=>downloadToken,()=>""),[blob,setBlob]=useState<Blob|null>(null),link=useRef<HTMLAnchorElement>(null);
+export function FinalContractAccess({locale}:{locale:Locale}){
+  const [grant,setGrant]=useState({token:"",sequence:0});
+  useEffect(()=>{
+    function read(){
+      const values=new URLSearchParams(window.location.hash.slice(1)).getAll("access");
+      window.history.replaceState(null,"",window.location.pathname);
+      const token=values.length===1&&/^[a-f0-9]{64}$/.test(values[0]??"")?values[0]!:"";
+      setGrant(previous=>({token,sequence:previous.sequence+1}));
+    }
+    if(window.location.hash)read();
+    window.addEventListener("hashchange",read);
+    return()=>window.removeEventListener("hashchange",read);
+  },[]);
+  // Each grant owns its request and PDF URL, including late responses.
+  return <FinalDownload key={grant.sequence} locale={locale} token={grant.token}/>;
+}
+function FinalDownload({locale,token}:{locale:Locale;token:string}){
+  const c=deliveryCopy(locale),op=useAction(locale),[blob,setBlob]=useState<Blob|null>(null),link=useRef<HTMLAnchorElement>(null);
   useEffect(()=>{if(!blob)return;const url=URL.createObjectURL(blob);if(link.current)link.current.href=url;return()=>URL.revokeObjectURL(url);},[blob]);
-  return <main className={styles.root} dir={locale==="ar"?"rtl":"ltr"}><h1>{c.download}</h1>{op.feedback}{!token?<p>{c.missing}</p>:<button disabled={op.busy} onClick={()=>void op.run(async()=>{const response=await fetch(`/${locale}/contract/action`,{method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"download",input:{token}})});if(!response.ok){const e=await response.json();throw Error(e.code??"unavailable");}setBlob(await response.blob());})}>{c.download}</button>}{blob&&<a ref={link} download="contrat-signe.pdf">{c.download}</a>}</main>;
+  return <main className={styles.root} dir={locale==="ar"?"rtl":"ltr"}><h1>{c.download}</h1>{op.feedback}{!token?<p>{c.missing}</p>:<button disabled={op.busy} onClick={()=>void op.run(async()=>{const response=await fetch(`/${locale}/contract/action`,{method:"POST",redirect:"error",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"download",input:{token}})});if(!response.ok){const e=await response.json();throw Error(e.code??"unavailable");}setBlob(await pdfDownload(response));})}>{c.download}</button>}{blob&&<a ref={link} download="contrat-signe.pdf">{c.download}</a>}</main>;
 }

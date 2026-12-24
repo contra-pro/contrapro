@@ -1,0 +1,85 @@
+{
+  "status": "REFERENCES_ONLY_NOT_EXECUTED_NOT_INSTALLABLE",
+  "rows": [
+    {
+      "version": "0025",
+      "file": "supabase/migration-candidates/d2-0023-suffix-v4/20261126002500_operational_readiness.sql",
+      "sha256": "bb73b93306b76b9564458ef3afd8e18e6d64cd655a99228603999eae1672d070"
+    },
+    {
+      "version": "0026",
+      "file": "supabase/migration-candidates/d2-0023-suffix-v4/20261126002600_navigation_capabilities.sql",
+      "sha256": "881c0901f4634159b73d5e59cc298a4b77e01585df0aa49c6c5b4f7018017c3f"
+    },
+    {
+      "version": "0027",
+      "file": "supabase/migration-candidates/d2-0023-suffix-v4/20261127002700_registration_onboarding.sql",
+      "sha256": "f4fb00bfaadaf5036da8eb67745f34e3495c9dd80317e063ee701c7358b971ed"
+    },
+    {
+      "version": "0028",
+      "file": "supabase/migration-candidates/d2-0023-suffix-v4/20261127002800_internal_signature_representation.sql",
+      "sha256": "991416ece4c2dab45f6ac4f71eb3245872a74ace480bd882da58cbf17a7c1332"
+    },
+    {
+      "version": "0029",
+      "file": "supabase/migration-candidates/sql-editor-0029-email-otp/20261201002900_platform_email_stepup.sql",
+      "sha256": "8ccc2e39fccfe540edcab41f10dbe20c4609e53ba1c56403656542ee0cbde68d"
+    },
+    {
+      "version": "0030",
+      "file": "supabase/migration-candidates/sql-editor-0030-bridge-v2/20261202003000_billing_auth_bridge.sql",
+      "sha256": "dd22dd857278ef7ba04cf9233f87348ec44463b8aa33a4a719e2755aea2e8a5e"
+    },
+    {
+      "version": "0031",
+      "file": "supabase/migration-candidates/sql-editor-0031-team-roles-v2/20261205003100_preserve_member_roles.sql",
+      "sha256": "974952169421c197f0b8f144420160fa041783b5c0cb932bc6479d3aa4baccee"
+    },
+    {
+      "version": "0032",
+      "file": "supabase/migration-candidates/sql-editor-0032-client-archive-v2/20261206003200_scoped_client_archive.sql",
+      "sha256": "dd4550b8aff3f2c38b797fd4dc8ed1a0c323e0f9cf6c803abcd3905cbb7006fb"
+    },
+    {
+      "version": "0033",
+      "file": "supabase/migration-candidates/sql-editor-0033-driver-eligibility/20261208003300_rental_driver_eligibility.sql",
+      "sha256": "ac023fc70f3c3cd2d09cf45f9049ae0b82d607c76189bd3636e2cf8fc084c925"
+    },
+    {
+      "version": "0034",
+      "file": "supabase/migration-candidates/sql-editor-0034-rental-inspections/20261208003400_rental_inspections_authority_v2.sql",
+      "sha256": "c34e0e106c1519305d2f2fd647247d1ffedba06fc1bf13f1a8fd0c5a865e16dc"
+    },
+    {
+      "version": "0035",
+      "file": "supabase/migration-candidates/sql-editor-0035-rental-commands/20261209003500_rental_commands_authority_v2.sql",
+      "sha256": "15f814c341eaac0a34853d91aab290368dc140bc327f68da5376dcf0bfc99688"
+    },
+    {
+      "version": "0036",
+      "file": "supabase/migration-candidates/sql-editor-0036-rental-workflow/20261209003600_rental_workflow_authority_v2.sql",
+      "sha256": "9fe692825669b92c9953e2b95cbc5972358c36e8f3a02898e571c18df4977e39"
+    },
+    {
+      "version": "0037",
+      "file": "supabase/migration-candidates/sql-editor-0037-private-command-journal/20261209003700_private_command_journal.sql",
+      "sha256": "e93971f24fc14e285050c3d09a39669c3c8e81525bda8298c3be61b7652d5705"
+    },
+    {
+      "version": "0038",
+      "file": "supabase/migration-candidates/sql-editor-0038-documentary-amendments/20261209003800_documentary_amendments_runtime_authority_v3.sql",
+      "sha256": "f0dc70a719ef892e7abb71b29204a30b5fa8903b89c601441c1f29fc02e4c021"
+    },
+    {
+      "version": "0039",
+      "file": "supabase/migration-candidates/sql-editor-0039-billing-storage/20261213003900_billing_storage_lifecycle_v1.sql",
+      "sha256": "fb2d5a5030746e94f6e604780e38afcb88ee9420918b094c5239372f66f3b9e1"
+    },
+    {
+      "version": "0040",
+      "file": "local-candidates/e46-storage-admission-0040-v2/database/20261215004000_application_storage_admission_v1.sql",
+      "sha256": "84ee90e24730a86f3b5ce04c13bf1a2ad783af1fcaee268fd114ee5d1ccf00c5"
+    }
+  ]
+}

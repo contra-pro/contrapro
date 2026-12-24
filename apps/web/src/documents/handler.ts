@@ -1,3 +1,4 @@
+import {AdmissionFault} from '../storage-admission/core';
 import "server-only";
 import { matchesAppOrigin } from "../auth/request-origin";
 import { readFile } from "node:fs/promises";
@@ -12,7 +13,7 @@ import { Documents } from "./service";
 import { SupabaseDocumentRepository } from "./repository";
 import { SupabasePrivateStorage } from "./storage";
 import { DocumentFault } from "./model";
-import { maxUpload, pdf } from "./uploads";
+import { maxUpload } from "./uploads";
 import { documentConverter } from "./converter-runtime";
 import { clause } from "./clauses";
 import {journalRuntimeClient,journalEnabled} from '../rentals/journal-runtime';
@@ -42,7 +43,10 @@ export async function handleDocuments(request: NextRequest, locale: string) {
     client=journalRuntimeClient(client,context);
     const agencyId = context.access.agencyId, repo = new SupabaseDocumentRepository(client), store = new SupabasePrivateStorage(client, agencyId);
     const caps = await repo.call<unknown>(agencyId, "capabilities", {});
-    if (!isRecord(caps) || caps.contractVersion !== 1 || caps.privateStorage !== true) throw new DocumentFault("unavailable");
+    const useAdmission = process.env.CONTRATPRO_UPLOAD_ADMISSION_VERIFIED === "true";
+    if (!isRecord(caps) || caps.privateStorage !== true ||
+        (useAdmission ? caps.contractVersion !== 40 || caps.storageAdmission !== 1 : caps.contractVersion !== 1))
+      throw new DocumentFault("unavailable");
     const body = await boundedJson(request);
     if (!isRecord(body) || typeof body.action !== "string" || !isRecord(body.input)) throw new DocumentFault("invalid");
     // The same explicit destructive-operation gate applies to manual and worker cleanup.
@@ -85,14 +89,13 @@ export async function handleDocuments(request: NextRequest, locale: string) {
       let bytes: Uint8Array;
       if (body.action === "preview-download") bytes = await service.downloadPreview(String(input.rentalId),String(input.requestId),typeof input.amendmentId==='string'?input.amendmentId:undefined);
       else if (body.action === "download") bytes = await service.download(String(input.id));
-      else { const version = await repo.call<{ originalKey: string; format: string }>(agencyId, "version", { id: input.id });
-        if (version.format !== "pdf") throw new DocumentFault("unsupported"); bytes = await store.get(version.originalKey); await pdf(bytes); }
+      else bytes=await service.originalPdf(String(input.id));
       const response = new NextResponse(Buffer.from(bytes), { headers: { ...headers, "Content-Type": "application/pdf", "Content-Disposition": 'attachment; filename="contrat.pdf"' } });
       for (const c of pending) response.cookies.set(c.name, c.value, c.options ?? {}); return response;
     } else throw new DocumentFault("invalid");
     return reply({ ok: true, value });
   } catch (error) {
-    const code = error instanceof DocumentFault ? error.code : "unavailable";
-    return reply({ ok: false, code }, code === "quota" ? 429 : code === "restricted" ? 402 : code === "forbidden" ? 403 : code === "not-found" ? 404 : code === "conflict" ? 409 : code === "unavailable" ? 503 : 422);
+    const code = error instanceof DocumentFault || error instanceof AdmissionFault ? error.code : "unavailable";
+    return reply({ ok: false, code }, code === "quota" ? 429 : code === "restricted" ? 402 : code === "forbidden" ? 403 : code === "not-found" ? 404 : code === "conflict" ? 409 : code === "unavailable" || code==="reconciliation-required" ? 503 : 422);
   }
 }

@@ -1,0 +1,159 @@
+
+DECLARE actor uuid;rid uuid;req uuid;rev integer;v jsonb;c jsonb;result jsonb;sn jsonb;fp text;job app_private.contract_previews;binding jsonb;official app_private.contract_generation_jobs; amendment app_private.rental_amendments;BEGIN
+ actor:=app_private.rental_member(p_agency_id);
+ IF current_setting('transaction_isolation')<>'read committed' THEN RAISE EXCEPTION 'Unsupported isolation' USING ERRCODE='22023';END IF;
+ IF jsonb_typeof(p_input) IS DISTINCT FROM 'object' OR pg_column_size(p_input)>524288 THEN RAISE EXCEPTION 'Invalid' USING ERRCODE='22023';END IF;
+ -- Same agency lock as the existing library. Rental row lock below fences lifecycle changes.
+ PERFORM pg_advisory_xact_lock(hashtextextended('documents:'||p_agency_id::text,0));
+ IF p_action='amendment-input' THEN
+  amendment:=app_private.a38_document(p_agency_id,p_input);
+  RETURN amendment.conditions->'input'||jsonb_build_object('templateVersionId',amendment.conditions->>'templateVersionId');
+ ELSIF p_action='clauses' THEN
+  SELECT COALESCE(jsonb_agg(payload ORDER BY clause_id,revision DESC),'[]') INTO result FROM app_private.contract_clause_versions WHERE agency_id=p_agency_id;RETURN result;
+ ELSIF p_action='clause-save' THEN
+  IF NOT EXISTS(SELECT 1 FROM tenancy.membership_roles mr JOIN tenancy.roles r ON r.agency_id=mr.agency_id AND r.id=mr.role_id JOIN tenancy.role_permissions rp ON rp.agency_id=r.agency_id AND rp.role_id=r.id WHERE mr.agency_id=p_agency_id AND mr.membership_id=actor AND r.key='owner' AND rp.permission_key='agency.manage') THEN RAISE EXCEPTION 'Denied' USING ERRCODE='42501';END IF;
+  IF NOT(p_input ?& ARRAY['id','expectedRevision','title','fr','ar','enabled']) OR jsonb_typeof(p_input->'enabled')<>'boolean' OR EXISTS(SELECT 1 FROM unnest(ARRAY['title','fr','ar']) k WHERE jsonb_typeof(p_input->k)<>'string' OR length(btrim(p_input->>k)) NOT BETWEEN 1 AND CASE WHEN k='title' THEN 120 ELSE 8000 END OR (p_input->>k)~'[\x01-\x08\x0b\x0c\x0e-\x1f]') THEN RAISE EXCEPTION 'Invalid' USING ERRCODE='22023';END IF;
+  SELECT COALESCE(max(revision),0) INTO rev FROM app_private.contract_clause_versions WHERE agency_id=p_agency_id AND clause_id=(p_input->>'id')::uuid;
+  IF rev IS DISTINCT FROM (p_input->>'expectedRevision')::integer THEN RAISE EXCEPTION 'Conflict' USING ERRCODE='23P01';END IF;
+  result:=(p_input-'expectedRevision'-'id')||jsonb_build_object('agencyId',p_agency_id,'clauseId',p_input->>'id','id',gen_random_uuid(),'revision',rev+1);
+  INSERT INTO app_private.contract_clause_versions VALUES(p_agency_id,(p_input->>'id')::uuid,(result->>'id')::uuid,rev+1,result);
+  INSERT INTO tenancy.audit_events(agency_id,actor_membership_id,action,request_id,metadata) VALUES(p_agency_id,actor,'contract.clause.version',gen_random_uuid(),jsonb_build_object('id',result->>'id','revision',rev+1));RETURN result;
+ ELSIF p_action='save' THEN
+  c:=p_input->'config';
+  IF c ? 'clauseVersions' THEN
+   IF jsonb_typeof(c->'clauseVersions')<>'array' OR jsonb_array_length(c->'clauseVersions')>40 OR (SELECT count(*)<>count(DISTINCT x) FROM jsonb_array_elements_text(c->'clauseVersions') x) THEN RAISE EXCEPTION 'Invalid' USING ERRCODE='22023';END IF;
+   SELECT COALESCE(jsonb_agg(cv.payload ORDER BY s.n),'[]') INTO v FROM jsonb_array_elements_text(c->'clauseVersions') WITH ORDINALITY s(id,n) JOIN app_private.contract_clause_versions cv ON cv.agency_id=p_agency_id AND cv.id=s.id::uuid;
+   IF jsonb_array_length(v)<>jsonb_array_length(c->'clauseVersions') THEN RAISE EXCEPTION 'Denied' USING ERRCODE='42501';END IF;
+  ELSE v:='[]';END IF;
+  RETURN public.contratpro_documents_before_a2(p_agency_id,p_action,jsonb_set(p_input,'{config}',(c-'clauses')||jsonb_build_object('clauses',v)));
+ ELSIF p_action IN('draft-input','draft-configure','preview-begin','preview-finish','preview-artifact','preview-state','preview-reserve') THEN
+  rid:=(p_input->>'rentalId')::uuid;
+  IF p_input?'amendmentId' AND p_action IN('preview-begin','preview-finish','preview-artifact','preview-state','preview-reserve') THEN
+   amendment:=app_private.a38_document(p_agency_id,p_input);
+   binding:=amendment.conditions->'input'||jsonb_build_object('amendmentId',amendment.id,'templateVersionId',amendment.conditions->>'templateVersionId');
+  ELSE
+   PERFORM 1 FROM tenancy.rental_contracts WHERE agency_id=p_agency_id AND id=rid AND state='brouillon' FOR UPDATE;
+   IF NOT FOUND THEN RAISE EXCEPTION 'Conflict' USING ERRCODE='23P01';END IF;
+   PERFORM pg_advisory_xact_lock(hashtextextended('e44:projection:'||p_agency_id::text,0));
+   SELECT input INTO binding FROM app_private.contract_draft_inputs WHERE agency_id=p_agency_id AND rental_id=rid;
+  END IF;
+  IF p_action='draft-input' THEN RETURN binding||jsonb_build_object('revision',(SELECT revision FROM app_private.contract_draft_inputs WHERE agency_id=p_agency_id AND rental_id=rid));END IF;
+  IF p_action='draft-configure' THEN
+   SELECT payload INTO v FROM app_private.contract_template_versions WHERE agency_id=p_agency_id AND id=(p_input->>'templateVersionId')::uuid AND template_id IN(SELECT id FROM app_private.contract_templates WHERE agency_id=p_agency_id AND NOT archived);
+   IF v IS NULL THEN RAISE EXCEPTION 'Missing' USING ERRCODE='P0002';END IF;
+   PERFORM (p_input->>'issueDate')::date;
+   IF jsonb_typeof(p_input->'custom') IS DISTINCT FROM 'object' OR pg_column_size(p_input->'custom')>90000 OR p_input->>'issueDate' !~ '^\d{4}-\d{2}-\d{2}$' OR EXISTS(SELECT 1 FROM jsonb_each(p_input->'custom') e WHERE NOT(v->'config'->'custom' ? e.key) OR jsonb_typeof(e.value)<>'string' OR length(e.value#>>'{}')>2000 OR (e.value#>>'{}')~'[\x01-\x1f]') THEN RAISE EXCEPTION 'Invalid' USING ERRCODE='22023';END IF;
+   IF COALESCE((SELECT revision FROM app_private.contract_draft_inputs WHERE agency_id=p_agency_id AND rental_id=rid),0) IS DISTINCT FROM (p_input->>'expectedRevision')::integer THEN RAISE EXCEPTION 'Conflict' USING ERRCODE='23P01';END IF;
+   binding:=p_input-'expectedRevision'-'clauses';
+   IF binding ? 'clauseVersions' THEN
+    IF jsonb_typeof(binding->'clauseVersions')<>'array' OR jsonb_array_length(binding->'clauseVersions')>40 OR (SELECT count(*)<>count(DISTINCT x) FROM jsonb_array_elements_text(binding->'clauseVersions') x) THEN RAISE EXCEPTION 'Invalid' USING ERRCODE='22023';END IF;
+    SELECT COALESCE(jsonb_agg(cv.payload ORDER BY s.n),'[]') INTO c FROM jsonb_array_elements_text(binding->'clauseVersions') WITH ORDINALITY s(id,n) JOIN app_private.contract_clause_versions cv ON cv.agency_id=p_agency_id AND cv.id=s.id::uuid;
+    IF jsonb_array_length(c)<>jsonb_array_length(binding->'clauseVersions') THEN RAISE EXCEPTION 'Denied' USING ERRCODE='42501';END IF;
+    binding:=binding||jsonb_build_object('clauses',c);
+   END IF;
+   INSERT INTO app_private.contract_draft_inputs VALUES(p_agency_id,rid,1,binding) ON CONFLICT(agency_id,rental_id) DO UPDATE SET revision=contract_draft_inputs.revision+1,input=EXCLUDED.input;
+   PERFORM public.contratpro_documents_before_a2(p_agency_id,'select',jsonb_build_object('rentalId',rid,'templateVersionId',binding->>'templateVersionId'));
+   INSERT INTO tenancy.audit_events(agency_id,actor_membership_id,action,request_id,metadata) VALUES(p_agency_id,actor,'contract.draft.configure',gen_random_uuid(),jsonb_build_object('rentalId',rid));
+   RETURN binding;
+  END IF;
+  fp:=CASE WHEN amendment.id IS NOT NULL THEN app_private.a38_document_fingerprint(amendment) ELSE app_private.a2_fingerprint(p_agency_id,rid) END;
+  IF p_action='preview-state' THEN
+   SELECT artifact||jsonb_build_object('stale',fingerprint IS DISTINCT FROM fp OR expires_at<clock_timestamp()) INTO result FROM app_private.contract_previews WHERE agency_id=p_agency_id AND rental_id=rid AND artifact IS NOT NULL ORDER BY created_at DESC LIMIT 1;
+   RETURN COALESCE(result,'null');
+  END IF;
+  req:=(p_input->>'requestId')::uuid;
+  SELECT * INTO job FROM app_private.contract_previews WHERE agency_id=p_agency_id AND request_id=req;
+  IF p_action='preview-begin' THEN
+   IF binding IS NULL OR fp IS NULL THEN RAISE EXCEPTION 'Invalid' USING ERRCODE='22023';END IF;
+   IF job.request_id IS NULL THEN
+    IF (SELECT count(*) FROM app_private.contract_previews WHERE agency_id=p_agency_id AND created_at>clock_timestamp()-interval '1 hour')>=30 THEN RAISE EXCEPTION 'Preview rate limit' USING ERRCODE='PBL01';END IF;
+    sn:=CASE WHEN amendment.id IS NOT NULL THEN app_private.a38_document_snapshot(amendment) ELSE app_private.a2_snapshot(p_agency_id,rid) END;
+    SELECT payload INTO STRICT v FROM app_private.contract_template_versions WHERE agency_id=p_agency_id AND id=(binding->>'templateVersionId')::uuid;
+    IF binding ? 'clauses' THEN v:=jsonb_set(v,'{config,clauses}',binding->'clauses');END IF;
+    INSERT INTO app_private.contract_previews(agency_id,rental_id,request_id,created_by,input,snapshot,template,fingerprint) VALUES(p_agency_id,rid,req,actor,binding,sn,v,fp) RETURNING * INTO job;
+   END IF;
+   IF job.rental_id<>rid OR job.fingerprint IS DISTINCT FROM fp OR job.expires_at<clock_timestamp() THEN RAISE EXCEPTION 'Stale preview' USING ERRCODE='23P01';END IF;
+   IF job.artifact IS NULL THEN
+    IF job.attempts>=5 THEN RAISE EXCEPTION 'Preview retry limit' USING ERRCODE='PBL01';END IF;
+    IF job.lease_until>clock_timestamp() THEN RAISE EXCEPTION 'Rendering in progress' USING ERRCODE='55000';END IF;
+    UPDATE app_private.contract_previews SET attempts=attempts+1,lease=gen_random_uuid(),lease_until=clock_timestamp()+interval '60 seconds' WHERE agency_id=p_agency_id AND request_id=req RETURNING * INTO job;
+   END IF;
+   RETURN jsonb_build_object('artifact',job.artifact,'snapshot',job.snapshot,'template',job.template,'input',job.input,'fingerprint',job.fingerprint,'lease',job.lease);
+  END IF;
+  IF job.request_id IS NULL OR job.rental_id<>rid OR job.fingerprint IS DISTINCT FROM fp OR job.expires_at<clock_timestamp() THEN RAISE EXCEPTION 'Stale preview' USING ERRCODE='23P01';END IF;
+  IF p_action IN('preview-reserve','preview-finish') AND (job.lease IS DISTINCT FROM (p_input->>'lease')::uuid OR job.lease_until<clock_timestamp()) THEN RAISE EXCEPTION 'Lost rendering lease' USING ERRCODE='23P01';END IF;
+  IF p_action='preview-reserve' THEN
+   IF p_input->>'key' IS DISTINCT FROM p_agency_id::text||'/drafts/'||req::text||'/'||(p_input->>'checksum')||'.pdf' OR p_input->>'checksum' !~ '^[a-f0-9]{64}$' THEN RAISE EXCEPTION 'Invalid' USING ERRCODE='22023';END IF;
+   IF NOT EXISTS(SELECT 1 FROM app_private.contract_objects WHERE agency_id=p_agency_id AND key=p_input->>'key') AND (SELECT count(*) FROM app_private.contract_objects WHERE agency_id=p_agency_id AND key LIKE p_agency_id::text||'/drafts/'||req::text||'/%')>=5 THEN RAISE EXCEPTION 'Preview object limit' USING ERRCODE='PBL01';END IF;
+   INSERT INTO app_private.contract_objects(agency_id,key,checksum,kind) VALUES(p_agency_id,p_input->>'key',p_input->>'checksum','drafts') ON CONFLICT DO NOTHING;RETURN 'true';
+  ELSIF p_action='preview-artifact' THEN RETURN job.artifact;
+  ELSIF p_action='preview-finish' THEN
+   IF p_input->>'attestation' IS DISTINCT FROM app_private.document_renderer_mac(concat_ws('|',p_agency_id::text,req::text,p_input->>'key',p_input->>'checksum',job.template->>'checksum',job.fingerprint)) THEN RAISE EXCEPTION 'Denied' USING ERRCODE='42501';END IF;
+   IF job.artifact IS NOT NULL THEN RETURN job.artifact;END IF;
+   IF NOT EXISTS(SELECT 1 FROM app_private.contract_objects WHERE agency_id=p_agency_id AND key=p_input->>'key' AND checksum=p_input->>'checksum' AND kind='drafts' AND state='pending') OR p_input->>'key' NOT LIKE p_agency_id::text||'/drafts/'||req::text||'/%' THEN RAISE EXCEPTION 'Invalid' USING ERRCODE='22023';END IF;
+   result:=jsonb_build_object('id',req,'requestId',req,'agencyId',p_agency_id,'rentalId',rid,'rentalVersion',job.snapshot->'version','templateVersionId',job.template->>'id','key',p_input->>'key','checksum',p_input->>'checksum','fingerprint',fp,'status','preview','expiresAt',job.expires_at,'stale',false);
+   UPDATE app_private.contract_previews SET artifact=result WHERE agency_id=p_agency_id AND request_id=req;
+   UPDATE app_private.contract_objects SET state='retained' WHERE agency_id=p_agency_id AND key=p_input->>'key';
+   INSERT INTO tenancy.audit_events(agency_id,actor_membership_id,action,request_id,metadata) VALUES(p_agency_id,actor,'document.preview',req,jsonb_build_object('rentalId',rid,'fingerprint',fp,'checksum',p_input->>'checksum'));
+   RETURN result;
+  END IF;
+ ELSIF p_action='preview-fail' THEN
+  UPDATE app_private.contract_previews SET lease_until=NULL WHERE agency_id=p_agency_id AND request_id=(p_input->>'requestId')::uuid AND lease=(p_input->>'lease')::uuid AND artifact IS NULL;RETURN 'true';
+ ELSIF p_action='confirmed-input' THEN
+  SELECT input INTO result FROM app_private.contract_confirmed_inputs WHERE agency_id=p_agency_id AND rental_id=(p_input->>'rentalId')::uuid;RETURN result;
+ ELSIF p_action='select' THEN
+  SELECT input INTO binding FROM app_private.contract_draft_inputs WHERE agency_id=p_agency_id AND rental_id=(p_input->>'rentalId')::uuid;
+  IF binding IS NOT NULL AND binding->>'templateVersionId' IS DISTINCT FROM p_input->>'templateVersionId' THEN RAISE EXCEPTION 'Configure draft inputs before changing selection' USING ERRCODE='23P01';END IF;
+ ELSIF p_action='begin' AND p_input?'amendmentId' THEN
+  amendment:=app_private.a38_document(p_agency_id,p_input);
+  binding:=amendment.conditions->'input';
+  IF p_input->>'status'<>'issued' OR (p_input->>'rentalVersion')::integer<>amendment.base_version
+   OR p_input->>'templateVersionId' IS DISTINCT FROM amendment.conditions->>'templateVersionId'
+   OR p_input->>'issueDate' IS DISTINCT FROM binding->>'issueDate' OR p_input->'custom' IS DISTINCT FROM binding->'custom'
+  THEN RAISE EXCEPTION 'Conflict' USING ERRCODE='23P01';END IF;
+  IF NOT EXISTS(SELECT FROM app_private.contract_previews WHERE agency_id=p_agency_id AND rental_id=amendment.rental_id
+   AND fingerprint=app_private.a38_document_fingerprint(amendment) AND artifact IS NOT NULL AND expires_at>clock_timestamp())
+  THEN RAISE EXCEPTION 'Amendment preview required' USING ERRCODE='P4D01';END IF;
+  req:=(p_input->>'requestId')::uuid;
+  SELECT * INTO official FROM app_private.contract_generation_jobs WHERE agency_id=p_agency_id AND request_id=req;
+  IF FOUND THEN IF official.input IS DISTINCT FROM p_input THEN RAISE EXCEPTION 'Conflict' USING ERRCODE='23P01';END IF;
+  ELSE
+   IF amendment.artifact_id IS NOT NULL OR EXISTS(SELECT FROM app_private.contract_generation_jobs WHERE agency_id=p_agency_id AND input->>'amendmentId'=amendment.id::text) THEN RAISE EXCEPTION 'Conflict' USING ERRCODE='23P01';END IF;
+   INSERT INTO app_private.contract_generation_jobs VALUES(p_agency_id,req,amendment.rental_id,amendment.base_version,
+    (amendment.conditions->>'templateVersionId')::uuid,p_input,app_private.a38_document_snapshot(amendment)) RETURNING * INTO official;
+  END IF;
+  SELECT payload INTO STRICT v FROM app_private.contract_template_versions WHERE agency_id=p_agency_id AND id=official.template_version_id;
+  SELECT payload INTO result FROM app_private.contract_artifacts WHERE agency_id=p_agency_id AND request_id=req;
+  RETURN jsonb_build_object('artifact',result,'snapshot',official.snapshot,'template',v,'fingerprint',official.request_id);
+ ELSIF p_action='begin' THEN
+  IF p_input ? 'amendmentId' OR COALESCE(p_input->>'status','') NOT IN ('issued','draft') THEN RAISE EXCEPTION 'Invalid original' USING ERRCODE='22023'; END IF;
+  IF p_input->>'status'='issued' THEN
+   rid:=(p_input->>'rentalId')::uuid; req:=(p_input->>'requestId')::uuid;
+   PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_agency_id::text||':'||rid::text, 1624));
+   IF EXISTS(SELECT FROM app_private.contract_generation_jobs g WHERE g.agency_id=p_agency_id AND g.rental_id=rid
+      AND g.rental_version=(p_input->>'rentalVersion')::integer AND g.input->>'status'='issued'
+      AND g.input->>'amendmentId' IS NULL AND g.request_id IS DISTINCT FROM req)
+   THEN RAISE EXCEPTION 'Original already requested' USING ERRCODE='23P01';END IF;
+  END IF;
+  SELECT input INTO binding FROM app_private.contract_confirmed_inputs WHERE agency_id=p_agency_id AND rental_id=(p_input->>'rentalId')::uuid;
+  IF binding IS NOT NULL AND (binding->>'templateVersionId' IS DISTINCT FROM p_input->>'templateVersionId' OR binding->'custom' IS DISTINCT FROM p_input->'custom' OR binding->>'issueDate' IS DISTINCT FROM p_input->>'issueDate') THEN RAISE EXCEPTION 'Confirmed inputs differ' USING ERRCODE='23P01';END IF;
+  IF binding IS NOT NULL THEN
+   -- Archival prevents new selection, not issuance of a version already confirmed.
+   req:=(p_input->>'requestId')::uuid;rid:=(p_input->>'rentalId')::uuid;
+   SELECT * INTO official FROM app_private.contract_generation_jobs WHERE agency_id=p_agency_id AND request_id=req;
+   IF official.request_id IS NOT NULL THEN
+    IF official.input IS DISTINCT FROM p_input THEN RAISE EXCEPTION 'Conflict' USING ERRCODE='23P01';END IF;
+   ELSE
+    IF COALESCE(p_input->>'status','') NOT IN('draft','issued') OR NOT EXISTS(SELECT 1 FROM tenancy.rental_contracts WHERE agency_id=p_agency_id AND id=rid AND version=(p_input->>'rentalVersion')::integer AND state IN('confirme','en_cours','termine')) THEN RAISE EXCEPTION 'Conflict' USING ERRCODE='23P01';END IF;
+    SELECT payload INTO STRICT sn FROM app_private.rental_document_versions WHERE agency_id=p_agency_id AND contract_id=rid AND version=(p_input->>'rentalVersion')::integer;
+    INSERT INTO app_private.contract_generation_jobs VALUES(p_agency_id,req,rid,(p_input->>'rentalVersion')::integer,(binding->>'templateVersionId')::uuid,p_input,sn) RETURNING * INTO official;
+   END IF;
+   SELECT payload INTO STRICT v FROM app_private.contract_template_versions WHERE agency_id=p_agency_id AND id=official.template_version_id;
+   SELECT payload INTO result FROM app_private.contract_artifacts WHERE agency_id=p_agency_id AND request_id=req;
+   result:=jsonb_build_object('artifact',result,'snapshot',official.snapshot,'template',v,'fingerprint',official.request_id);
+  ELSE result:=public.contratpro_documents_before_a2(p_agency_id,p_action,p_input);END IF;
+  IF binding ? 'clauses' THEN result:=jsonb_set(result,'{template,config,clauses}',binding->'clauses');END IF;
+  RETURN result;
+ END IF;
+ RETURN public.contratpro_documents_before_a2(p_agency_id,p_action,p_input);
+END 

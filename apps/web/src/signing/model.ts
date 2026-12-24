@@ -13,7 +13,10 @@ export function eligibleSigningArtifacts(artifacts:Artifact[],rentalVersion?:num
  const issued=artifacts.filter(a=>a.status==='issued');if(rentalVersion===undefined)return issued;
  try{const dates=issued.map(a=>({artifact:a,time:parseRentalTimestamp(a.createdAt)}));if(!dates.length)return[];
   const latest=dates.reduce((max,x)=>x.time>max?x.time:max,dates[0]!.time);
-  return dates.filter(x=>x.time===latest&&x.artifact.rentalVersion===rentalVersion).map(x=>x.artifact);
+  const candidates=dates.filter(x=>x.time===latest);
+  if(candidates.length!==1)return [];
+  const artifact=candidates[0]!.artifact;
+  return artifact.rentalVersion===rentalVersion?[artifact]:[];
  }catch{return[];}
 }
 export type Capture = { typedName: string; reviewed: true; identityConfirmed: true; consent: true; consentVersion: "simple-fr-v1" | "simple-ar-v1"; reviewedChecksum: string; drawing?:Drawing; drawingNotice?:string; executionRecordVersion?:"b1-v1" };

@@ -1,4 +1,21 @@
 import { expect, it, vi } from "vitest";
+import { SupabaseOperationsRepository } from "./repository";
+it("0040 binds logo staging and settlement to one key without a direct upload",async()=>{
+ const stage=vi.fn(),publish=vi.fn().mockResolvedValue({revision:1});
+ vi.doMock("../storage-admission/runtime",()=>({AdmissionStorage:class {stage=stage;publish=publish}}));
+ vi.stubEnv("CONTRATPRO_UPLOAD_ADMISSION_VERIFIED","true");
+ try{
+  const client={} as SupabaseClient,repo=new SupabaseOperationsRepository(client,"a".repeat(64));
+  const agencyId="10000000-0000-4000-8000-000000000002";
+  await expect(saveLogo(client,repo,agencyId,{requestId:"10000000-0000-4000-8000-000000000001",revision:0,data:png})).resolves.toEqual({revision:1});
+  expect(stage).toHaveBeenCalledTimes(1);
+  const {key,checksum}=stage.mock.calls[0]![0].input;
+  expect(stage.mock.calls[0]![0]).toMatchObject({agencyId,action:"logo-reserve"});
+  expect(publish).toHaveBeenCalledTimes(1);
+  expect(publish.mock.calls[0]![0]).toMatchObject({key,mime:"image/png",publication:{agencyId,action:"logo-set",input:{key,checksum}}});
+  expect(publish.mock.calls[0]![1]).toEqual(await logoBytes(png));
+ }finally{vi.unstubAllEnvs();vi.doUnmock("../storage-admission/runtime");}
+});
 import { logoBytes, saveLogo } from "./logo";
 import { capturedConfiguration } from "../documents/model";
 import type { SupabaseClient } from "@supabase/supabase-js";

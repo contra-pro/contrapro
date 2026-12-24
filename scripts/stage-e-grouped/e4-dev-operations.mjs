@@ -7,16 +7,15 @@ import {createServer} from 'node:net';
 import {parseEnv} from 'node:util';
 import {e4Dist,e3Build,sha,plain,tree,verifySeal,validateE4Environment,assertGate,artifact,verifyHttps} from './e4-dev-contract.mjs';
 import {validatePublicConfig} from '../../apps/web/src/auth/config.ts';
+import {operationalSeal,operationalPath} from './e4-operational-seal.mjs';
+import {verifyInstallationBinding} from './e4-artifact-installation-binding.mjs';
 const repo=fileURLToPath(new URL('../../',import.meta.url));
 const sealPath='docs/stage-e-e4-amendments-qualified-sources.json';
-const candidatePath='docs/stage-e-e4-final-inclusion-manifest.json';
 const seal=(root=repo)=>JSON.parse(plain(root,sealPath));
 function candidateSeal(root){
- const bytes=plain(root,candidatePath),value=JSON.parse(bytes);
- if(value.baseline!=='6a8a436730bc8d2ce23c783df41ff25afe687f39'||!Array.isArray(value.files)||value.files.length!==value.fileCount-1)throw Error('E4_CANDIDATE_MANIFEST');
- verifySeal(root,{sources:value.files,preservedReferences:seal(root).preservedReferences});return sha(bytes);
+ return operationalSeal(root);
 }
-export function migrationHashes(root=repo){const s=seal(root);return [...Object.entries(s.preservedReferences).filter(([p])=>p.includes('/sql-editor-003')).map(([,h])=>h),s.sources.find(x=>x.path.includes('/sql-editor-0038-')).sha256];}
+export function migrationHashes(root=repo){return JSON.parse(plain(root,operationalPath)).migrations.map(x=>x.sha256);}
 export function prepareStart(env,root=repo){
  validateE4Environment(env);validatePublicConfig(env.NEXT_PUBLIC_SUPABASE_URL,env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
  verifySeal(root,seal(root));
@@ -25,7 +24,13 @@ export function prepareStart(env,root=repo){
  const manifest=JSON.parse(plain(out,'e4-artifact.json'));
  // e4-artifact.json is external to its own digest to avoid recursive hashing.
  const files={...e.files};delete files['e4-artifact.json'];
- if(sha(JSON.stringify(files))!==manifest.artifactSha256||manifest.buildId!==e.buildId||manifest.sourceSealSha256!==sha(plain(root,sealPath))||manifest.candidateManifestSha256!==candidateHash)throw Error('E4_ARTIFACT_CHANGED');
+ if(sha(JSON.stringify(files))!==manifest.artifactSha256||manifest.buildId!==e.buildId||manifest.sourceSealSha256!==sha(plain(root,sealPath)))throw Error('E4_ARTIFACT_CHANGED');
+ if(manifest.candidateManifestSha256!==candidateHash||JSON.stringify(manifest.migrationSha256)!==JSON.stringify(migrationHashes(root))){
+  const b=JSON.parse(plain(root,JSON.parse(plain(root,operationalPath)).artifactBindingPath??'docs/stage-e-e4-0034-artifact-binding.json'));
+  const original=plain(root,'docs/stage-e-e4-operational-manifest.json');
+  if(sha(original)!==b.originalOperationalManifestSha256)throw Error('E4_ARTIFACT_SOURCE_BINDING');
+  verifyInstallationBinding(b,JSON.parse(original),JSON.parse(plain(root,operationalPath)),manifest,sha(plain(out,'e4-artifact.json')));
+ }
  const gatePath=env.CONTRATPRO_E4_ACTIVATION_ATTESTATION;
  if(!gatePath||!resolve(gatePath).startsWith(resolve(root,'.tmp')+ '\\'))throw Error('E4_PRIVATE_GATE_REQUIRED');
  assertGate(JSON.parse(plain(root,gatePath)),{buildId:e.buildId,artifactSha256:manifest.artifactSha256,migrationSha256:migrationHashes(root)});
@@ -75,6 +80,7 @@ export async function buildCandidate(env,run=spawn,root=repo){
 }
 async function main(){
  const action=process.argv[2];if(process.argv.length!==3)throw Error('E4_ARGUMENTS');
+ if(action==='check-operational'){verifySeal(repo,seal(repo));console.log(JSON.stringify({status:'E4_OPERATIONAL_SEAL_VERIFIED_NO_BUILD',manifestSha256:candidateSeal(repo)}));return;}
  if(action==='build'){console.log(JSON.stringify(await buildCandidate(process.env)));return;}
  if(action==='check-local'){const r=prepareStart(process.env);console.log(JSON.stringify({status:'E4_START_PREREQUISITES_PRESENT_NO_START',buildId:r.evidence.buildId}));return;}
  if(action==='https'){

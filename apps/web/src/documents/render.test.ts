@@ -42,6 +42,9 @@ describe("actual document rendering", () => {
     const filled = fillDocx(source("{{agency.name}}"), config, { "agency.name": "Été & <agence>" });
     expect(filled.length).toBeGreaterThan(50);
   });
+  it.each(["{</w:t></w:r><w:r><w:t>{agency.name}</w:t></w:r><w:r><w:t>}","&#123;&#123;agency.name&#125;&#125;"])("rejects unresolved optional delimiters %s before conversion",token=>{
+    expect(()=>fillDocx(source(token),{...config,mappings:[]},{})).toThrow("unsupported");
+  });
   it.each(["{{agency.password}}", "{{agency.</w:t></w:r><w:r><w:t>name}}", "{{invalid token}}"])("rejects unknown/split placeholders: %s", token => {
     expect(() => fillDocx(source(token), config, {})).toThrow();
   });

@@ -30,6 +30,18 @@ describe("dashboard handoff — real client scope, synthetic transport only", ()
   afterEach(() => vi.unstubAllEnvs());
   for (const locale of ["fr", "ar"] as const) {
     const render = async () => renderToStaticMarkup(await AgencyPage({ params: Promise.resolve({ locale }) }));
+    it.each(["ready","other-agency","read-only","missing-list"])(`${locale}: new rental handoff %s`,async mode=>{
+      vi.stubEnv("CONTRATPRO_RENTALS_VERIFIED","true");
+      if(mode==="other-agency") vi.mocked(getAgencyContext).mockResolvedValue({...context,access:{...access,agencyId:userId}});
+      rpc.mockImplementation(async (name:string)=>({
+        error:null,data:name==="contratpro_rental_capabilities"?{contractVersion:2,read:true,write:mode!=="read-only"}:
+          name==="contratpro_rental_list"&&mode!=="missing-list"?{items:[],total:0}:null
+      }));
+      const html=await render();
+      expect(html.match(/<h1[ >]/g)).toHaveLength(1);
+      expect(html.split(`href="/${locale}/app/rentals/new"`).length-1).toBe(mode==="ready"?1:0);
+      if(mode==="other-agency"||mode==="read-only") expect(rpc.mock.calls.some(([name])=>name==="contratpro_rental_list")).toBe(false);
+    });
     it(`${locale}: shows agency, existing navigation and permitted Add Client action`, async () => {
       const html = await render();
       expect(html).toContain("Atlas &lt;script&gt;unsafe&lt;/script&gt;");

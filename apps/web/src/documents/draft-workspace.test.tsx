@@ -3,7 +3,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 const {send}=vi.hoisted(()=>({send:vi.fn()}));
-vi.mock("./client",()=>({sendDocument:send}));
+vi.mock("./client",async original=>({...await original<typeof import("./client")>(),sendDocument:send}));
 import { DraftPreview } from "./draft-workspace";
 import { config } from "./fixtures";
 (globalThis as {IS_REACT_ACT_ENVIRONMENT?:boolean}).IS_REACT_ACT_ENVIRONMENT=true;

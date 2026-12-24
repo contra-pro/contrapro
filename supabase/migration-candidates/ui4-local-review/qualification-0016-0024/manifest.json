@@ -1,0 +1,68 @@
+{
+  "scope": "D2 native synthetic only, not installed or qualified. No application target.",
+  "rows": [
+    {
+      "src": "supabase/migration-candidates/d2-native-synthetic-v2/20261124001600_contract_documents.sql",
+      "sourceSha": "44bb26a1a418b854f2af3f6da7c8e2b1386589d1568c0b577918d3a9f490e9e1",
+      "file": "0016-isolated.sql",
+      "sha256": "41bcb0ba720653de71f8fab42e6f27f04235e5ac3f5a4785b79b2b85f11fc7aa",
+      "conflicts": 5
+    },
+    {
+      "src": "supabase/migration-candidates/d2-native-synthetic-v2/20261124001700_signing_engine.sql",
+      "sourceSha": "34b516974ac9ecd184c2ad09201b5a3da0712757ccf0089980d2612973659fde",
+      "file": "0017-isolated.sql",
+      "sha256": "847311ab429ceeb380c553f4b5a4ee26ba10dbdd1fda98cbdc1b866b9abc0bc9",
+      "conflicts": 13
+    },
+    {
+      "src": "supabase/migration-candidates/d2-native-synthetic-v2/20261124001800_delivery_orchestration.sql",
+      "sourceSha": "0d29be55d312939aa15a05d806b5f5db2fd310450d93c5304193d557ef7bd4d5",
+      "file": "0018-isolated.sql",
+      "sha256": "04a7c0e03229387bf9103ff8e3bbef5af20e83c678ae4aabbca52696ab26b464",
+      "conflicts": 9
+    },
+    {
+      "src": "supabase/migration-candidates/d2-native-synthetic-v2/20261124001900_google_sheets.sql",
+      "sourceSha": "5072505849b0adb32cf876b560b070b89d08c36cb5dc44c9b5d2a4b69808047c",
+      "file": "0019-isolated.sql",
+      "sha256": "0253881ad035a57e69040b0fad2eb6651c0ce092567558920998199c48ca162f",
+      "conflicts": 9
+    },
+    {
+      "src": "supabase/migration-candidates/d2-native-synthetic-v2/20261124002000_billing.sql",
+      "sourceSha": "05e13cd92e7724f58c9dc703aa08093c9c9d582a76b46ebc345e29e371740517",
+      "file": "0020-isolated.sql",
+      "sha256": "cffe135eec6bbd1bdf2ac6499d765fcc720c77b0e46bdaf106dc7739dcfa9aa5",
+      "conflicts": 17
+    },
+    {
+      "src": "supabase/migration-candidates/d2-native-synthetic-v2/20261125002100_agency_rental_workflows.sql",
+      "sourceSha": "2e06f515c826a83b495b9b13963e485eb5702f29dc091b4a265f9a5650074f1a",
+      "file": "0021-isolated.sql",
+      "sha256": "1e249c0cc9586c407c48d006926fc4f5e087449e68f65fd44300664c089156ab",
+      "conflicts": 9
+    },
+    {
+      "src": "supabase/migration-candidates/d2-0022-suffix-v3/20261125002200_contract_previews_clauses_v3.sql",
+      "sourceSha": "79e76a53dc94f52ae2ab324af366c461a37b916702316610e312c88df795093f",
+      "file": "0022-isolated.sql",
+      "sha256": "cfff76045d7fb5f4df82bc568a777e6114c89e86ef29d0a1ac00c0b3af75eaa6",
+      "conflicts": 11
+    },
+    {
+      "src": "supabase/migration-candidates/d2-0023-suffix-v4/20261125002300_signing_reminders_recovery_v4.sql",
+      "sourceSha": "5b2ffede568697c0466a4947606d1961aaf2acff5eeb85174872a302a8432ef9",
+      "file": "0023-isolated.sql",
+      "sha256": "cd3b7d238b731ec3af9206703d92154de1e12cf5505a2c7b9cf1499606043a48",
+      "conflicts": 14
+    },
+    {
+      "src": "supabase/migration-candidates/d2-0023-suffix-v4/20261126002400_archive_sheets_billing.sql",
+      "sourceSha": "09e88c9c217b9bfab056719853e783a96dff9c6061890463b2e37446db29535d",
+      "file": "0024-isolated.sql",
+      "sha256": "5a7015cfa510a7871ad42434c2eac95ef255a14c76117c52f2d8c7dfb580d0a6",
+      "conflicts": 6
+    }
+  ]
+}

@@ -14,10 +14,10 @@ const engineImage = /^(?:[a-z0-9./_:-]+@)?sha256:[a-f0-9]{64}$/;
 const controlBytes = 64 * 1024;
 
 export type ContainerMetrics = { elapsedMs: number; memoryPeakBytes: number; cpuUsec: number; outputBytes: number };
-export type ContainerDiagnostic = { stage: string; exitCode: number | null };
+export type ContainerDiagnostic = { stage: string; exitCode: number | null; cause?: "killed"|"output-limit"|"missing-executable"|"access-denied"|"exit"|"process" };
 
 class DockerExecutionError extends DocumentFault {
-  constructor(readonly exitCode: number | null) { super("conversion-failed"); }
+  constructor(readonly exitCode: number | null, readonly category: NonNullable<ContainerDiagnostic["cause"]>) { super("conversion-failed"); }
 }
 
 function localEngine() {
@@ -38,7 +38,13 @@ function docker(path: string, engine: string, args: string[], timeout = 5000, in
       env, windowsHide: true, shell: false, timeout, killSignal: "SIGKILL",
       encoding: "buffer", maxBuffer: input ? maxUpload : controlBytes,
     }, (error, stdout, stderr) => {
-      if (error || stderr.length > controlBytes) reject(new DockerExecutionError(typeof error?.code === "number" ? error.code : null));
+      if (error || stderr.length > controlBytes) {
+        const code = error?.code;
+        const category = stderr.length > controlBytes || code === "ERR_CHILD_PROCESS_STDIO_MAXBUFFER" ? "output-limit"
+          : error?.killed ? "killed" : code === "ENOENT" ? "missing-executable" : code === "EACCES" || code === "EPERM" ? "access-denied"
+          : typeof code === "number" ? "exit" : "process";
+        reject(new DockerExecutionError(typeof code === "number" ? code : null, category));
+      }
       else resolve({ stdout, stderr });
     });
     if (input && !child.stdin) { reject(new DocumentFault("conversion-failed")); return; }
@@ -108,7 +114,7 @@ export class ContainerDocxConverter implements DocxConverter {
         "--ipc=private", "--cgroupns=private", "--shm-size=16m", "--init", "--no-healthcheck", "--log-driver=none",
         "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=128m,nr_inodes=4096,mode=1777",
         "--tmpfs=/out:rw,noexec,nosuid,nodev,size=12m,nr_inodes=32,mode=1777",
-        "--entrypoint=/usr/local/bin/contratpro-docx", this.image]);
+        "--entrypoint=/usr/local/bin/contratpro-docx", this.image], 30000);
       const candidate = created.stdout.toString().trim();
       if (!containerId.test(candidate)) throw new DocumentFault("conversion-failed");
       id = candidate;
@@ -139,7 +145,7 @@ export class ContainerDocxConverter implements DocxConverter {
       observation = observed;
       output = new Uint8Array(result.stdout);
     } catch (error) {
-      this.diagnose?.({ stage, exitCode: error instanceof DockerExecutionError ? error.exitCode : null });
+      this.diagnose?.(error instanceof DockerExecutionError ? {stage, exitCode:error.exitCode, cause:error.category} : {stage,exitCode:null});
       throw new DocumentFault("conversion-failed");
     } finally {
       if (owned) {

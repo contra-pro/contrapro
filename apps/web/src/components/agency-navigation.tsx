@@ -17,7 +17,7 @@ export function AgencyNavigation({locale}:{locale:Locale}){
  const group=(title:string,index:number,children:React.ReactNode)=><details className="navigation-group" open><summary aria-label={title}><NavigationIcon index={index}/><span className="navigation-copy">{title}</span></summary><div>{children}</div></details>;
  return <nav className="agency-navigation" aria-label={copy.dashboard}>
  {link("",copy.dashboard,0)}
- {link('/account',ar?'ملفي الشخصي':'Mon profil personnel',2)}
+
  {permissions.rentals&&group(ar?"عقود الكراء":"Contrats de location",1,<>{link("/rentals",ar?"العقود":"Contrats",1)}{permissions.archive&&link("/archive",ar?"الأرشيف":"Archives",6)}</>)}
  {(permissions.clients||permissions.vehicles)&&group(ar?"العملاء والمركبات":"Clients et véhicules",2,<>{permissions.clients&&link("/clients",copy.clients,2)}{permissions.vehicles&&link("/vehicles",vehicleMessages(locale).title,3)}</>)}
  {(permissions.templates||permissions.delivery||permissions.sheets)&&group(ar?"المستندات والمتابعة":"Documents et suivi",4,<>{permissions.templates&&link("/templates",ar?"نماذج العقود":"Modèles de contrat",4)}{permissions.delivery&&link("/deliveries",ar?"التسليم والتذكيرات":"Livraisons et rappels",5)}{permissions.sheets&&link("/sheets","Google Sheets",4)}</>)}

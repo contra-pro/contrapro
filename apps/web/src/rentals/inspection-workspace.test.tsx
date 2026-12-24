@@ -36,3 +36,12 @@ it("requires acknowledgement and notes for a historical return without a departu
   expect(host.textContent).toContain(inspectionCopy("fr").legacy);expect(host.textContent).toContain(inspectionCopy("fr").financial);
   expect(send).toHaveBeenCalledTimes(1);
 });
+it.each(["fr","ar"] as const)("blocks departure when vehicle is out but keeps return available %s",async locale=>{
+  const send=vi.fn(async()=>({...history,physicallyOut:true}));
+  const view=(state:RentalView["state"])=><RentalInspectionPanel key={state} locale={locale} rental={{...rental,state}} send={send} onSaved={()=>{}}/>;
+  await act(async()=>root.render(view("confirme")));
+  expect(host.querySelector("form")).toBeNull();
+  expect(host.querySelector('[role="alert"]')?.textContent).toContain(inspectionCopy(locale).errors["vehicle-operationally-unavailable"]);
+  await act(async()=>root.render(view("en_cours")));
+  expect(host.querySelector("form")).not.toBeNull();
+});

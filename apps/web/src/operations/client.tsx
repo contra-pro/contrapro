@@ -5,7 +5,7 @@ import { operationsCopy } from "./copy";
 import { readRentalOperations } from "./model";
 import { rentalCommandConfirmed, rentalCommandNames } from "./rental-command";
 export async function sendOperation<T = unknown>(locale: Locale, action: string, input: object = {}): Promise<T> {
- try {const r=await fetch(`/${locale}/app/operations-action`,{method:"POST",credentials:"same-origin",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,input})});
+ try {const r=await fetch(`/${locale}/app/operations-action`,{method:"POST",redirect:"error",credentials:"same-origin",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,input})});
  if(r.redirected)throw Error("unavailable");const b=await r.json();if(!r.ok||b.ok!==true)throw Error(["command-pending","invalid","forbidden","conflict","quota","restricted","expired","not-found"].includes(b.code)?b.code:"unavailable");return (action==="rental"?readRentalOperations(b.value):b.value) as T;
  }catch(e){if(e instanceof Error&&["command-pending","invalid","forbidden","conflict","quota","restricted","expired","not-found"].includes(e.message))throw e;throw Error("unavailable");}
 }
@@ -26,7 +26,7 @@ export function useOperations<T>(locale: Locale, action: string, input: object =
    if(!alive.current)return;attempt.current=null;setUncertain(false);current.success?.(v);
    try{await refresh();if(alive.current){setNeedsRefresh(false);setMessage(c.success);}}catch{if(alive.current){setNeedsRefresh(true);setMessage(c.savedRefresh);}}
   }
-  catch(e){if(!alive.current)return;const code=e instanceof Error?e.message:"unavailable";setMessage(code==="unavailable"?c.uncertain:c[code as keyof typeof c]??c.unavailable);if(code==="unavailable"&&attempt.current){setUncertain(true);setCanReconcile((rentalCommandNames as readonly string[]).includes(attempt.current.action));}else{attempt.current=null;setCanReconcile(false);setUncertain(false);if(["conflict","command-pending"].includes(code))setNeedsRefresh(true);}}
+  catch(e){if(!alive.current)return;const code=e instanceof Error?e.message:"unavailable";const pending=code==="unavailable"||code==="command-pending";setMessage(pending?c.uncertain:c[code as keyof typeof c]??c.unavailable);if(pending&&attempt.current){setUncertain(true);setCanReconcile((rentalCommandNames as readonly string[]).includes(attempt.current.action));}else{attempt.current=null;setCanReconcile(false);setUncertain(false);if(code==="conflict")setNeedsRefresh(true);}}
   finally{flight.current=false;if(alive.current)setBusy(false);}
  };
  const reconcile=async()=>{

@@ -4,6 +4,25 @@ import {createRoot,type Root} from 'react-dom/client';
 import {afterEach,beforeEach,expect,it,vi} from 'vitest';
 import {RentalAmendments} from './amendment-workspace';
 const id='11111111-1111-4111-8111-111111111111';
+it('requires an open preview and never generates on an input read failure',async()=>{
+ vi.stubGlobal('URL',class extends URL{static createObjectURL(){return 'blob:test';}static revokeObjectURL(){}});
+ const send=vi.fn(async()=>[{...a,state:'proposed',sessionId:null,artifactId:null,pinned:false}]);
+ const docs=vi.fn(async(_locale:string,action:string)=>{
+   if(action==='preview-download')return new Blob(['%PDF-']);
+   if(action==='amendment-input')throw Error('unavailable');
+   return [];
+ });
+ await act(async()=>root.render(<RentalAmendments locale="fr" rentalId={id} version={2} send={send} documents={docs}/>));
+ const button=(label:string)=>[...host.querySelectorAll('button')].find(b=>b.textContent===label);
+ const issue='Émettre l’avenant';
+ expect(button(issue)).toBeUndefined();
+ await act(async()=>button('Préparer l’aperçu')!.click());
+ await act(async()=>button(issue)!.click());
+ expect(docs.mock.calls.map(c=>c[1])).toEqual(['list','preview-generate','preview-download','amendment-input']);
+ expect(button(issue)?.disabled).toBe(false);
+ await act(async()=>button('Fermer l’aperçu')!.click());
+ expect(button(issue)).toBeUndefined();
+});
 const a={id,rentalId:id,reference:'AV-SYNTHETIC-1',state:'finalized',pinned:true,baseVersion:2,oldEnd:'2026-12-11T12:00:00Z',newEnd:'2026-12-12T12:00:00Z',oldTotalMinor:'35000',newTotalMinor:'70000',differenceMinor:'35000',deadline:'2026-12-11T12:00:00Z',sessionId:id,artifactId:id,appliedVersion:null,rootSessionId:id,predecessorId:null,resolutionCode:null};
 let host:HTMLDivElement,root:Root;
 beforeEach(()=>{vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);host=document.createElement('div');document.body.append(host);root=createRoot(host);});

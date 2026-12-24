@@ -61,11 +61,14 @@ export async function rentalDetail(client: SupabaseClient, agencyId: string, id:
     physicalUnavailable: d.physicalUnavailable, overdueConflict: d.overdueConflict };
 }
 export async function rentalChoices(client: SupabaseClient, agencyId: string, kind: "client" | "vehicle", search: string, page: number) {
+  if (!validPage(page)) throw new RentalFault("invalid");
   const data = await rentalRpc(client, "contratpro_rental_choices", { p_agency_id: agencyId, p_kind: kind, p_search: search, p_page: page });
   if (!isRecord(data) || !Array.isArray(data.items) || data.items.length > 20 || typeof data.total !== "number" || !Number.isSafeInteger(data.total) || data.total < data.items.length) throw new RentalFault("unavailable");
   const items: RentalChoice[] = data.items.map((item: unknown) => {
-    if (!isRecord(item) || !isUuid(item.id) || typeof item.label !== "string" || !item.label || item.label.length > 250) throw new RentalFault("unavailable");
+    if (!isRecord(item) || !isUuid(item.id) || typeof item.label !== "string" || !item.label.trim() || item.label.length > 250) throw new RentalFault("unavailable");
     return { id: item.id, label: item.label };
   });
+  const expected = Math.min(20, Math.max(0, data.total - (page - 1) * 20));
+  if (items.length !== expected || new Set(items.map(item => item.id.toLowerCase())).size !== items.length) throw new RentalFault("unavailable");
   return { items, total: data.total };
 }

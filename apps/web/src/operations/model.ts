@@ -38,7 +38,8 @@ export function balances(total: string, entries: Pick<Payment, "id" | "kind" | "
   let paid = 0n, held = 0n;
   const deltas = new Map<string, { paid: bigint; held: bigint }>(); const reversed = new Set<string>();
   for (const e of entries) {
-    if (!/^[1-9][0-9]{0,17}$/.test(e.amountMinor) || deltas.has(e.id)) throw new OperationFault("invalid");
+    if (!kinds.includes(e.kind) || (e.kind === "reversal") !== (e.reverses !== null) ||
+        typeof e.amountMinor !== "string" || !/^[1-9][0-9]{0,17}$/.test(e.amountMinor) || deltas.has(e.id)) throw new OperationFault("invalid");
     const n = BigInt(e.amountMinor); let delta = { paid: ["advance", "payment"].includes(e.kind) ? n : 0n, held: e.kind === "deposit-in" ? n : e.kind === "deposit-out" ? -n : 0n };
     if (e.kind === "reversal") {
       const original = entries.find(x => x.id === e.reverses), d = e.reverses ? deltas.get(e.reverses) : undefined;
@@ -53,7 +54,7 @@ export function balances(total: string, entries: Pick<Payment, "id" | "kind" | "
 /** Verify the RPC's ledger-derived display totals without accepting editable labels. */
 export function readRentalOperations(v: unknown): RentalOperations {
   if (!isRecord(v) || typeof v.totalMinor !== "string" || !/^(0|[1-9][0-9]{0,18})$/.test(v.totalMinor) || !Array.isArray(v.payments) ||
-    typeof v.revision !== "number" || !Number.isInteger(v.revision) || v.revision < 0 || typeof v.canPay !== "boolean" || !["brouillon","confirme","en_cours","termine","annule"].includes(String(v.state)) ||
+    typeof v.revision !== "number" || !Number.isSafeInteger(v.revision) || v.revision < 0 || typeof v.canPay !== "boolean" || typeof v.state !== "string" || !["brouillon","confirme","en_cours","termine","annule"].includes(v.state) ||
     !(v.signerId === null || isUuid(v.signerId)) || !Array.isArray(v.eligibleSigners) || !v.eligibleSigners.every(s => isRecord(s) && isUuid(s.id) && typeof s.name === "string" && s.name.length <= 200)) throw new OperationFault("unavailable");
   if(BigInt(v.totalMinor)>1000000000000000000n||v.depositPlannedMinor!==undefined&&(typeof v.depositPlannedMinor!=="string"||!/^(0|[1-9][0-9]{0,12})$/.test(v.depositPlannedMinor)||BigInt(v.depositPlannedMinor)>1000000000000n))throw new OperationFault("unavailable");
   const payments = v.payments.map(p => {

@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from 'react';
 import type {Locale} from '../i18n/locales';
+import {LocalTime} from "./local-time";
 import {sendDocument} from '../documents/client';
 import type {Template} from '../documents/model';
 import {readAmendment,type Amendment,type AmendmentInput} from './amendments';
@@ -18,7 +19,8 @@ const mad=(s:string)=>`${BigInt(s)/100n}.${(BigInt(s)%100n).toString().padStart(
 export function RentalAmendments({locale,rentalId,version,send:request=send,documents=sendDocument,onApplied}:{locale:Locale;rentalId:string;version:number;send?:Sender;documents?:typeof sendDocument;onApplied?:()=>void}){
  const c=labels[locale],[items,setItems]=useState<Amendment[]|null>(null),[templates,setTemplates]=useState<Template[]>([]),[template,setTemplate]=useState(''),[end,setEnd]=useState(''),[issue,setIssue]=useState(''),[custom,setCustom]=useState<Record<string,string>>({}),[busy,setBusy]=useState(false),[blocked,setBlocked]=useState(false),[status,setStatus]=useState('');
  const flight=useRef(false),feedback=useRef<HTMLParagraphElement>(null);
- const [previewUrl,setPreviewUrl]=useState('');
+ const [preview,setPreview]=useState<{id:string;version:number;url:string}|null>(null);
+ const previewUrl=preview?.url??'';
  useEffect(()=>()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);},[previewUrl]);
  const refresh=useCallback(async()=>{const v=await request(locale,{action:'amendments',id:rentalId});if(!Array.isArray(v))throw Error();const rows=v.map(readAmendment);if(rows.some(a=>a.rentalId!==rentalId))throw Error();setItems(rows);},[request,locale,rentalId]);
  useEffect(()=>{let active=true;void request(locale,{action:'amendments',id:rentalId}).then(v=>{if(!Array.isArray(v))throw Error();const rows=v.map(readAmendment);if(rows.some(a=>a.rentalId!==rentalId))throw Error();if(active)setItems(rows);}).catch(()=>{if(active)setStatus(c.error);});void documents(locale,'list').then(v=>{if(active&&Array.isArray(v))setTemplates(v as Template[]);}).catch(()=>{});return()=>{active=false;};},[locale,rentalId,request,documents,c.error]);
@@ -32,14 +34,31 @@ export function RentalAmendments({locale,rentalId,version,send:request=send,docu
  {items===null?<p aria-busy="true">{locale==='ar'?'جار تحميل الملاحق…':'Chargement des avenants…'}</p>:!items.length?<p>{c.empty}</p>:items.map(a=><article key={a.id}>
  <h4><bdi>{a.reference}</bdi></h4><p>{c.states[a.state]}</p><dl><dt>{a.state==='applied'?(locale==='ar'?'قبل التطبيق':'Avant application'):c.current}</dt><dd><bdi>{a.oldEnd} · {mad(a.oldTotalMinor)} MAD</bdi></dd><dt>{a.state==='applied'?(locale==='ar'?'الشروط المطبقة':'Conditions appliquées'):c.proposed}</dt><dd><bdi>{a.newEnd} · {mad(a.newTotalMinor)} MAD</bdi></dd><dt>{c.difference}</dt><dd><bdi>{mad(a.differenceMinor)} MAD</bdi></dd></dl>
  {a.pinned&&a.state!=='applied'?<p>{c.pinned}</p>:['proposed','partially_signed'].includes(a.state)&&<p>{c.hold} : <bdi>{a.oldEnd} → {a.newEnd} · {a.deadline}</bdi></p>}
- {a.state==='proposed'&&<><button disabled={busy||blocked} onClick={()=>void run(async()=>{await documents(locale,'preview-generate',{rentalId,amendmentId:a.id,requestId:a.id});setPreviewUrl(URL.createObjectURL(await documents(locale,'preview-download',{rentalId,amendmentId:a.id,requestId:a.id},true) as Blob));})}>{c.preview}</button>
- <button disabled={busy||blocked} onClick={()=>void run(async()=>{const v:unknown=await documents(locale,'amendment-input',{rentalId,amendmentId:a.id});if(!isRecord(v))throw Error();await documents(locale,'generate',{...v,rentalId,amendmentId:a.id,rentalVersion:a.baseVersion,requestId:a.id,status:'issued'});await refresh();},true)}>{c.issueDocument}</button></>}
+ {a.state==='proposed'&&!a.artifactId&&[false,true].map(generate=><button key={String(generate)} disabled={busy||blocked} onClick={()=>void run(async()=>{
+   setPreview(null);
+   const input={rentalId,amendmentId:a.id,requestId:a.id};
+   if(generate)await documents(locale,'preview-generate',input);
+   const pdf=await documents(locale,'preview-download',input,true);
+   if(!(pdf instanceof Blob)||!pdf.size)throw Error();
+   setPreview({id:a.id,version:a.baseVersion,url:URL.createObjectURL(pdf)});
+ })}>{generate?c.preview:locale==='ar'?'فتح المعاينة الموجودة':'Ouvrir l’aperçu existant'}</button>)}
+ {a.state==='proposed'&&!a.artifactId&&<>
+ {preview?.id===a.id&&preview.version===a.baseVersion&&version===a.baseVersion?
+ <button disabled={busy||blocked} onClick={()=>void run(async()=>{
+   let v:unknown;
+   try{v=await documents(locale,'amendment-input',{rentalId,amendmentId:a.id});}
+   catch{setStatus(c.error);return;}
+   if(!isRecord(v)||typeof v.templateVersionId!=='string'||typeof v.issueDate!=='string'||!isRecord(v.custom)){setStatus(c.error);return;}
+   await documents(locale,'generate',{...v,rentalId,amendmentId:a.id,rentalVersion:a.baseVersion,requestId:a.id,status:'issued'});
+   setPreview(null);
+   await refresh();
+ },true)}>{c.issueDocument}</button>:<p>{locale==='ar'?'حضّر المعاينة وراجعها قبل إصدار الملحق.':'Préparez et vérifiez l’aperçu avant d’émettre l’avenant.'}</p>}</>}
  {['finalized','resolution_required'].includes(a.state)&&<button disabled={busy||blocked} onClick={()=>void run(()=>command({action:'apply',amendmentId:a.id}),true)}>{a.state==='resolution_required'?(locale==='ar'?'إعادة فحص الملحق وتطبيقه':'Réexaminer et appliquer l’avenant'):c.apply}</button>}
  {!a.pinned&&['proposed','partially_signed'].includes(a.state)&&<button disabled={busy||blocked} onClick={()=>void run(()=>command({action:'cancel',amendmentId:a.id}),true)}>{c.cancel}</button>}
  </article>)}
- {previewUrl&&<section><a href={previewUrl} download="avenant-apercu.pdf">{locale==='ar'?'تنزيل المعاينة':'Télécharger l’aperçu'}</a><button onClick={()=>setPreviewUrl('')}>{locale==='ar'?'إغلاق المعاينة':'Fermer l’aperçu'}</button><iframe title={c.preview} src={previewUrl} className={documentStyles.preview}/></section>}
- <form onSubmit={e=>{e.preventDefault();void run(async()=>{await command({action:'propose',end:new Date(end).toISOString(),templateVersionId:template,issueDate:issue,custom});},true);}}><fieldset disabled={busy||blocked||active||items===null}><legend>{c.prepare}</legend>
- <label>{c.end}<input type="datetime-local" required value={end} onChange={e=>setEnd(e.target.value)}/></label><label>{c.template}<select required value={template} onChange={e=>{setTemplate(e.target.value);setCustom({});}}><option value="">—</option>{templates.filter(t=>!t.archived).flatMap(t=>t.versions.map(v=><option key={v.id} value={v.id}>{t.name} · {v.revision}</option>))}</select></label>
+ {previewUrl&&<section><a href={previewUrl} download="avenant-apercu.pdf">{locale==='ar'?'تنزيل المعاينة':'Télécharger l’aperçu'}</a><button onClick={()=>setPreview(null)}>{locale==='ar'?'إغلاق المعاينة':'Fermer l’aperçu'}</button><iframe title={c.preview} src={previewUrl} className={documentStyles.preview}/></section>}
+ <form onSubmit={e=>{e.preventDefault();void run(async()=>{if(!end)throw Error('invalid');await command({action:'propose',end:new Date(end).toISOString(),templateVersionId:template,issueDate:issue,custom});},true);}}><fieldset disabled={busy||blocked||active||items===null}><legend>{c.prepare}</legend>
+ <LocalTime label={c.end+" · Casablanca"} initial="" locale={locale} change={setEnd}/><label>{c.template}<select required value={template} onChange={e=>{setTemplate(e.target.value);setCustom({});}}><option value="">—</option>{templates.filter(t=>!t.archived).flatMap(t=>t.versions.map(v=><option key={v.id} value={v.id}>{t.name} · {v.revision}</option>))}</select></label>
  <label>{c.issue}<input type="date" required value={issue} onChange={e=>setIssue(e.target.value)}/></label>
  {selected?.config.custom.map(key=><label key={key}>{key}<input maxLength={2000} value={custom[key]??''} onChange={e=>setCustom({...custom,[key]:e.target.value})}/></label>)}
  <button disabled={!template||!issue||!end} type="submit">{c.prepare}</button></fieldset></form></section>;

@@ -55,6 +55,17 @@ describe("Google row adapter with injected transport",()=>{
   const api=new GoogleSheets(true,transport);expect((await api.recoverSpreadsheet("synthetic-token",d.spreadsheetId,"Fixture",request)).spreadsheetId).toBe(d.spreadsheetId);
   await expect(api.recoverSpreadsheet("synthetic-token",d.spreadsheetId,"Other",request)).rejects.toThrow("conflict");expect(transport.mock.calls).toHaveLength(2);
  });
+ it("blocks grid growth at 10000 rows while allowing same-row updates",async()=>{
+  const f=fakeBook(),transport:Transport=async(url,init)=>url.includes("?fields=")?new Response(JSON.stringify({sheets:[{properties:{sheetId:42,title:"ContratPro",gridProperties:{rowCount:10000}}}]})):f.transport(url,init);
+  const api=new GoogleSheets(true,transport);
+  await expect(api.write("synthetic-token",aid,d,values,false)).rejects.toThrow("capacity");
+  expect(f.calls.some(c=>c.url.endsWith(":batchUpdate"))).toBe(false);
+  f.rows.push({values:[...values],metadataId:99});
+  const newer=row({...s,sequence:3},d,at);
+  expect(await api.write("synthetic-token",aid,d,newer,true)).toBe(99);
+  expect(f.rows).toHaveLength(1);
+  expect(f.rows[0]!.values).toEqual(newer);
+ });
  it("refuses oversized worksheets before a truncated ID scan can authorize a write",async()=>{
   const f=fakeBook(),transport:Transport=async(url,init)=>url.includes("?fields=")?new Response(JSON.stringify({sheets:[{properties:{sheetId:42,title:"ContratPro",gridProperties:{rowCount:10001}}}]})):f.transport(url,init);
   await expect(new GoogleSheets(true,transport).write("synthetic-token",aid,d,values,false)).rejects.toThrow("capacity");expect(f.calls.some(c=>c.url.endsWith(":batchUpdate"))).toBe(false);
@@ -73,6 +84,13 @@ describe("Google row adapter with injected transport",()=>{
  });
  it.each([[401,"revoked"],[403,"forbidden"],[429,"quota"],[503,"unavailable"]])("sanitizes HTTP %s to %s",async(status,code)=>{const f=fakeBook();f.fail(Number(status));await expect(f.api.inspect("synthetic-token",aid,d,values[0]!)).rejects.toThrow(String(code));});
  it("does not dispatch behind a disabled gate",async()=>{const transport=vi.fn();await expect(new GoogleSheets(false,transport).metadata("token",d.spreadsheetId)).rejects.toThrow("unavailable");expect(transport).not.toHaveBeenCalled();});
+ it.each([0,1,2])("refuses reconciliation with inconsistent binding column %i even if fingerprint matches",async index=>{
+  const wrong=[...values];wrong[index]=["other:contract","01","999"][index]!;
+  const repo:Repository={call:vi.fn(async()=>({destination:d,sequence:1,lease:"lease",fingerprint:fingerprint(wrong)})) as Repository["call"]};
+  const book=fakeBook();vi.spyOn(book.api,"inspect").mockResolvedValue({metadataId:99,values:wrong});
+  await expect(new SheetsWorker(repo,{access:async()=>"synthetic-token"},book.api).reconcile(aid,cid)).rejects.toThrow("conflict");
+  expect(repo.call).toHaveBeenCalledTimes(1);
+ });
  it("reconciles an inserted row after a lost response without another append",async()=>{
   const f=fakeBook();f.timeout();await expect(f.api.write("synthetic-token",aid,d,values,false)).rejects.toThrow("uncertain");
   const repo:Repository={call:vi.fn(async(_aid,action)=>action==="reconcile-context"?{destination:d,sequence:1,lease:"lease",fingerprint:fingerprint(values)}:true) as Repository["call"]};

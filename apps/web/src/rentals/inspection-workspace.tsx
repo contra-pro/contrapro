@@ -35,9 +35,11 @@ export function RentalInspectionPanel({ locale, rental, send, onSaved, onBusyCha
   if (failed) return <section role="alert"><p>{general.unavailable}</p><button onClick={() => { setFailed(false); reload(x => x + 1); }}>{copy.reload}</button></section>;
   if (!data) return <p role="status">{general.loading}</p>;
   const stage = rental.state === "confirme" ? "departure" : rental.state === "en_cours" ? "return" : null;
+  const unavailable=stage==="departure"&&(rental.physicalUnavailable||data.physicallyOut||data.vehicle.state!=="active"||data.vehicle.rentalStatus!=="available");
   return <section className={styles.panel} dir={locale === "ar" ? "rtl" : "ltr"}><h3>{copy.title}</h3>
+    {unavailable&&<p role="alert">{copy.errors["vehicle-operationally-unavailable"]}</p>}
     <p>{copy.operational}: {copy.statuses[data.vehicle.rentalStatus as keyof typeof copy.statuses]}{data.vehicle.state === "archived" ? ` · ${copy.archived}` : ""} · {copy.physical}: {data.physicallyOut ? copy.occupied : copy.returned}</p>
-    {stage && <InspectionForm key={`${rental.id}:${rental.version}:${generation}`} locale={locale} rental={rental} data={data} stage={stage} send={send} onSaved={onSaved} {...(onBusyChange ? { onBusyChange } : {})} onReload={() => { setData(null); onSaved(); }} />}
+    {stage && !unavailable && <InspectionForm key={`${rental.id}:${rental.version}:${generation}`} locale={locale} rental={rental} data={data} stage={stage} send={send} onSaved={onSaved} {...(onBusyChange ? { onBusyChange } : {})} onReload={() => { setData(null); onSaved(); }} />}
     <h4>{copy.history}</h4>{!data.items.length && <p>{copy.missing}</p>}
     {data.items.map(item => <section key={item.stage}><h5>{copy[item.stage]}</h5>
       <InspectionSummary locale={locale} value={item.payload} />

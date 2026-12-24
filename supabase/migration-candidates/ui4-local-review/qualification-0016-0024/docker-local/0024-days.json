@@ -1,0 +1,11 @@
+{
+  "sha256": "d09bde128533a1cabe7de3f3c2d4ac112fcee4d7feccd4d0387c316ed78027d4",
+  "julyUtc": "0011",
+  "julyLocal": "0110",
+  "decemberUtc": "0011",
+  "decemberLocal": "0011",
+  "februaryOffsetZero": true,
+  "authenticatedPaidCount": 1,
+  "rollbackVerified": true,
+  "state": "exited"
+}

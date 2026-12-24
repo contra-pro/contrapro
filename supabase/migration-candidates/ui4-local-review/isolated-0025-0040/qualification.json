@@ -1,0 +1,161 @@
+{
+  "isolatedOnly": true,
+  "steps": [
+    {
+      "file": "0025.sql",
+      "sha256": "c9e4e9ca612aabb6090c802de0626e6077901ab2541e312ee7abdca569e3aafa",
+      "initial": "c9e4e9ca612aabb6090c802de0626e6077901ab2541e312ee7abdca569e3aafa"
+    },
+    {
+      "file": "0026-owner.sql",
+      "sha256": "3f20c609bd97bc5aff4b120459f5514387c2b2318dc87a4d6857114d93a4a1e1",
+      "initial": "dc718b53c54a6f985a506cbf1a59f6f67d66cffa31c483d4db75dca1489f70f0"
+    },
+    {
+      "file": "0027.sql",
+      "sha256": "3b0a0fd5b0bc20245a8d68f799f1dbc002fb0d3135fb807d4f69237cf18347fb",
+      "initial": "3b0a0fd5b0bc20245a8d68f799f1dbc002fb0d3135fb807d4f69237cf18347fb"
+    },
+    {
+      "file": "0028.sql",
+      "sha256": "f2cfbf72fb235a3aa2876ef0eab5f1b3b9fb363364446bcc6fdaea4a6a3d1bda",
+      "initial": "f2cfbf72fb235a3aa2876ef0eab5f1b3b9fb363364446bcc6fdaea4a6a3d1bda"
+    },
+    {
+      "file": "0029.sql",
+      "sha256": "bb16630662028eba3ef5bf8cf827580fee21b72bbf4ae6693a3fdf6bfba405d7",
+      "initial": "bb16630662028eba3ef5bf8cf827580fee21b72bbf4ae6693a3fdf6bfba405d7"
+    },
+    {
+      "file": "0030.sql",
+      "sha256": "642f16830e9f9c46bbfa0d6aad0d43b8d8ec24884e98efe8c4bca5e2de96ebbf",
+      "initial": "642f16830e9f9c46bbfa0d6aad0d43b8d8ec24884e98efe8c4bca5e2de96ebbf"
+    },
+    {
+      "file": "0031.sql",
+      "sha256": "1c2caf7c4df4016a02594630d763fe5336db7709d2f85894dc1e0228fbd9e9df",
+      "initial": "1c2caf7c4df4016a02594630d763fe5336db7709d2f85894dc1e0228fbd9e9df"
+    },
+    {
+      "file": "0032.sql",
+      "sha256": "64517d8544798a326c47c2601981f90cac87b164062aa67553e6904e2b3aa7b6",
+      "initial": "64517d8544798a326c47c2601981f90cac87b164062aa67553e6904e2b3aa7b6"
+    },
+    {
+      "file": "0033.sql",
+      "sha256": "dd208976414d531e35fcbfc2011d214653252dbf6f97cf86baab6eb9677e89dd",
+      "initial": "dd208976414d531e35fcbfc2011d214653252dbf6f97cf86baab6eb9677e89dd"
+    },
+    {
+      "file": "0034.sql",
+      "sha256": "b8468d71d4f085d7ff9961ba8a577b935b6bb75eb1bf256302c4775c51cf06e8",
+      "initial": "b8468d71d4f085d7ff9961ba8a577b935b6bb75eb1bf256302c4775c51cf06e8"
+    },
+    {
+      "file": "0035.sql",
+      "sha256": "8006c08d1ccf286e7c5314b96b208478fe2c06870caad4421d7334c27f56101b",
+      "initial": "8006c08d1ccf286e7c5314b96b208478fe2c06870caad4421d7334c27f56101b"
+    },
+    {
+      "file": "0036.sql",
+      "sha256": "2cd1c4812f20466b75ac514fe8ead40dd735225e1147d8754e271dcbdc47eb36",
+      "initial": "2cd1c4812f20466b75ac514fe8ead40dd735225e1147d8754e271dcbdc47eb36"
+    },
+    {
+      "file": "0037-archive.sql",
+      "sha256": "3430f63acdddb400ebf634ed0a2e69804e1b7cf7cade0c086c5e14bcf1497419",
+      "initial": "75567156eacbe29356a015f4608588cdda39739c063e1b4d20105fc87b08cecd"
+    },
+    {
+      "file": "0038.sql",
+      "sha256": "67fc5f4516e28b11c511666499d4bf0d97ef2a82e05549790266d0bb2b37363b",
+      "initial": "67fc5f4516e28b11c511666499d4bf0d97ef2a82e05549790266d0bb2b37363b"
+    },
+    {
+      "file": "0039.sql",
+      "sha256": "d0958d765be9127bf155ead4ed54ff5972f10cd520cc94c1adac6213543ab99e",
+      "initial": "d0958d765be9127bf155ead4ed54ff5972f10cd520cc94c1adac6213543ab99e"
+    },
+    {
+      "file": "0040.sql",
+      "sha256": "15c6d9539bb1b1cb13d7cb29d77d6534acc0a2f9e1cb0dabeb10dbf3c5cb3bc3",
+      "initial": "15c6d9539bb1b1cb13d7cb29d77d6534acc0a2f9e1cb0dabeb10dbf3c5cb3bc3"
+    }
+  ],
+  "proof": {
+    "integrity": {
+      "algorithm": "sha256-chain",
+      "head": "aa31632dbb58b821381431c693ea6b408a6a500866b1f73b599e851143f0d436",
+      "independentlyCertifiedTime": false,
+      "absoluteTamperProof": false
+    },
+    "events": 11,
+    "files": [
+      {
+        "name": "issued",
+        "pages": 2,
+        "bytes": 9230,
+        "sha": "1077bd41366e0d90783242ecc21f1f1d53ad12e8844a6142b353cad72d27b123"
+      },
+      {
+        "name": "agency",
+        "pages": 2,
+        "bytes": 9801,
+        "sha": "4132d5f525fee08417c8d953163df031e5432ad9310bce38996f3b134ea97fa8"
+      },
+      {
+        "name": "signed",
+        "pages": 3,
+        "bytes": 12360,
+        "sha": "a4ac0627854c75a5d3fd1c8e09e06ccb0f136326bc81cd78bc506b9e38fb321a"
+      }
+    ],
+    "tamperRejected": true
+  },
+  "archive": {
+    "paid": 1,
+    "unpaid": 1,
+    "partial": 0,
+    "dueMinor": "12345",
+    "receivedMinor": "37035"
+  },
+  "results": [
+    "[\"transport-ready\",[\"renew\",null,\"awaiting_client\"],[\"verify\",null,null],[\"client-sign\",null,\"client_signed\"],[\"finalize-prepare\",null,\"finalization_pending\"]]",
+    "[\"transport-ready\",[\"finish\",9230,\"1077bd41366e0d90783242ecc21f1f1d53ad12e8844a6142b353cad72d27b123\"],[\"create\",null,\"awaiting_agency\"]]",
+    "[\"transport-ready\",[\"get\",null,\"finalization_pending\"],[\"complete\",12360,\"a4ac0627854c75a5d3fd1c8e09e06ccb0f136326bc81cd78bc506b9e38fb321a\"],\"completed\",[\"evidence\",null,null]]",
+    "[\"transport-ready\",\"pdf reserve replay\",[\"pdf\",\"POST\",200,null],[\"pdf\",7590,\"d75b1d0bbd33c00e9cd3600c97b05d4924b39186c68e78698264973d385b6ba2\"],\"pending hidden\",\"pdf published replay ACL\",\"docx reserve replay\",[\"docx\",\"POST\",200,null],[\"docx\",14546,\"6b0c62344d56615680c9b2b934af37ccac386bb034b61697737b7fc3dabd4aec\"],\"pending hidden\",\"docx published replay ACL\"]",
+    "[\"transport-ready\",[\"cancel\",null,\"cancelled\"],[\"create\",null,\"awaiting_agency\"],[\"agency-sign\",9801,\"4132d5f525fee08417c8d953163df031e5432ad9310bce38996f3b134ea97fa8\"],\"agency_signed\",[\"invite\",null,\"awaiting_client\"],[\"document\",\"verification-failed\",null],[\"verify\",\"verification-failed\",null],[\"verify\",null,null]]",
+    "[\"transport-ready\",\"clause\"]",
+    "t\nprepared\nconfirmed|\nconfirmed\nconfirme|5|3|37035\nproposed\navailable\n0",
+    "t\nprepared\nconfirmed|\nconfirmed\nprepared\nconfirmed|\nconfirmed\nprepared\nconfirmed|\nconfirmed\ntermine|8|4|49380\ndeparture|12501|4|false\nreturn|12600|2|true\nmaintenance\n0",
+    "prepared\nrefused|P4L03\nrefused\nprepared\nrefused|40001\nrefused\nprepared\nrefused|40001\nrefused\nconfirme|5|3|37035\navailable\n0",
+    "role-save|t\ninvite|t\naccept|t\n{\"read\": true, \"create\": false, \"update\": false, \"archive\": false}\nsigner-grant|t\nsigner-grant|t\nmember-state|t\nrevoked\n2"
+  ],
+  "source": {
+    "changed": [],
+    "matched": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "parallel": {
+    "a": "fc23ef5da48e46e79093eeb34e402add9073f1d521381e2f7761efba5e5c0f8f",
+    "b": "fc23ef5da48e46e79093eeb34e402add9073f1d521381e2f7761efba5e5c0f8f"
+  },
+  "counters": "documents|1|0\nsignatures|2|0\nstorage|53527|9801\ntemplates|1|0",
+  "roles": "1",
+  "nav": {
+    "team": true,
+    "sheets": false,
+    "billing": true,
+    "clients": true,
+    "rentals": true,
+    "branding": true,
+    "delivery": false,
+    "vehicles": true,
+    "templates": true
+  }
+}

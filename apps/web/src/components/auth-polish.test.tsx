@@ -6,8 +6,13 @@ vi.mock('../auth/session-sync',()=>({SessionSync:()=>null}));
 it.each(['fr','ar'] as const)('%s: visibility is local, accessible and preserves native password submission',async locale=>{
  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);const host=document.createElement('div');document.body.append(host);const root=createRoot(host);const network=vi.spyOn(globalThis,'fetch'),storage=vi.spyOn(Storage.prototype,'setItem');
  try{await act(async()=>root.render(<AuthView locale={locale} mode="sign-up" configured legalRelease={legal}/>));const input=host.querySelector<HTMLInputElement>('#auth-password')!;input.value='a private password';const toggle=host.querySelector<HTMLButtonElement>('[aria-controls="auth-password"]')!;
+ const name=toggle.getAttribute('aria-label');
+ const confirm=host.querySelector<HTMLButtonElement>('[aria-controls="auth-confirm"]')!;
+ expect(name).toContain(authMessages(locale).password);
+ expect(confirm.getAttribute('aria-label')).toContain(authMessages(locale).confirmPassword);
+ expect(name).not.toBe(confirm.getAttribute('aria-label'));
  expect(toggle.type).toBe('button');expect(toggle.getAttribute('aria-pressed')).toBe('false');expect(input.minLength).toBe(12);expect(input.maxLength).toBe(128);
- await act(async()=>toggle.click());expect(input.type).toBe('text');expect(toggle.getAttribute('aria-pressed')).toBe('true');expect(new FormData(host.querySelector('form')!).get('password')).toBe('a private password');
+ await act(async()=>toggle.click());expect(input.type).toBe('text');expect(toggle.getAttribute('aria-label')).toBe(name);expect(toggle.getAttribute('aria-pressed')).toBe('true');expect(new FormData(host.querySelector('form')!).get('password')).toBe('a private password');
  await act(async()=>toggle.click());expect(input.type).toBe('password');expect(input.value).toBe('a private password');expect(storage).not.toHaveBeenCalled();expect(network).not.toHaveBeenCalled();expect(host.querySelector('form')?.getAttribute('action')).toBe(`/${locale}/auth/sign-up`);
  }finally{await act(async()=>root.unmount());host.remove();vi.restoreAllMocks();vi.unstubAllGlobals();}
 });

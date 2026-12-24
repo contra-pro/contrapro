@@ -1,0 +1,58 @@
+/* UI 4 — adapt the authenticated controls to the approved shell. */
+@media screen {
+.ui4-live .shell .workspace{padding-top:0}
+.ui4-live .shell .header-disclosure>summary.mp-search::after{content:none}
+.ui4-live .shell .masthead .mp-search{min-width:0}
+.ui4-live .shell .mp-office summary span{white-space:normal;overflow-wrap:anywhere}
+.ui4-live .shell .mp-office summary svg{flex:none}
+.ui4-live .shell .mp-stats button.op-kpi{gap:8px;transform:none}
+.ui4-live .shell .mp-stats button:disabled .op-kpi-help{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.ui4-live .shell .mp-stats button:disabled strong{color:var(--muted)}
+.ui4-live .shell .mp-chart .ui4-empty{font-size:13px}
+.ui4-live .shell .mp-stats button:disabled span{color:var(--muted)}
+.ui4-live .shell .sidebar-account .mp-user b{color:var(--blue)}
+.ui4-live .shell .masthead .mp-crumb strong{max-width:35vw}
+.ui4-live .shell .masthead .languages a[lang=fr]{font-size:0}
+.ui4-live .shell .masthead .languages a[lang=fr]::after{content:"FR";font-size:13px}
+
+.ui4-live .shell.cp-production{font-family:ReviewGeist,"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif}
+.ui4-live .shell .masthead .header-disclosure{margin-inline-start:auto}
+.ui4-live .masthead .notification-label,.ui4-live .masthead .languages [aria-current=page]{display:none}
+.ui4-live .shell .masthead .languages a{background:none;color:var(--ink);font-weight:600}
+.ui4-live .mp-crumb{min-width:0}
+.ui4-live .mp-crumb strong,.ui4-live .mp-office summary span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ui4-live .shell .masthead .header-popover,.ui4-live .workspace-alert-panel{background:var(--surface);color:var(--ink);border:1px solid var(--line);z-index:10;max-width:calc(100vw - 24px);max-height:70dvh;overflow:auto}
+.ui4-live .sidebar-account form button{width:100%;justify-content:center}
+.ui4-live .shell .sidebar-account{min-width:0}
+.ui4-live .shell .sidebar-account .mp-user b{display:grid;place-items:center}
+.ui4-live .shell .sidebar-account .mp-user span{min-width:0;overflow-wrap:anywhere}
+.ui4-live .shell .v41-dashboard{display:block;min-width:0}
+.ui4-live .shell .v41-dashboard .sr-heading{background:none;border:none;box-shadow:none;padding:0;margin:0}
+.ui4-live .shell .mp-stats button{height:auto;white-space:normal;min-width:0;box-shadow:none;opacity:1;border-radius:0;background:none;color:var(--ink)}
+.ui4-live .shell .mp-stats button:disabled{cursor:default}
+.ui4-live .shell .mp-stats button span{min-width:0;overflow-wrap:anywhere}
+.ui4-live .mp-stats svg{flex:none;width:17px;height:17px}
+.ui4-live .mp-stats .op-kpi-help{font-size:11px;font-weight:400;color:var(--muted)}
+.ui4-live .mp-panels{margin-block:16px}
+.ui4-live .ui4-empty{display:grid;place-items:center;align-content:center;gap:16px;color:var(--muted);min-height:160px;text-align:center}
+.ui4-live .ui4-ring{display:grid;place-items:center;width:120px;aspect-ratio:1;border:14px solid var(--line);border-radius:50%;font-size:24px}
+.ui4-live .ui4-planning{padding:18px 22px;margin-block:16px}
+.ui4-live .ui4-planning p{padding-block-start:16px;border-top:1px solid var(--line);color:var(--muted)}
+.ui4-live .cpv41-priorities{margin:16px 0}
+.ui4-live .cpv41-priority-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:16px}
+.ui4-live .cpv41-priority-grid>div{border:1px solid var(--line);border-radius:var(--radius);padding:16px;background:var(--surface)}
+.ui4-live .cpv41-priority-grid [role=status]{background:none;padding:0;color:var(--muted)}
+.ui4-live .shell #main :is(.op-panel,.cpv41-priorities,.mp-box){min-width:0;overflow-wrap:anywhere}
+.ui4-live .shell .sidebar-account form button:focus-visible,.ui4-live .shell :is(summary,a,button):focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+}
+@media screen and (max-width:1023px){
+.ui4-live .shell .sidebar .agency-navigation{grid-template-columns:minmax(0,1fr);align-items:start}
+}
+@media screen and (max-width:760px){
+.ui4-live .shell .masthead .mp-crumb{display:none}
+.ui4-live .shell .masthead :is(.header-popover,.workspace-alert-panel){position:fixed;inset-inline:12px;top:var(--bar);width:auto}
+.ui4-live .shell .masthead{gap:5px;padding-inline:10px}
+.ui4-live .shell .mp-panels .mp-fleet{display:block}
+.ui4-live .shell .mp-stats button{padding:12px}
+}
+@media (prefers-reduced-motion:reduce){.ui4-live .shell *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

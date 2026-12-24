@@ -45,7 +45,11 @@ export class GoogleSheets {
     if((ids.values?.length??0)>=9999)throw new SheetsFault("capacity");
     const matches=(ids.values??[]).map((v,i)=>({id:v[0],index:i+1})).filter(v=>v.id===id),found=(await this.search(token,d,identityKey,id)).filter(m=>m.location.dimensionRange?.sheetId===d.sheetId);
     if(found.length>1||matches.length>1||found.length!==matches.length)throw new SheetsFault("conflict");
-    if(!found.length)return null;
+    if(!found.length){
+      // insertDimension grows the grid even when its trailing rows are empty.
+      if(sheet.properties.gridProperties.rowCount===10000)throw new SheetsFault("capacity");
+      return null;
+    }
     const m=found[0]!,r=m.location.dimensionRange;if(!r||r.sheetId!==d.sheetId||r.startIndex!==matches[0]!.index||r.endIndex!==r.startIndex+1)throw new SheetsFault("conflict");
     const actual=await this.api<{sheets:Sheet[]}>(token,`/${d.spreadsheetId}?ranges=${encodeURIComponent(`'${escaped}'!A${r.startIndex+1}:${column(headers(d).length)}${r.startIndex+1}`)}&includeGridData=true`);
     const values=actual.sheets[0]?.data?.[0]?.rowData?.[0]?.values??[];

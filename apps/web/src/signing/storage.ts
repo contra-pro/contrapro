@@ -17,6 +17,11 @@ export class SigningStorage implements PrivateStorage {
     return new SupabasePrivateStorage(createClient(url,secret,{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:(input,init)=>fetch(input,{...init,redirect:"error",cache:"no-store",signal:init?.signal?AbortSignal.any([init.signal,AbortSignal.timeout(15000)]):AbortSignal.timeout(15000)})}}),agencyId);
   }
   get(key:string) {return this.forKey(key).get(key);}
+  async publish<T>(intent:import('../storage-admission/core').UploadIntent,bytes:Uint8Array){
+    scopedKey(intent.publication.agencyId,intent.key);
+    const {AdmissionStorage}=await import('../storage-admission/runtime');
+    return new AdmissionStorage(this.requestClient).publish<T>(intent,bytes);
+  }
   put(key:string,bytes:Uint8Array,mime:string) {return this.forKey(key).put(key,bytes,mime);}
   async remove():Promise<void> {throw new SigningFault("forbidden");}
 }

@@ -18,6 +18,11 @@ export function scopedKey(agencyId: string, key: string) {
 /** Request JWT only. No service role and no public URL method. */
 export class SupabasePrivateStorage implements PrivateStorage {
   constructor(private client: SupabaseClient, private agencyId: string) { scope(agencyId); }
+  async publish<T>(intent:import('../storage-admission/core').UploadIntent,bytes:Uint8Array){
+    scopedKey(this.agencyId,intent.key);if(intent.publication.agencyId!==this.agencyId)throw new DocumentFault('forbidden');
+    const {AdmissionStorage}=await import('../storage-admission/runtime');
+    return new AdmissionStorage(this.client).publish<T>(intent,bytes);
+  }
   async put(key: string, bytes: Uint8Array, mime: string) {
     scopedKey(this.agencyId, key);
     if (bytes.length > maxUpload || !key.includes(sha256(bytes))) throw new DocumentFault("invalid");

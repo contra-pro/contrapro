@@ -14,6 +14,18 @@ beforeEach(()=>{vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);host=document.cre
 afterEach(async()=>{await act(async()=>root.unmount());host.remove();vi.unstubAllGlobals();});
 async function click(text:string){await act(async()=>{const button=[...host.querySelectorAll("button")].find(x=>x.textContent===text);expect(button).toBeDefined();button!.click();});}
 function Panel(){const op=useOperations<RentalOperations>("fr","rental",{rentalId:id},initial);return <>{op.feedback}<button disabled={op.locked} onClick={()=>void op.perform("payment",{rentalId:id,revision:op.data!.revision,payment})}>Record</button><button disabled={op.busy} onClick={op.refresh}>Refresh</button></>;}
+it("keeps a pending payment locked across a balance refresh and reads the original command",async()=>{
+ const calls:{action:string;input:unknown}[]=[];
+ vi.stubGlobal("fetch",vi.fn(async(_url,init?:RequestInit)=>{
+  const b=JSON.parse(String(init?.body));calls.push(b);
+  if(b.action==="payment")return Response.json({ok:false,code:"command-pending"},{status:409});
+  return Response.json({ok:true,value:b.action==="rental"?{...initial,totalMinor:"70000"}:{status:"pending"}});
+ }));
+ await act(async()=>root.render(<Panel/>));await click("Record");await click("Refresh");await click("Record");
+ await click("Vérifier la commande");
+ expect(calls.filter(c=>c.action==="payment")).toHaveLength(1);
+ expect(calls.at(-1)).toMatchObject({action:"rental-command-result",input:{command:"payment",input:calls[0]!.input}});
+});
 it("reconciles a committed payment with a read-only receipt lookup after a lost response",async()=>{
   let command:Record<string,unknown>={};const calls:Record<string,unknown>[]=[];
   vi.stubGlobal("fetch",vi.fn(async(_url,init?:RequestInit)=>{const b=JSON.parse(String(init?.body));calls.push(b);

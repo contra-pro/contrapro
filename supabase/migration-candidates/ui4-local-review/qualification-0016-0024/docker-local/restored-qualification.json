@@ -1,0 +1,51 @@
+{
+  "status": "ISOLATED_ONLY_PBL02_NO_INSTALL",
+  "dump": "fc0f31fea8d0c8d13c0233488ffbf05742a45007c779cb6a136d215b9ec22691",
+  "storage": "93fd386c157af25d4e77f0997e2180b0b9595ec35842f314f640a3d2e6bc968e",
+  "backupManifest": "07f7d5212af8e761f4c7472aa0b1d508297a51e53b8f94b50e07ddbe44609c53",
+  "restoredTables": 60,
+  "unchanged": 57,
+  "preservedWithAdditions": {
+    "permissions": 7,
+    "buckets": 1,
+    "versions": 9
+  },
+  "rollback": "22012",
+  "concurrency": {
+    "race": [
+      "OK",
+      "23P01"
+    ],
+    "locked": true,
+    "otherAgency": "42501",
+    "fakeAmendment": "22023",
+    "resumeSameRequest": true,
+    "changedInput": "23P01",
+    "finishReplay": true,
+    "jobsArtifactsIssuedMetadataStorageTotalUsedReserved": "1|1|1|5|1|0"
+  },
+  "dashboard": {
+    "hash": "c7296b56c0d4f93bff4353d30936fff033eaa5267910a3a7ccf2b105e8a79886",
+    "before": {
+      "paid": 0,
+      "unpaid": 2,
+      "partial": 0,
+      "dueMinor": "49380",
+      "receivedMinor": "0"
+    },
+    "after": {
+      "paid": 0,
+      "unpaid": 1,
+      "partial": 1,
+      "dueMinor": "39380",
+      "receivedMinor": "10000"
+    },
+    "depositExcluded": true,
+    "rollback": true,
+    "otherDenied": true
+  },
+  "cloneBatch": "b92ec074a4a40d32670ecc2d339a7e2da089779656dcbd92aeffba528086d2c2",
+  "postgrestCatalogOnly": 3,
+  "applicationInstallAttempts": 0,
+  "state": "exited"
+}

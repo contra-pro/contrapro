@@ -1,0 +1,7 @@
+import { expect,it } from "vitest";
+import { readArchivePage } from "./archive-model";
+export const archiveFixture={id:"11111111-1111-4111-8111-111111111111",reference:"CTR-SYNTHETIC",state:"confirme",version:1,createdAt:"2026-12-01T00:00:00Z",start:"2026-12-14T09:00:00Z",end:"2026-12-17T09:00:00Z",client:"Client fictif",vehicle:"TEST-001",archived:false,agencySigned:false,clientSigned:false,completed:false,payment:"unpaid"};
+it("reads a bounded archive page and preserves its pagination snapshot",()=>{const page={items:[archiveFixture],total:31,asOf:"2026-12-19T08:00:00.123456Z"};expect(readArchivePage(page)).toEqual(page);});
+it.each([null,{items:[],total:-1,asOf:"2026-12-19T08:00:00Z"},{items:[],total:0,asOf:"invalid"},{items:[archiveFixture],total:0,asOf:"2026-12-19T08:00:00Z"}])("rejects malformed archive page %j",value=>{expect(()=>readArchivePage(value)).toThrow("unavailable");});
+it.each([{id:"../foreign"},{version:"1"},{state:"unknown"},{start:"invalid"},{archived:"false"},{payment:["paid"]}])("rejects invalid row attributes %j",change=>{expect(()=>readArchivePage({items:[{...archiveFixture,...change}],total:1,asOf:"2026-12-19T08:00:00Z"})).toThrow("unavailable");});
+it("rejects duplicate identities and pages beyond the server limit",()=>{expect(()=>readArchivePage({items:[archiveFixture,archiveFixture],total:2,asOf:"2026-12-19T08:00:00Z"})).toThrow("unavailable");expect(()=>readArchivePage({items:Array(21).fill(archiveFixture),total:21,asOf:"2026-12-19T08:00:00Z"})).toThrow("unavailable");});

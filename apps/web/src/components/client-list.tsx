@@ -25,7 +25,7 @@ export function ClientList({ locale, initial, canCreate, recent }: { locale: Loc
     if (query) void load(query); else setFailed(true);
   }
   return <section aria-label={copy.title} aria-busy={busy}>
-    {canCreate && <p><Link href={`/${locale}/app/clients/new`} prefetch={false}>{copy.create}</Link></p>}
+    {canCreate && <p><Link className="dashboard-primary-action" href={`/${locale}/app/clients/new`} prefetch={false}>{copy.create}</Link></p>}
     <form onSubmit={search} className="client-filters">
       <div><label htmlFor="client-search">{copy.search}</label><input id="client-search" name="search" type="search" maxLength={100} defaultValue={initial.query.search} /></div>
       <div><label htmlFor="client-filter">{copy.filter}</label><select id="client-filter" name="identityType" defaultValue={initial.query.identityType}>
@@ -38,10 +38,10 @@ export function ClientList({ locale, initial, canCreate, recent }: { locale: Loc
     {busy && <p role="status">{copy.busy}</p>}
     {!failed && <><p aria-live="polite">{copy.results}: {new Intl.NumberFormat(locale).format(page.total)}</p>
     {!items.length ? <p className="status-panel">{page.query.search || page.query.identityType !== "all" ? copy.noResults : copy.empty}</p> :
-      <div className="client-table-wrap"><table className="client-table"><caption>{copy.title}</caption><thead><tr>
+      <div className="client-table-wrap" role="region" aria-label={copy.title} tabIndex={0}><table className="client-table"><caption>{copy.title}</caption><thead><tr>
         <th scope="col">{copy.fields.lastName}</th><th scope="col">{copy.fields.phone}</th><th scope="col">{copy.fields.email}</th><th scope="col">{copy.fields.city}</th>
       </tr></thead><tbody>{items.map(item => <tr key={item.id}>
-        <th scope="row"><Link href={`/${locale}/app/clients/${item.id}`} prefetch={false}>{item.firstName} {item.lastName}</Link></th>
+        <th scope="row"><Link href={`/${locale}/app/clients/${item.id}`} prefetch={false}><span aria-hidden="true" className="srs-initials">{item.firstName.slice(0,1)}{item.lastName.slice(0,1)}</span>{item.firstName} {item.lastName}</Link></th>
         <td dir="ltr">{item.phone}</td><td dir="ltr">{item.email || "—"}</td><td>{item.city || "—"}</td>
       </tr>)}</tbody></table></div>}
     <nav className="client-pagination" aria-label={copy.page}>

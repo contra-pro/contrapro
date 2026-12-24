@@ -1,0 +1,32 @@
+{
+  "historicalPath": "supabase/migration-candidates/sql-editor-development-v3/20261124002000_billing_sql_editor_dev_v3.sql",
+  "historicalSha256": "f91bf2b13d74cbe372d94e4609fe77b3573cfcc3491069342713e5c567a615df",
+  "guard": "6e2ffc7f3a701dfe82a2aa5d9a3b84f71f2058c30a0068b89861e8a53de67169",
+  "commit": "2309c16fec33b5ee437c8763ed1b4b0e620ef15b495075dbc2a86d7d091e49bf",
+  "predecessors": [
+    {
+      "signature": "app_private.billing_storage()",
+      "sha256": "9ab449eedc0a1d6c17b1427999d3ec99c816e5397c5782d860e1214eb980e62d"
+    },
+    {
+      "signature": "app_private.billing_reserve(uuid,text,text,bigint)",
+      "sha256": "437a2f80440925cf2f7b32ae2a1c871b0934421fe63dde45f8f3d294cbfe41eb"
+    },
+    {
+      "signature": "app_private.billing_settle(uuid,text,text,boolean)",
+      "sha256": "abd3039604b94e6d7a33683fc5d3a8a8bdfc9bd745949d8b5e9ea226a64c5b91"
+    },
+    {
+      "signature": "app_private.billing_access(uuid,text)",
+      "sha256": "e6dafd002234714dea4c84bc63137fcf0a17f54cbedf0a19dd555c287e7b9cae"
+    },
+    {
+      "signature": "app_private.billing_refresh(uuid)",
+      "sha256": "881bae768244e84a014b1cd96a8ac4c379e1ed13f638e8adfc2a4c1e65bb035a"
+    },
+    {
+      "signature": "app_private.billing_transition(uuid,text,uuid,text)",
+      "sha256": "ffd0ed3825d51c4c9fd7820537572b507cd475071ee76de0b2e1b64fc236af7d"
+    }
+  ]
+}

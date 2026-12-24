@@ -5,6 +5,9 @@ import "../globals.css";
 import "../production-design.css";
 import "../operational-design.css";
 import "../auth-design.css";
+import "../approved-foundation.css";
+import "../minimal-premium.css";
+import "../approved-runtime.css";
 
 // Page output must never enter the Full Route Cache, including future sensitive areas.
 export const dynamic = "force-dynamic";
@@ -20,5 +23,5 @@ export default async function LocaleLayout({ children, params }: {
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  return <html lang={locale} dir={direction(locale)}><body>{children}</body></html>;
+  return <html lang={locale} dir={direction(locale)}><body className="srs-ui">{children}</body></html>;
 }

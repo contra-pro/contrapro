@@ -3,23 +3,33 @@ import { useEffect, useRef, useState } from "react";
 import type { Locale } from "../i18n/locales";
 import type { Template } from "./model";
 import type { PreviewArtifact } from "./service";
-import { sendDocument } from "./client";
+import { sendDocument,documentOutcomeUncertain } from "./client";
 import { documentMessages } from "./messages";
 import { ClauseChoice } from "./clause-workspace";
 import styles from "./workspace.module.css";
 import {workflowCopy,type Workflow} from '../rentals/workflow';
+type ConfigurationAttempt={rentalId:string;templateVersionId:string;issueDate:string;custom:Record<string,string>;expectedRevision:number;requestId:string;clauseVersions?:string[]};
+function configurationMatches(value:unknown,attempt:ConfigurationAttempt){
+  if(!value||typeof value!=="object")return false;const v=value as Record<string,unknown>;
+  if(v.templateVersionId!==attempt.templateVersionId||v.issueDate!==attempt.issueDate||v.revision!==attempt.expectedRevision+1||!v.custom||typeof v.custom!=="object"||Array.isArray(v.custom))return false;
+  const custom=v.custom as Record<string,unknown>;
+  const savedClauses=v.clauseVersions;
+  return Object.keys(custom).length===Object.keys(attempt.custom).length&&Object.entries(attempt.custom).every(([k,x])=>custom[k]===x)&&(attempt.clauseVersions===undefined?savedClauses===undefined:Array.isArray(savedClauses)&&savedClauses.length===attempt.clauseVersions.length&&attempt.clauseVersions.every((id,i)=>savedClauses[i]===id));
+}
 
 export function DraftPreview({locale,rentalId,onReady,checkConfirmation}:{locale:Locale;rentalId:string;onReady?:(ready:boolean)=>void;checkConfirmation?:()=>Promise<Workflow>}) {
   const c=documentMessages(locale),ar=locale==="ar",[templates,setTemplates]=useState<Template[]>([]),[selected,setSelected]=useState(""),[custom,setCustom]=useState<Record<string,string>>({}),[date,setDate]=useState(()=>new Date().toISOString().slice(0,10)),[revision,setRevision]=useState(0);
   const [artifact,setArtifact]=useState<PreviewArtifact|null>(null),[dirty,setDirty]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(""),[url,setUrl]=useState(""),[retry,setRetry]=useState<string|null>(null),flight=useRef(false);
   const [override,setOverride]=useState(false),[clauses,setClauses]=useState<string[]>([]);
   const [workflow,setWorkflow]=useState<Workflow|null>(null),[configurationUnknown,setConfigurationUnknown]=useState(false),w=workflowCopy(locale);
+  const configurationAttempt=useRef<ConfigurationAttempt|null>(null),configurationRecovered=useRef(false);
   const version=templates.flatMap(t=>t.versions).find(v=>v.id===selected);
   useEffect(()=>{onReady?.((checkConfirmation?workflow?.document.ready===true:!!artifact&&!artifact.stale)&&!dirty&&!busy&&!retry&&!configurationUnknown);},[artifact,dirty,busy,retry,onReady,checkConfirmation,workflow,configurationUnknown]);
   async function load(){
     if(checkConfirmation){onReady?.(false);setWorkflow(null);}
     const [items,input,state,current,selection]=await Promise.all([sendDocument(locale,"list"),sendDocument(locale,"draft-input",{rentalId}),sendDocument(locale,"preview-state",{rentalId}),checkConfirmation?.(),sendDocument(locale,"selection",{rentalId})]);
     setTemplates((items as Template[]).filter(t=>!t.archived));
+    if(configurationAttempt.current){if(!configurationMatches(input,configurationAttempt.current)){setWorkflow(null);setConfigurationUnknown(true);setError(w.configurationUnknown);return;}configurationAttempt.current=null;configurationRecovered.current=true;}
     if(input){const v=input as {templateVersionId:string;custom:Record<string,string>;issueDate:string;revision:number;clauseVersions?:string[]};setSelected(v.templateVersionId);setCustom(v.custom);setDate(v.issueDate);setRevision(v.revision);setOverride(!!v.clauseVersions);setClauses(v.clauseVersions??[]);}else{setSelected(typeof selection==="string"?selection:"");setCustom({});setRevision(0);setOverride(false);setClauses([]);}
     setArtifact(state as PreviewArtifact|null);setWorkflow(current??null);setConfigurationUnknown(false);setDirty(false);setUrl('');
   }
@@ -28,12 +38,17 @@ export function DraftPreview({locale,rentalId,onReady,checkConfirmation}:{locale
   }).catch(()=>{if(live){setError(c.errors.unavailable);setWorkflow(null);}});return()=>{live=false;};},[locale,rentalId,c.errors.unavailable,checkConfirmation]);
   useEffect(()=>()=>{if(url)URL.revokeObjectURL(url);},[url]);
   async function run(work:()=>Promise<void>){if(flight.current)return;flight.current=true;setBusy(true);setError("");try{await work();}catch(e){const code=e instanceof Error?e.message:"unavailable";if(checkConfirmation)setWorkflow(null);setError(c.errors[code as keyof typeof c.errors]??c.errors.unavailable);}finally{flight.current=false;setBusy(false);}}
-  function change(){onReady?.(false);setDirty(true);setUrl("");}
+  function change(){onReady?.(false);configurationRecovered.current=false;setDirty(true);setUrl("");}
   async function generate(){
     let requestId=retry;
-    if(!requestId){try{await sendDocument(locale,"draft-configure",{rentalId,templateVersionId:selected,issueDate:date,custom,expectedRevision:revision,...(override?{clauseVersions:clauses}:{})});}catch(e){if(e instanceof Error&&e.message==='unavailable')setConfigurationUnknown(true);throw e;}setRevision(v=>v+1);requestId=crypto.randomUUID();setRetry(requestId);}
+    if(!requestId){
+      if(!configurationRecovered.current){const input:ConfigurationAttempt={rentalId,templateVersionId:selected,issueDate:date,custom:{...custom},expectedRevision:revision,requestId:crypto.randomUUID(),...(override?{clauseVersions:[...clauses]}:{})};configurationAttempt.current=input;
+        try{await sendDocument(locale,"draft-configure",input);configurationAttempt.current=null;}catch(e){if(documentOutcomeUncertain(e))setConfigurationUnknown(true);else configurationAttempt.current=null;throw e;}setRevision(v=>v+1);
+      }
+      configurationRecovered.current=false;requestId=crypto.randomUUID();setRetry(requestId);
+    }
     try{const a=await sendDocument(locale,"preview-generate",{rentalId,requestId}) as PreviewArtifact;setArtifact(a);setDirty(false);setRetry(null);if(checkConfirmation)setWorkflow(await checkConfirmation());setUrl(URL.createObjectURL(await sendDocument(locale,"preview-download",{rentalId,requestId},true) as Blob));}
-    catch(e){if(e instanceof Error&&e.message!=="unavailable")setRetry(null);throw e;}
+    catch(e){if(!documentOutcomeUncertain(e))setRetry(null);throw e;}
   }
   return <section className={styles.root} dir={ar?"rtl":"ltr"} aria-busy={busy}><h2>{ar?"معاينة المسودة قبل التأكيد":"Aperçu du brouillon avant confirmation"}</h2>
     <p>{ar?"معاينة غير نهائية وغير موقعة. لا تصدر عقداً ولا ترسل دعوات. أعد المعاينة بعد أي تعديل.":"Aperçu non final et non signé. Aucun contrat émis ni invitation envoyée. Régénérez après toute modification."}</p>

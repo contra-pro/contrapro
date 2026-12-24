@@ -10,7 +10,7 @@ import {RentalDocuments} from './workspace';
 import type {Artifact} from './model';
 import {RentalOperationsPanel} from '../operations/rental';
 import type {RentalOperations} from '../operations/model';
-const {send}=vi.hoisted(()=>({send:vi.fn()}));vi.mock('./client',()=>({sendDocument:send}));
+const {send}=vi.hoisted(()=>({send:vi.fn()}));vi.mock('./client',async original=>({...await original<typeof import('./client')>(),sendDocument:send}));
 afterEach(()=>{vi.clearAllMocks();vi.unstubAllGlobals();});
 it.each(['fr','ar'] as const)('allows the documented no-template mode only after authoritative readback in %s',async locale=>{
  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);send.mockImplementation(async(_l,action)=>action==='list'?[]:null);
@@ -21,14 +21,15 @@ it.each(['fr','ar'] as const)('allows the documented no-template mode only after
  }finally{await act(async()=>root.unmount());}
 });
 it('blocks a second configuration after an uncertain save until an explicit authoritative reload',async()=>{
- vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);const id='96000000-0000-4000-8000-000000000002',onReady=vi.fn();
- send.mockImplementation(async(_locale,action)=>{if(action==='list')return [{id,name:'Synthetic',archived:false,versions:[{id,revision:1,config}]}];if(action==='draft-input')return {templateVersionId:id,custom:{},issueDate:'2026-12-09',revision:1};if(action==='draft-configure')throw Error('unavailable');return null;});
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);const id='96000000-0000-4000-8000-000000000002',onReady=vi.fn();let recorded=false,attempt:Record<string,unknown>|null=null;
+  send.mockImplementation(async(_locale,action,input)=>{if(action==='list')return [{id,name:'Synthetic',archived:false,versions:[{id,revision:1,config}]}];if(action==='draft-input')return recorded&&attempt?{...attempt,revision:Number(attempt.expectedRevision)+1}:{templateVersionId:id,custom:{},issueDate:'2026-12-09',revision:1};if(action==='draft-configure'){attempt=input;throw Error('unavailable');}return null;});
  const check=async()=>({rentalVersion:1,document:{mode:'preview',ready:false,reason:'preview-required',templateVersionId:id,templateArchived:false,previewRequestId:null},primaryLabel:'Synthetic',secondaryLabel:null,vehicleLabel:'Synthetic',vehicleStatus:'available',vehicleActive:true,completedSignatures:null,pendingSignatures:null} as const);
  const host=document.createElement('div'),root=createRoot(host);try{
   await act(async()=>root.render(<DraftPreview locale="fr" rentalId={id} onReady={onReady} checkConfirmation={check}/>));
   const generate=()=>[...host.querySelectorAll('button')].find(x=>x.textContent==='Enregistrer et régénérer l’aperçu')!;
   await act(async()=>generate().click());await act(async()=>generate().click());expect(send.mock.calls.filter(x=>x[1]==='draft-configure')).toHaveLength(1);expect(generate().matches(':disabled')).toBe(true);expect(onReady).toHaveBeenLastCalledWith(false);
-  await act(async()=>[...host.querySelectorAll('button')].find(x=>x.textContent==='Actualiser l’état')!.click());expect(generate().matches(':disabled')).toBe(false);expect(send.mock.calls.filter(x=>x[1]==='draft-configure')).toHaveLength(1);
+   await act(async()=>[...host.querySelectorAll('button')].find(x=>x.textContent==='Actualiser l’état')!.click());expect(generate().matches(':disabled')).toBe(true);
+   recorded=true;await act(async()=>[...host.querySelectorAll('button')].find(x=>x.textContent==='Actualiser l’état')!.click());expect(generate().matches(':disabled')).toBe(false);expect(send.mock.calls.filter(x=>x[1]==='draft-configure')).toHaveLength(1);
  }finally{await act(async()=>root.unmount());}
 });
 it('never authorizes confirmation when the authoritative readiness read fails',async()=>{
@@ -45,4 +46,35 @@ it('keeps cancelled rental history consultable without offering new document iss
 it('does not propose positive rental or deposit collection after cancellation',()=>{
  const initial:RentalOperations={revision:1,locations:null,signerId:null,eligibleSigners:[],payments:[],totalMinor:'70000',depositPlannedMinor:'100000',paidMinor:'0',remainingMinor:'70000',depositHeldMinor:'0',status:'unpaid',canPay:true,state:'annule'};
  const html=renderToStaticMarkup(<RentalOperationsPanel locale="fr" rentalId="synthetic" initial={initial}/>);for(const kind of ['advance','payment','deposit-in'])expect(html).not.toContain(`<option value="${kind}">`);expect(html).toContain('<option value="deposit-out">');
+});
+
+it("reloads history after issuance before offering the new PDF for signing without reissuing",async()=>{
+ vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);
+ vi.stubGlobal("fetch",vi.fn(async()=>({ok:true,json:async()=>({value:[]})})));
+ const id="96000000-0000-4000-8000-000000000002";
+ const old={id:"old",status:"issued",rentalVersion:3,createdAt:"2026-12-09T00:00:00.000001Z"};
+ const current={...old,id:"current",createdAt:"2026-12-09T00:00:00.000002Z"};
+ let reads=0;
+ send.mockImplementation(async(_locale,action)=>{
+   if(action==="list")return [{id,name:"Synthetic",archived:false,versions:[{id,revision:1,config}]}];
+   if(action==="history"){
+     if(++reads===2)throw Error("unavailable");
+     return reads===1?[old]:[current,old];
+   }
+   return action==="generate"?current:null;
+ });
+ const host=document.createElement("div"),root=createRoot(host);
+ try{
+   await act(async()=>root.render(<RentalDocuments locale="fr" rentalId="synthetic" rentalVersion={3} signingEnabled/>));
+   const generation=host.querySelector("fieldset")!;
+   expect(host.querySelector('option[value="old"]')).toBeTruthy();
+   await act(async()=>generation.querySelectorAll("button")[1]!.click());
+   expect(generation.disabled).toBe(true);
+   expect(host.querySelector('option[value="old"]')?.closest("fieldset")?.disabled).toBe(true);
+   await act(async()=>host.querySelector<HTMLButtonElement>('[role="alert"] button')!.click());
+   expect(host.querySelector('option[value="current"]')?.closest("fieldset")?.disabled).toBe(false);
+   expect(host.querySelector('option[value="old"]')).toBeNull();
+   expect(send.mock.calls.filter(call=>call[1]==="generate")).toHaveLength(1);
+   expect(reads).toBe(3);
+ }finally{await act(async()=>root.unmount());}
 });

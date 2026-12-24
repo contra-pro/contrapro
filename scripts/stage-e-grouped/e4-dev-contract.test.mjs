@@ -1,3 +1,4 @@
+import {putOperationalFixture} from './e4-operational-seal.test.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdirSync,mkdtempSync,writeFileSync,readFileSync,cpSync} from 'node:fs';
@@ -59,7 +60,7 @@ test('build orchestration restores pointers on failure and never passes private 
  put('apps/web/next-env.d.ts','pointer A');put('apps/web/tsconfig.json','pointer B');
  put('apps/web/.next-srs-e3-concurrency-dev/BUILD_ID','6vNajJ4W7ezYwAwrbY99V');
  put('docs/stage-e-e4-amendments-qualified-sources.json',JSON.stringify({sources:[],preservedReferences:{}}));
- put('docs/stage-e-e4-final-inclusion-manifest.json',JSON.stringify({baseline:'6a8a436730bc8d2ce23c783df41ff25afe687f39',files:[],fileCount:1}));
+ putOperationalFixture(put);
  let invocations=0;
  const fakeSpawn=(_node,args,options)=>{
   invocations++;assert.deepEqual(args.slice(-2),['build','--webpack']);assert.equal(options.env.CONTRATPRO_SRS_DEV_BUILD,'e4');
@@ -74,7 +75,7 @@ test('successful synthetic build is separate, copied and sealed; an existing can
  put('apps/web/next-env.d.ts','A');put('apps/web/tsconfig.json','B');put('apps/web/public/synthetic.txt','public');
  put('apps/web/.next-srs-e3-concurrency-dev/BUILD_ID','6vNajJ4W7ezYwAwrbY99V');
  put('docs/stage-e-e4-amendments-qualified-sources.json',JSON.stringify({sources:[{path:'migration/sql-editor-0038-test.sql',sha256:sha('synthetic migration')}],preservedReferences:{}}));put('migration/sql-editor-0038-test.sql','synthetic migration');
- put('docs/stage-e-e4-final-inclusion-manifest.json',JSON.stringify({baseline:'6a8a436730bc8d2ce23c783df41ff25afe687f39',files:[],fileCount:1}));
+ putOperationalFixture(put);
  const fakeSpawn=()=>{cpSync(candidate.root,join(root,'apps/web',e4Dist),{recursive:true});const child=new EventEmitter();queueMicrotask(()=>child.emit('exit',0));return child;};
  const result=await buildCandidate({...env(),NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_synthetic_public_key'},fakeSpawn,root);
  assert.equal(result.status,'E4_BUILD_VERIFIED_NO_START');assert.equal(result.buildId,id);
@@ -109,7 +110,7 @@ test('automatic Next env files cannot silently introduce a public variable or le
  put('apps/web/next-env.d.ts','A');put('apps/web/tsconfig.json','B');put('apps/web/public/synthetic.txt','public');
  put('apps/web/.next-srs-e3-concurrency-dev/BUILD_ID','6vNajJ4W7ezYwAwrbY99V');
  put('docs/stage-e-e4-amendments-qualified-sources.json',JSON.stringify({sources:[{path:'migration/sql-editor-0038-test.sql',sha256:sha('synthetic')}],preservedReferences:{}}));put('migration/sql-editor-0038-test.sql','synthetic');
- put('docs/stage-e-e4-final-inclusion-manifest.json',JSON.stringify({baseline:'6a8a436730bc8d2ce23c783df41ff25afe687f39',files:[],fileCount:1}));
+ putOperationalFixture(put);
  const runtime={...env(),NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_synthetic_public_key'};
  put('apps/web/.env.local','NEXT_PUBLIC_UNREVIEWED=synthetic');
  await assert.rejects(()=>buildCandidate(runtime,()=>{throw Error('Compiler must not run');},root),/UNREVIEWED_PUBLIC_ENV/);

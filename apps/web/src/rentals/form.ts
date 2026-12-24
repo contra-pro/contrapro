@@ -56,7 +56,8 @@ export function formatRentalMad(amount: bigint): string {
 
 /** HTTP output is untrusted; display only fixed local messages, never raw errors. */
 export async function rentalUiOutcome(response: Response): Promise<RentalUiOutcome> {
-  const body: unknown = await response.json();
+  let body: unknown;
+  try { body = await response.json(); } catch { return "uncertain"; }
   if (response.redirected || !isRecord(body)) return "uncertain";
   if (response.status === 200 && body.ok === true && Object.keys(body).length === 2 && isRecord(body.value)) {
     const receipt = body.value;

@@ -166,6 +166,9 @@ describe("vehicle persistence boundary — injected RPC only, not live RLS evide
     expect(f.rpc).toHaveBeenCalledTimes(2);
   });
   it.each([
+    [{ code: "P4V03", message: "Vehicle changed" }, "stale-version", 409],
+    [{ code: "P4V03", message: "Vehicle conflict" }, "conflict", 409],
+    [{ code: "23505", message: "Vehicle conflict" }, "conflict", 409],
     [{ code: "40001", message: "Vehicle changed" }, "stale-version", 409],
     [{ code: "40001", message: "Vehicle conflict" }, "conflict", 409],
     [{ code: "40001" }, "conflict", 409],

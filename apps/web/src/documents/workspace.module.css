@@ -12,3 +12,60 @@
 .root article { border-block-end:1px solid var(--line); padding-block:1rem; }
 .root button { border-radius:var(--control-radius); }
 @media(max-width: 40rem) { .root fieldset { flex-direction: column; } }
+.placement { display:grid;gap:.6rem;min-inline-size:0;max-inline-size:100%;flex:1 1 18rem;align-self:start }
+.placement code { overflow-wrap:anywhere;unicode-bidi:isolate }
+.tools {display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+.scroll {width:100%;max-height:75vh;overflow:auto;background:var(--wash);border:1px solid var(--line)}
+.root .scroll .paper {position:relative;max-inline-size:none!important;background:white;margin:auto;overflow:hidden}
+.paper iframe,.paper .canvas {position:absolute;inset:0;display:block;width:100%;height:100%;border:0}
+.templates.root .placement .paper iframe {pointer-events:none;height:100%;width:100%;border:0;border-radius:0}
+.paper .canvas {color:var(--blue,var(--accent));cursor:crosshair;touch-action:none;user-select:none}
+.paper .canvas [data-box]:not([data-size]){cursor:move}
+.paper .canvas text {fill:#13213b;pointer-events:none}
+.paper .canvas:focus-visible{outline-offset:-3px}
+.canvas:focus-visible { outline:2px solid currentColor;outline-offset:3px }
+.templates.root{max-width:none;min-width:0;gap:12px;container-type:inline-size}
+.templates [hidden],.templates.root form[hidden],.templates p:empty{display:none!important}
+.templates.root :is(fieldset,form,label){align-items:start;align-content:start;min-width:0}
+.templates.root button{align-self:center;height:auto;min-height:38px;min-block-size:38px;width:fit-content;white-space:normal;margin:0}
+.templates.root :is(input:not([type=checkbox]),select){height:auto;min-height:40px;min-block-size:40px;width:100%}
+.templates.root .frame{display:grid;grid-template-columns:minmax(0,1fr);border:0;padding:0;gap:14px}
+.stack,.importer,.panel fieldset,.templates .panel fieldset,.templates .panel label{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);min-width:0}
+.templates .panel fieldset{padding:0;border:none;margin:0}
+.templates .panel label:has(input[type=checkbox]){display:flex;align-items:center}
+.bar,.filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bar :is(h2,strong){margin:0;flex:1 1 140px;font-size:1rem}
+.templates .bar .primary,.templates .importer .primary{background:var(--blue)!important;color:white!important;border-color:var(--blue)!important}
+.templates .frame.frame{padding:0!important}
+.templates .panel fieldset{padding:0!important;border:0!important}
+.templates .panel fieldset label{display:grid;gap:4px}
+.templates .panel fieldset label:has(input[type=checkbox]){display:flex}
+.templates .filters input{flex:2 1 240px}
+.templates .filters select{flex:1 1 150px}
+.templates .importer{max-width:44rem;gap:18px;padding:18px;background:var(--surface-soft);border-radius:var(--radius)}
+.templates summary{cursor:pointer;font-weight:600;color:var(--blue);padding-block:7px}
+.studio{display:grid;grid-template-columns:minmax(185px,22%) minmax(0,1fr) minmax(180px,21%);gap:14px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;max-height:75vh;overflow:auto}
+.panel>summary{color:var(--ink);margin-bottom:4px}
+.panel details summary{font-size:13px}
+.catalog{max-height:36vh;overflow:auto}
+.catalog details{border-bottom:1px solid var(--line)}
+.templates .catalog button{display:block;text-align:start;border:0;background:transparent;box-shadow:none;color:var(--ink);font-weight:500;padding:5px}
+.templates .catalog button:hover{background:var(--surface-soft);color:var(--blue)}
+.templates .tools button{padding:5px 9px;min-width:34px;font-size:12px}
+.templates .panel .tools{gap:4px}
+.templates .placement{gap:6px;grid-template-columns:minmax(0,1fr)}
+.templates .placement :is(output,p,summary){font-size:12px;margin:0}
+.templates .placement>label{display:flex;align-items:center;flex-wrap:wrap;font-size:12px}
+.templates .placement>label select{flex:1 1 160px}
+.templates .scroll{border-radius:8px;background:var(--surface-soft);max-height:65vh}
+.review{max-width:46rem;width:100%;margin-inline:auto}
+@container (max-width:790px){
+  .studio{grid-template-columns:minmax(0,1fr);gap:8px}
+  .panel{max-height:none;padding:5px 10px}
+  .templates .bar strong{order:-1;flex-basis:100%}
+  .templates .bar button{font-size:12px;padding:5px 8px}
+  .templates .importer{padding:10px}
+}
+
+

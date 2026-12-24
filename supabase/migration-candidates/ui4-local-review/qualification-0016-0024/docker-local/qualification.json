@@ -1,0 +1,143 @@
+{
+  "environment": {
+    "name": "srsui4-q24-21dec-3d91ce9087",
+    "id": "7e0e76157f4f88bab6db93224d27012385514c4b1a386aa0cd86785e8d378b31",
+    "image": "sha256:3b0cda93be7c8dba2ed484d19393d93845dc3dafb88973e248ba8e6d99d784e1",
+    "history": [
+      "20261118000900",
+      "20261120001300",
+      "20261122001400",
+      "20261122001500"
+    ],
+    "schema": "48cb5692ee39fe45925767613564299a5825ef356b885100ca0eb7e5320166e3",
+    "network": "none",
+    "ports": 0
+  },
+  "history": [
+    "20261118000900",
+    "20261120001300",
+    "20261122001400",
+    "20261122001500",
+    "20261124001600",
+    "20261124001700",
+    "20261124001800",
+    "20261124001900",
+    "20261124002000",
+    "20261125002100",
+    "20261125002200",
+    "20261125002300",
+    "20261126002400"
+  ],
+  "candidates": [
+    {
+      "file": "0016-isolated.sql",
+      "hash": "1448fa5bda75207aa4c56c9db460147d2884082556c06ffa597261c0168fc166",
+      "committed": true
+    },
+    {
+      "file": "0017-isolated.sql",
+      "hash": "cba05f7e4148133d79e4e9e8faebc5ab708ee670329437bc9e08e764bb029a1b",
+      "committed": true
+    },
+    {
+      "file": "0018-isolated.sql",
+      "hash": "b3827a608fb7b5d04edecd8009e877d24f0f39bdf9d21c8fbf584811cfb3c837",
+      "committed": true
+    },
+    {
+      "file": "0019-isolated.sql",
+      "hash": "6ab22696ec0b2ffbc390bf9d1eb46536878cd7ca6a27db4d0e46c92c5065c629",
+      "committed": true
+    },
+    {
+      "file": "0020-isolated.sql",
+      "hash": "d4c848888f47c1a147d26b09a77acc57ca841a2adeabfa02349c65317514bb8b",
+      "committed": true
+    },
+    {
+      "file": "0021-isolated.sql",
+      "hash": "cf40b7fbb52e522e056173654a18cb36abc59ce519602b810f13c3bc2a2e03a0",
+      "committed": true
+    },
+    {
+      "file": "0022-isolated.sql",
+      "hash": "2b1ce8149f2f9b662b42913510b40d36769c01cb7045f3f9f0fa7534361e942a",
+      "committed": true
+    },
+    {
+      "file": "0023-isolated.sql",
+      "hash": "8d9a1d004879eafa557658b6047d2843e20c824a88ae194f2e846f6c178077c5",
+      "committed": true
+    },
+    {
+      "file": "0024-isolated.sql",
+      "hash": "a5f86c470fe1d97d8e6e8a8bdcdbac120543d73e85910e240d6d0be14d65c07d",
+      "committed": true
+    }
+  ],
+  "privateTables": 70,
+  "withoutRls": 0,
+  "directDmlGrantsAnonOrAuthenticated": 0,
+  "storageObjects": 0,
+  "finance": {
+    "race": [
+      "OK",
+      "23P01"
+    ],
+    "blocked": true,
+    "log": [
+      [
+        37035,
+        0,
+        50000,
+        3
+      ],
+      [
+        37035,
+        0,
+        37500,
+        4
+      ],
+      [
+        37035,
+        0,
+        0,
+        5
+      ],
+      [
+        27035,
+        10000,
+        0,
+        6
+      ],
+      [
+        37035,
+        0,
+        0,
+        7
+      ]
+    ]
+  },
+  "projection": {
+    "counts": {
+      "paid": 1,
+      "partial": 0,
+      "unpaid": 0
+    },
+    "mad": "370,35 MAD",
+    "head": "9381a680b3f7867350d00e99dd7a45d766ff4ab0f416a53938856c52a530e876",
+    "events": 8,
+    "history": 7,
+    "alterationRejected": true
+  },
+  "templateInput": {
+    "source": "91bd3d33c91191e121e70ba5c1973120cc4513cc70670d0b9fc520bbe606b0ac",
+    "h": "9a38cbd1a5bb32a5c6d29c47712c17760021a0cdf66586c0d83c09d8c7f34854",
+    "mappings": 16,
+    "zones": 2
+  },
+  "syntheticSigningOnly": {
+    "result": "awaiting_agency\nawaiting_agency\nagency_signed\nawaiting_client\nverification-failed\nverification-failed\nclient_signed\nclient_signed\nfinalization_pending\nfinalization_pending\ncompleted\n\ncompleted|t|t|t"
+  },
+  "state": "exited"
+}
