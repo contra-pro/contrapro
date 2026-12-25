@@ -24,3 +24,6 @@
 .amendments dl { grid-template-columns: minmax(0,1fr); }
 .amendments dd { margin-inline-start: 0; }
 @media(max-width:600px) { .grid { grid-template-columns: 1fr; } .root form, .panel { padding: .8rem; } }
+.pane { display: grid; gap: 1.25rem; min-inline-size: 0; }
+.pane[hidden] { display: none; }
+.root .tabs button[aria-current="true"] { background: var(--blue) !important; color: #fff !important; font-weight: 700; }

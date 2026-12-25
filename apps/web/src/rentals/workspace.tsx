@@ -165,6 +165,7 @@ export function RentalDetailScreen({ locale, id, send = sendRental, documentsEna
   const displayedVersion=rental?.version,w=workflowCopy(locale);
   const checkWorkflow=useCallback(async()=>{const value=readWorkflow(await send(locale,{action:'workflow',id}));if(value.rentalVersion!==displayedVersion)throw Error('conflict');setWorkflow(value);setWorkflowFailed(false);return value;},[locale,id,send,displayedVersion]);
   useEffect(()=>{if(!workflowEnabled||!displayedVersion)return;let live=true;void send(locale,{action:'workflow',id}).then(value=>{if(live){setWorkflow(readWorkflow(value));setWorkflowFailed(false);}}).catch(()=>{if(live)setWorkflowFailed(true);});return()=>{live=false;};},[workflowEnabled,displayedVersion,locale,id,send,generation]);
+  const [tab,setTab]=useState("resume");
   const command=useRef<object|null>(null);
   const [unresolvedCommand,setUnresolvedCommand]=useState<object|null>(null);
   const [document, setDocument] = useState<unknown>(undefined); const flight = useRef(false); const alive = useRef(true);
@@ -208,25 +209,33 @@ export function RentalDetailScreen({ locale, id, send = sendRental, documentsEna
   const early=clock<Date.parse(rental.starts_at);
   const outside=early || !(clock<Date.parse(rental.ends_at));
   const draft = rental.state === "brouillon", reserved = ["confirme", "en_cours"].includes(rental.state);
+  const ar=locale==="ar";
+  const tabs:[string,string][]=[["resume",ar?"ملخص":"Résumé"],["actions",ar?"الإجراءات":"Actions"]];
+  if(a1Enabled)tabs.push(["finance",ar?"الدفعات والضمان":"Paiements et caution"]);
+  tabs.push(["documents",ar?"الوثائق والتوقيع":"Documents et signature"]);
+  if(amendmentsEnabled&&!draft)tabs.push(["amendments",ar?"ملحق العقد":"Avenant"]);
+  if(sheetsEnabled)tabs.push(["sheets","Google Sheets"]);
+  const current=tabs.some(([key])=>key===tab)?tab:"resume";
+  const pane=(key:string)=>({className:styles.pane,hidden:current!==key,"data-pane":key});
   return <div className={styles.root} dir={locale === "ar" ? "rtl" : "ltr"} aria-busy={pending}><Link href={`/${locale}/app/rentals`}>{copy.back}</Link>
     <UnsavedChanges when={!!unresolvedCommand} locale={locale}/>
     <h2><bdi>{rental.contract_number ?? copy.draft}</bdi></h2><p><StatusBadge tone={rental.state==="termine"?"success":rental.state==="brouillon"?"neutral":"warning"}>{copy.states[rental.state]}</StatusBadge></p>
-    <nav className="detail-navigation" aria-label={locale==="ar"?"أقسام العقد":"Sections du contrat"}><a href="#rental-summary">{locale==="ar"?"ملخص":"Résumé"}</a><a href="#rental-workflow">{locale==="ar"?"الإجراءات":"Actions"}</a>{a1Enabled&&<a href="#rental-finance">{locale==="ar"?"الدفعات والضمان":"Paiements et caution"}</a>}
-      <a href="#rental-documents">{copy.document}</a>{sheetsEnabled&&<a href="#rental-sheets">Google Sheets</a>}</nav>
+    <nav className={`detail-navigation ${styles.tabs}`} aria-label={locale==="ar"?"أقسام العقد":"Sections du contrat"}>{tabs.map(([key,label])=><button key={key} type="button" aria-current={current===key?"true":undefined} onClick={()=>setTab(key)}>{label}</button>)}</nav>
     {rental.state==="confirme"&&rental.physicalUnavailable&&<p role="alert">
       {rental.overdueConflict
         ? (locale==="ar"?"تأخر إرجاع المركبة في عقد آخر. لا يمكن تسليمها قبل تسجيل الإرجاع.":"Retour en retard sur un autre contrat. Enregistrez le retour avant de remettre le véhicule.")
         : (locale==="ar"?"لم تُرجع المركبة بعد. تحقق من الإرجاع قبل التسليم.":"Véhicule non restitué. Vérifiez le retour avant le départ.")}
     </p>}
-    <dl id="rental-summary"><dt>{copy.start}</dt><dd><bdi>{dateTime(locale,rental.starts_at)}</bdi></dd><dt>{copy.end}</dt><dd><bdi>{dateTime(locale,rental.ends_at)}</bdi></dd>
+    <div {...pane("resume")}><dl id="rental-summary"><dt>{copy.start}</dt><dd><bdi>{dateTime(locale,rental.starts_at)}</bdi></dd><dt>{copy.end}</dt><dd><bdi>{dateTime(locale,rental.ends_at)}</bdi></dd>
       <dt>{copy.client}</dt><dd><Link href={`/${locale}/app/clients/${rental.client_id}`}>{locale==="ar"?"فتح ملف العميل":"Ouvrir la fiche client"}</Link></dd>
       {rental.secondaryClientId && <><dt>{copy.secondary}</dt><dd><Link href={`/${locale}/app/clients/${rental.secondaryClientId}`}>{locale === "ar" ? "فتح ملف السائق الثاني" : "Ouvrir la fiche du conducteur secondaire"}</Link></dd></>}
       <dt>{copy.vehicle}</dt><dd><Link href={`/${locale}/app/vehicles/${rental.vehicle_id}`}>{locale==="ar"?"فتح ملف المركبة":"Ouvrir la fiche véhicule"}</Link></dd>
       <dt>{copy.days}</dt><dd>{rental.billable_days}</dd><dt>{copy.total}</dt><dd><bdi>{money(locale,rental.total_minor)}</bdi></dd><dt>{copy.deposit}</dt><dd><bdi>{money(locale,rental.deposit_minor)}</bdi></dd></dl>
-    <p>{copy.immutable}</p>{workflowEnabled&&(!workflowCurrent?<p role="status">{w.unknown}</p>:<section aria-label={locale==='ar'?'ملخص قبل العملية':'Récapitulatif avant opération'}><dl><dt>{copy.client}</dt><dd><bdi>{workflow.primaryLabel}</bdi></dd><dt>{copy.secondary}</dt><dd><bdi>{workflow.secondaryLabel??copy.none}</bdi></dd><dt>{copy.vehicle}</dt><dd><bdi>{workflow.vehicleLabel}</bdi> · {inspectionCopy(locale).statuses[workflow.vehicleStatus as keyof ReturnType<typeof inspectionCopy>["statuses"]]}{!workflow.vehicleActive?` · ${inspectionCopy(locale).archived}`:""}</dd><dt>{w.signed}</dt><dd>{workflow.completedSignatures??"—"}</dd><dt>{w.pending}</dt><dd>{workflow.pendingSignatures??"—"}</dd></dl><p>{w.separate}</p>{reserved&&<p>{w.renewal}</p>}</section>)}{rental.physicalUnavailable && <p role="alert">{copy.physical}</p>}
-    {inspectionsEnabled && <RentalInspectionPanel key={`inspections:${id}:${rental.version}`} locale={locale} rental={rental} send={send} onBusyChange={busy => { flight.current = busy; setPending(busy); }} onSaved={() => { setRental(null); setDocument(undefined); approve(false); reload(v => v + 1); }} />}
-    {a1Enabled&&<div id="rental-finance"><RentalOperationsPanel key={`operations:${id}:${rental.version}`} locale={locale} rentalId={id} plannedDeposit={rental.deposit_minor} onTermsChanged={()=>{setPreviewReady(false);setRental(null);reload(v=>v+1);}}/></div>}
-    {draft && !blocked && <RentalEditor key={`${id}:${rental.version}`} locale={locale} initial={rental} send={send} documentsEnabled={documentsEnabled} a2Enabled={a2Enabled} commandsEnabled={commandsEnabled} onSaved={() => { setRental(null); reload(value => value + 1); }} />}
+    <p>{copy.immutable}</p>{workflowEnabled&&(!workflowCurrent?<p role="status">{w.unknown}</p>:<section aria-label={locale==='ar'?'ملخص قبل العملية':'Récapitulatif avant opération'}><dl><dt>{copy.client}</dt><dd><bdi>{workflow.primaryLabel}</bdi></dd><dt>{copy.secondary}</dt><dd><bdi>{workflow.secondaryLabel??copy.none}</bdi></dd><dt>{copy.vehicle}</dt><dd><bdi>{workflow.vehicleLabel}</bdi> · {inspectionCopy(locale).statuses[workflow.vehicleStatus as keyof ReturnType<typeof inspectionCopy>["statuses"]]}{!workflow.vehicleActive?` · ${inspectionCopy(locale).archived}`:""}</dd><dt>{w.signed}</dt><dd>{workflow.completedSignatures??"—"}</dd><dt>{w.pending}</dt><dd>{workflow.pendingSignatures??"—"}</dd></dl><p>{w.separate}</p>{reserved&&<p>{w.renewal}</p>}</section>)}</div>
+    {rental.physicalUnavailable && <p role="alert">{copy.physical}</p>}
+    <div {...pane("actions")}>{inspectionsEnabled && <RentalInspectionPanel key={`inspections:${id}:${rental.version}`} locale={locale} rental={rental} send={send} onBusyChange={busy => { flight.current = busy; setPending(busy); }} onSaved={() => { setRental(null); setDocument(undefined); approve(false); reload(v => v + 1); }} />}</div>
+    {a1Enabled&&<div {...pane("finance")} id="rental-finance"><RentalOperationsPanel key={`operations:${id}:${rental.version}`} locale={locale} rentalId={id} plannedDeposit={rental.deposit_minor} onTermsChanged={()=>{setPreviewReady(false);setRental(null);reload(v=>v+1);}}/></div>}
+    <div {...pane("actions")}>{draft && !blocked && <RentalEditor key={`${id}:${rental.version}`} locale={locale} initial={rental} send={send} documentsEnabled={documentsEnabled} a2Enabled={a2Enabled} commandsEnabled={commandsEnabled} onSaved={() => { setRental(null); reload(value => value + 1); }} />}
     {draft && <Choices locale={locale} kind="client" optional exclude={rental.client_id} label={copy.secondary} value={driver} onChange={setDriver} send={send} disabled={blocked || pending} />}
     {draft&&driver===rental.client_id&&<p role="alert">{locale==="ar"?"اختر سائقاً ثانياً مختلفاً عن السائق الرئيسي.":"Le conducteur secondaire doit être différent du conducteur principal."}</p>}
     {documentsEnabled && a2Enabled && draft && <div id="rental-documents"><DraftPreview key={`preview:${id}:${rental.version}`} locale={locale} rentalId={id} onReady={setPreviewReady} {...(workflowEnabled?{checkConfirmation:checkWorkflow}:{})}/></div>}
@@ -240,19 +249,19 @@ export function RentalDetailScreen({ locale, id, send = sendRental, documentsEna
       {reserved && <><fieldset disabled={pending||blocked}><LocalTime key={rental.version} initial="" label={locale==="ar"?"موعد الإرجاع الجديد بتوقيت الدار البيضاء":"Nouveau retour, heure de Casablanca"} locale={locale} change={setEnd}/></fieldset><button disabled={!approved || pending || blocked || !end} onClick={() => void mutate("extend")}>{copy.extend}</button></>}
       {rental.state === "en_cours" && !inspectionsEnabled && <><label className={styles.check}><input type="checkbox" checked={returned} disabled={pending || blocked} onChange={e => returnVehicle(e.target.checked)} />{copy.returnConfirmed}</label>
         <ConfirmAction label={copy.complete} title={copy.complete} description={copy.returnConfirmed} confirm={locale==="ar"?"تأكيد العملية":"Confirmer l’opération"} cancel={locale==="ar"?"رجوع":"Revenir"} disabled={!approved||!returned||pending||blocked} onConfirm={()=>void mutate("complete")}/></>}
-    </section>}
+    </section>}</div>
     {blocked && commandsEnabled && unresolvedCommand && <RentalCommandResult locale={locale} command={unresolvedCommand} send={send} onConfirmed={()=>{command.current=null;setUnresolvedCommand(null);setBlocked(false);feedback.setMessage(copy.saved);setRental(null);setDocument(undefined);approve(false);reload(v=>v+1);}}/>}
-    {feedback.element}<button disabled={pending} onClick={() => { setRental(null); if(!command.current)setBlocked(false); setDocument(undefined); approve(false); reload(generation + 1); }}>{copy.reload}</button>
-    {amendmentsEnabled&&!draft&&<RentalAmendments locale={locale} rentalId={id} version={rental.version} send={send} onApplied={()=>{setRental(null);reload(generation+1);}}/>}
-    {!(documentsEnabled && a2Enabled && draft)&&<div id="rental-documents"/>}{documentsEnabled && !draft && <RentalDocuments key={`${id}:${rental.version}`} locale={locale} rentalId={id} rentalVersion={rental.version} canGenerate={rental.state!=="annule"} signingEnabled={signingEnabled} deliveryEnabled={deliveryEnabled} a2Enabled={a2Enabled} />}
-    {sheetsEnabled && <div id="rental-sheets"><SheetsDashboard key={`sheets:${id}:${rental.version}`} locale={locale} contractId={id} /></div>}
-    <section className={styles.panel}><h3>{copy.document}</h3><p>{copy.documentHint}</p><p>{w.separate}</p>
+    {amendmentsEnabled&&!draft&&<div {...pane("amendments")}><RentalAmendments locale={locale} rentalId={id} version={rental.version} send={send} onApplied={()=>{setRental(null);reload(generation+1);}}/></div>}
+    <div {...pane("documents")}>{!(documentsEnabled && a2Enabled && draft)&&<div id="rental-documents"/>}{documentsEnabled && !draft && <RentalDocuments key={`${id}:${rental.version}`} locale={locale} rentalId={id} rentalVersion={rental.version} canGenerate={rental.state!=="annule"} signingEnabled={signingEnabled} deliveryEnabled={deliveryEnabled} a2Enabled={a2Enabled} />}</div>
+    {sheetsEnabled && <div {...pane("sheets")} id="rental-sheets"><SheetsDashboard key={`sheets:${id}:${rental.version}`} locale={locale} contractId={id} /></div>}
+    <div {...pane("documents")}><section className={styles.panel}><h3>{copy.document}</h3><p>{copy.documentHint}</p><p>{w.separate}</p>
       <button disabled={pending} onClick={() => { void send(locale, { action: "document", id }).then(setDocument).catch(feedback.failure); }}>{copy.document}</button>
       {document !== undefined && (isRecord(document) && isRecord(document.parties) ? <dl>
         <dt>{copy.client}</dt><dd>{isRecord(document.parties.primaryDriver) ? String(document.parties.primaryDriver.fullName ?? "") : copy.none}</dd>
         <dt>{copy.secondary}</dt><dd>{isRecord(document.parties.secondaryDriver) ? String(document.parties.secondaryDriver.fullName ?? "") : copy.none}</dd>
         <dt>{copy.vehicle}</dt><dd>{isRecord(document.parties.vehicle) ? String(document.parties.vehicle.registrationNumber ?? "") : copy.none}</dd>
       </dl> : <p>{copy.none}</p>)}
-    </section>
+    </section></div>
+    {feedback.element}<button disabled={pending} onClick={() => { setRental(null); if(!command.current)setBlocked(false); setDocument(undefined); approve(false); reload(generation + 1); }}>{copy.reload}</button>
   </div>;
 }

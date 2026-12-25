@@ -30,14 +30,14 @@ export function JournalRecovery({locale,send}:{locale:Locale;send?:Send}){
    const updated=items({items:[{...item,state:value.state,revision:value.revision}]})[0]!;setEntries(all=>all.map(x=>x.id===item.id?updated:x));
   }catch{setMessage(c.unavailable);}finally{flight.current=false;setBusy(false);}
  }
- return <section dir={locale==='ar'?'rtl':'ltr'} aria-busy={busy} aria-label={c.title} className="v41-panel"><h2>{c.title}</h2><p>{c.help}</p>
+ const open=entries.filter(x=>x.state==='prepared'||x.state==='verification_required').length;
+ return <section dir={locale==='ar'?'rtl':'ltr'} aria-busy={busy} aria-label={c.title} className="v41-panel">{message&&<p role="alert">{message}</p>}<details><summary>{c.title}{open>0?` (${open})`:''}</summary><p>{c.help}</p>
   <button type="button" disabled={busy} onClick={()=>void load()}>{c.load}</button>
   {canOthers&&<label><input type="checkbox" checked={others} disabled={busy} onChange={e=>{setPage(1);setOthers(e.target.checked);}}/>{c.others}</label>}
-  {message&&<p role="alert">{message}</p>}
   <ul>{entries.map(item=><li key={item.id}><span>{c.kinds[item.kind]}</span> · <span role="status">{c[item.state]}</span>
    {item.state==='prepared'&&item.canExecute!==false&&<button type="button" disabled={busy} onClick={()=>void action(item,'execute')}>{c.resume}</button>}
    {item.state==='prepared'&&<button type="button" disabled={busy} onClick={()=>void action(item,'resolve')}>{c.resolve}</button>}
   </li>)}</ul>
-  <button type="button" disabled={busy||page===1} onClick={()=>setPage(p=>p-1)}>{c.previous}</button><button type="button" disabled={busy||entries.length!==20} onClick={()=>setPage(p=>p+1)}>{c.next}</button>
+  <button type="button" disabled={busy||page===1} onClick={()=>setPage(p=>p-1)}>{c.previous}</button><button type="button" disabled={busy||entries.length!==20} onClick={()=>setPage(p=>p+1)}>{c.next}</button></details>
  </section>;
 }
