@@ -11,6 +11,7 @@ import VehicleDetails from "../app/[locale]/app/vehicles/[vehicleId]/page";
 import VehiclesPage from "../app/[locale]/app/vehicles/page";
 import Loading from "../app/[locale]/app/vehicles/loading";
 import Missing from "../app/[locale]/app/vehicles/not-found";
+vi.mock("server-only", () => ({}));
 vi.mock("../vehicles/server", () => ({ getVehicleScope: vi.fn() }));
 vi.mock("../auth/session-sync", () => ({ SessionSync: () => null }));
 const { cookie } = vi.hoisted(() => ({ cookie: vi.fn() }));

@@ -12,6 +12,7 @@ import ClientsPage from "../app/[locale]/app/clients/page";
 import NewClient from "../app/[locale]/app/clients/new/page";
 import ClientDetails from "../app/[locale]/app/clients/[clientId]/page";
 import ClientNotFound from "../app/[locale]/app/clients/not-found";
+vi.mock("server-only", () => ({}));
 const routing = vi.hoisted(() => ({ locale: "fr" }));
 const { cookie } = vi.hoisted(() => ({ cookie: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn(), refresh: vi.fn() }), useParams: () => ({ locale: routing.locale }), notFound: () => { throw new Error("NOT_FOUND"); } }));

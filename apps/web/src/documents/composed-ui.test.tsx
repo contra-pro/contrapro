@@ -50,7 +50,7 @@ it('does not propose positive rental or deposit collection after cancellation',(
 
 it("reloads history after issuance before offering the new PDF for signing without reissuing",async()=>{
  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);
- vi.stubGlobal("fetch",vi.fn(async()=>({ok:true,json:async()=>({value:[]})})));
+ vi.stubGlobal("fetch",vi.fn(async()=>({ok:true,json:async()=>({ok:true,value:[]})})));
  const id="96000000-0000-4000-8000-000000000002";
  const old={id:"old",status:"issued",rentalVersion:3,createdAt:"2026-12-09T00:00:00.000001Z"};
  const current={...old,id:"current",createdAt:"2026-12-09T00:00:00.000002Z"};

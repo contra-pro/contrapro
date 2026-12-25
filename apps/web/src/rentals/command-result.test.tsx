@@ -6,6 +6,7 @@ import {RentalCommandResult} from './command-result';
 import {operationsCopy} from '../operations/copy';
 import {RentalDetailScreen} from './workspace';
 import {rentalMessages} from './messages';
+import {casablancaWall} from './casablanca';
 let host:HTMLDivElement,root:Root;
 beforeEach(()=>{vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);host=document.createElement('div');document.body.append(host);root=createRoot(host);});
 afterEach(async()=>{await act(async()=>root.unmount());host.remove();vi.unstubAllGlobals();});
@@ -33,7 +34,7 @@ it.each(['fr','ar'] as const)('reconciles an unknown fetch failure from the real
  }));
  await act(async()=>root.render(<RentalDetailScreen locale={locale} id={command.id} commandsEnabled/>));
  await act(async()=>host.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click());
- await act(async()=>{const input=host.querySelector<HTMLInputElement>('input[maxlength="32"]')!;Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(input,command.end);input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));});
+ await act(async()=>{const input=host.querySelector<HTMLInputElement>('input[type="datetime-local"]')!;Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(input,casablancaWall(command.end));input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));});
  await act(async()=>button(copy.extend).click());expect(host.textContent).toContain(copy.uncertain);expect(button(copy.extend).disabled).toBe(true);
  await act(async()=>button(operationsCopy(locale).reconcile).click());expect(host.textContent).toContain(copy.saved);expect(host.textContent).not.toContain(copy.uncertain);
  expect(calls.filter(x=>x.action==='extend')).toHaveLength(1);expect(calls.find(x=>x.action==='reconcile')).toEqual({action:'reconcile',command:calls.find(x=>x.action==='extend')});

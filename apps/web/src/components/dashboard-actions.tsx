@@ -1,7 +1,6 @@
 "use client";
 import {useState} from "react";
 import Link from "next/link";
-import {useRouter} from "next/navigation";
 import {PremiumIcon} from "./premium-icon";
 import {OpIcon} from "./operational-icon";
 import {dashboardLabels} from "./operational-copy";
@@ -10,7 +9,6 @@ import type {Locale} from "../i18n/locales";
 import type {Task} from "./operational-model";
 
 export function DashboardActions({locale,groups,titles,counts=[]}:{counts?:(number|undefined)[];locale:Locale;groups:(Task[]|null)[];titles:string[]}) {
-  const router=useRouter();
   const [selected,select]=useState<number|null>(null);
   const ar=locale==="ar";
   const labels=dashboardLabels(locale);
@@ -18,7 +16,8 @@ export function DashboardActions({locale,groups,titles,counts=[]}:{counts?:(numb
   return <>
     <div className="mp-stats mp-box">{groups.map((group,i)=>
       <button type="button" key={i} className={`op-kpi op-kpi-${i}`} disabled={!group&&counts[i]===undefined}
-        aria-expanded={selected===i} aria-controls="agency-tasks" onClick={()=>{if(!group&&counts[i]!==undefined){router.push("/"+locale+"/app/"+(i<2?"vehicles":i===4?"archive":"rentals"));return;}select(selected===i?null:i)}}>
+        /* eslint-disable-next-line @next/next/no-location-assign-relative-destination */
+        aria-expanded={selected===i} aria-controls="agency-tasks" onClick={()=>{if(!group&&counts[i]!==undefined){window.location.assign("/"+locale+"/app/"+(i<2?"vehicles":i===4?"archive":"rentals"));return;}select(selected===i?null:i)}}>
         <span>{groups.every(x=>x===null)?<PremiumIcon n={(["car","key","out","back","wallet","pen"] as const)[i]!}/>:<OpIcon index={i}/>}{titles[i]}</span>
           <strong dir="ltr">{group?.length??counts[i]??'—'}</strong>
           <small className="op-kpi-help">{counts[i]!==undefined?(i<2?(ar?'عرض الأسطول':'Voir le parc'):i===4?(ar?'العقود غير المسددة بالكامل':'Contrats à solder'):(ar?'توقيت الدار البيضاء':'Heure de Casablanca')):!group?(ar?'غير متاح':'Indisponible'):(ar?'نتائج المتابعة المعروضة فقط':'Résultats de suivi affichés uniquement')}</small>

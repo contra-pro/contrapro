@@ -9,7 +9,7 @@
     "start": "next start --hostname 127.0.0.1",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint . --max-warnings=0",
-    "test": "vitest run"
+    "test": "vitest run && vitest run --config vitest.offline.config.ts src/registration/isolated-acceptance.test.ts"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "1.1.1",

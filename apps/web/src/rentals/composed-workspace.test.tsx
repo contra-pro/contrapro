@@ -14,7 +14,7 @@ const button=(label:string)=>[...host.querySelectorAll('button')].find(x=>x.text
 it.each(['fr','ar'] as const)('composes real detail, draft preview and no-model confirmation in %s with simulated HTTP',async locale=>{
  const calls:Record<string,unknown>[]=[],workflow={rentalVersion:1,document:{mode:'none',ready:true,reason:'no-template',templateVersionId:null,templateArchived:false,previewRequestId:null},primaryLabel:'Synthetic principal',secondaryLabel:null,vehicleLabel:'Synthetic vehicle',vehicleStatus:'available',vehicleActive:true,completedSignatures:null,pendingSignatures:null};
  vi.stubGlobal('fetch',vi.fn(async(url,init?:RequestInit)=>{const b=JSON.parse(String(init?.body));calls.push(b);
-  if(String(url).endsWith('document-action'))return Response.json({value:b.action==='list'?[]:null});
+  if(String(url).endsWith('document-action'))return Response.json({ok:true,value:b.action==='list'?[]:null});
   if(b.action==='detail')return Response.json({ok:true,value:rental});if(b.action==='workflow')return Response.json({ok:true,value:workflow});if(b.action==='choices')return Response.json({ok:true,value:{items:[],total:0}});
   if(b.action==='confirm')return Response.json({ok:false,code:'document-template-unavailable'},{status:422});throw Error('Unexpected request');
  }));
