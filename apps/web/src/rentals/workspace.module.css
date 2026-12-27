@@ -40,8 +40,8 @@
 .root .actions button[hidden] { display: none; }
 .root details.panel > summary { cursor: pointer; min-height: 32px; }
 .root details.panel:not([open]) { gap: 0; }
-.wizard [hidden] { display: none !important; }
-.root.wizard form { border: 0; padding: 0; }
+.wizard [hidden] { display: none !important; }
+.root.wizard form { border: 0; padding: 0; }
 .wizardNav [role=alert] { flex-basis: 100%; margin: 0; }
 .wizardNav { display: flex; gap: .75rem; flex-wrap: wrap; justify-content: space-between; position: sticky; bottom: 0; background: var(--surface); padding-block: .75rem; z-index: 2; }
 
@@ -53,3 +53,8 @@
   padding:.7rem 1.2rem !important;
 }
 .root .inspectionReview > button { margin-block:.25rem; margin-inline-end:.5rem; }
+.root fieldset details > summary { cursor: pointer; min-height: 44px; }
+.root fieldset details[open] { display: grid; gap: 1rem; }
+.root .cta { display: inline-flex; align-items: center; min-height: 44px; padding: .65rem 1.4rem !important; border-radius: var(--control-radius); background: var(--blue) !important; color: #fff !important; font-weight: 700; text-decoration: none; }
+.root .actions button:not(.cta) { padding: .65rem 1rem !important; border: 1px solid var(--control-border) !important; }
+.root :global(.table-region) table { display: table; width: 100%; }
