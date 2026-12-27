@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { isRecord, isUuid } from "../../../../packages/application/src/agency-management";
 import { validOperationalInspection, isInspectionFailure, type InspectionHistory, type InspectionStage, type OperationalInspection } from "../../../../packages/application/src/rentals/operational-inspection";
 import type { Locale } from "../i18n/locales";
-import { dateTime } from "../i18n/presentation";
+import { rentalDateTime as dateTime } from "../i18n/presentation";
 import { ConfirmAction } from "../components/confirm-action";
 import { UnsavedChanges } from "../components/unsaved-changes";
 import { inspectionCopy } from "./inspection-copy";
@@ -38,16 +38,17 @@ export function RentalInspectionPanel({ locale, rental, send, onSaved, onBusyCha
   if (!data) return <p role="status">{general.loading}</p>;
   const stage = rental.state === "confirme" ? "departure" : rental.state === "en_cours" ? "return" : null;
   const unavailable=stage==="departure"&&(rental.physicalUnavailable||data.physicallyOut||data.vehicle.state!=="active"||data.vehicle.rentalStatus!=="available");
-  return <section className={styles.panel} dir={locale === "ar" ? "rtl" : "ltr"}><h3>{copy.title}</h3>
+  return <section className={styles.panel} dir={locale === "ar" ? "rtl" : "ltr"}><h3>{stage?copy[stage]:copy.title}</h3>
+    {stage==="return"&&data.items.some(i=>i.stage==="departure")&&<p>{locale==="ar"?"سُجّل التسليم. أكمل هذا الفحص عند استرجاع السيارة.":"Départ enregistré. Complétez cette inspection quand le client rend le véhicule."}</p>}
     {unavailable&&<p role="alert">{copy.errors["vehicle-operationally-unavailable"]}</p>}
     <p>{copy.operational}: {copy.statuses[data.vehicle.rentalStatus as keyof typeof copy.statuses]}{data.vehicle.state === "archived" ? ` · ${copy.archived}` : ""} · {copy.physical}: {data.physicallyOut ? copy.occupied : copy.returned}</p>
     {stage && !unavailable && <InspectionForm key={`${rental.id}:${rental.version}:${generation}`} locale={locale} rental={rental} data={data} stage={stage} send={send} onSaved={onSaved} {...(onBusyChange ? { onBusyChange } : {})} onReload={() => { setData(null); onSaved(); }} />}
-    <h4>{copy.history}</h4>{!data.items.length && <p>{copy.missing}</p>}
+    <details className={styles.optional}><summary>{copy.history} ({data.items.length})</summary>{!data.items.length && <p>{copy.missing}</p>}
     {data.items.map(item => <section key={item.stage}><h5>{copy[item.stage]}</h5>
       <InspectionSummary locale={locale} value={item.payload} />
-      <p>{copy.recorded}: <bdi>{dateTime(locale,item.recordedAt)}</bdi> · v{item.rentalVersion}</p>
-      <p>{copy.operator} <bdi>{item.actorMembershipId}</bdi></p>{item.legacyDepartureMissing && <p>{copy.legacy}</p>}
-    </section>)}
+      <p>{copy.recorded}: <bdi>{dateTime(locale,item.recordedAt)}</bdi></p>
+      {item.legacyDepartureMissing && <p>{copy.legacy}</p>}
+    </section>)}</details>
   </section>;
 }
 function InspectionSummary({ locale, value }: { locale: Locale; value: OperationalInspection }) {
@@ -55,7 +56,7 @@ function InspectionSummary({ locale, value }: { locale: Locale; value: Operation
   return <dl><dt>{copy.mileage}</dt><dd><bdi>{value.mileage}</bdi></dd><dt>{copy.fuel}</dt><dd><bdi>{value.fuelLevel}/4</bdi></dd>
     <dt>{copy.exterior}</dt><dd>{value.exterior === "good" ? copy.good : copy.attention}</dd><dt>{copy.interior}</dt><dd>{value.interior === "good" ? copy.good : copy.attention}</dd>
     <dt>{copy.damagePresent}</dt><dd>{value.damagePresent ? value.damage : copy.no}</dd><dt>{copy.notes}</dt><dd>{value.notes || "—"}</dd>
-    <dt>{copy.occurredAt}</dt><dd><time dateTime={value.occurredAt} dir="ltr">{casablancaWall(value.occurredAt).replace(/^(....)-(..)-(..)T/, "$3/$2/$1 ")}</time></dd><dt>{copy.fit}</dt><dd>{value.roadworthy ? copy.yes : (locale === "ar" ? "لا" : "Non")}</dd></dl>;
+    <dt>{copy.occurredAt}</dt><dd><time dateTime={value.occurredAt} dir="ltr">{casablancaWall(value.occurredAt).replace(/^(....)-(..)-(..)T/, "$3/$2/$1 ")}</time></dd><dt>{locale==="ar"?"جاهزة للكراء":"Apte à la location"}</dt><dd>{value.roadworthy ? copy.yes : (locale === "ar" ? "لا" : "Non")}</dd></dl>;
 }
 function InspectionForm({ locale, rental, data, stage, send, onSaved, onReload, onBusyChange }: { locale: Locale; rental: RentalView; data: InspectionHistory; stage: InspectionStage; send: Sender; onSaved: () => void; onReload: () => void; onBusyChange?: (busy: boolean) => void }) {
   const copy = inspectionCopy(locale), general = rentalMessages(locale), id = useId(), flight = useRef(false), ref = useRef<HTMLParagraphElement>(null);
@@ -67,6 +68,14 @@ function InspectionForm({ locale, rental, data, stage, send, onSaved, onReload, 
   useEffect(() => { if (message) ref.current?.focus(); }, [message]);
   const alive = useRef(true); useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const attempt = useRef<object | null>(null);
+  const actionLabel=stage==="departure"?copy.confirm:copy.confirmReturn;
+  const departureFuel=data.items.find(i=>i.stage==="departure")?.payload.fuelLevel;
+  const fuelLoss=stage==="return" && departureFuel!==undefined && fuel!=="" && Number(fuel)<departureFuel;
+  const fuelNote=fuelLoss?<p role="status" className={styles.fuelNotice}>
+    <strong>{locale==="ar"?"انخفض مستوى الوقود":"Niveau de carburant en baisse"}</strong>
+    <span>{locale==="ar"?"عند التسليم":"Au départ"} <bdi dir="ltr">{departureFuel}/4</bdi> · {locale==="ar"?"عند الإرجاع":"Au retour"} <bdi dir="ltr">{fuel}/4</bdi></span>
+    <span>{locale==="ar"?"تحقق من الفرق مع العميل. لا تُضاف رسوم تلقائياً.":"Vérifiez l’écart avec le client. Aucun frais automatique."}</span>
+  </p>:null;
   const [dirty, setDirty] = useState(false);
   function prepare(event: FormEvent) {
     event.preventDefault(); if (flight.current || locked || review) return;
@@ -94,23 +103,24 @@ function InspectionForm({ locale, rental, data, stage, send, onSaved, onReload, 
       setLocked(true);
     } finally { flight.current = false; onBusyChange?.(false); if (alive.current) setPending(false); }
   }
-  return <form onSubmit={prepare} onChange={() => setDirty(true)} noValidate aria-busy={pending}><UnsavedChanges when={dirty && !locked} locale={locale} /><h4>{copy[stage]}</h4><p>{copy.operator}</p>{stage === "return" && <p>{copy.financial}</p>}
+  return <form onSubmit={prepare} onChange={() => setDirty(true)} noValidate aria-busy={pending}><UnsavedChanges when={dirty && !locked} locale={locale} />{stage === "return" && <p>{copy.financial}</p>}
     <fieldset disabled={pending || locked || !!review}><legend>{copy[stage]}</legend>
       <label htmlFor={`${id}-mileage`}>{copy.mileage}<input id={`${id}-mileage`} dir="ltr" inputMode="numeric" maxLength={7} value={mileage} onChange={e => setMileage(e.target.value)} required /></label>
       <label htmlFor={`${id}-fuel`}>{copy.fuel}<select id={`${id}-fuel`} required value={fuel} onChange={e => setFuel(e.target.value)}><option value="">{copy.choose}</option>{[0,1,2,3,4].map(n => <option key={n} value={n}>{n}/4</option>)}</select></label>
+      {!review&&fuelNote}
       {([["exterior",copy.exterior,exterior,setExterior],["interior",copy.interior,interior,setInterior]] as const).map(([key,label,value,set]) => <label key={key} htmlFor={`${id}-${key}`}>{label}<select id={`${id}-${key}`} required value={value} onChange={e => set(e.target.value)}><option value="">{copy.choose}</option><option value="good">{copy.good}</option><option value="needs-attention">{copy.attention}</option></select></label>)}
       <label htmlFor={`${id}-damage-present`}>{copy.damagePresent}<select id={`${id}-damage-present`} required value={damagePresent} onChange={e => setDamagePresent(e.target.value)}><option value="">{copy.choose}</option><option value="yes">{copy.yes}</option><option value="no">{copy.no}</option></select></label>
       {damagePresent === "yes" && <label htmlFor={`${id}-damage`}>{copy.damage}<input id={`${id}-damage`} required maxLength={2000} value={damage} onChange={e => setDamage(e.target.value)} /></label>}
       <label htmlFor={`${id}-notes`}>{copy.notes}<input id={`${id}-notes`} maxLength={2000} value={notes} onChange={e => setNotes(e.target.value)} /></label>
       <LocalTime initial={occurredAt} label={copy.occurredAt} locale={locale} change={setOccurredAt} />
-      <label><input type="checkbox" checked={fit} onChange={e => setFit(e.target.checked)} />{copy.fit}</label>
-      {stage === "return" && <label><input type="checkbox" checked={returned} onChange={e => setReturned(e.target.checked)} />{general.returnConfirmed}</label>}
-      {data.legacyDepartureMissing && <label><input type="checkbox" checked={legacy} onChange={e => setLegacy(e.target.checked)} />{copy.legacy}</label>}
+      <label className={styles.check}><input type="checkbox" checked={fit} onChange={e => setFit(e.target.checked)} />{stage==="departure"?copy.fitDeparture:copy.fit}</label>
+      {stage === "return" && <label className={styles.check}><input type="checkbox" checked={returned} onChange={e => setReturned(e.target.checked)} />{general.returnConfirmed}</label>}
+      {data.legacyDepartureMissing && <label className={styles.check}><input type="checkbox" checked={legacy} onChange={e => setLegacy(e.target.checked)} />{copy.legacy}</label>}
     </fieldset>
     <p ref={ref} tabIndex={-1} role="status" aria-live="polite">{message}</p>
-    {!review ? <button disabled={locked || pending} type="submit">{copy.review}</button> : <section><h5>{copy.summary}</h5><InspectionSummary locale={locale} value={review} />
+    {!review ? <button className={styles.next} disabled={locked || pending} type="submit">{copy.review}</button> : <section className={styles.inspectionReview}><h5>{copy.summary}</h5>{fuelNote}<InspectionSummary locale={locale} value={review} />
       <button type="button" disabled={locked || pending} onClick={() => { attempt.current = null; setReview(null); }}>{copy.edit}</button>
-      <ConfirmAction label={pending ? copy.pending : copy.confirm} title={copy.summary} description={stage === "return" ? copy.financial : copy.operator} confirm={copy.confirm} cancel={copy.cancel} disabled={locked || pending} onConfirm={() => void submit()} /></section>}
+      <ConfirmAction label={pending ? copy.pending : actionLabel} title={actionLabel} description={stage === "return" ? copy.financial : copy.operator} confirm={actionLabel} cancel={copy.cancel} disabled={locked || pending} onConfirm={() => void submit()}>{fuelNote}</ConfirmAction></section>}
     {locked && <button type="button" disabled={pending} onClick={onReload}>{copy.reload}</button>}
   </form>;
 }

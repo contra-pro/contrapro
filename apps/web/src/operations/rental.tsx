@@ -1,4 +1,6 @@
 "use client";
+import { createPortal } from "react-dom";
+import { money } from "../i18n/presentation";
 import { useState } from "react";
 import {UnsavedChanges} from "../components/unsaved-changes";
 import type { Locale } from "../i18n/locales";
@@ -10,13 +12,27 @@ import { kinds, methods } from "./model";
 import { operationsCopy } from "./copy";
 import { useOperations } from "./client";
 import styles from "../rentals/workspace.module.css";
-export function RentalOperationsPanel({locale,rentalId,initial,onTermsChanged,plannedDeposit}:{locale:Locale;rentalId:string;initial?:RentalOperations;onTermsChanged?:()=>void;plannedDeposit?:string}) {
+export function RentalOperationsPanel({locale,rentalId,initial,onTermsChanged,plannedDeposit,settlementHost,openFinance}:{settlementHost?:HTMLDivElement|null;openFinance?:()=>void;locale:Locale;rentalId:string;initial?:RentalOperations;onTermsChanged?:()=>void;plannedDeposit?:string}) {
  const c=operationsCopy(locale),op=useOperations<RentalOperations>(locale,"rental",{rentalId},initial),[reversal,setReversal]=useState<Payment|null>(null);
  const d=op.data && op.data.depositPlannedMinor===undefined && plannedDeposit!==undefined
    ? {...op.data,depositPlannedMinor:plannedDeposit} : op.data;
  const [error,setError]=useState(false);
+ const ar=locale==="ar";
+ const settled=d?.state==="termine"&&!op.locked ? d : null;
+ const due=settled && /^\d+$/.test(settled.remainingMinor) && BigInt(settled.remainingMinor)>0n;
+ const held=settled && /^\d+$/.test(settled.depositHeldMinor) && BigInt(settled.depositHeldMinor)>0n;
  const invoke=(action:string,input:object)=>op.perform(action,{rentalId,revision:d!.revision,...input},()=>{setReversal(null);onTermsChanged?.();});
  return <section className={styles.root} dir={locale==="ar"?"rtl":"ltr"} aria-label={c.rental} aria-busy={op.busy}><UnsavedChanges when={op.uncertain} locale={locale}/><h2>{c.rental}</h2>{op.feedback}<button type="button" disabled={op.busy} onClick={op.refresh}>{c.refresh}</button>
+ {settlementHost && openFinance && settled && createPortal(
+   <section className={styles.panel} data-next-step>
+     <h3>{due||held?(ar?"الخطوة التالية":"Prochaine étape"):(ar?"ملخص الأداء":"Situation du règlement")}</h3>
+     {due && <p>{ar?"المبلغ المتبقي":"Reste à encaisser"} · <bdi>{money(locale,settled.remainingMinor)}</bdi></p>}
+     {held && <p>{ar?"الضمان المحتفظ به":"Caution détenue"} · <bdi>{money(locale,settled.depositHeldMinor)}</bdi></p>}
+     {!due&&!held&&settled.remainingMinor==="0"&&settled.depositHeldMinor==="0"&&<p>{ar?"تم سداد الكراء بالكامل. لا يوجد ضمان محتفظ به.":"Loyer réglé. Aucune caution détenue."}</p>}
+     <button type="button" className={due||held?styles.next:undefined} onClick={openFinance}>
+       {due&&settled.canPay&&!reversal?<>{ar?"تحصيل":"Encaisser"} <bdi>{money(locale,settled.remainingMinor)}</bdi></>:held?(ar?"مراجعة الضمان":"Vérifier la caution"):(ar?"عرض الدفعات":"Voir les paiements")}
+     </button>
+   </section>,settlementHost)}
  {d&&<><p>{c.locationsHint}</p><form key={`locations:${d.revision}`} onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void invoke("locations",{locations:{pickup:f.get("pickup"),returnLocation:f.get("returnLocation")}});}}><fieldset disabled={op.locked||d.state!=="brouillon"}><legend>{c.terms}</legend><div className={styles.grid}>
  <label>{c.pickup}<input name="pickup" required maxLength={400} defaultValue={d.locations?.pickup??""}/></label><label>{c.returnLocation}<input name="returnLocation" required maxLength={400} defaultValue={d.locations?.returnLocation??""}/></label></div><button>{c.save}</button></fieldset></form>
  <form key={`signer:${d.revision}`} onSubmit={e=>{e.preventDefault();void invoke("signer-select",{membershipId:new FormData(e.currentTarget).get("signer")});}}><fieldset disabled={op.locked||!["brouillon","confirme"].includes(d.state)}><legend>{c.signer}</legend><label>{c.signer}<select name="signer" defaultValue={d.signerId??""} required><option value="">{c.none}</option>{d.eligibleSigners.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>{!d.eligibleSigners.length&&<p>{c.empty}</p>}<button disabled={!d.eligibleSigners.length}>{c.assign}</button></fieldset></form>

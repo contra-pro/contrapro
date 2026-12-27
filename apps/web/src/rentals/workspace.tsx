@@ -14,6 +14,7 @@ import { rentalMessages } from "./messages";
 import { isDriverFailure } from "./driver-eligibility";
 import { isInspectionFailure } from "../../../../packages/application/src/rentals/operational-inspection";
 import { inspectionCopy } from "./inspection-copy";
+import { reviewIdentity, type DraftIdentity } from "./draft-identity";
 import { RentalInspectionPanel } from "./inspection-workspace";
 import { RentalCommandResult } from "./command-result";
 import {isDocumentFailure,readWorkflow,workflowCopy,vehicleCanReserve,type Workflow} from "./workflow";
@@ -184,11 +185,12 @@ export function RentalEditor({ locale, initial, send = sendRental, onSaved, docu
   </form>{documentsEnabled && !(initial&&a2Enabled) && <div hidden={off(3)}><RentalTemplateChoice locale={locale} rentalId={initial?.id??created} /></div>}</section>;
 }
 
-export function RentalDetailScreen({ locale, id, send = sendRental, documentsEnabled = false, signingEnabled=false,deliveryEnabled=false,sheetsEnabled=false,a1Enabled=false,a2Enabled=false,inspectionsEnabled=false,commandsEnabled=false,workflowEnabled=false,amendmentsEnabled=false }: { locale: Locale; id: string; send?: Sender; documentsEnabled?: boolean; signingEnabled?:boolean;deliveryEnabled?:boolean;sheetsEnabled?:boolean;a1Enabled?:boolean;a2Enabled?:boolean;inspectionsEnabled?:boolean;commandsEnabled?:boolean;workflowEnabled?:boolean;amendmentsEnabled?:boolean }) {
+export function RentalDetailScreen({ identity=null, locale, id, send = sendRental, documentsEnabled = false, signingEnabled=false,deliveryEnabled=false,sheetsEnabled=false,a1Enabled=false,a2Enabled=false,inspectionsEnabled=false,commandsEnabled=false,workflowEnabled=false,amendmentsEnabled=false }: { identity?:DraftIdentity|null; locale: Locale; id: string; send?: Sender; documentsEnabled?: boolean; signingEnabled?:boolean;deliveryEnabled?:boolean;sheetsEnabled?:boolean;a1Enabled?:boolean;a2Enabled?:boolean;inspectionsEnabled?:boolean;commandsEnabled?:boolean;workflowEnabled?:boolean;amendmentsEnabled?:boolean }) {
   const copy = rentalMessages(locale), feedback = useFeedback(locale); const [rental, setRental] = useState<RentalView | null>(null);
   const [generation, reload] = useState(0), [failed, setFailed] = useState<false|"denied"|"temporary">(false), [pending, setPending] = useState(false), [blocked, setBlocked] = useState(false);
   const [approved, approve] = useState(false), [returned, returnVehicle] = useState(false), [end, setEnd] = useState(""), [driver, setDriver] = useState("");
   const [previewReady,setPreviewReady]=useState(false),[workflow,setWorkflow]=useState<Workflow|null>(null),[workflowFailed,setWorkflowFailed]=useState(false);
+  const [settlementHost,setSettlementHost]=useState<HTMLDivElement|null>(null);
   const displayedVersion=rental?.version,w=workflowCopy(locale);
   const checkWorkflow=useCallback(async()=>{const value=readWorkflow(await send(locale,{action:'workflow',id}));if(value.rentalVersion!==displayedVersion)throw Error('conflict');setWorkflow(value);setWorkflowFailed(false);return value;},[locale,id,send,displayedVersion]);
   useEffect(()=>{if(!workflowEnabled||!displayedVersion)return;let live=true;void send(locale,{action:'workflow',id}).then(value=>{if(live){setWorkflow(readWorkflow(value));setWorkflowFailed(false);}}).catch(()=>{if(live)setWorkflowFailed(true);});return()=>{live=false;};},[workflowEnabled,displayedVersion,locale,id,send,generation]);
@@ -243,7 +245,18 @@ export function RentalDetailScreen({ locale, id, send = sendRental, documentsEna
   if(amendmentsEnabled&&!draft)tabs.push(["amendments",ar?"ملحق العقد":"Avenant"]);
   if(sheetsEnabled)tabs.push(["sheets","Google Sheets"]);
   const current=tabs.some(([key])=>key===tab)?tab:"resume";
-  const Box=rental.state==="confirme"&&inspectionsEnabled?"details":"section";
+  const {missing,unknown}=reviewIdentity(rental,identity,ar);
+  const joiner=ar?"، ":" · ";
+  const notice=draft && (missing.length>0 || unknown.length>0) ? (
+    <aside className={styles.fuelNotice} role="status">
+      {missing.length>0 && <><strong>{ar?"معلومات ناقصة في الملفات":"Informations manquantes dans les fiches"}</strong>
+        <span>{missing.join(joiner)}</span></>}
+      {unknown.length>0 && <span>{ar?"تعذّر التحقق من":"À vérifier manuellement"} · {unknown.join(joiner)}</span>}
+      {missing.length>0 && <span>{ar?"أكمل ملف العميل أو الوكالة ثم أعد تحميل الصفحة.":"Complétez la fiche client ou le profil de l’agence, puis rechargez cette page."}</span>}
+      <span>{ar?"راجع العقد قبل التأكيد.":"Vérifiez le contrat avant de confirmer."}</span>
+    </aside>
+  ) : null;
+  const Box=reserved&&inspectionsEnabled?"details":"section";
   const pane=(key:string)=>({className:styles.pane,hidden:current!==key,"data-pane":key});
   return <div className={styles.root} dir={locale === "ar" ? "rtl" : "ltr"} aria-busy={pending}><Link href={`/${locale}/app/rentals`}>{copy.back}</Link>
     <UnsavedChanges when={!!unresolvedCommand} locale={locale}/>
@@ -254,13 +267,19 @@ export function RentalDetailScreen({ locale, id, send = sendRental, documentsEna
       <div className={styles.actions}><button type="button" className={styles.next} onClick={()=>setTab("documents")}>{ar?"1. التوقيع":"1. Faire signer"}</button>
         <button type="button" onClick={()=>setTab("actions")}>{ar?"2. مغادرة السيارة":"2. Départ du véhicule"}</button></div>
     </section>}
+    {rental.state==="en_cours"&&!blocked&&current!=="actions"&&<section className={styles.panel} data-next-step>
+      <h3>{ar?"الخطوة التالية":"Prochaine étape"}</h3>
+      <p>{ar?"الكراء جارٍ. سجّل الإرجاع عندما يعيد العميل السيارة.":"Location en cours. Enregistrez le retour quand le client rend le véhicule."}</p>
+      <button type="button" className={styles.next} onClick={()=>setTab("actions")}>{ar?"فتح استمارة الإرجاع":"Ouvrir la fiche de retour"}</button>
+    </section>}
+    {rental.state==="termine"&&a1Enabled&&!blocked&&<div ref={setSettlementHost} hidden={current==="finance"} className={styles.settlement}/>}
     <nav className={`detail-navigation ${styles.tabs}`} aria-label={locale==="ar"?"أقسام العقد":"Sections du contrat"}>{tabs.map(([key,label])=><button key={key} type="button" aria-current={current===key?"true":undefined} onClick={()=>setTab(key)}>{label}</button>)}</nav>
     {rental.state==="confirme"&&rental.physicalUnavailable&&<p role="alert">
       {rental.overdueConflict
         ? (locale==="ar"?"تأخر إرجاع المركبة في عقد آخر. لا يمكن تسليمها قبل تسجيل الإرجاع.":"Retour en retard sur un autre contrat. Enregistrez le retour avant de remettre le véhicule.")
         : (locale==="ar"?"لم تُرجع المركبة بعد. تحقق من الإرجاع قبل التسليم.":"Véhicule non restitué. Vérifiez le retour avant le départ.")}
     </p>}
-    <div {...pane("resume")}>{draft&&!blocked&&<section className={styles.panel} data-next-step>
+    <div {...pane("resume")}>{notice}{draft&&!blocked&&<section className={styles.panel} data-next-step>
       <h3>{ar?"الخطوة التالية":"Prochaine étape"}</h3>
       <p>{documentsEnabled&&a2Enabled?(ar?"راجع ملف PDF ثم أكد العقد. ما زال العقد مسودة.":"Vérifiez le PDF, puis confirmez le contrat. Pour l’instant, c’est un brouillon."):(ar?"أكد العقد. ما زال العقد مسودة.":"Confirmez le contrat. Pour l’instant, c’est un brouillon.")}</p>
       <button type="button" className={styles.next} onClick={()=>{setTab("actions");requestAnimationFrame(()=>window.document.getElementById(documentsEnabled&&a2Enabled?"rental-documents":"rental-workflow")?.scrollIntoView?.({block:"start"}));}}>{documentsEnabled&&a2Enabled?(ar?"مراجعة PDF":"Vérifier le PDF"):(ar?"الانتقال إلى التأكيد":"Aller à la confirmation")}</button>
@@ -272,13 +291,16 @@ export function RentalDetailScreen({ locale, id, send = sendRental, documentsEna
     {workflowEnabled&&(!workflowCurrent?<p role="status">{!workflowFailed&&!workflow?(ar?"تحميل تفاصيل العقد…":"Chargement du détail…"):w.unknown}</p>:<section aria-label={locale==='ar'?'ملخص قبل العملية':'Récapitulatif avant opération'}><dl><dt>{w.signed}</dt><dd>{workflow.completedSignatures??"—"}</dd><dt>{w.pending}</dt><dd>{workflow.pendingSignatures??"—"}</dd></dl>{reserved&&<p>{w.renewal}</p>}</section>)}</div>
     {rental.physicalUnavailable && <p role="alert">{copy.physical}</p>}
     <div {...pane("actions")} hidden={current!=="actions"||draft}>{inspectionsEnabled && <RentalInspectionPanel key={`inspections:${id}:${rental.version}`} locale={locale} rental={rental} send={send} onBusyChange={busy => { flight.current = busy; setPending(busy); }} onSaved={() => { setRental(null); setDocument(undefined); approve(false); reload(v => v + 1); }} />}</div>
-    {a1Enabled&&<div {...pane("finance")} id="rental-finance"><RentalOperationsPanel key={`operations:${id}:${rental.version}`} locale={locale} rentalId={id} plannedDeposit={rental.deposit_minor} onTermsChanged={()=>{setPreviewReady(false);setRental(null);reload(v=>v+1);}}/></div>}
+    {a1Enabled&&<div {...pane("finance")} id="rental-finance"><RentalOperationsPanel key={`operations:${id}:${rental.version}`} locale={locale} rentalId={id} plannedDeposit={rental.deposit_minor}
+      settlementHost={rental.state==="termine"&&!blocked?settlementHost:null}
+      openFinance={()=>{setTab("finance");requestAnimationFrame(()=>window.document.getElementById("rental-finance")?.scrollIntoView?.({block:"start"}));}} onTermsChanged={()=>{setPreviewReady(false);setRental(null);reload(v=>v+1);}}/></div>}
     <div {...pane("actions")}>{draft&&<details className={styles.optional}><summary>{ar?"تعديل الكراء أو إضافة سائق ثان (اختياري)":"Modifier la location ou ajouter un 2e conducteur (facultatif)"}</summary>{!blocked && <RentalEditor key={`${id}:${rental.version}`} locale={locale} initial={rental} send={send} documentsEnabled={documentsEnabled} a2Enabled={a2Enabled} commandsEnabled={commandsEnabled} onSaved={() => { setRental(null); reload(value => value + 1); }} />}
     {draft && <Choices locale={locale} kind="client" optional exclude={rental.client_id} label={copy.secondary} value={driver} onChange={setDriver} send={send} disabled={blocked || pending} />}
     {draft&&driver===rental.client_id&&<p role="alert">{locale==="ar"?"اختر سائقاً ثانياً مختلفاً عن السائق الرئيسي.":"Le conducteur secondaire doit être différent du conducteur principal."}</p>}
     </details>}
     {documentsEnabled && a2Enabled && draft && <div id="rental-documents"><DraftPreview key={`preview:${id}:${rental.version}`} locale={locale} rentalId={id} onReady={setPreviewReady} {...(workflowEnabled?{checkConfirmation:checkWorkflow}:{})}/></div>}
-    <div id="rental-workflow"/>{(draft || reserved) && <Box className={styles.panel}>{Box==="details"&&<summary>{ar?"إلغاء أو تمديد العقد (اختياري)":"Annuler ou prolonger le contrat (facultatif)"}</summary>}
+    <div id="rental-workflow"/>{(draft || reserved) && <Box className={styles.panel}>{Box==="details"&&<summary>{rental.state==="en_cours"?(ar?"تمديد الكراء (اختياري)":"Prolonger la location (facultatif)"):ar?"إلغاء أو تمديد العقد (اختياري)":"Annuler ou prolonger le contrat (facultatif)"}</summary>}
+      {notice}
       <label className={styles.check}><input type="checkbox" checked={approved} onChange={e => approve(e.target.checked)} disabled={blocked || pending} />{draft?(ar?"راجعت العقد وأريد تأكيده":"J’ai vérifié le contrat et je veux le confirmer"):copy.confirmAction}</label>
       {draft&&documentsEnabled&&a2Enabled&&!previewReady&&<p>{ar?"للتأكيد، اضغط أولاً على «حفظ وإعادة إنشاء المعاينة».":"Pour confirmer, cliquez d’abord sur « Enregistrer et régénérer l’aperçu »."}</p>}
       <div className={styles.actions}>{draft && <><button hidden={driver===(rental.secondaryClientId??"")} disabled={!approved || pending || blocked || driver===rental.client_id} onClick={() => void mutate("driver")}>{ar?"حفظ السائق الثاني":"Enregistrer le conducteur secondaire"}</button>

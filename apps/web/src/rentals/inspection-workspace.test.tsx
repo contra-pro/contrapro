@@ -45,3 +45,20 @@ it.each(["fr","ar"] as const)("blocks departure when vehicle is out but keeps re
   await act(async()=>root.render(view("en_cours")));
   expect(host.querySelector("form")).not.toBeNull();
 });
+
+it.each(["fr","ar"] as const)("compares fuel with recorded departure only in %s",async locale=>{
+  const payload={mileage:10000,fuelLevel:4,exterior:"good",interior:"good",damagePresent:false,damage:"",notes:"",occurredAt:rental.starts_at,roadworthy:true,legacyAcknowledged:false};
+  const send=vi.fn(async()=>({...history,physicallyOut:true,items:[{stage:"departure",actorMembershipId:id,recordedAt:rental.starts_at,rentalVersion:2,legacyDepartureMissing:false,payload}]}));
+  await act(async()=>root.render(<RentalInspectionPanel locale={locale} rental={{...rental,state:"en_cours"}} send={send} onSaved={()=>{}}/>));
+  const fuel=host.querySelector<HTMLSelectElement>('select[id$="-fuel"]')!;
+  const warning=locale==="fr"?"Niveau de carburant en baisse":"انخفض مستوى الوقود";
+  expect(host.textContent).not.toContain(warning);
+  await change(fuel,"1");
+  expect(host.textContent).toContain(warning);
+  expect(host.textContent).toContain("1/4");
+  expect(host.textContent).not.toContain(id);
+  expect(host.textContent).not.toContain("UTC");
+  await change(fuel,"4");
+  expect(host.textContent).not.toContain(warning);
+  expect(send).toHaveBeenCalledTimes(1);
+});

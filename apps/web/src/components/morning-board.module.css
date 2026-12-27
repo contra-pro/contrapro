@@ -1,0 +1,58 @@
+.board { display:grid; gap:1rem; margin-block:1.2rem 1rem; min-width:0; }
+.stats,.columns { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.9rem; min-width:0; }
+.columns { grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); align-items:start; }
+.board .stats>a,.stats>div,.card,.fold {
+  border:1px solid var(--line); border-radius:14px; background:var(--surface); color:var(--ink);
+  min-width:0; overflow-wrap:anywhere; padding:1.05rem 1.15rem; text-decoration:none;
+}
+.board .stats>* { display:grid; gap:.6rem; align-content:start; }
+.stats span { color:var(--muted); display:flex; align-items:center; gap:.5rem; }
+.stats svg { color:var(--blue); flex:none; }
+.stats strong { font-size:clamp(1.2rem,1.7vw,1.6rem); line-height:1.25; font-variant-numeric:tabular-nums; }
+.stats>:last-child strong { font-size:clamp(1rem,1.38vw,1.3rem); }
+.board .stats>a:hover { border-color:var(--blue); }
+.board .card { padding:0; scroll-margin-top:6rem; }
+.top,.board .row,.board .line,.card p {
+  display:flex; flex-wrap:wrap; justify-content:space-between; gap:.5rem; align-items:center;
+  padding:.88rem 1.1rem; margin:0; min-height:48px;
+}
+.board .top h2 { font-size:1rem; margin:0; }
+.board .row,.board .line,.card details { border-top:1px solid var(--line); color:var(--ink); text-decoration:none; }
+.rows { max-height:22rem; overflow:auto; }
+.board .line { display:grid; grid-template-columns:minmax(4rem,auto) minmax(0,1fr) auto; gap:1rem; }
+.line>bdi { color:var(--muted); font-variant-numeric:tabular-nums; }
+.line .late { color:var(--danger); font-weight:600; font-size:.85rem; }
+.board a.line:hover,.board a.row:hover,.card summary:hover { background:var(--surface-soft); }
+.card summary,.fold>summary { cursor:pointer; padding:.92rem 1.1rem; min-height:44px; font-weight:600; }
+.card summary::marker,.fold>summary::marker { color:var(--blue); }
+.fold { margin-block:.8rem; padding:0; }
+.fold[open] { padding:0 1rem 1rem; }
+.fold[open]>summary { padding-inline:.1rem; }
+.board a:focus-visible,.fold summary:focus-visible,.card summary:focus-visible { outline:2px solid var(--blue); outline-offset:-3px; }
+@media(max-width:960px) { .stats {grid-template-columns:repeat(2,minmax(0,1fr))} .columns {grid-template-columns:minmax(0,1fr)} }
+@media(max-width:550px) {
+ .stats {gap:.5rem} .board .stats>a,.board .stats>div {padding:.8rem} .stats span {font-size:.85rem; flex-wrap:wrap}
+ .board .line {grid-template-columns:minmax(0,1fr) auto;gap:.3rem} .line>span:nth-child(2){grid-row:2;grid-column:1/-1}
+ .top,.board .row,.board .line,.card summary,.fold>summary {padding:.8rem}
+}
+
+/* Preserve usable targets under the authenticated shell's link reset. */
+.board .card a.line, .board .card a.row,
+.board .card details > summary, details.fold > summary {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 46px !important;
+  padding: .8rem clamp(.8rem, 1.5vw, 1.15rem) !important;
+  white-space: normal !important;
+  line-height: 1.45 !important;
+}
+.board .card a.line { display: grid !important; }
+.board .card a.row { display: flex !important; }
+.board .card details > summary, details.fold > summary {
+  display: list-item !important;
+  list-style-position: inside;
+  font-weight: 600 !important;
+}
+details.fold[open] > summary { padding-inline: .15rem !important; }
+.board .card a.line + a.line { border-block-start: 1px solid var(--line) !important; }

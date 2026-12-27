@@ -1,3 +1,4 @@
+import css from "../../../components/morning-board.module.css";
 import { fleetSummary, type FleetSummary } from "../../../components/fleet-summary";
 import { collectionSummary, type CollectionSummary } from "../../../components/collection-summary";
 import { vehiclePermissions, listVehicles } from "../../../vehicles/data";
@@ -63,11 +64,11 @@ export default async function AgencyPage({ params }: { params: Promise<{ locale:
   const overview = await operationalDashboard(access.agencyId, observedAt);
   return <AgencyAccessView locale={locale} access={access}>
     <OperationalDashboard collections={collections} fleet={fleet} locale={locale} data={overview} at={observedAt} rentals={rentals} unavailable={rentalUnavailable}/>
-    <section className="next-step" aria-labelledby="dashboard-clients">
+    <details className={css.fold}><summary>{locale==="ar"?"اختصارات العملاء":"Raccourcis clients"}</summary>
       <h2 id="dashboard-clients"><Link href={`/${locale}/app/clients`} prefetch={false}>{copy.title}</Link></h2>
       {ready && scope.permissions.create === true ?
-        <p><Link className="dashboard-primary-action" href={`/${locale}/app/clients/new`} prefetch={false}>{copy.create}</Link></p> :
+        <p><Link href={`/${locale}/app/clients/new`} prefetch={false}>{copy.create}</Link></p> :
         <p role="status">{scope.status === "forbidden" || ready ? copy.forbidden : copy.unavailable}</p>}
-    </section>
+    </details>
   </AgencyAccessView>;
 }
