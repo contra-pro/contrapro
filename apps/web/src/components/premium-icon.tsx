@@ -1,4 +1,6 @@
 const paths={
+ settings:"M4 6h10m4 0h2M14 4v4M4 12h2m4 0h10M6 10v4M4 18h10m4 0h2M14 16v4",
+ users:"M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M2 21v-2c0-5 14-5 14 0v2M16 3a4 4 0 0 1 0 8M18 15q4 1 4 4v2",
  car:"M3 11l2-6h14l2 6v7H3zM3 11h18M6 15h2m8 0h2M5 18v2m14-2v2",
  search:"M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6",
  add:"M12 5v14M5 12h14",left:"m14 6-6 6 6 6",right:"m10 6 6 6-6 6",

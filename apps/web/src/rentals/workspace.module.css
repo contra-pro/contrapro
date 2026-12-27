@@ -31,3 +31,12 @@
 .root .amount { font-weight: 700; font-variant-numeric: tabular-nums; }
 
 .root .reloadDetail { justify-self: start; }
+
+.root .tabs button { padding: .5rem .9rem !important; min-height: 44px; }
+.root button.next { justify-self: start; padding: .7rem 1.4rem !important; background: var(--blue) !important; color: #fff !important; font-weight: 700; }
+.optional { border: 1px solid var(--line); border-radius: var(--radius); padding: .25rem 1rem; }
+.optional > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: .5rem; }
+.optional[open] { display: grid; gap: 1rem; padding-bottom: 1rem; }
+.root .actions button[hidden] { display: none; }
+.root details.panel > summary { cursor: pointer; min-height: 32px; }
+.root details.panel:not([open]) { gap: 0; }
