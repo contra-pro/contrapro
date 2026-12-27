@@ -40,3 +40,7 @@
 .root .actions button[hidden] { display: none; }
 .root details.panel > summary { cursor: pointer; min-height: 32px; }
 .root details.panel:not([open]) { gap: 0; }
+.wizard [hidden] { display: none !important; }
+.root.wizard form { border: 0; padding: 0; }
+.wizardNav [role=alert] { flex-basis: 100%; margin: 0; }
+.wizardNav { display: flex; gap: .75rem; flex-wrap: wrap; justify-content: space-between; position: sticky; bottom: 0; background: var(--surface); padding-block: .75rem; z-index: 2; }

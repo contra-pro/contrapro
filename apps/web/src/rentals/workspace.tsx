@@ -60,8 +60,8 @@ export function RentalListScreen({ locale, send = sendRental }: { locale: Locale
  </div>;
 }
 
-function Choices({ locale, kind, label, value, onChange, send, disabled = false, optional = false, exclude }: {
-  locale: Locale; kind: "client" | "vehicle"; label: string; value: string; onChange: (id: string) => void; send: Sender; disabled?: boolean; optional?: boolean; exclude?:string;
+function Choices({ locale, kind, label, value, onChange, send, disabled = false, optional = false, exclude, onLabel }: {
+  locale: Locale; kind: "client" | "vehicle"; label: string; value: string; onChange: (id: string) => void; send: Sender; disabled?: boolean; optional?: boolean; exclude?:string; onLabel?: (label: string) => void;
 }) {
   const copy = rentalMessages(locale), id = useId(); const [search, setSearch] = useState(""); const [query, setQuery] = useState(""); const [page, setPage] = useState(1);
   const [choices, setChoices] = useState<{ items: RentalChoice[]; total: number }>({ items: [], total: 0 }); const [error, setError] = useState(false);
@@ -74,9 +74,9 @@ function Choices({ locale, kind, label, value, onChange, send, disabled = false,
   return <div className={styles.panel}>
     <label htmlFor={`${id}-search`}>{copy.search} · {label}<input id={`${id}-search`} value={search} maxLength={100} disabled={disabled} onChange={e => setSearch(e.target.value)} /></label>
     <button type="button" disabled={disabled} onClick={() => { setPage(1); setQuery(search); }}>{copy.search}</button>
-    <label htmlFor={id}>{label}<select id={id} value={value} required={!optional} disabled={disabled} onChange={e => { onChange(e.target.value); setSelected(items.find(item => item.id === e.target.value) ?? null); }}>
+    <label htmlFor={id}>{label}<select id={id} value={value} required={!optional} disabled={disabled} onChange={e => { onChange(e.target.value); const picked=items.find(item => item.id === e.target.value) ?? null; setSelected(picked); onLabel?.(picked?.label ?? ""); }}>
       <option value="">{optional ? copy.none : copy.choose}</option>{items.map(item => <option disabled={item.id===exclude} key={item.id} value={item.id}>{item.label}</option>)}</select></label>
-    {error && <p role="alert">{copy.unavailable}</p>}<div className={styles.actions}>
+    {error && <p role="alert">{copy.unavailable}</p>}<div className={styles.actions} hidden={page === 1 && choices.total <= 20}>
       <button type="button" disabled={disabled || page === 1} onClick={() => setPage(page - 1)}>{copy.previous}</button>
       <button type="button" disabled={disabled || page >= 10000 || page * 20 >= choices.total} onClick={() => setPage(page + 1)}>{copy.next}</button></div>
   </div>;
@@ -99,7 +99,7 @@ export function RentalEditor({ locale, initial, send = sendRental, onSaved, docu
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const data = { clientId, vehicleId, start, end, dailyRateMinor: amount(rate), depositMinor: amount(deposit) };
   const review = validateRentalCreateInput(data);
-  let estimate=null;
+  let estimate: ReturnType<typeof calculateRentalPrice> | null = null;
   if(data.dailyRateMinor!==null&&data.depositMinor!==null&&start&&end){
     try{estimate=calculateRentalPrice({startMicroseconds:parseRentalTimestamp(start),endMicroseconds:parseRentalTimestamp(end),
       dailyRateMinor:BigInt(data.dailyRateMinor),depositMinor:BigInt(data.depositMinor)});}catch{/* Incomplete or invalid interval. */}
@@ -128,33 +128,60 @@ export function RentalEditor({ locale, initial, send = sendRental, onSaved, docu
       if (["invalid", "invalid-input"].includes(code)) attempt.current = null; else { setLocked(true); setRetryAllowed(!["conflict", "forbidden", "not-found"].includes(code)); }
     } finally { busy.current = false; if (alive.current) setPending(false); }
   }
-  return <section><form onSubmit={submit} noValidate aria-busy={pending} dir={locale === "ar" ? "rtl" : "ltr"}>
+  // New rentals are filled in four steps. Every field stays mounted, so submission is unchanged.
+  const wizard=!initial,ar=locale==="ar";
+  const [step,setStep]=useState(0),[clientLabel,setClientLabel]=useState(""),[vehicleLabel,setVehicleLabel]=useState(""),[stepError,setStepError]=useState("");
+  const heading=useRef<HTMLHeadingElement>(null);
+  const off=(...steps:number[])=>wizard&&!steps.includes(step);
+  const steps=ar?["العميل","المركبة والمدة","الثمن","التأكيد"]:["Client","Véhicule et dates","Prix","Vérification"];
+  function go(next:number){setStepError("");feedback.setMessage("");setStep(next);requestAnimationFrame(()=>heading.current?.focus());}
+  function forward(){
+    const problem=step===0?(!clientId?(ar?"اختر العميل.":"Choisissez un client."):"")
+      :step===1?(!vehicleId?(ar?"اختر المركبة.":"Choisissez un véhicule."):!start||!end?(ar?"أدخل تاريخ المغادرة والإرجاع.":"Indiquez le départ et le retour."):Date.parse(end)<=Date.parse(start)?(ar?"يجب أن يكون الإرجاع بعد التسليم.":"Le retour doit suivre le départ."):a1Enabled&&(!pickup.trim()||!returnLocation.trim())?(ar?"أدخل مكان التسليم والإرجاع.":"Indiquez les lieux de départ et de retour."):"")
+      :!review.ok||!estimate?(ar?"تحقق من ثمن اليوم والضمان.":"Vérifiez le tarif journalier et la caution."):"";
+    if(problem)setStepError(problem);else go(step+1);
+  }
+  return <section className={wizard?`${styles.root} ${styles.wizard}`:undefined}><form onSubmit={submit} onKeyDown={e=>{if(wizard&&step<3&&e.key==="Enter"&&(e.target as HTMLElement).tagName==="INPUT")e.preventDefault();}} noValidate aria-busy={pending} dir={locale === "ar" ? "rtl" : "ltr"}>
     <UnsavedChanges when={dirty} locale={locale}/>
+    {!wizard&&<>
     <p>{locale==="ar"?"احفظ المسودة أولاً. إذا ربطت نموذجاً، أنشئ معاينة حديثة وراجعها قبل التأكيد. الحفظ أو التأكيد لا يعني إصدار PDF أو توقيع العقد.":"Enregistrez d’abord le brouillon. Si un modèle est associé, préparez et consultez un aperçu frais avant confirmation. Enregistrer ou confirmer ne signifie ni émettre un PDF ni signer le contrat."}</p>
     <ol className="workflow-steps" aria-label={locale==="ar"?"مراحل العقد":"Étapes du contrat"}>{(locale==="ar"?["المسودة","النموذج والمعاينة","التأكيد","الإصدار والتوقيع"]:["Brouillon","Modèle et aperçu","Confirmation","Émission et signature"]).map((step,i)=><li key={step} aria-current={i===0?"step":undefined}>{step}</li>)}</ol>
-    {!initial && <div className={styles.grid}><Choices locale={locale} kind="client" label={copy.client} value={clientId} onChange={setClient} send={send} disabled={locked || pending} />
-      <Choices locale={locale} kind="vehicle" label={copy.vehicle} value={vehicleId} onChange={setVehicle} send={send} disabled={locked || pending} /></div>}
-    <p id={`${id}-hint`}>{locale==="ar"?"توقيت الدار البيضاء تلقائي. تحتسب كل فترة 24 ساعة بدأت.":"Heure de Casablanca automatique. Toute tranche de 24 h commencée est facturée."}</p>
-    {a1Enabled&&!initial&&<fieldset disabled={locked||pending} className={styles.grid}><legend>{a1Copy.terms}</legend><label>{a1Copy.pickup}<input required maxLength={400} value={pickup} onChange={e=>setPickup(e.target.value)}/></label><label>{a1Copy.returnLocation}<input required maxLength={400} value={returnLocation} onChange={e=>setReturnLocation(e.target.value)}/></label></fieldset>}
-    <fieldset disabled={locked || pending} className={styles.grid} aria-describedby={`${id}-hint`}>
-      <legend>{locale==="ar"?"مدة الكراء والتسعير":"Période et tarification"}</legend>
+    </>}
+    {wizard&&<><ol className="workflow-steps" aria-label={ar?"خطوات الكراء":"Étapes de la location"}>{steps.map((name,i)=><li key={name} aria-current={i===step?"step":undefined}>{name}</li>)}</ol>
+    <h3 ref={heading} tabIndex={-1}>{(ar?["من سيكتري المركبة؟","متى وبأي مركبة؟","ما هو الثمن؟","راجع ثم احفظ"]:["Qui loue le véhicule ?","Quel véhicule, et quand ?","Quel est le prix ?","Vérifiez puis enregistrez"])[step]}</h3></>}
+    {!initial && <><div hidden={off(0)}><Choices locale={locale} kind="client" label={copy.client} value={clientId} onChange={setClient} onLabel={setClientLabel} send={send} disabled={locked || pending} />
+      <p><a href={`/${locale}/app/clients/new`} target="_blank" rel="noreferrer">{ar?"+ عميل جديد (نافذة جديدة)، ثم اضغط بحث":"+ Nouveau client (nouvel onglet), puis cliquez sur Rechercher"}</a></p></div>
+      <div hidden={off(1)}><Choices locale={locale} kind="vehicle" label={copy.vehicle} value={vehicleId} onChange={setVehicle} onLabel={setVehicleLabel} send={send} disabled={locked || pending} /></div></>}
+    <p id={`${id}-hint`} hidden={off(1)}>{locale==="ar"?"توقيت الدار البيضاء تلقائي. تحتسب كل فترة 24 ساعة بدأت.":"Heure de Casablanca automatique. Toute tranche de 24 h commencée est facturée."}</p>
+    <fieldset hidden={off(1)} disabled={locked || pending} className={styles.grid} aria-describedby={`${id}-hint`}>
+      <legend>{ar?"مدة الكراء":"Période"}</legend>
       <LocalTime initial={initial?.starts_at??""} label={copy.start} locale={locale} change={setStart}/>
       <LocalTime initial={initial?.ends_at??""} label={copy.end} locale={locale} change={setEnd}/>
-      {([["rate",copy.rate,rate,setRate],["deposit",copy.deposit,deposit,setDeposit]] as const).map(([key,label,value,setter])=>
-        <label key={key}>{label}<input dir="ltr" required inputMode="decimal" maxLength={14} value={value} onChange={e=>setter(e.target.value)}/></label>)}
       {start&&end&&Date.parse(end)<=Date.parse(start)&&<p role="alert">{locale==="ar"?"يجب أن يكون الإرجاع بعد التسليم.":"Le retour doit suivre le départ."}</p>}
     </fieldset>
-    {estimate&&<section className="srs-total" aria-live="polite">
+    {a1Enabled&&!initial&&<fieldset hidden={off(1)} disabled={locked||pending} className={styles.grid}><legend>{a1Copy.terms}</legend><label>{a1Copy.pickup}<input required maxLength={400} value={pickup} onChange={e=>setPickup(e.target.value)}/></label><label>{a1Copy.returnLocation}<input required maxLength={400} value={returnLocation} onChange={e=>setReturnLocation(e.target.value)}/></label></fieldset>}
+    <fieldset hidden={off(2)} disabled={locked || pending} className={styles.grid}>
+      <legend>{ar?"التسعير":"Tarification"}</legend>
+      {([["rate",copy.rate,rate,setRate],["deposit",copy.deposit,deposit,setDeposit]] as const).map(([key,label,value,setter])=>
+        <label key={key}>{label}<input dir="ltr" required inputMode="decimal" maxLength={14} value={value} onChange={e=>setter(e.target.value)}/></label>)}
+    </fieldset>
+    {wizard&&step===3&&<dl><dt>{copy.client}</dt><dd><bdi>{clientLabel}</bdi></dd><dt>{copy.vehicle}</dt><dd><bdi>{vehicleLabel}</bdi></dd><dt>{copy.start}</dt><dd><bdi>{start?dateTime(locale,start):"—"}</bdi></dd><dt>{copy.end}</dt><dd><bdi>{end?dateTime(locale,end):"—"}</bdi></dd></dl>}
+    {estimate&&<section hidden={off(2,3)} className="srs-total" aria-live="polite">
       <span>{copy.days} · {estimate.billableDays} × <bdi>{formatRentalMad(estimate.dailyRateMinor)}</bdi></span>
       <strong>{copy.total} · <bdi>{formatRentalMad(estimate.rentalTotalMinor)}</bdi></strong>
       {!initial&&<span>{locale==="ar"?"المتبقي قبل أي دفعة":"Solde avant versement"} · <bdi>{formatRentalMad(estimate.rentalTotalMinor)}</bdi></span>}
       <span>{copy.deposit} · <bdi>{formatRentalMad(estimate.depositMinor)}</bdi> ({locale==="ar"?"منفصل":"à part"})</span>
     </section>}
     {feedback.element}
-    {created ? <Link href={`/${locale}/app/rentals/${created}`}>{locale==="ar"?"فتح العقد":"Ouvrir le contrat"}</Link> : <button type="submit" disabled={pending || (locked && (!!initial || !retryAllowed))}>{pending ? copy.pending : locked && retryAllowed ? copy.retry : initial ? copy.update : copy.save}</button>}
+    <div className={wizard?styles.wizardNav:undefined}>
+    {stepError&&<p role="alert">{stepError}</p>}
+    {wizard&&step>0&&!created&&<button type="button" disabled={locked||pending} onClick={()=>go(step-1)}>{ar?"رجوع":"Retour"}</button>}
+    {wizard&&step<3&&<button type="button" className={styles.next} onClick={forward}>{ar?"متابعة":"Continuer"}</button>}
+    {created ? <Link href={`/${locale}/app/rentals/${created}`}>{locale==="ar"?"فتح العقد":"Ouvrir le contrat"}</Link> : <button type="submit" hidden={off(3)} className={wizard?styles.next:undefined} disabled={pending || (locked && (!!initial || !retryAllowed))}>{pending ? copy.pending : locked && retryAllowed ? copy.retry : initial ? copy.update : copy.save}</button>}
+    </div>
     {locked && initial && <button type="button" onClick={() => window.location.reload()}>{copy.reload}</button>}
     {locked && initial && commandsEnabled && unresolvedCommand && <RentalCommandResult locale={locale} command={unresolvedCommand} send={send} onConfirmed={()=>{attempt.current=null;setUnresolvedCommand(null);feedback.setMessage(copy.saved);onSaved?.();}}/>}
-  </form>{documentsEnabled && !(initial&&a2Enabled) && <RentalTemplateChoice locale={locale} rentalId={initial?.id??created} />}</section>;
+  </form>{documentsEnabled && !(initial&&a2Enabled) && <div hidden={off(3)}><RentalTemplateChoice locale={locale} rentalId={initial?.id??created} /></div>}</section>;
 }
 
 export function RentalDetailScreen({ locale, id, send = sendRental, documentsEnabled = false, signingEnabled=false,deliveryEnabled=false,sheetsEnabled=false,a1Enabled=false,a2Enabled=false,inspectionsEnabled=false,commandsEnabled=false,workflowEnabled=false,amendmentsEnabled=false }: { locale: Locale; id: string; send?: Sender; documentsEnabled?: boolean; signingEnabled?:boolean;deliveryEnabled?:boolean;sheetsEnabled?:boolean;a1Enabled?:boolean;a2Enabled?:boolean;inspectionsEnabled?:boolean;commandsEnabled?:boolean;workflowEnabled?:boolean;amendmentsEnabled?:boolean }) {
