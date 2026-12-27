@@ -48,3 +48,13 @@ it('offers an explicit re-evaluation for a preserved consent, without automatic 
  expect([...host.querySelectorAll('button')].some(b=>b.textContent==='Réexaminer et appliquer l’avenant')).toBe(true);
  expect(send).toHaveBeenCalledTimes(1);
 });
+it('reads the finalized amendment when returning from signatures without submitting anything',async()=>{
+ const send=vi.fn(async()=>[a]);
+ const docs=vi.fn(async()=>[]);
+ const show=(visible:boolean)=>act(async()=>root.render(<RentalAmendments visible={visible} locale="fr" rentalId={id} version={2} send={send} documents={docs}/>));
+ await show(false);expect(send).not.toHaveBeenCalled();
+ await show(true);await show(false);await show(true);
+ expect(send.mock.calls).toEqual(Array(2).fill(['fr',{action:'amendments',id}]));
+ expect(docs).toHaveBeenCalledTimes(1);
+ expect(host.textContent).toContain('Appliquer l’avenant');
+});

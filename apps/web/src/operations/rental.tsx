@@ -27,7 +27,7 @@ export function RentalOperationsPanel({locale,rentalId,initial,onTermsChanged,pl
  {error&&<p role="alert">{locale==="ar"?"تحقق من المبلغ والرصيد أو الضمان المتاح.":"Vérifiez le montant, le solde ou la caution disponible."}</p>}
  <label>{c.method}<select name="method" defaultValue={reversal?.method??"cash"}>{methods.map(m=><option key={m} value={m}>{c[m]}</option>)}</select></label>
  <label>{c.date}<input name="date" type="date" required defaultValue={casablancaWall(new Date().toISOString()).slice(0,10)} dir="ltr"/></label><label>{c.reference}<input name="reference" maxLength={120}/></label><label>{c.reason}<input name="reason" required={!!reversal} maxLength={400}/></label></div><button>{c.save}</button>{reversal&&<button type="button" onClick={()=>setReversal(null)}>{c.revoke}</button>}</fieldset></form>
- <h3>{c.ledger}</h3>{!d.payments.length&&<p>{c.empty}</p>}<ol>{d.payments.map(p=><li key={p.id}><strong>{c[p.kind]}</strong> · <bdi>{formatRentalMad(BigInt(p.amountMinor))}</bdi> · {c[p.method]} · <time>{p.date}</time><p><bdi>{p.reference}</bdi> {p.reason}</p>
+ <h3>{c.ledger}</h3>{!d.payments.length&&<p>{c.empty}</p>}<ol>{d.payments.map(p=><li key={p.id}><strong>{c[p.kind]}</strong> · <bdi>{formatRentalMad(BigInt(p.amountMinor))}</bdi> · {c[p.method]} · <time dateTime={p.date}><bdi>{new Intl.DateTimeFormat(locale==="ar"?"ar-MA":"fr-MA",{dateStyle:"medium",timeZone:"UTC"}).format(new Date(p.date))}</bdi></time><p><bdi>{p.reference}</bdi> {p.reason}</p>
  {d.canPay&&p.kind!=="reversal"&&!d.payments.some(x=>x.reverses===p.id)&&<button type="button" disabled={op.locked} onClick={()=>setReversal(p)}>{c.reverse}</button>}</li>)}</ol>
  </>}
  </section>;

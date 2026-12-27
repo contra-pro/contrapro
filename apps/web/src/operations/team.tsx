@@ -1,4 +1,5 @@
 "use client";
+import {rentalDateTime as displayInstant} from "../i18n/presentation";
 import { useState } from "react";
 import type { Locale } from "../i18n/locales";
 import type { Member, Team } from "./model";
@@ -27,7 +28,7 @@ export function TeamWorkspace({locale,initial,deliveryEnabled=false}:{locale:Loc
  </li>)}</ul>{data.canManage&&<>
  <form className={styles.panel} onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void op.perform("invite",{email:f.get("email"),roleId:f.get("roleId")},v=>setLink(String((v as {url:string}).url)));}}><fieldset disabled={op.locked}><legend>{c.invite}</legend><label>{c.email}<input name="email" type="email" required maxLength={254} dir="ltr"/></label><label>{c.role}<select name="roleId" required>{data.roles.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label><button>{c.invite}</button></fieldset></form>
  {link&&<div className={styles.panel}><p>{c.notSent}</p><label>{c.link}<input readOnly value={link} dir="ltr" onFocus={e=>e.target.select()}/></label></div>}
- <h2>{c.invitations}</h2>{!data.invitations.length&&<p>{c.empty}</p>}<ul>{data.invitations.map(i=><li key={i.id}><bdi>{i.email}</bdi> · {c[i.state as "pending"]??i.state} · <time>{i.expiresAt}</time>
+ <h2>{c.invitations}</h2>{!data.invitations.length&&<p>{c.empty}</p>}<ul>{data.invitations.map(i=><li key={i.id}><bdi>{i.email}</bdi> · {c[i.state as "pending"]??i.state} · <time dateTime={i.expiresAt}>{displayInstant(locale,i.expiresAt)}</time>
  {i.deliveryState&&<p>{locale==="ar"?"حالة البريد":"État de l’e-mail"} : {deliveryCopy(locale).states[i.deliveryState as DeliveryState]??c.unavailable}</p>}
  {i.state==="pending"&&<><button type="button" disabled={op.locked} onClick={()=>void op.perform("invite-revoke",{invitationId:i.id})}>{c.revoke}</button>
  {deliveryEnabled&&!i.deliveryState&&<button type="button" disabled={op.locked} onClick={()=>void op.perform("invite-email",{invitationId:i.id})}>{locale==="ar"?"إضافة البريد إلى طابور الإرسال":"Mettre l’e-mail en file d’envoi"}</button>}</>}</li>)}</ul>

@@ -9,6 +9,20 @@ const snapshot=()=>({schemaVersion:1,agencyId:id,rentalId:rental,version:2,numbe
  amendment:{id,rentalId:rental,reference:'AV-SYNTHETIC-1',rootReference:'SYNTHETIC-CONTRACT',rootOriginalChecksum:'a'.repeat(64),rootFinalChecksum:'b'.repeat(64),
   oldEnd:'2026-12-12T10:00:00Z',newEnd:'2026-12-13T10:00:00Z',oldTotalMinor:'70000',newTotalMinor:'105000',differenceMinor:'35000'}});
 describe('authoritative amendment projection through the existing document renderer',()=>{
+ it.each([['70000','0','350.00'],['12001','57999','929.99'],['0','70000','1050.00']])('projects rent separately from deposit for paid %s',(paidMinor,remainingMinor,due)=>{
+  const sn=snapshot();
+  Object.assign(sn.terms,{paidMinor,remainingMinor});
+  const fields=resolveValues(sn,id,rental,{},'2026-12-27');
+  expect(fields['rental.remainingMinor']).toBe(due);
+  expect(fields['rental.depositMinor']).toBe('1000.00');
+  expect(sn.terms).toMatchObject({remainingMinor});
+ });
+ it('rejects conflicting amendment totals and excess payments',()=>{
+  for(const [totalMinor,paidMinor] of [['70000','70000'],['105000','105001']]){
+   const sn=snapshot();Object.assign(sn.terms,{totalMinor,paidMinor});
+   expect(()=>resolveValues(sn,id,rental,{},'2026-12-27')).toThrow('invalid');
+  }
+ });
  it('leaves ordinary documents unchanged',()=>{expect(amendmentConfiguration(config,{})).toBe(config);});
  it.each(['fr','ar'] as const)('always appends accepted before/after conditions in %s, independently of user mappings',locale=>{
   const result=amendmentConfiguration({...config,locale},snapshot()),clause=result.clauses!.at(-1)!;

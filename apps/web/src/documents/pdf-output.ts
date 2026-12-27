@@ -1,6 +1,17 @@
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import {DocumentFault,type Configuration} from "./model";
+import {casablancaDisplay} from "../rentals/casablanca-zone";
+/** Readable dates on PDF overlays; stored values stay untouched. */
+export function displayValue(value:string){
+  const day=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if(day)return `${day[3]}/${day[2]}/${day[1]}`;
+  if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/.test(value))return value;
+  const instant=Date.parse(value);
+  if(!Number.isFinite(instant))return value;
+  const local=casablancaDisplay(instant).toISOString();
+  return `${local.slice(8,10)}/${local.slice(5,7)}/${local.slice(0,4)} ${local.slice(11,16)}`;
+}
 export function checkPlacement(document:PDFDocument,config:Configuration){
   const pages=document.getPages();
   for(const box of [...config.mappings,...config.signatures,...(config.logo?[config.logo]:[])]){
@@ -22,7 +33,7 @@ export async function paintDocument(doc:PDFDocument,config:Configuration,input:{
   }
   // DOCX text stays in its original runs; PDF mappings are overlays, never reflowed silently.
   if (input.format === "pdf") for (const mapping of config.mappings) {
-    const value = input.values[mapping.field] ?? ""; if (!value) continue;
+    const value = displayValue(input.values[mapping.field] ?? ""); if (!value) continue;
     if ([...value].some(c => !glyphs.has(c.codePointAt(0)!))) throw new DocumentFault("unsupported");
     const page=pages[mapping.page-1]!,size=mapping.fontSize;
     const pitch=Math.ceil(font.heightAtSize(size));

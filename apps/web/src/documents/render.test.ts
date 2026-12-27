@@ -38,6 +38,14 @@ describe("actual document rendering", () => {
     await expect(pdf(await doc.save())).rejects.toThrow("unsupported");
   });
   const source = (text: string) => zipSync({ "[Content_Types].xml": strToU8("<Types/>"), "_rels/.rels": strToU8("<Relationships/>"), "word/document.xml": strToU8(`<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:r><w:t>${text}</w:t></w:r></w:p></w:document>`) });
+  it.each(["fr","ar"] as const)("formats DOCX civil dates without changing the snapshot (%s)",async locale=>{
+    const {unzipSync,strFromU8}=await import("fflate");
+    const values={"rental.start":"2026-12-27T11:00:00+01:00","contract.issueDate":"2026-12-26"};
+    const mappings=Object.keys(values).map(field=>({...config.mappings[0]!,field}));
+    const filled=fillDocx(source("{{rental.start}} / {{contract.issueDate}}"),{...config,locale,mappings},values);
+    expect(strFromU8(unzipSync(filled)["word/document.xml"]!)).toContain("27/12/2026 10:00 / 26/12/2026");
+    expect(values["rental.start"]).toBe("2026-12-27T11:00:00+01:00");
+  });
   it("fills whole-run DOCX placeholders with escaped values", () => {
     const filled = fillDocx(source("{{agency.name}}"), config, { "agency.name": "Été & <agence>" });
     expect(filled.length).toBeGreaterThan(50);

@@ -8,3 +8,17 @@ it.each(['fr','ar'] as const)('%s: places priorities before five analytics and r
 it.each(['fr','ar'] as const)('%s: renders accessible presentation controls without simulated identity',locale=>{const html=renderToStaticMarkup(<ShellFrame locale={locale} area="agency" header={<span>Header</span>} navigation={<nav>Navigation</nav>}><p>Content</p></ShellFrame>);expect(html).toContain('aria-controls="agency-sidebar"');expect(html).toContain('data-theme="light"');expect(html).toContain('id="main"');expect(html).not.toContain('Synthetic');});
 it.each(['signed-out','mismatch'])('notification endpoint rejects %s before reads',async mode=>{vi.mocked(getAgencyContext).mockResolvedValue(mode==='signed-out'?{access:{status:'signed-out'},canonical:null,choices:[]}:{access:{status:'authorized',agencyId:'a',userId:'u',membershipId:'m',agencyName:'Name'},canonical:{userId:'other',subject:'s',expiresAt:9999999999},choices:[]});const response=await GET();expect(response.status).toBe(403);expect(operationalDashboard).not.toHaveBeenCalled();});
 it('notifications use canonical agency scope and private no-store response',async()=>{vi.mocked(getAgencyContext).mockResolvedValue({access:{status:'authorized',agencyId:'a',userId:'u',membershipId:'m',agencyName:'Name'},canonical:{userId:'u',subject:'s',expiresAt:9999999999},choices:[]});vi.mocked(operationalDashboard).mockResolvedValue(data);const response=await GET();expect(response.status).toBe(200);expect(response.headers.get('Cache-Control')).toBe('private, no-store');expect(operationalDashboard).toHaveBeenCalledWith('a',Date.parse('2026-11-26T09:00:00Z'));});
+it.each(['fr','ar'] as const)('first rental guide requires confirmed empty fleet and rentals %s',locale=>{
+  const fleet={total:0,maintenance:0,available:0,rented:0,reserved:0,overdue:0};
+  const props={locale,data,at:Date.now(),fleet,rentals:{items:[],total:0}};
+  const label=locale==='ar'?'أول عقد كراء':'Votre première location';
+  expect(renderToStaticMarkup(<OperationalDashboard {...props}/>)).toContain(label);
+  expect(renderToStaticMarkup(<OperationalDashboard {...props} unavailable/>)).not.toContain(label);
+  expect(renderToStaticMarkup(<OperationalDashboard {...props} fleet={null}/>)).not.toContain(label);
+  expect(renderToStaticMarkup(<OperationalDashboard {...props} rentals={{items:[],total:1}}/>)).not.toContain(label);
+});
+it('isolates the two MAD totals within their own Arabic labels',()=>{
+  const html=renderToStaticMarkup(<OperationalDashboard locale="ar" data={data} at={Date.now()} collections={{paid:2,partial:0,unpaid:0,receivedMinor:"120000",dueMinor:"0"}}/>);
+  expect(html).toMatch(/<bdi dir="rtl">المحصّل <bdi dir="ltr">1\s?200,00 MAD<\/bdi><\/bdi>/);
+  expect(html).toContain('<bdi dir="rtl">المتبقي <bdi dir="ltr">0,00 MAD</bdi></bdi>');
+});

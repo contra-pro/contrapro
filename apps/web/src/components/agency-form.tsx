@@ -30,7 +30,8 @@ export function AgencyForm({ locale, action, requestId, enabled, isOwner, profil
       const result: unknown = await response.json();
       if (!isRecord(result)) { setStatus("uncertain"); return; }
       if (response.ok && result.ok === true) {
-        if (result.destination === `/${locale}/app`) router.push(result.destination);
+        if (result.destination === `/${locale}/app`) router.push(action === "create" &&
+          (result.trial === "started" || result.trial === "check") ? `/${locale}/app/billing` : result.destination);
         else if (action !== "create") { setStatus("saved"); router.refresh(); }
         else setStatus("uncertain");
       } else {

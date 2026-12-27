@@ -1,0 +1,36 @@
+import {expect,it,vi,afterEach} from 'vitest';
+import {NextRequest} from 'next/server';
+import {blankOnboarding} from './model';
+import {handleRegistration} from './handler';
+import type {SupabaseClient} from '@supabase/supabase-js';
+import type {AgencyContext} from '../auth/identity';
+vi.mock('server-only',()=>({}));
+vi.mock('../auth/request-origin',()=>({matchesAppOrigin:()=>true}));
+vi.mock('../agency/profile',()=>({readAgencyProfile:vi.fn()}));
+import {readAgencyProfile} from '../agency/profile';
+afterEach(()=>vi.unstubAllEnvs());
+it.each(['owner','other','failure','existing','nonlocal'])('finalize trial %s',async mode=>{
+  vi.stubEnv('CONTRATPRO_BILLING_VERIFIED','true');
+  vi.stubEnv('CONTRATPRO_LOCAL_TRIAL_PLAN','local');
+  const origin=mode==='nonlocal'?'https://example.invalid':'http://127.0.0.1:3318';
+  const agencyId=crypto.randomUUID(),userId=crypto.randomUUID(),plan=crypto.randomUUID(),requestId=crypto.randomUUID();
+  vi.mocked(readAgencyProfile).mockResolvedValue({agencyId,isOwner:mode!=='other'} as NonNullable<Awaited<ReturnType<typeof readAgencyProfile>>>);
+  const data=blankOnboarding('fr');
+  Object.assign(data.profile,{name:'Atlas',phone:'+212612345678',email:'test@example.invalid',city:'Rabat',address:'Rue Test'});
+  data.details.representativeName='Karim Essai';
+  const rpc=vi.fn(async (name:string,input:Record<string,unknown>)=>{
+    if(name==='contratpro_onboarding')return {data:{agencyId,userId}};
+    if(input.p_action==='dashboard')return {data:{subscription:mode==='existing'?{agency_id:agencyId}:null,plans:[{id:plan,plan_key:'local',archived:false,trial_days:14}]}};
+    if(mode==='failure')throw Error('offline');
+    return {data:{subscription:{agency_id:agencyId,plan_id:plan,state:'trialing',suspended:false,trial_end:'2027-01-09'}}};
+  });
+  const client={rpc,auth:{getUser:async()=>({data:{user:{id:userId,email_confirmed_at:'2026-12-26'}}})}} as unknown as SupabaseClient;
+  const request=new NextRequest(origin+'/fr/app/onboarding-action',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({action:'finalize',data,revision:0,requestId})});
+  const context={canonical:{userId,subject:userId,expiresAt:Date.now()+60000},access:{status:'authorized',userId,agencyId},choices:[]} as unknown as AgencyContext;
+  const response=await handleRegistration(request,'fr',{origin:()=>origin,ready:()=>true,client:()=>client,context:async()=>context});
+  const result=await response.json();
+  expect(result.ok).toBe(true);
+  expect(result.trial).toBe(mode==='owner'?'started':mode==='existing'?'existing':mode==='nonlocal'?undefined:'check');
+  expect(rpc.mock.calls.filter(([n])=>n==='contratpro_onboarding')).toHaveLength(1);
+  expect(rpc.mock.calls.filter(([,p])=>p.p_action==='trial')).toHaveLength(['owner','failure'].includes(mode)?1:0);
+});

@@ -51,6 +51,18 @@ export function resolveValues(snapshot: unknown, agencyId: string, rentalId: str
       const n = BigInt(value); values[key] = `${n / 100n}.${(n % 100n).toString().padStart(2, "0")}`;
     } else if (typeof value === "string" || typeof value === "number" && Number.isSafeInteger(value)) values[key] = String(value);
   }
+  // 0038 snapshots carry the pre-extension balance alongside the proposed total.
+  // Derive the projected rent balance from frozen payments, never the deposit.
+  if (isRecord(snapshot.amendment) && snapshot.terms.paidMinor != null) {
+    const { totalMinor, paidMinor } = snapshot.terms;
+    if (totalMinor !== snapshot.amendment.newTotalMinor || typeof totalMinor !== "string" ||
+        typeof paidMinor !== "string" || !values["rental.paidMinor"] || !values["rental.totalMinor"]) {
+      throw new DocumentFault("invalid");
+    }
+    const due = BigInt(totalMinor) - BigInt(paidMinor);
+    if (due < 0n) throw new DocumentFault("invalid");
+    values["rental.remainingMinor"] = `${due / 100n}.${String(due % 100n).padStart(2, "0")}`;
+  }
   for (const [key, value] of Object.entries(custom)) {
     if (!/^[a-z][a-z0-9_]{0,39}$/.test(key) || typeof value !== "string" || value.length > 2000 || /[\u0000-\u001f]/.test(value)) throw new DocumentFault("invalid");
     values[`custom.${key}`] = value;

@@ -1,4 +1,5 @@
 "use client";
+import {rentalDateTime as displayInstant} from "../i18n/presentation";
 import { useState } from "react";
 import type { Locale } from "../i18n/locales";
 import { billingCopy, featureLabels, stateLabels } from "./copy";
@@ -23,7 +24,7 @@ export function PlatformBilling({locale}:{locale:Locale}) {
   }catch{setCatalogError(true);}}}><h2>{c.catalog}</h2><p>{c.empty}</p>{catalogError&&<p role="alert">{c.error}</p>}
    <div className={styles.grid}><label>{c.planKey}<input required name="key" pattern="[a-z][a-z0-9_-]{0,59}" dir="ltr"/></label><label>{c.version}<input required type="number" name="version" min={1}/></label><label>{c.name}<input required name="name" maxLength={120}/></label><label>{c.fr}<textarea required name="fr" lang="fr" dir="ltr"/></label><label>{c.ar}<textarea required name="ar" lang="ar" dir="rtl"/></label><label>{c.interval}<select name="interval"><option value="month">{c.month}</option><option value="year">{c.year}</option></select></label><label>{c.amount}<input required name="amount" inputMode="numeric" pattern="(0|[1-9][0-9]{0,18})" dir="ltr"/></label><label>{c.currency}<input required name="currency" pattern="[A-Z]{3}" maxLength={3} dir="ltr"/></label><label>{c.trialDays}<input type="number" min={1} max={366} name="trial"/></label></div>
    <fieldset><legend>{c.features}</legend>{features.map(f=><label key={f} className={styles.check}><input type="checkbox" name="feature" value={f}/>{featureLabels[locale][f]}</label>)}</fieldset><label>{c.limits}<textarea required name="limits" defaultValue="{}" dir="ltr" spellCheck={false}/></label><button disabled={disabled}>{c.save}</button>
-  </form><section className={styles.panel}><h2>{c.events}</h2><ul>{data.events.map(e=><li key={`${e.provider}:${e.event_id}`}><bdi>{e.provider} · {e.event_id}</bdi> · {stateLabels[locale][e.outcome]??c.error} · <time>{e.received_at}</time></li>)}</ul></section>
+  </form><section className={styles.panel}><h2>{c.events}</h2><ul>{data.events.map(e=><li key={`${e.provider}:${e.event_id}`}><bdi>{e.provider} · {e.event_id}</bdi> · {stateLabels[locale][e.outcome]??c.error} · <time dateTime={e.received_at}>{displayInstant(locale,e.received_at)}</time></li>)}</ul></section>
   </>}
  </section>;
 }

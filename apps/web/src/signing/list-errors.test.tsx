@@ -5,6 +5,23 @@ import {expect,it,vi} from "vitest";
 import {AgencySigning} from "./workspace";
 import {signingMessages} from "./messages";
 
+it("hides invitation credentials after refreshing a completed session",async()=>{
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);
+  const row={id:"one",rentalId:"local",version:1,expiresAt:"2026-12-26T13:00:00Z"};
+  const replies:unknown[]=[[{...row,state:"agency_signed"}],{url:"/fixture",code:"synthetic"},[{...row,state:"awaiting_client"}],[{...row,state:"completed"},{...row,id:"other",state:"awaiting_client"}]];
+  vi.stubGlobal("fetch",vi.fn(async()=>Response.json({ok:true,value:replies.shift()})));
+  const div=document.createElement("div"),root=createRoot(div),c=signingMessages("fr");
+  const click=async(label:string)=>act(async()=>{Array.from(div.querySelectorAll("button")).find(b=>b.textContent===label)!.click();});
+  try{
+    await act(async()=>root.render(<AgencySigning rentalId="local" artifacts={[]} locale="fr"/>));
+    await click(c.invite);
+    expect(div.querySelector("textarea")?.value).toBe("/fixture");
+    await click(c.reload);
+    expect(div.querySelector("textarea,input[readonly]")).toBeNull();
+    expect(div.textContent).not.toContain("2026-12-26T");
+  }finally{await act(async()=>root.unmount());vi.unstubAllGlobals();}
+});
+
 it.each(["fr","ar"] as const)("distinguishes signing failures and recovers by reading only in %s",async locale=>{
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);
   const fetcher=vi.fn()

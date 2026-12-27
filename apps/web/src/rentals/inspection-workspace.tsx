@@ -1,4 +1,6 @@
 "use client";
+import { LocalTime } from "./local-time";
+import { casablancaWall } from "./casablanca";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { isRecord, isUuid } from "../../../../packages/application/src/agency-management";
 import { validOperationalInspection, isInspectionFailure, type InspectionHistory, type InspectionStage, type OperationalInspection } from "../../../../packages/application/src/rentals/operational-inspection";
@@ -53,7 +55,7 @@ function InspectionSummary({ locale, value }: { locale: Locale; value: Operation
   return <dl><dt>{copy.mileage}</dt><dd><bdi>{value.mileage}</bdi></dd><dt>{copy.fuel}</dt><dd><bdi>{value.fuelLevel}/4</bdi></dd>
     <dt>{copy.exterior}</dt><dd>{value.exterior === "good" ? copy.good : copy.attention}</dd><dt>{copy.interior}</dt><dd>{value.interior === "good" ? copy.good : copy.attention}</dd>
     <dt>{copy.damagePresent}</dt><dd>{value.damagePresent ? value.damage : copy.no}</dd><dt>{copy.notes}</dt><dd>{value.notes || "—"}</dd>
-    <dt>{copy.occurredAt}</dt><dd><bdi>{value.occurredAt}</bdi></dd><dt>{copy.fit}</dt><dd>{value.roadworthy ? copy.yes : (locale === "ar" ? "لا" : "Non")}</dd></dl>;
+    <dt>{copy.occurredAt}</dt><dd><time dateTime={value.occurredAt} dir="ltr">{casablancaWall(value.occurredAt).replace(/^(....)-(..)-(..)T/, "$3/$2/$1 ")}</time></dd><dt>{copy.fit}</dt><dd>{value.roadworthy ? copy.yes : (locale === "ar" ? "لا" : "Non")}</dd></dl>;
 }
 function InspectionForm({ locale, rental, data, stage, send, onSaved, onReload, onBusyChange }: { locale: Locale; rental: RentalView; data: InspectionHistory; stage: InspectionStage; send: Sender; onSaved: () => void; onReload: () => void; onBusyChange?: (busy: boolean) => void }) {
   const copy = inspectionCopy(locale), general = rentalMessages(locale), id = useId(), flight = useRef(false), ref = useRef<HTMLParagraphElement>(null);
@@ -100,7 +102,7 @@ function InspectionForm({ locale, rental, data, stage, send, onSaved, onReload, 
       <label htmlFor={`${id}-damage-present`}>{copy.damagePresent}<select id={`${id}-damage-present`} required value={damagePresent} onChange={e => setDamagePresent(e.target.value)}><option value="">{copy.choose}</option><option value="yes">{copy.yes}</option><option value="no">{copy.no}</option></select></label>
       {damagePresent === "yes" && <label htmlFor={`${id}-damage`}>{copy.damage}<input id={`${id}-damage`} required maxLength={2000} value={damage} onChange={e => setDamage(e.target.value)} /></label>}
       <label htmlFor={`${id}-notes`}>{copy.notes}<input id={`${id}-notes`} maxLength={2000} value={notes} onChange={e => setNotes(e.target.value)} /></label>
-      <label htmlFor={`${id}-time`}>{copy.occurredAt}<input id={`${id}-time`} dir="ltr" required maxLength={40} value={occurredAt} onChange={e => setOccurredAt(e.target.value)} /></label>
+      <LocalTime initial={occurredAt} label={copy.occurredAt} locale={locale} change={setOccurredAt} />
       <label><input type="checkbox" checked={fit} onChange={e => setFit(e.target.checked)} />{copy.fit}</label>
       {stage === "return" && <label><input type="checkbox" checked={returned} onChange={e => setReturned(e.target.checked)} />{general.returnConfirmed}</label>}
       {data.legacyDepartureMissing && <label><input type="checkbox" checked={legacy} onChange={e => setLegacy(e.target.checked)} />{copy.legacy}</label>}

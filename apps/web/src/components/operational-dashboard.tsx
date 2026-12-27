@@ -36,6 +36,22 @@ export function OperationalDashboard({ locale, data, at, collections=null, fleet
   const date=new Intl.DateTimeFormat(ar?"ar-MA":"fr-FR",{dateStyle:"full",timeZone:"UTC"}).format(civil);
   const kpiLabels=noOverview?(ar?["المتاحة","قيد الكراء","تسليمات اليوم","استرجاعات اليوم","للتحصيل","للتوقيع"]:["Disponibles","En location","Départs du jour","Retours du jour","À encaisser","À signer"]):ar?['كراء جارٍ','متابعة التسليم','متابعة الإرجاع','توقيعات منتظرة','مسودات','للإنهاء']:['Locations en cours','Départs à suivre','Retours à suivre','Signatures attendues','Brouillons','À finaliser'];
 
+  if (rentals?.total === 0 && rentals.items.length === 0 && !unavailable && fleet?.total === 0 &&
+      data.rentals.status === "ready" && Object.values(data).every(module =>
+        module.status !== "ready" || Object.values(module.groups).every(rows => !rows.length))) {
+    return <section className="v41-dashboard" aria-labelledby="operations-title">
+      <div className="sr-heading"><h1 id="operations-title">{ar ? "أول عقد كراء" : "Votre première location"}</h1></div>
+      <section className="op-panel">
+        <ol>
+          <li>{ar ? "أضف مركبة وحدد سعر اليوم." : "Ajoutez un véhicule et indiquez son tarif journalier."} <Link prefetch={false} href={`/${locale}/app/vehicles`}>{ar ? "المركبات" : "Véhicules"}</Link></li>
+          <li>{ar ? "سجّل بيانات العميل ورخصة القيادة." : "Renseignez la fiche client et le permis du conducteur."}</li>
+          <li>{ar ? "اختر المدة والمركبة وتحقق من المبلغ والضمان." : "Choisissez les dates et le véhicule, puis vérifiez le loyer et la caution."}</li>
+        </ol>
+        <p>{ar ? "قبل التوقيع، يجب تعيين موقّع الوكالة في قسم الفريق." : "Avant la signature, désignez le signataire de l’agence dans Équipe."}</p>
+        <Link className="dashboard-primary-action" prefetch={false} href={`/${locale}/app/rentals/new`}>{ar ? "عقد جديد" : "Nouveau contrat"}</Link>
+      </section>
+    </section>;
+  }
   return <section aria-labelledby="operations-title" className="v41-dashboard">
     <div className="sr-heading"><div><h1>{evening?(ar?"مساء الخير":"Bonsoir"):(ar?"صباح الخير":"Bonjour")}</h1><p>{date} · {ar?"الدار البيضاء":"Casablanca"}</p></div>{rentals && <div className="mp-actions">
       <Link href="#operations-title">{ar?'الجدول':'Planning'}</Link>
@@ -45,7 +61,11 @@ export function OperationalDashboard({ locale, data, at, collections=null, fleet
 
     <div className="mp-panels">
       <section className="mp-box mp-chart"><div className="mp-title"><h2>{ar?"المداخيل المحصلة":"Encaissements"}</h2></div>
-        {collections ? <div className="mp-plot ui4-empty"><Link prefetch={false} href={"/"+locale+"/app/archive"}>{ar?"العقود المؤكدة والجارية والمنتهية":"Contrats confirmés, en cours et terminés"}</Link><span>{ar?"مسددة":"Soldés"} {collections.paid} · {ar?"دفع جزئي":"Partiels"} {collections.partial} · {ar?"غير مسددة":"Non réglés"} {collections.unpaid}</span>{collections.receivedMinor !== undefined && collections.dueMinor !== undefined && <span>{ar?"المحصّل":"Encaissé"} <bdi>{formatRentalMad(BigInt(collections.receivedMinor))}</bdi> · {ar?"المتبقي":"Reste à encaisser"} <bdi>{formatRentalMad(BigInt(collections.dueMinor))}</bdi></span>}</div> : <><strong>—</strong><div className="mp-plot ui4-empty">{ar?"بيانات التحصيل غير متاحة":"Encaissements indisponibles"}</div></>}</section>
+        {collections ? <div className="mp-plot ui4-empty"><Link prefetch={false} href={"/"+locale+"/app/archive"}>{ar?"العقود المؤكدة والجارية والمنتهية":"Contrats confirmés, en cours et terminés"}</Link><span>{ar?"مسددة":"Soldés"} {collections.paid} · {ar?"دفع جزئي":"Partiels"} {collections.partial} · {ar?"غير مسددة":"Non réglés"} {collections.unpaid}</span>{collections.receivedMinor !== undefined && collections.dueMinor !== undefined && <span dir={ar ? "rtl" : "ltr"}>
+          <bdi dir={ar ? "rtl" : "ltr"}>{ar?"المحصّل":"Encaissé"} <bdi dir="ltr">{formatRentalMad(BigInt(collections.receivedMinor))}</bdi></bdi>
+          {" · "}
+          <bdi dir={ar ? "rtl" : "ltr"}>{ar?"المتبقي":"Reste à encaisser"} <bdi dir="ltr">{formatRentalMad(BigInt(collections.dueMinor))}</bdi></bdi>
+        </span>}</div> : <><strong>—</strong><div className="mp-plot ui4-empty">{ar?"بيانات التحصيل غير متاحة":"Encaissements indisponibles"}</div></>}</section>
       <section className="mp-box mp-fleet"><div className="mp-title"><h2>{ar?"إشغال الأسطول":"Occupation du parc"}</h2></div>
         {fleet ? <div className="ui4-empty"><span className="ui4-ring">{fleet.rented}/{fleet.total}</span><Link href={`/${locale}/app/vehicles`} prefetch={false}>{ar?"قيد الكراء":"En location"} · {ar?"صيانة":"Maintenance"} {fleet.maintenance}</Link>{fleet.reserved!==undefined&&<Link href={`/${locale}/app/rentals`} prefetch={false}>{ar?"سيارات محجوزة الآن أو لاحقاً":"Véhicules réservés maintenant ou à venir"} {fleet.reserved} · {ar?"تأخر الإرجاع":"Retours en retard"} {fleet.overdue}</Link>}</div> : <div className="ui4-empty"><span className="ui4-ring" aria-hidden="true">—</span>{ar?"بيانات الأسطول غير متاحة":"Occupation indisponible"}</div>}</section>
     </div>

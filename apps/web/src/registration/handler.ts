@@ -1,4 +1,6 @@
 import 'server-only';
+import { startLocalTrial } from '../agency/handler';
+import { readAgencyProfile } from '../agency/profile';
 import { matchesAppOrigin } from "../auth/request-origin";
 import {NextRequest,NextResponse} from 'next/server';import type {SupabaseClient} from '@supabase/supabase-js';import type {CookieMethodsServer,CookieOptions} from '@supabase/ssr';
 import {serverAuthClient} from '../auth/server';import {appOrigin} from '../auth/config';import {supabaseAgencyContext,type AgencyContext} from '../auth/identity';import {readSelection,selectionCookie} from '../agency/selection';import {isLocale} from '../i18n/locales';import {isRecord,isUuid} from '../../../../packages/application/src/agency-management';import {personalInput,onboardingInput,approvedLegalRelease,blankOnboarding} from './model';
@@ -23,6 +25,19 @@ try{
  mutation=['account-save','draft','finalize','update-agency','new'].includes(input.action);if(mutation&&!isUuid(input.requestId))return reply({ok:false,code:'invalid'},400);
  const r=await client.rpc(rpc,{...args,p_data:data,...(mutation?{p_request_id:input.requestId}:{})});if(r.error)return reply({ok:false,code:r.error.code==='42501'?'forbidden':r.error.code==='40001'?'conflict':mutation?'uncertain':'unavailable'},r.error.code==='42501'?403:503);
  if(input.action==='account-get'){const user=await client.auth.getUser();if(user.error||user.data.user?.id!==context.canonical.subject||!user.data.user.email_confirmed_at)return reply({ok:false,code:'forbidden'},403);return reply({ok:true,value:{...(isRecord(r.data)?r.data:{}),email:user.data.user.email??'',legalReady:approvedLegalRelease!==null}});}
- if(input.action==='finalize'){if(!isRecord(r.data)||!isUuid(r.data.agencyId)||r.data.userId!==context.canonical.userId)return reply({ok:false,code:'uncertain'},503);const after=await deps.context(client,{userId:context.canonical.userId,agencyId:r.data.agencyId});if(after.access.status!=='authorized'||after.access.agencyId!==r.data.agencyId)return reply({ok:false,code:'uncertain'},503);pending.push({name:selectionCookie,value:`${context.canonical.userId}:${r.data.agencyId}`,options:{path:'/',httpOnly:true,sameSite:'lax',secure:origin.startsWith('https:')}});return reply({ok:true,value:r.data,destination:`/${locale}/app`});}
+ if(input.action==='finalize'){if(!isRecord(r.data)||!isUuid(r.data.agencyId)||r.data.userId!==context.canonical.userId)return reply({ok:false,code:'uncertain'},503);const after=await deps.context(client,{userId:context.canonical.userId,agencyId:r.data.agencyId});if(after.access.status!=='authorized'||after.access.agencyId!==r.data.agencyId)return reply({ok:false,code:'uncertain'},503);pending.push({name:selectionCookie,value:`${context.canonical.userId}:${r.data.agencyId}`,options:{path:'/',httpOnly:true,sameSite:'lax',secure:origin.startsWith('https:')}});
+   // The agency is already durable. Never report an uncertain creation for a billing failure.
+   let trial: string | undefined;
+   if (origin === 'http://127.0.0.1:3318' && process.env.CONTRATPRO_BILLING_VERIFIED === 'true' &&
+       process.env.CONTRATPRO_LOCAL_TRIAL_PLAN && isUuid(input.requestId)) {
+     trial = 'check';
+     try {
+       const profile = await readAgencyProfile(client, r.data.agencyId);
+       if (after.access.userId === context.canonical.userId && profile?.isOwner && profile.agencyId === r.data.agencyId)
+         trial = await startLocalTrial(client, r.data.agencyId, input.requestId);
+     } catch { /* Show the billing state without replaying onboarding. */ }
+   }
+   return reply({ok:true,value:r.data,destination:`/${locale}/app`,trial});
+ }
  return reply({ok:true,value:r.data});
 }catch{return reply({ok:false,code:mutation?'uncertain':'unavailable'},503);}}

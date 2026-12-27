@@ -11,6 +11,25 @@ import { readSelection, selectionCookie } from "./selection";
 import { readAgencyProfile } from "./profile";
 import { isRecord, isUuid, validateAgencyProfile, validateAgencySettings, type FieldErrors } from "../../../../packages/application/src/agency-management";
 
+export async function startLocalTrial(client: SupabaseClient, agencyId: string, requestId: string) {
+  const call = (p_action: string, p_input: object) =>
+    client.rpc("contratpro_billing_agency", { p_agency_id: agencyId, p_action, p_input });
+  try {
+    const {data,error} = await call("dashboard", {});
+    if (error || !isRecord(data)) return "check";
+    if (isRecord(data.subscription) && data.subscription.agency_id === agencyId) return "existing";
+    if (data.subscription !== null || !Array.isArray(data.plans)) return "check";
+    const plans = data.plans.filter(p => isRecord(p) && p.plan_key === process.env.CONTRATPRO_LOCAL_TRIAL_PLAN &&
+      p.archived === false && Number.isInteger(p.trial_days) && Number(p.trial_days) > 0 && isUuid(p.id));
+    if (plans.length !== 1) return "check";
+    const planId = plans[0].id;
+    const result = await call("trial", { planId, requestId });
+    const s = result.data?.subscription;
+    return !result.error && s?.agency_id === agencyId && s.plan_id === planId &&
+      s.state === "trialing" && !s.suspended && s.trial_end ? "started" : "check";
+  } catch { return "check"; }
+}
+
 type Dependencies = {
   origin: () => string;
   client: (cookies: CookieMethodsServer) => SupabaseClient;
@@ -91,6 +110,12 @@ export async function handleAgencyAction(request: NextRequest, locale: string, d
       if (after.access.status !== "authorized" || after.access.agencyId !== created.agency_id || after.access.membershipId !== created.membership_id) return failed("uncertain", 503);
       const profile = await readAgencyProfile(client, created.agency_id);
       if (!profile?.isOwner || Object.entries(validation.value).some(([key, value]) => profile.profile[key as keyof typeof profile.profile] !== value)) return failed("uncertain", 503);
+      // Agency creation is already committed. Billing failure must never invite a second creation.
+      if (origin === "http://127.0.0.1:3318" && process.env.CONTRATPRO_BILLING_VERIFIED === "true" &&
+          process.env.CONTRATPRO_LOCAL_TRIAL_PLAN) {
+        select(created.agency_id);
+        return reply({ ok: true, destination: `/${locale}/app`, trial: await startLocalTrial(client, created.agency_id, input.requestId) });
+      }
       select(created.agency_id);
       return reply({ ok: true, destination: `/${locale}/app` });
     }

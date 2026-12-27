@@ -1,4 +1,5 @@
 "use client";
+import {rentalDateTime} from "../i18n/presentation";
 import Link from "next/link";
 import { useEffect,useRef,useState } from "react";
 import type { Locale } from "../i18n/locales";
@@ -22,7 +23,7 @@ export function ContractArchive({locale}:{locale:Locale}){
    {(["from","to","createdFrom","createdTo"] as const).map((k,i)=><label key={k}>{(ar?["الإيجار من","الإيجار إلى","الإنشاء من","الإنشاء إلى"]:["Location depuis","Location jusqu’au","Création depuis","Création jusqu’au"])[i]}<input type="date" value={form[k]} onChange={e=>setForm({...form,[k]:e.target.value})}/></label>)}
    <button type="submit">{ar?"بحث":"Rechercher"}</button><button type="button" onClick={()=>{setForm(initial);void load(initial);}}>{ar?"إعادة الضبط":"Réinitialiser"}</button>
   </fieldset></form>
-   {!data?(!error&&<p role="status">{c.loading}</p>):<><p>{ar?"النتائج":"Résultats"}: {data.total}</p>{!data.items.length&&<p>{ar?"لا عقود مطابقة.":"Aucun contrat correspondant."}</p>}<ul>{data.items.map(r=><li key={r.id}><Link href={`/${locale}/app/rentals/${r.id}`} prefetch={false}>{r.reference??c.draft}</Link> · {c.states[r.state as keyof typeof c.states]}<p>{r.client} · <bdi>{r.vehicle}</bdi> · <bdi>{r.start}</bdi></p>
+   {!data?(!error&&<p role="status">{c.loading}</p>):<><p>{ar?"النتائج":"Résultats"}: {data.total}</p>{!data.items.length&&<p>{ar?"لا عقود مطابقة.":"Aucun contrat correspondant."}</p>}<ul>{data.items.map(r=><li key={r.id}><Link href={`/${locale}/app/rentals/${r.id}`} prefetch={false}>{r.reference??c.draft}</Link> · {c.states[r.state as keyof typeof c.states]}<p>{r.client} · <bdi>{r.vehicle}</bdi> · <bdi><time dateTime={r.start}>{rentalDateTime(locale,r.start)}</time></bdi></p>
    <p>{ar?"المستندات والتوقيعات والأدلة وسجل التسليم متاحة في تفاصيل العقد.":"Documents historiques, signatures, preuves et livraisons sont accessibles dans les détails du contrat."}</p>
    {["termine","annule"].includes(r.state)&&<button type="button" disabled={busy} onClick={()=>{if(lock.current)return;lock.current=true;setBusy(true);void sendRental(locale,{action:"archive-mark",input:{rentalId:r.id,archived:!r.archived,requestId:crypto.randomUUID()}}).then(()=>{lock.current=false;return load(applied);}).catch(()=>setError(c.unavailable)).finally(()=>{lock.current=false;setBusy(false);});}}>{r.archived?(ar?"إزالة علامة الأرشفة":"Retirer des archives"):(ar?"وضع علامة الأرشفة":"Marquer comme archivé")}</button>}
   </li>)}</ul><button type="button" disabled={busy||applied.page<=1} onClick={()=>void load({...applied,page:applied.page-1,asOf:data.asOf})}>{c.previous}</button><button type="button" disabled={busy||applied.page*20>=data.total} onClick={()=>void load({...applied,page:applied.page+1,asOf:data.asOf})}>{c.next}</button></>}

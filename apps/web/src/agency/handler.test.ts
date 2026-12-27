@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AgencyContext } from "../auth/identity";
 vi.mock("server-only", () => ({}));
-import { handleAgencyAction } from "./handler";
+import { handleAgencyAction, startLocalTrial } from "./handler";
 import { readSelection, selectionCookie } from "./selection";
 
 const origin = "https://contratpro.example";
@@ -30,6 +30,29 @@ function request(input: unknown, locale = "fr", requestOrigin = origin) {
   return new NextRequest(`${origin}/${locale}/app/agency-action`, { method: "POST", headers: { origin: requestOrigin, "content-type": "application/json" }, body: JSON.stringify(input) });
 }
 
+describe("trial via the agency billing RPC", () => {
+  const plan={id:membershipId,plan_key:"sandbox",trial_days:14,archived:false};
+  it("binds the trial to the new agency and creation request",async()=>{
+    vi.stubEnv("CONTRATPRO_LOCAL_TRIAL_PLAN","sandbox");
+    try {
+      const f=fixture();
+      f.rpc.mockResolvedValueOnce({data:{subscription:null,plans:[plan]},error:null})
+        .mockResolvedValueOnce({data:{subscription:{agency_id:agencyId,plan_id:plan.id,state:"trialing",trial_end:"2027-01-09"}},error:null});
+      expect(await startLocalTrial(f.client,agencyId,requestId)).toBe("started");
+      expect(f.rpc).toHaveBeenLastCalledWith("contratpro_billing_agency",{p_agency_id:agencyId,p_action:"trial",p_input:{planId:plan.id,requestId}});
+    } finally {vi.unstubAllEnvs();}
+  });
+  it("preserves previous subscriptions and refuses missing, archived or ambiguous plans",async()=>{
+    vi.stubEnv("CONTRATPRO_LOCAL_TRIAL_PLAN","sandbox");
+    try {
+      for(const data of [{subscription:{agency_id:agencyId},plans:[plan]},... [[],[plan,plan],[{...plan,archived:true}]].map(plans=>({subscription:null,plans}))]){
+        const f=fixture();f.rpc.mockResolvedValueOnce({data,error:null});
+        expect(await startLocalTrial(f.client,agencyId,requestId)).not.toBe("started");
+        expect(f.rpc).toHaveBeenCalledTimes(1);
+      }
+    } finally {vi.unstubAllEnvs();}
+  });
+});
 describe("agency HTTP integration — synthetic SDK, real validation and handler", () => {
   for (const locale of ["fr", "ar"] as const) {
     it(`${locale}: creates via one atomic RPC and verifies owner access before reporting success`, async () => {

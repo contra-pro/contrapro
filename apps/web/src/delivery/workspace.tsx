@@ -1,4 +1,5 @@
 "use client";
+import {rentalDateTime as displayInstant} from "../i18n/presentation";
 import {pdfDownload} from "../documents/response";
 import Link from "next/link";
 import { useEffect,useRef,useState } from "react";
@@ -27,7 +28,7 @@ export function DeliveryPanel({locale,sessionId}:{locale:Locale;sessionId:string
       {context.hasFinal&&<button onClick={()=>void op.run(async()=>{await sendDelivery(locale,"final",op.request({sessionId,channel:linkChannel}));await refresh();})}>{c.final}</button>}
       {context.hasFinal&&context.a3Enabled&&<button onClick={()=>void op.run(async()=>{await sendDelivery(locale,"recover-final-event",{sessionId});await refresh();})}>{locale==="ar"?"إعادة تجهيز إشعار المستند النهائي":"Reprendre la préparation de livraison finale"}</button>}
     </fieldset>}
-    {loadError?<p role="alert">{c.errors[loadError as keyof typeof c.errors]??c.errors.unavailable}</p>:!value?<p role="status">{c.loading}</p>:<>{!value.jobs.length&&<p>{c.empty}</p>}<ul>{value.jobs.map(j=><li key={j.id}><b>{c.purpose[j.purpose]}</b> · {j.channel==="email"?c.states[j.state]:j.state==="cancelled"?c.states.cancelled:c.manual[j.manualStatus]}<p>{c.expires}: <bdi>{j.expiresAt}</bdi></p>{j.obsolete&&<p>{c.obsolete}</p>}{j.state==="uncertain"&&<p>{c.uncertain}</p>}
+    {loadError?<p role="alert">{c.errors[loadError as keyof typeof c.errors]??c.errors.unavailable}</p>:!value?<p role="status">{c.loading}</p>:<>{!value.jobs.length&&<p>{c.empty}</p>}<ul>{value.jobs.map(j=><li key={j.id}><b>{c.purpose[j.purpose]}</b> · {j.channel==="email"?c.states[j.state]:j.state==="cancelled"?c.states.cancelled:c.manual[j.manualStatus]}<p>{c.expires}: <bdi>{displayInstant(locale,j.expiresAt)}</bdi></p>{j.obsolete&&<p>{c.obsolete}</p>}{j.state==="uncertain"&&<p>{c.uncertain}</p>}
       {j.channel!=="email"&&!j.obsolete&&j.state!=="cancelled"&&<button disabled={op.busy} onClick={()=>void op.run(async()=>setMaterial(await sendDelivery(locale,"material",{jobId:j.id}) as Manual))}>{c.prepare}</button>}
       {j.errorCode&&<p>{locale==="ar"?"تعذر الإرسال أو تأكيد نتيجته. راجع الحالة قبل المحاولة.":"Échec d’envoi ou résultat non confirmé. Vérifiez la disposition avant toute reprise."}</p>}
       {context?.a3Enabled&&j.state==="uncertain"&&<UncertainRecovery locale={locale} jobId={j.id} refresh={refresh}/>}
@@ -36,8 +37,8 @@ export function DeliveryPanel({locale,sessionId}:{locale:Locale;sessionId:string
       {j.retryable&&j.state==="failed"&&<button disabled={op.busy} onClick={()=>void op.run(async()=>{await sendDelivery(locale,"retry",{jobId:j.id});await refresh();})}>{c.retry}</button>}
       {["queued","failed","processing"].includes(j.state)&&<button disabled={op.busy} onClick={()=>void op.run(async()=>{await sendDelivery(locale,"cancel",{jobId:j.id});setMaterial(null);await refresh();})}>{c.cancel}</button>}
     </li>)}</ul>{value.events.map(e=><p key={e.id}>{e.state==="materialized"?c.materialized:e.state==="failed"?c.eventFailed:c.pending}</p>)}
-      {value.downloads.map(d=><p key={d.id}><bdi>{d.expiresAt}</bdi> · {d.revoked?c.obsolete:<button disabled={op.busy} onClick={()=>void op.run(async()=>{await sendDelivery(locale,"revoke",{sessionId,grantId:d.id});setMaterial(null);await refresh();})}>{c.revoke}</button>}</p>)}</>}
-    {material&&<section><h4>{c.purpose[material.job.purpose]}</h4><label>{c.copyMessage}<textarea readOnly value={material.message}/></label>{material.link&&<button disabled={op.busy} onClick={()=>void op.run(async()=>{await navigator.clipboard.writeText(material.link!);await observe("copied-link");})}>{c.copyLink}</button>}
+      {value.downloads.map(d=><p key={d.id}><bdi>{displayInstant(locale,d.expiresAt)}</bdi> · {d.revoked?c.obsolete:<button disabled={op.busy} onClick={()=>void op.run(async()=>{await sendDelivery(locale,"revoke",{sessionId,grantId:d.id});setMaterial(null);await refresh();})}>{c.revoke}</button>}</p>)}</>}
+    {material&&material.job.sessionId===sessionId&&!loadError&&value?.jobs.some(job=>job.id===material.job.id&&!job.obsolete)&&(!["invitation","verification-code","reminder"].includes(material.job.purpose)||context?.state==="awaiting_client")&&<section><h4>{c.purpose[material.job.purpose]}</h4><label>{c.copyMessage}<textarea readOnly value={material.message}/></label>{material.link&&<button disabled={op.busy} onClick={()=>void op.run(async()=>{await navigator.clipboard.writeText(material.link!);await observe("copied-link");})}>{c.copyLink}</button>}
       <button disabled={op.busy} onClick={()=>void op.run(async()=>{await navigator.clipboard.writeText(material.message);await observe("copied-message");})}>{c.copyMessage}</button>
       {material.whatsappUrl&&<a href={material.whatsappUrl} target="_blank" rel="noopener noreferrer" onClick={()=>void op.run(()=>observe("whatsapp-open-requested"))}>{c.open}</a>}
       <button disabled={op.busy} onClick={()=>void op.run(()=>observe("reported-sent"))}>{c.reported}</button><p>{c.policy}</p></section>}

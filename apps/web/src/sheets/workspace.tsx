@@ -1,4 +1,5 @@
 "use client";
+import {rentalDateTime as displayInstant} from "../i18n/presentation";
 import { useEffect,useRef,useState } from "react";
 import Link from "next/link";
 import type { Locale } from "../i18n/locales";
@@ -12,7 +13,7 @@ import { CreationRecovery } from "./creation-workspace";
 export type Dashboard={a4Enabled?:boolean;page?:number;total?:number;connection:{revision:number;health:string;enabled:boolean;destination:Destination|null};jobs:{contractId:string;state:string;sequence:number;lastSequence:number;retryable:boolean;attempts:number;error:string|null;syncAt:string|null}[];history?:{contractId:string;sequence:number;at:string;destinationRevision:number}[]};
 export function SheetsJobs({locale,data}:{locale:Locale;data:Dashboard}){const c=sheetsCopy(locale);return <ul>{data.jobs.length===0&&<li>{c.empty}</li>}{data.jobs.map(j=>{
  const display=j.state==="reconciliation-required"?c.reconcile:data.connection.health!=="connected"?c.connect:!data.connection.enabled?statuses[locale].paused:j.error==="conflict"?(locale==="ar"?"الوجهة غير صالحة أو السطر متعارض":"Destination invalide ou ligne en conflit"):statuses[locale][j.state]??c.error;
- return <li key={j.contractId}><Link href={`/${locale}/app/rentals/${j.contractId}`} prefetch={false}><bdi>{j.contractId}</bdi></Link><p>{c.status}: {display} · {c.version}: {j.lastSequence} / {j.sequence}</p>{j.error&&<p>{j.error==="capacity"?(locale==="ar"?"تجاوزت الورقة حد الفحص 10000 صف. اختر ورقة مخصصة أصغر؛ لم تتم الكتابة.":"La feuille dépasse la limite d’inspection de 10 000 lignes. Choisissez un onglet dédié plus petit ; aucune écriture effectuée."):j.error==="conflict"?c.managed:j.error==="revoked"?c.connect:j.error==="uncertain"?c.reconcile:c.error}</p>}{j.state==="synchronized"&&j.syncAt&&<p><time dateTime={j.syncAt}>{j.syncAt}</time></p>}</li>;
+ return <li key={j.contractId}><Link href={`/${locale}/app/rentals/${j.contractId}`} prefetch={false}><bdi>{j.contractId}</bdi></Link><p>{c.status}: {display} · {c.version}: {j.lastSequence} / {j.sequence}</p>{j.error&&<p>{j.error==="capacity"?(locale==="ar"?"تجاوزت الورقة حد الفحص 10000 صف. اختر ورقة مخصصة أصغر؛ لم تتم الكتابة.":"La feuille dépasse la limite d’inspection de 10 000 lignes. Choisissez un onglet dédié plus petit ; aucune écriture effectuée."):j.error==="conflict"?c.managed:j.error==="revoked"?c.connect:j.error==="uncertain"?c.reconcile:c.error}</p>}{j.state==="synchronized"&&j.syncAt&&<p><time dateTime={j.syncAt}>{displayInstant(locale,j.syncAt)}</time></p>}</li>;
  })}</ul>;}
 export function SheetsDashboard({locale,contractId}:{locale:Locale;contractId?:string}){
  const c=sheetsCopy(locale),[data,setData]=useState<Dashboard|null>(null),[message,setMessage]=useState(""),[busy,setBusy]=useState(false),lock=useRef(false),[book,setBook]=useState(""),[sheet,setSheet]=useState<number|null>(null),[title,setTitle]=useState("ContratPro"),[columns,setColumns]=useState<Field[]>([...defaults]),[tabs,setTabs]=useState<{sheetId:number;title:string}[]>([]),[mode,setMode]=useState("created"),[filter,setFilter]=useState(contractId??""),[unknown,setUnknown]=useState(false);
@@ -51,7 +52,7 @@ export function SheetsDashboard({locale,contractId}:{locale:Locale;contractId?:s
    {data.jobs.filter(j=>!["processing","reconciliation-required"].includes(j.state)).map(j=><button type="button" key={j.contractId} disabled={busy} onClick={()=>void run("resync",{contractId:j.contractId})}>{locale==="ar"?"إعادة مزامنة العقد":"Resynchroniser le contrat"} <bdi>{j.contractId}</bdi></button>)}
    <button type="button" disabled={busy||(data.page??1)<=1} onClick={()=>void run("dashboard",{page:(data.page??1)-1,...(filter?{contractId:filter}:{})})}>{locale==="ar"?"السابق":"Précédent"}</button><button type="button" disabled={busy||(data.page??1)*20>=(data.total??0)} onClick={()=>void run("dashboard",{page:(data.page??1)+1,...(filter?{contractId:filter}:{})})}>{locale==="ar"?"التالي":"Suivant"}</button>
   </>}
-  <ul>{data.history?.map((h,i)=><li key={`${h.contractId}:${h.sequence}:${i}`}><bdi>{h.contractId}</bdi> · {statuses[locale].synchronized} · {h.sequence} · <time dateTime={h.at}>{h.at}</time></li>)}</ul>
+  <ul>{data.history?.map((h,i)=><li key={`${h.contractId}:${h.sequence}:${i}`}><bdi>{h.contractId}</bdi> · {statuses[locale].synchronized} · {h.sequence} · <time dateTime={h.at}>{displayInstant(locale,h.at)}</time></li>)}</ul>
   </>}
  </section>;
 }

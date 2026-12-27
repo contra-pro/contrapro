@@ -1,9 +1,12 @@
 "use client";
 import { casablancaDisplay } from "../rentals/casablanca-zone";
+import { rentalDateTime } from "../i18n/presentation";
+import { standardContractBase64, standardContractConfig, standardContractFile, standardContractName } from "./standard-contract";
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "../i18n/locales";
 import { Placement } from "./placement";
 import { configuration, fields, type Artifact, type Configuration, type Mapping, type Template, type TemplateVersion, type Zone } from "./model";
+import { docxLayout } from "./docx-layout";
 import { documentMessages } from "./messages";
 import styles from "./workspace.module.css";
 import { AgencySigning } from "../signing/workspace";
@@ -119,6 +122,7 @@ function Preview({ url, close, locale }: { url: string; close: () => void; local
 export function TemplateLibrary({ locale, a1Enabled=false,a2Enabled=false,localRender }: { localRender?:(bytes:Uint8Array,config:Configuration)=>Promise<Uint8Array>; locale: Locale; a1Enabled?:boolean;a2Enabled?:boolean }) {
   const c = documentMessages(locale), status = useStatus(locale);
   const sourceInput=useRef<HTMLInputElement>(null);
+  const [layoutState,setLayoutState]=useState<"loaded"|"loading"|"error"|null>(null);
   const [items, setItems] = useState<Template[] | null>(null), [edit, setEdit] = useState<TemplateVersion | null>(null), [name, setName] = useState("");
   const [config, setConfig] = useState<Configuration>({ locale, custom: [], mappings: [], signatures: [] }), [file, setFile] = useState<File | null>(null), [url, setUrl] = useState(""), [loadError, setLoadError] = useState(false);
   const refresh = async () => {setItems(await sendDocument(locale, "list") as Template[]);setLoadError(false);};
@@ -133,6 +137,7 @@ export function TemplateLibrary({ locale, a1Enabled=false,a2Enabled=false,localR
   const shown=items?.filter(t=>t.name.toLowerCase().includes(query.trim().toLowerCase())&&(!kind||t.versions[0]?.format===kind)&&(!language||t.versions[0]?.config.locale===language));
   const review=view==="review",editing=review||view==="editor";
   function reset(){
+    setLayoutState(null);
     if(sourceInput.current)sourceInput.current.value="";
     setUrl("");setEdit(null);setName("");setFile(null);setConfig({locale,custom:[],mappings:[],signatures:[]});
     setView("library");setValid(false);
@@ -146,6 +151,12 @@ export function TemplateLibrary({ locale, a1Enabled=false,a2Enabled=false,localR
     {view==="library"&&<section id="template-library" className={styles.stack}>
       <header className={styles.bar}><h2>{tr("Bibliothèque","المكتبة")}</h2>
         {a2Enabled&&<button type="button" disabled={status.busy} onClick={()=>{visit(true);setView("clauses");}}>{tr("Clauses","البنود")}</button>}
+        {items&&!items.some(t=>!t.archived&&t.name===standardContractName)&&<button type="button" data-standard disabled={status.busy} onClick={()=>void status.run(async()=>{
+          const templateId=crypto.randomUUID();
+          await sendDocument(locale,"save",{templateId,expectedRevision:0,name:standardContractName,config:standardContractConfig,base64:standardContractBase64,filename:standardContractFile,mime:"application/pdf"});
+          if(!items.some(t=>t.isDefault&&!t.archived))await sendDocument(locale,"default",{templateId});
+          await refresh();
+        })}>{tr("Ajouter le contrat prêt à l’emploi","إضافة العقد الجاهز")}</button>}
         <button type="button" data-import className={styles.primary} disabled={status.busy||!items} onClick={()=>setView("import")}>＋ {c.upload}</button>
       </header>
       {!!items?.length&&<div className={styles.filters}>
@@ -169,7 +180,7 @@ export function TemplateLibrary({ locale, a1Enabled=false,a2Enabled=false,localR
       {visited&&<ClauseManager locale={locale}/>}
     </div>}
     <form id="template-editor" hidden={view!=="import"&&!editing} onSubmit={e=>{e.preventDefault();
-      if(view==="import"){setValid(false);setView("editor");}
+      if(view==="import"&&(!layoutState||layoutState==="loaded")){setValid(false);setView("editor");}
     }}>
       <fieldset disabled={status.busy} className={styles.frame}>
         <header className={styles.bar}>
@@ -193,14 +204,32 @@ export function TemplateLibrary({ locale, a1Enabled=false,a2Enabled=false,localR
           <label>{c.name}<input value={name} maxLength={120} onChange={e=>setName(e.target.value)} required/></label>
           <label>{c.file}<input ref={sourceInput} type="file" accept=".pdf,.docx" required={!edit} onChange={e=>{
             const next=e.target.files?.[0]??null;setFile(next);
+            if(layoutState==="loaded")setConfig({locale:config.locale,custom:[],mappings:[],signatures:[],clauseVersions:config.clauseVersions??[]});
+            setLayoutState(null);
             if(next&&!name)setName(next.name.replace(/\.(pdf|docx)$/i,"").slice(0,120));
           }}/></label>
           {edit&&!file&&<p>{tr("Original conservé","الملف الأصلي محفوظ")} · {edit.format.toUpperCase()} v{edit.revision}</p>}
+          {!edit&&file&&/\.docx$/i.test(file.name)&&view==="import"&&<div>
+            <label>{tr("Configuration du DOCX (.json, facultatif)","إعدادات ملف الوورد (.json، اختياري)")}
+              <input type="file" accept=".json" disabled={layoutState==="loaded"||layoutState==="loading"} onChange={async e=>{
+                const input=e.currentTarget, layout=input.files?.[0];
+                if(!layout)return;setLayoutState("loading");
+                try{
+                  const parsed=await docxLayout(file,layout);
+                  if(!input.isConnected||sourceInput.current?.files?.[0]!==file||input.files?.[0]!==layout)return;
+                  setConfig(current=>({...parsed,clauseVersions:current.clauseVersions??[]}));
+                  setLayoutState("loaded");
+                }catch{if(input.isConnected&&input.files?.[0]===layout)setLayoutState("error");}
+              }}/>
+            </label>
+            {layoutState==="error"&&<p role="alert">{tr("Configuration invalide ou prévue pour un autre document.","إعدادات غير صالحة أو تخص مستندًا آخر.")}</p>}
+            {layoutState==="loaded"&&<p role="status">{config.mappings.length} {tr("champs","حقول")} · {config.signatures.length} {tr("zones","مناطق")}</p>}
+          </div>}
           <label>{c.language}<select value={config.locale} onChange={e=>setConfig({...config,locale:e.target.value as Locale})}><option value="fr">Français</option><option value="ar">العربية</option></select></label>
           {a2Enabled&&view==="import"&&<ClauseChoice locale={locale} value={config.clauseVersions??[]} change={clauseVersions=>setConfig({...config,clauseVersions})}/>}
           <details><summary>{tr("Conseils pour votre fichier","إرشادات الملف")}</summary><p>{c.limits}</p></details>
           {file&&(!file.size||file.size>10485760||!["pdf","docx"].includes(format))&&<p role="alert">{c.errors.unsupported}</p>}
-          <button type="submit" className={styles.primary} disabled={!name.trim()||!["pdf","docx"].includes(format)||!!file&&(!file.size||file.size>10485760)}>{tr("Ouvrir l’éditeur","فتح المحرر")}</button>
+          <button type="submit" className={styles.primary} disabled={!!layoutState&&layoutState!=="loaded"||!name.trim()||!["pdf","docx"].includes(format)||!!file&&(!file.size||file.size>10485760)}>{tr("Ouvrir l’éditeur","فتح المحرر")}</button>
         </div>
         {review&&<label><input type="checkbox" checked={confirmed} onChange={e=>confirmReview(e.target.checked)}/>{tr("J’ai vérifié le document et les emplacements","راجعت المستند والمواضع")}</label>}
         {review&&<p role="status">{tr("Aperçu fictif · Vérifiez avant de confirmer","معاينة تجريبية · تحقق قبل التأكيد")} · {format.toUpperCase()} · {config.locale.toUpperCase()} · v{(edit?.revision??0)+1} · {config.mappings.length} {tr("champs","حقول")} · {config.signatures.length} {tr("zones","مواضع")} · {config.clauseVersions?.length??0} {tr("clauses","بنود")}</p>}
@@ -257,7 +286,7 @@ export function RentalDocuments({ locale, rentalId, rentalVersion, signingEnable
       {locale==="ar"?"تم إنشاء المستند. حدّث السجل قبل المتابعة.":"Document généré. Rechargez l’historique avant de continuer."}
       <button type="button" disabled={status.busy} onClick={()=>void status.run(refresh)}>{locale==="ar"?"تحديث السجل":"Recharger l’historique"}</button>
     </p>}
-    <ul>{history.map(a => <li key={a.id}>{a.status === "issued" ? locale === "ar" ? "صادر" : "Émis" : locale === "ar" ? "مسودة" : "Brouillon"} · {a.rentalVersion} · <bdi>{a.createdAt}</bdi> · <bdi>{a.checksum}</bdi><button disabled={status.busy} onClick={() => void status.run(async () => setUrl(URL.createObjectURL(await sendDocument(locale, "download", { id: a.id }, true) as Blob)))}>{c.preview} / {c.download}</button></li>)}</ul>
+    <ul>{history.map(a => <li key={a.id}>{a.status === "issued" ? locale === "ar" ? "صادر" : "Émis" : locale === "ar" ? "مسودة" : "Brouillon"} · {a.rentalVersion} · <bdi><time dateTime={a.createdAt}>{rentalDateTime(locale, a.createdAt)}</time></bdi> · <bdi>{a.checksum}</bdi><button disabled={status.busy} onClick={() => void status.run(async () => setUrl(URL.createObjectURL(await sendDocument(locale, "download", { id: a.id }, true) as Blob)))}>{c.preview} / {c.download}</button></li>)}</ul>
     {url && <Preview url={url} locale={locale} close={() => setUrl("")} />}
     {signingEnabled&&<AgencySigning locale={locale} rentalId={rentalId} artifacts={history} rentalVersion={rentalVersion} canStart={canGenerate&&!historyPending&&!status.busy&&!retry} deliveryEnabled={deliveryEnabled}/>}
   </section>;
@@ -269,6 +298,6 @@ export function RentalTemplateChoice({ locale, rentalId }: { locale: Locale; ren
   return <fieldset disabled={status.busy}><legend>{c.template}</legend><label>{c.template}<select value={selected} onChange={e => setSelected(e.target.value)}><option value="">—</option>{templates.flatMap(t => t.versions.map(v => <option key={v.id} value={v.id}>{t.name} · {v.revision}</option>))}</select></label>
     <p>{locale === "ar" ? "احفظ المسودة ثم اربط إصدار النموذج المختار قبل التأكيد." : "Enregistrez le brouillon, puis associez la version choisie avant confirmation."}</p>
     {failed&&<p role="alert">{c.errors.unavailable}<button type="button" onClick={()=>setReload(v=>v+1)}>{c.retry}</button></p>}
-    <button type="button" disabled={!rentalId || !selected} onClick={() => void status.run(async () => { await sendDocument(locale, "select", { rentalId, templateVersionId: selected }); })}>{c.save}</button>{status.feedback}
+    <button type="button" disabled={!rentalId || !selected} onClick={() => void status.run(async () => { await sendDocument(locale, "select", { rentalId, templateVersionId: selected }); })}>{locale === "ar" ? "ربط النموذج بالعقد" : "Associer le modèle au contrat"}</button>{status.feedback}
   </fieldset>;
 }

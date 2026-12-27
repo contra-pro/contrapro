@@ -140,3 +140,14 @@ describe("worker fencing",()=>{
  it("does not dispatch a stale unarmed claim",async()=>{const repo:Repository={call:vi.fn(async(_a,action)=>action==="next"?{agencyId:aid}:action==="claim"?claim:false) as Repository["call"]};const write=vi.fn(),access=vi.fn();expect(await new SheetsWorker(repo,{access},{write,inspect:vi.fn()}).tick()).toBe(false);expect(write).not.toHaveBeenCalled();expect(access).not.toHaveBeenCalled();});
  it("records uncertainty and never claims provider success",async()=>{const repo:Repository={call:vi.fn(async(_a,action)=>action==="next"?{agencyId:aid}:action==="claim"?claim:true) as Repository["call"]};await new SheetsWorker(repo,{access:async()=>"token"},{write:async()=>{throw new SheetsFault("uncertain");},inspect:vi.fn()}).tick();expect(repo.call).toHaveBeenLastCalledWith(aid,"result",{contractId:cid,lease:"lease",state:"reconciliation-required",code:"uncertain",metadataId:undefined});});
 });
+it("Atlas final export keeps deposit separate and updates a single row at return",async()=>{
+  const f=fakeBook();
+  const rental={...s,values:{reference:"CTR-2026-0002",state:"en_cours",total:money("30000"),deposit:money("50000"),currency:"MAD",registration:"12345-A-6"}};
+  await f.api.write("synthetic-token",aid,d,row(rental,d,at),false);
+  const closed=row({...rental,sequence:2,values:{...rental.values,state:"termine"}},d,at);
+  await f.api.write("synthetic-token",aid,d,closed,true);
+  expect(f.rows).toHaveLength(1);
+  expect(f.rows[0]!.values).toEqual(closed);
+  expect(closed[3+d.columns.indexOf("total")]).toBe("300.00");
+  expect(closed[3+d.columns.indexOf("deposit")]).toBe("500.00");
+});

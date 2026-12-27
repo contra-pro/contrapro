@@ -27,3 +27,7 @@
 .pane { display: grid; gap: 1.25rem; min-inline-size: 0; }
 .pane[hidden] { display: none; }
 .root .tabs button[aria-current="true"] { background: var(--blue) !important; color: #fff !important; font-weight: 700; }
+
+.root .amount { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.root .reloadDetail { justify-self: start; }

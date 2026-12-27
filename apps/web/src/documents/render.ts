@@ -3,6 +3,17 @@ import {paintDocument} from "./pdf-output";
 import { strFromU8, strToU8, zipSync } from "fflate";
 import { configuration, DocumentFault, requiredValues, type Configuration } from "./model";
 import { docx, pdf } from "./uploads";
+import { casablancaDisplay } from "../rentals/casablanca-zone";
+
+function wordValue(key:string, value:string) {
+  if (key==="contract.issueDate" && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value.split("-").reverse().join("/");
+  if (!["rental.start","rental.end","amendment.oldEnd","amendment.newEnd"].includes(key) ||
+      !/^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d\d:\d\d)$/.test(value)) return value;
+  const instant=Date.parse(value);
+  if (!Number.isFinite(instant)) throw new DocumentFault("invalid");
+  const civil=casablancaDisplay(instant).toISOString();
+  return civil.slice(0,10).split("-").reverse().join("/")+" "+civil.slice(11,civil.slice(17,19)==="00"?16:19);
+}
 
 export interface DocxConverter {
   /** Isolated, network-denied worker; reject macros; enforce CPU/memory/time/output limits. */
@@ -16,7 +27,7 @@ export function fillDocx(original: Uint8Array, config: Configuration, values: Re
     // Placeholders must be wholly within one text run. Split/unknown tokens fail closed.
     xml = xml.replace(/<w:t(\s[^>]*)?>([^<]*)<\/w:t>/g, (all: string, attrs: string | undefined, text: string) => {
       const replaced = text.replace(/\{\{([a-zA-Z][a-zA-Z0-9_.]*)\}\}/g, (_: string, key: string) => {
-        if (!allowed.has(key)) throw new DocumentFault("invalid"); seen.add(key); return escapeXml(values[key] ?? "");
+        if (!allowed.has(key)) throw new DocumentFault("invalid"); seen.add(key); return escapeXml(wordValue(key,values[key] ?? ""));
       });
       if (replaced.includes("{{") || replaced.includes("}}")) throw new DocumentFault("unsupported");
       return `<w:t${attrs ?? ' xml:space="preserve"'}>${replaced}</w:t>`;
