@@ -57,4 +57,17 @@
 .root fieldset details[open] { display: grid; gap: 1rem; }
 .root .cta { display: inline-flex; align-items: center; min-height: 44px; padding: .65rem 1.4rem !important; border-radius: var(--control-radius); background: var(--blue) !important; color: #fff !important; font-weight: 700; text-decoration: none; }
 .root .actions button:not(.cta) { padding: .65rem 1rem !important; border: 1px solid var(--control-border) !important; }
+.root .rentalRows { max-inline-size:100%; min-width:0; overflow-x:auto; }
+.root .rentalRows small { display:block; font-size:.79rem; margin-block-start:.25rem; line-height:1.4; }
+.root .rentalRows .missed { font-weight:650; color:var(--ink); }
+.root .rentalRows :is(th,td) { text-align:start; overflow-wrap:anywhere; white-space:normal; }
+.root .rentalRows tbody th a { font-weight:650; }
+@media(max-width:760px) {
+ .root .rentalRows table thead { position:absolute; height:1px; width:1px; overflow:hidden; clip-path:inset(50%); }
+ .root .rentalRows table tbody { display:grid; gap:.75rem; }
+ .root .rentalRows table tbody tr { display:grid; grid-template-columns:minmax(0,1fr) auto; padding:.75rem; border:1px solid var(--line); border-radius:12px; }
+ .root .rentalRows table tbody :is(td,th) { padding:.4rem !important; border:none; min-width:0; }
+ .root .rentalRows table tbody td:last-child { grid-row:1; grid-column:2; }
+ .root .rentalRows table tbody td:nth-child(2) { grid-column:1/-1; }
+}
 .root :global(.table-region) table { display: table; width: 100%; }

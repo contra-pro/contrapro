@@ -14,6 +14,7 @@ import { encodeRentalCreateRequest } from "../../../../packages/domain/src/renta
 import { parseRentalCreateJson } from "../../../../packages/domain/src/rentals/json-boundary";
 import { parseRentalTimestamp } from "../../../../packages/domain/src/rentals/timestamps";
 import { RentalFault, rentalRpc, rentalCapabilities, rentalList, rentalDetail, rentalChoices, validPage } from "./data";
+import {listContext} from "./list-context";
 import { archiveQuery } from "./archive-model";
 import { isDriverFailure } from "./driver-eligibility";
 import { isInspectionFailure, validOperationalInspection } from "../../../../packages/application/src/rentals/operational-inspection";
@@ -76,7 +77,13 @@ export async function handleRentals(request: NextRequest, locale: string, deps: 
       const input=body.action==="archive"?archiveQuery(body.input):body.input;
       return reply({ok:true,value:await rentalRpc(client,"contratpro_archive",{p_agency_id:agencyId,p_action:body.action==="archive"?"search":"mark",p_input:input})});
     }
-    if (body.action === "list") return validPage(body.page) ? reply({ ok: true, value: await rentalList(client, agencyId, body.page) }) : fail("invalid", 400);
+    if (body.action === "list") {
+      if(!validPage(body.page))return fail("invalid",400);
+      const source=await rentalList(client,agencyId,body.page);
+      const value=process.env.CONTRATPRO_A4_VERIFIED==="true"
+        ?await listContext(client,agencyId,body.page,source,!!deps.workflowReady?.()):source;
+      return reply({ok:true,value});
+    }
     if (body.action === "choices") {
       if (!["client", "vehicle"].includes(String(body.kind)) || typeof body.search !== "string" || body.search.length > 100 || /[\u0000-\u001f\u007f]/.test(body.search) || !validPage(body.page)) return fail("invalid", 400);
       return reply({ ok: true, value: await rentalChoices(client, agencyId, body.kind as "client" | "vehicle", body.search, body.page) });

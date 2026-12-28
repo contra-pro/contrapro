@@ -1,0 +1,17 @@
+.identity {display:flex;align-items:center;gap:.85rem;overflow-wrap:anywhere}
+.identity strong,.identity small {display:block;line-height:1.55}
+.identity strong {font-size:1rem}
+.identity small,.options small {color:var(--muted);font-size:.83rem}
+.identity .avatar {display:grid;place-items:center;flex:none;width:46px;height:46px;background:var(--wash);color:var(--blue);border-radius:50%;font-weight:700}
+.options.options details {padding:.15rem 0;border:0;border-top:1px solid var(--line);background:transparent}
+.options.options summary {font-size:.95rem;cursor:pointer;padding:1rem .15rem;font-weight:650;line-height:1.4}
+.options.options details[open] {padding-bottom:1rem}
+.options.options details p {margin:.45rem 0}
+.options.options a {color:var(--blue);font-weight:600}
+.options .line,.options .toggles {display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1.2rem;margin-bottom:.75rem}
+.options .line {justify-content:space-between}
+.options .line label {display:grid;gap:.4rem;flex:1 1 14rem}
+.options select {width:100%;min-height:42px;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--control-border);border-radius:8px;padding:.5rem}
+.options.options .toggles label {display:flex;align-items:center;gap:.55rem;cursor:pointer;min-height:36px;font-size:.86rem}
+.options .toggles input {width:18px;height:18px;accent-color:var(--blue)}
+.options.options.options .line form button[type=submit] {background:var(--surface)!important;border:1px solid var(--control-border)!important;color:var(--ink)!important}
