@@ -85,3 +85,5 @@
 .root.root .wizardNav{margin-block-start:1rem}
 .root.root [data-pane] fieldset.grid{display:grid;gap:1rem;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:720px){.root.root [data-pane] fieldset.grid{grid-template-columns:1fr}}
+.root button.guide { background: var(--blue) !important; border-color: var(--blue) !important; color: #fff !important; font-weight: 700; }
+.guideText { border-inline-start: 4px solid var(--blue); background: var(--surface-soft); color: var(--ink); padding: .6rem .8rem; font-weight: 600; }

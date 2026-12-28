@@ -57,7 +57,7 @@ function ManualInvitation({url,code,locale}:{url:string;code:string;locale:Local
  return <section>
    <p>{ar?"أرسل الرابط والرمز عبر قناتين منفصلتين. لم يتم إرسال أي رسالة.":"Invitation préparée, non envoyée. Transmettez le code par un autre canal."}</p>
    <label>{ar?"رابط الدعوة":"Lien confidentiel"}<textarea readOnly value={url} dir="ltr"/></label>
-   <button type="button" onClick={()=>void copy(url)}>{ar?"نسخ الرابط":"Copier le lien"}</button>
+   <button type="button" data-primary="true" onClick={()=>void copy(url)}>{ar?"نسخ الرابط":"Copier le lien"}</button>
    {publicLink&&typeof navigator.share==="function"?<button type="button" onClick={()=>void navigator.share({url}).catch(()=>setStatus(ar?"لم تتم المشاركة":"Partage interrompu"))}>{ar?"مشاركة الرابط":"Partager le lien"}</button>:!publicLink&&<p>{ar?"رابط محلي للاختبار":"Lien de test local. Utilisez le même appareil."}</p>}
    <label>{ar?"رمز التحقق":"Code de vérification séparé (8 chiffres)"}<input type={visible?"text":"password"} autoComplete="off" readOnly value={code} dir="ltr"/></label>
    <button type="button" aria-pressed={visible} onClick={()=>show(!visible)}>{visible?(ar?"إخفاء":"Masquer le code"):(ar?"إظهار":"Afficher le code")}</button>
@@ -110,7 +110,7 @@ export function AgencySigning({claimSession,locale,rentalId,artifacts,deliveryEn
       {s.state==="awaiting_agency"&&<SignatureCapture key={`${s.id}:${s.version}`} locale={locale} documentLocale={s.locale} checksum={s.original.checksum} disabled={op.busy} onSign={value=>void op.run(async()=>{await command("agency-sign",{sessionId:s.id,version:s.version,capture:value});})}/>}
       {s.state==="agency_signed"&&<button data-primary={s.state==="agency_signed"} disabled={op.busy} onClick={()=>void op.run(async()=>{const v=await command(s.state==="agency_signed"?"invite":"renew",{sessionId:s.id,version:s.version}) as {url:string;code:string};if(!deliveryEnabled)setInvite({...v,sessionId:s.id,rentalId});})}>{s.state==="agency_signed"?c.invite:c.renew}</button>}
       {s.recoveryAvailable&&s.state==="awaiting_client"&&<button disabled={op.busy} onClick={()=>void op.run(async()=>{await command("revoke-invitation",{sessionId:s.id,version:s.version});setInvite(null);})}>{locale==="ar"?"إبطال الدعوة الحالية":"Révoquer l’invitation actuelle"}</button>}
-      {["client_signed","finalization_pending","reconciliation_required"].includes(s.state)&&<button disabled={op.busy} onClick={()=>void op.run(async()=>{await sendSigning(locale,"finalize",{sessionId:s.id});await refresh();})}>{c.finalize}</button>}
+      {["client_signed","finalization_pending","reconciliation_required"].includes(s.state)&&<button className={styles.primary} disabled={op.busy} onClick={()=>void op.run(async()=>{await sendSigning(locale,"finalize",{sessionId:s.id});await refresh();})}>{c.finalize}</button>}
       {s.state==="completed"&&<><p role="status">{c.complete}</p><button className={styles.primary} disabled={op.busy} onClick={()=>void op.run(async()=>{
         const pdf=await sendSigning(locale,"final-pdf",{sessionId:s.id},undefined,true) as Blob;
         const a=document.createElement("a"),href=URL.createObjectURL(pdf);

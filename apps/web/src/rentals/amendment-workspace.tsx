@@ -35,12 +35,20 @@ export function RentalAmendments({currentRental,visible=true,locale,rentalId,ver
  const quote=currentRental&&end?extensionQuote(currentRental,end):null;
  const selected=templates.flatMap(t=>t.archived?[]:t.versions).find(v=>v.id===template);
  const active=items?.some(a=>!['applied','declined','cancelled','expired'].includes(a.state));
+ const ready=(a:Amendment)=>preview?.id===a.id&&preview.version===a.baseVersion&&version===a.baseVersion;
+ const nextStep=(a:Amendment)=>{const ar=locale==='ar';
+  if(a.state==='proposed'&&!a.artifactId)return ready(a)
+   ?(ar?'الخطوة 2 من 4: راجع المعاينة ثم اضغط على الزر الأزرق لإصدار الملحق.':'Étape 2 sur 4 : vérifiez l’aperçu, puis émettez l’avenant avec le bouton bleu.')
+   :(ar?'الخطوة 1 من 4: اضغط على الزر الأزرق لتحضير المعاينة.':'Étape 1 sur 4 : préparez l’aperçu avec le bouton bleu.');
+  if(a.state==='proposed'||a.state==='partially_signed')return ar?'الخطوة 3 من 4: وقّع الملحق في قسم «المستندات والتوقيع».':'Étape 3 sur 4 : faites signer l’avenant dans « Documents et signature ».';
+  if(a.state==='finalized'||a.state==='resolution_required')return ar?'الخطوة 4 من 4: طبّق الملحق لتغيير تاريخ الإرجاع.':'Étape 4 sur 4 : appliquez l’avenant pour changer la date de retour.';
+  return '';};
  return <section className={`${styles.root} ${styles.panel} ${styles.amendments}`} dir={locale==='ar'?'rtl':'ltr'} aria-label={c.title}><h3>{c.title}</h3><p>{c.history}</p>
  <p ref={feedback} role="status" aria-live="polite" tabIndex={-1}>{status}</p><button type="button" disabled={busy} onClick={()=>void run(refresh)}>{c.reload}</button>
  {items===null?<p aria-busy="true">{locale==='ar'?'جار تحميل الملاحق…':'Chargement des avenants…'}</p>:!items.length?<p>{c.empty}</p>:items.map(a=><article key={a.id}>
- <h4><bdi>{a.reference}</bdi></h4><p>{c.states[a.state]}</p><dl><dt>{a.state==='applied'?(locale==='ar'?'قبل التطبيق':'Avant application'):c.current}</dt><dd><bdi>{rentalDateTime(locale,a.oldEnd)} · {mad(a.oldTotalMinor)} MAD</bdi></dd><dt>{a.state==='applied'?(locale==='ar'?'الشروط المطبقة':'Conditions appliquées'):c.proposed}</dt><dd><bdi>{rentalDateTime(locale,a.newEnd)} · {mad(a.newTotalMinor)} MAD</bdi></dd><dt>{c.difference}</dt><dd><bdi>{mad(a.differenceMinor)} MAD</bdi></dd></dl>
+ <h4><bdi>{a.reference}</bdi></h4><p>{c.states[a.state]}</p>{nextStep(a)&&<p className={styles.guideText} data-next-step>{nextStep(a)}</p>}<dl><dt>{a.state==='applied'?(locale==='ar'?'قبل التطبيق':'Avant application'):c.current}</dt><dd><bdi>{rentalDateTime(locale,a.oldEnd)} · {mad(a.oldTotalMinor)} MAD</bdi></dd><dt>{a.state==='applied'?(locale==='ar'?'الشروط المطبقة':'Conditions appliquées'):c.proposed}</dt><dd><bdi>{rentalDateTime(locale,a.newEnd)} · {mad(a.newTotalMinor)} MAD</bdi></dd><dt>{c.difference}</dt><dd><bdi>{mad(a.differenceMinor)} MAD</bdi></dd></dl>
  {a.pinned&&a.state!=='applied'?<p>{c.pinned}</p>:['proposed','partially_signed'].includes(a.state)&&<p>{c.hold} : <bdi>{rentalDateTime(locale,a.oldEnd)} → {rentalDateTime(locale,a.newEnd)} · {rentalDateTime(locale,a.deadline)}</bdi></p>}
- {a.state==='proposed'&&!a.artifactId&&[false,true].map(generate=><button key={String(generate)} disabled={busy||blocked} onClick={()=>void run(async()=>{
+ {a.state==='proposed'&&!a.artifactId&&[false,true].map(generate=><button key={String(generate)} className={generate&&!ready(a)?styles.guide:undefined} disabled={busy||blocked} onClick={()=>void run(async()=>{
    setPreview(null);
    const input={rentalId,amendmentId:a.id,requestId:a.id};
    if(generate)await documents(locale,'preview-generate',input);
@@ -49,8 +57,8 @@ export function RentalAmendments({currentRental,visible=true,locale,rentalId,ver
    setPreview({id:a.id,version:a.baseVersion,url:URL.createObjectURL(pdf)});
  })}>{generate?c.preview:locale==='ar'?'فتح المعاينة الموجودة':'Ouvrir l’aperçu existant'}</button>)}
  {a.state==='proposed'&&!a.artifactId&&<>
- {preview?.id===a.id&&preview.version===a.baseVersion&&version===a.baseVersion?
- <button disabled={busy||blocked} onClick={()=>void run(async()=>{
+ {ready(a)?
+ <button className={styles.guide} disabled={busy||blocked} onClick={()=>void run(async()=>{
    let v:unknown;
    try{v=await documents(locale,'amendment-input',{rentalId,amendmentId:a.id});}
    catch{setStatus(c.error);return;}
@@ -59,15 +67,16 @@ export function RentalAmendments({currentRental,visible=true,locale,rentalId,ver
    setPreview(null);
    await refresh();
  },true)}>{c.issueDocument}</button>:<p>{locale==='ar'?'حضّر المعاينة وراجعها قبل إصدار الملحق.':'Préparez et vérifiez l’aperçu avant d’émettre l’avenant.'}</p>}</>}
- {['finalized','resolution_required'].includes(a.state)&&<button disabled={busy||blocked} onClick={()=>void run(()=>command({action:'apply',amendmentId:a.id}),true)}>{a.state==='resolution_required'?(locale==='ar'?'إعادة فحص الملحق وتطبيقه':'Réexaminer et appliquer l’avenant'):c.apply}</button>}
+ {['finalized','resolution_required'].includes(a.state)&&<button className={styles.guide} disabled={busy||blocked} onClick={()=>void run(()=>command({action:'apply',amendmentId:a.id}),true)}>{a.state==='resolution_required'?(locale==='ar'?'إعادة فحص الملحق وتطبيقه':'Réexaminer et appliquer l’avenant'):c.apply}</button>}
  {!a.pinned&&['proposed','partially_signed'].includes(a.state)&&<button disabled={busy||blocked} onClick={()=>void run(()=>command({action:'cancel',amendmentId:a.id}),true)}>{c.cancel}</button>}
  </article>)}
  {previewUrl&&<section><a href={previewUrl} download="avenant-apercu.pdf">{locale==='ar'?'تنزيل المعاينة':'Télécharger l’aperçu'}</a><button onClick={()=>setPreview(null)}>{locale==='ar'?'إغلاق المعاينة':'Fermer l’aperçu'}</button><iframe title={c.preview} src={previewUrl} className={documentStyles.preview}/></section>}
- <form onSubmit={e=>{e.preventDefault();void run(async()=>{if(!end||(currentRental&&!quote))throw Error('invalid');await command({action:'propose',end:new Date(end).toISOString(),templateVersionId:template,issueDate:issue,custom});},true);}}><fieldset disabled={busy||blocked||active||items===null}><legend>{c.prepare}</legend>
+ {!active&&<form onSubmit={e=>{e.preventDefault();void run(async()=>{if(!end||(currentRental&&!quote))throw Error('invalid');await command({action:'propose',end:new Date(end).toISOString(),templateVersionId:template,issueDate:issue,custom});},true);}}><fieldset disabled={busy||blocked||active||items===null}><legend>{c.prepare}</legend>
  {currentRental&&<p>{locale==="ar"?"موعد الإرجاع الحالي":"Retour actuel"} · <strong>{rentalDateTime(locale,currentRental.ends_at)}</strong></p>}
  <LocalTime label={c.end+" · Casablanca"} initial="" locale={locale} change={setEnd}/><label>{c.template}<select required value={template} onChange={e=>{setTemplate(e.target.value);setCustom({});}}><option value="">—</option>{templates.filter(t=>!t.archived).flatMap(t=>t.versions.map(v=><option key={v.id} value={v.id}>{t.name} · {v.revision}</option>))}</select></label>
  <label>{c.issue}<input type="date" required value={issue} onChange={e=>setIssue(e.target.value)}/></label>
  {selected?.config.custom.map(key=><label key={key}>{key}<input maxLength={2000} value={custom[key]??''} onChange={e=>setCustom({...custom,[key]:e.target.value})}/></label>)}
  {currentRental&&end&&<p role="status">{quote?<>{locale==="ar"?"أيام إضافية":"Jours supplémentaires"} · {quote.days} · +{mad(quote.extra)} MAD<br/>{locale==="ar"?"المجموع بعد التطبيق":"Total après application"} · <strong>{mad(quote.total)} MAD</strong> · {locale==="ar"?"الضمان دون تغيير":"Caution inchangée"}</>:(locale==="ar"?"تحقق من تاريخ التمديد.":"Vérifiez la nouvelle fin. Elle doit suivre le retour actuel.")}</p>}
- <button disabled={!template||!issue||!end||!!(currentRental&&!quote)} type="submit">{c.prepare}</button></fieldset></form></section>;
+ {(!end||!template)&&<p className={styles.guideText}>{locale==="ar"?"اختر تاريخ الإرجاع الجديد والنموذج ليشتغل الزر.":"Choisissez la nouvelle fin et le modèle pour activer le bouton."}</p>}
+ <button className={styles.guide} disabled={!template||!issue||!end||!!(currentRental&&!quote)} type="submit">{c.prepare}</button></fieldset></form>}</section>;
 }
