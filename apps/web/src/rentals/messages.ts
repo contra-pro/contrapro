@@ -16,7 +16,7 @@ const fr = {
   title: "Contrats de location", create: "Nouveau contrat", unavailable: "Les contrats sont indisponibles. Réessayez après vérification de la configuration.",
   forbidden: "Accès refusé.", loading: "Chargement…", empty: "Aucun contrat.", back: "Retour aux contrats", draft: "Brouillon non numéroté",
   client: "Client / conducteur principal", vehicle: "Véhicule", secondary: "Conducteur secondaire (facultatif)", search: "Rechercher", choose: "Choisir",
-  start: "Début", end: "Fin", rate: "Tarif journalier (MAD)", deposit: "Dépôt séparé (MAD)",
+  start: "Début", end: "Fin", rate: "Tarif journalier (MAD)", deposit: "Caution (MAD)",
   save: "Enregistrer le brouillon", update: "Modifier le brouillon", driver: "Enregistrer le conducteur", confirm: "Confirmer et numéroter", handover: "Remettre le véhicule",
   complete: "Enregistrer le retour", cancel: "Annuler le contrat", extend: "Prolonger", returnConfirmed: "Je confirme le retour physique du véhicule",
   confirmAction: "Je confirme cette opération", pending: "Enregistrement…", saved: "Enregistré.", invalid: "Vérifiez les champs, les dates et les montants.",

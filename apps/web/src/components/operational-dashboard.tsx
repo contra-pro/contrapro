@@ -15,7 +15,7 @@ import type { Locale } from "../i18n/locales";
 import { rentalDateTime as dateTime } from "../i18n/presentation";
 import { type Overview } from "./operational-model";
 
-export function OperationalDashboard({ locale, data, at, collections=null, fleet=null, rentals=null, unavailable=false }: { locale: Locale; data: Overview; at: number; collections?:CollectionSummary; fleet?:FleetSummary; rentals?:RentalPage|null; unavailable?:boolean }) {
+export function OperationalDashboard({ contacts={},carLabels={},locale, data, at, collections=null, fleet=null, rentals=null, unavailable=false }: { contacts?:Record<string,{name:string;phone:string}>;carLabels?:Record<string,string>; locale: Locale; data: Overview; at: number; collections?:CollectionSummary; fleet?:FleetSummary; rentals?:RentalPage|null; unavailable?:boolean }) {
   const ar = locale === "ar";
   const labels: Record<string, string> = ar ? {
     rentals: "عمليات الكراء", active: "كراء جارٍ", pickups: "استلام خلال 24 ساعة أو متأخر", returns: "إرجاع خلال 24 ساعة أو متأخر", drafts: "مسودات للمراجعة", activity: "آخر تحديثات العقود",
@@ -32,6 +32,15 @@ export function OperationalDashboard({ locale, data, at, collections=null, fleet
   };
   const groups=operationalRows(data),recent=latestActivity(data);
   const week = rentalWeek(unavailable ? null : rentals, at);
+  const events=(date:string,pickup:boolean)=>{
+    const rows=rentals?.items.filter(r=>(r.state==="confirme"||(!pickup&&r.state==="en_cours"))&&casablancaDisplay(Date.parse(pickup?r.starts_at:r.ends_at)).toISOString().slice(0,10)===date)??[];
+    const time=(r:(typeof rows)[number])=>pickup?r.starts_at:r.ends_at;
+    return rows.length?<details><summary>{rows.length}</summary>{rows.sort((a,b)=>Date.parse(time(a))-Date.parse(time(b))).map(r=><p key={r.id}>
+      <Link prefetch={false} href={`/${locale}/app/rentals/${r.id}`}><bdi>{r.contract_number}</bdi> · {dateTime(locale,time(r))}</Link>
+      <br/><Link prefetch={false} href={`/${locale}/app/vehicles/${r.vehicle_id}`}><bdi>{carLabels[r.vehicle_id]||(ar?"المركبة":"Véhicule")}</bdi></Link> · <Link prefetch={false} href={`/${locale}/app/clients/${r.client_id}`}><bdi>{contacts[r.client_id]?.name||(ar?"العميل":"Client")}</bdi></Link>
+      {/^\+?[0-9]{8,15}$/.test(contacts[r.client_id]?.phone??"")&&<> · <a dir="ltr" href={"tel:"+contacts[r.client_id]!.phone}>{contacts[r.client_id]!.phone}</a></>}
+    </p>)}</details>:0;
+  };
   const noOverview = groups.every(group=>group===null);
   const civil=casablancaDisplay(at);
 
@@ -61,7 +70,7 @@ export function OperationalDashboard({ locale, data, at, collections=null, fleet
     <MorningBoard locale={locale} at={at} rentals={unavailable?null:rentals} data={data} fleet={fleet} collections={collections}/>
     <details className={css.fold}><summary>{ar?"جدول الأيام السبعة المقبلة":"Planning sur 7 jours"}</summary>
     <section className="mp-box ui4-planning"><h2>{ar?"جدول المركبات":"Planning des véhicules"}</h2>
-      {week ? <div className="table-region"><table><thead><tr><th>{ar?"التاريخ":"Date"}</th><th>{ar?"التسليم":"Départs"}</th><th>{ar?"الاسترجاع":"Retours"}</th></tr></thead><tbody>{week.map(row=><tr key={new Intl.DateTimeFormat(ar?"ar-MA":"fr-FR",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}).format(new Date(row.date+"T00:00:00Z"))}><th scope="row"><bdi>{new Intl.DateTimeFormat(ar?"ar-MA":"fr-FR",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}).format(new Date(row.date+"T00:00:00Z"))}</bdi></th><td>{row.pickups}</td><td>{row.returns}</td></tr>)}</tbody></table></div> : <p>{ar?"الجدول الكامل غير متاح":"Planning complet indisponible"}</p>}</section>
+      {week ? <div className="table-region"><table><thead><tr><th>{ar?"التاريخ":"Date"}</th><th>{ar?"التسليم":"Départs"}</th><th>{ar?"الاسترجاع":"Retours"}</th></tr></thead><tbody>{week.map(row=><tr key={new Intl.DateTimeFormat(ar?"ar-MA":"fr-FR",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}).format(new Date(row.date+"T00:00:00Z"))}><th scope="row"><bdi>{new Intl.DateTimeFormat(ar?"ar-MA":"fr-FR",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}).format(new Date(row.date+"T00:00:00Z"))}</bdi></th><td>{events(row.date,true)}</td><td>{events(row.date,false)}</td></tr>)}</tbody></table></div> : <p>{ar?"الجدول الكامل غير متاح":"Planning complet indisponible"}</p>}</section>
     </details>
     <details className={css.fold}><summary>{ar?"متابعة العمليات والتنبيهات":"Suivi des opérations et alertes"}</summary>
     <DashboardActions locale={locale} groups={groups} titles={kpiLabels} counts={noOverview ? [fleet?.available,fleet?.rented,week?.[0]?.pickups,week?.[0]?.returns,collections ? collections.partial+collections.unpaid : undefined] : []}/>
@@ -75,12 +84,12 @@ export function OperationalDashboard({ locale, data, at, collections=null, fleet
     <div className="mp-panels">
       <section className="mp-box mp-chart"><div className="mp-title"><h2>{ar?"المداخيل المحصلة":"Encaissements"}</h2></div>
         {collections ? <div className="mp-plot ui4-empty"><Link prefetch={false} href={"/"+locale+"/app/archive"}>{ar?"العقود المؤكدة والجارية والمنتهية":"Contrats confirmés, en cours et terminés"}</Link><span>{ar?"مسددة":"Soldés"} {collections.paid} · {ar?"دفع جزئي":"Partiels"} {collections.partial} · {ar?"غير مسددة":"Non réglés"} {collections.unpaid}</span>{collections.receivedMinor !== undefined && collections.dueMinor !== undefined && <span dir={ar ? "rtl" : "ltr"}>
-          <bdi dir={ar ? "rtl" : "ltr"}>{ar?"المحصّل":"Encaissé"} <bdi dir="ltr">{formatRentalMad(BigInt(collections.receivedMinor))}</bdi></bdi>
+          <strong style={{display:"inline-block",borderBlockEnd:"3px solid #118060",padding:6}}><bdi dir={ar ? "rtl" : "ltr"}>{ar?"المحصّل":"Encaissé"} <bdi dir="ltr">{formatRentalMad(BigInt(collections.receivedMinor))}</bdi></bdi></strong>
           {" · "}
-          <bdi dir={ar ? "rtl" : "ltr"}>{ar?"المتبقي":"Reste à encaisser"} <bdi dir="ltr">{formatRentalMad(BigInt(collections.dueMinor))}</bdi></bdi>
+          <strong style={{display:"inline-block",borderBlockEnd:"3px solid #bb7110",padding:6}}><bdi dir={ar ? "rtl" : "ltr"}>{ar?"المتبقي":"Reste à encaisser"} <bdi dir="ltr">{formatRentalMad(BigInt(collections.dueMinor))}</bdi></bdi></strong>
         </span>}</div> : <><strong>—</strong><div className="mp-plot ui4-empty">{ar?"بيانات التحصيل غير متاحة":"Encaissements indisponibles"}</div></>}</section>
       <section className="mp-box mp-fleet"><div className="mp-title"><h2>{ar?"إشغال الأسطول":"Occupation du parc"}</h2></div>
-        {fleet ? <div className="ui4-empty"><span className="ui4-ring">{fleet.rented}/{fleet.total}</span><Link href={`/${locale}/app/vehicles`} prefetch={false}>{ar?"قيد الكراء":"En location"} · {ar?"صيانة":"Maintenance"} {fleet.maintenance}</Link>{fleet.reserved!==undefined&&<Link href={`/${locale}/app/rentals`} prefetch={false}>{ar?"سيارات محجوزة الآن أو لاحقاً":"Véhicules réservés maintenant ou à venir"} {fleet.reserved} · {ar?"تأخر الإرجاع":"Retours en retard"} {fleet.overdue}</Link>}</div> : <div className="ui4-empty"><span className="ui4-ring" aria-hidden="true">—</span>{ar?"بيانات الأسطول غير متاحة":"Occupation indisponible"}</div>}</section>
+        {fleet ? <div className="ui4-empty"><span className="ui4-ring" style={{border:0,background:`radial-gradient(closest-side,var(--surface,#fff) 77%,transparent 79%),conic-gradient(#2259db ${fleet.total?100*fleet.rented/fleet.total:0}%,#e2e8f0 0)`}}>{fleet.rented}/{fleet.total}</span>{fleet.total>0&&<strong>{Math.round(100*fleet.rented/fleet.total)} %</strong>}<Link href={`/${locale}/app/vehicles`} prefetch={false}>{ar?"قيد الكراء":"En location"} · {ar?"صيانة":"Maintenance"} {fleet.maintenance}</Link>{fleet.reserved!==undefined&&<Link href={`/${locale}/app/rentals`} prefetch={false}>{ar?"سيارات محجوزة الآن أو لاحقاً":"Véhicules réservés maintenant ou à venir"} {fleet.reserved} · {ar?"تأخر الإرجاع":"Retours en retard"} {fleet.overdue}</Link>}</div> : <div className="ui4-empty"><span className="ui4-ring" aria-hidden="true">—</span>{ar?"بيانات الأسطول غير متاحة":"Occupation indisponible"}</div>}</section>
     </div>
     <OperationalVisualizations locale={locale} rows={rentals?.items??null} data={data} at={at}/>
     </details>

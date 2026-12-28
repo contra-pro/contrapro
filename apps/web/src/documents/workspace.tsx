@@ -255,7 +255,7 @@ export function TemplateLibrary({ locale, a1Enabled=false,a2Enabled=false,localR
     </form>
   </div>;
 }
-export function RentalDocuments({ locale, rentalId, rentalVersion, signingEnabled=false,deliveryEnabled=false,a2Enabled=false,canGenerate=true }: { locale: Locale; rentalId: string; rentalVersion: number; signingEnabled?:boolean;deliveryEnabled?:boolean;a2Enabled?:boolean;canGenerate?:boolean }) {
+export function RentalDocuments({ claimIssue, locale, rentalId, rentalVersion, signingEnabled=false,deliveryEnabled=false,a2Enabled=false,canGenerate=true,afterDeparture=false,onDone }: { claimIssue?:()=>boolean; afterDeparture?:boolean; onDone?: (value:string)=>void; locale: Locale; rentalId: string; rentalVersion: number; signingEnabled?:boolean;deliveryEnabled?:boolean;a2Enabled?:boolean;canGenerate?:boolean }) {
   const c = documentMessages(locale), status = useStatus(locale), [templates, setTemplates] = useState<Template[]>([]), [history, setHistory] = useState<Artifact[]>([]);
   const [selected, setSelected] = useState(""), [date, setDate] = useState(() => casablancaDisplay(Date.now()).toISOString().slice(0, 10)), [custom, setCustom] = useState<Record<string, string>>({}), [url, setUrl] = useState("");
   const [retry, setRetry] = useState<object | null>(null);
@@ -271,33 +271,50 @@ export function RentalDocuments({ locale, rentalId, rentalVersion, signingEnable
   useEffect(() => { let live = true; Promise.all([sendDocument(locale, "list"), sendDocument(locale, "history", { rentalId }), sendDocument(locale, "selection", { rentalId }),a2Enabled?sendDocument(locale,"confirmed-input",{rentalId}):Promise.resolve(null)]).then(([t, h, selected,binding]) => { if (live) { const items = (t as Template[]).filter(x => !x.archived || !!binding); setTemplates(items); setHistory(h as Artifact[]);setConfirmed(!!binding);if(binding){const input=binding as {templateVersionId:string;custom:Record<string,string>;issueDate:string};setSelected(input.templateVersionId);setCustom(input.custom);setDate(input.issueDate);}else setSelected(typeof selected === "string" && items.some(x => x.versions.some(v => v.id === selected)) ? selected : (items.find(x => x.isDefault) ?? items[0])?.versions[0]?.id ?? ""); } }).catch(() => { if (live) setLoadError(true); }); return () => { live = false; }; }, [locale, rentalId,a2Enabled]);
   const version = templates.flatMap(t => t.versions).find(v => v.id === selected);
   const alreadyIssued=history.some(item=>item.status==="issued"&&item.rentalId===rentalId&&item.rentalVersion===rentalVersion);
-  async function generate(kind: "draft" | "issued") { if(!canGenerate||historyPending||loadError||(kind==="issued"&&alreadyIssued))return;const input = retry ?? { rentalId, rentalVersion, templateVersionId: selected, requestId: crypto.randomUUID(), issueDate: date, custom, status: kind };
-    setRetry(input); try { await sendDocument(locale, "generate", input); setRetry(null); setHistoryPending(true); await refresh(); }
+  const priorIssue=afterDeparture&&history.some(item=>item.rentalId===rentalId&&item.status==="issued");
+  const foldHistory=(alreadyIssued||priorIssue||!canGenerate)&&!retry&&!historyPending;
+  const sessionOnce=useRef("");
+  useEffect(()=>{
+    if(!claimIssue||(!confirmed&&!loadError))return;
+    if(!claimIssue()||loadError||!confirmed||!canGenerate||!signingEnabled||alreadyIssued||priorIssue||retry||historyPending||status.busy||!selected||!date)return;
+    void status.run(()=>generate("issued",true));
+  });
+  const signing=signingEnabled&&(alreadyIssued||history.length>0||!canGenerate)&&<AgencySigning claimSession={(artifactId:string)=>{const match=sessionOnce.current===artifactId;sessionOnce.current="";return match;}} {...(onDone?{onDone}:{})} locale={locale} rentalId={rentalId} artifacts={history} rentalVersion={rentalVersion} canStart={canGenerate&&!historyPending&&!status.busy&&!retry} deliveryEnabled={deliveryEnabled}/>;
+  async function generate(kind: "draft" | "issued",start=false) { if(!canGenerate||historyPending||loadError||(kind==="issued"&&alreadyIssued))return;const input = retry ?? { rentalId, rentalVersion, templateVersionId: selected, requestId: crypto.randomUUID(), issueDate: date, custom, status: kind };
+    setRetry(input); try { const issued=await sendDocument(locale, "generate", input);
+      setRetry(null); setHistoryPending(true);
+      if(start&&issued&&typeof issued==="object"&&"id" in issued&&typeof issued.id==="string")sessionOnce.current=issued.id;
+      try{await refresh();}catch(error){sessionOnce.current="";throw error;} }
     catch (error) { if (!documentOutcomeUncertain(error)) setRetry(null); throw error; } }
-  return <section className={styles.root} dir={locale === "ar" ? "rtl" : "ltr"}><h2>{c.history}</h2>{status.feedback}<p>{locale==='ar'?'إصدار PDF لا يعني توقيعه. راجع حالة التوقيعات بشكل منفصل.':'Émettre un PDF ne signifie pas le signer. Consultez séparément l’état des signatures.'}</p>
-    {loadError && <p role="alert">{c.errors.unavailable}</p>}
-    <fieldset disabled={status.busy || !!retry || historyPending || !canGenerate}><legend>{c.template}</legend><label>{c.template}<select disabled={confirmed} value={selected} onChange={e => { setSelected(e.target.value); setCustom({}); }}><option value="">—</option>{templates.flatMap(t => t.versions.map(v => <option key={v.id} value={v.id}>{t.name} · {v.revision}</option>))}</select></label>
+  return <section className={styles.root} dir={locale === "ar" ? "rtl" : "ltr"}>{status.feedback}
+    {loadError&&<p role="alert">{c.errors.unavailable}</p>}
+    {afterDeparture&&signing}
+    <details key={foldHistory?"issued":"prepare"} open={!foldHistory}><summary>{foldHistory?c.history:locale==="ar"?"إعداد العقد":"Préparer le contrat"}</summary><p>{locale==='ar'?'إصدار PDF لا يعني توقيعه. راجع حالة التوقيعات بشكل منفصل.':'Émettre un PDF ne signifie pas le signer. Consultez séparément l’état des signatures.'}</p>
+    <fieldset disabled={status.busy || !!retry || historyPending || !canGenerate} hidden={alreadyIssued||!canGenerate}><legend>{c.template}</legend><label>{c.template}<select disabled={confirmed} value={selected} onChange={e => { setSelected(e.target.value); setCustom({}); }}><option value="">—</option>{templates.flatMap(t => t.versions.map(v => <option key={v.id} value={v.id}>{t.name} · {v.revision}</option>))}</select></label>
       <label>{c.issueDate}<input disabled={confirmed} type="date" value={date} onChange={e => setDate(e.target.value)} required /></label>
       {version?.config.custom.map(k => <label key={k}>{k}<input disabled={confirmed} maxLength={2000} value={custom[k] ?? ""} onChange={e => setCustom({ ...custom, [k]: e.target.value })} /></label>)}
-      <button disabled={!selected||loadError} onClick={() => void status.run(() => generate("draft"))}>{c.generate}</button><button disabled={!selected||loadError||alreadyIssued} onClick={() => void status.run(() => generate("issued"))}>{c.issue}</button>
+      <details><summary>{locale==="ar"?"خيارات إضافية":"Autres options"}</summary><button disabled={!selected||loadError} onClick={() => void status.run(() => generate("draft"))}>{c.generate}</button></details>
+      <button data-guide={priorIssue?undefined:"next"} disabled={!selected||loadError||alreadyIssued} onClick={() => void status.run(() => generate("issued"))}>{signingEnabled?(locale==="ar"?"إصدار العقد للتوقيع":"Émettre le contrat pour signature"):c.issue}</button>
       {alreadyIssued&&<p role="status">{locale==="ar"?"صدرت هذه النسخة بالفعل. افتح الملف من السجل.":"PDF déjà émis pour cette révision. Ouvrez-le depuis l’historique."}</p>}
     </fieldset>{retry && <button disabled={status.busy} onClick={() => void status.run(() => generate("draft"))}>{c.retry}</button>}
     {historyPending&&<p role="alert">
       {locale==="ar"?"تم إنشاء المستند. حدّث السجل قبل المتابعة.":"Document généré. Rechargez l’historique avant de continuer."}
       <button type="button" disabled={status.busy} onClick={()=>void status.run(refresh)}>{locale==="ar"?"تحديث السجل":"Recharger l’historique"}</button>
     </p>}
-    <ul>{history.map(a => <li key={a.id}>{a.status === "issued" ? locale === "ar" ? "صادر" : "Émis" : locale === "ar" ? "مسودة" : "Brouillon"} · {a.rentalVersion} · <bdi><time dateTime={a.createdAt}>{rentalDateTime(locale, a.createdAt)}</time></bdi> · <bdi>{a.checksum}</bdi><button disabled={status.busy} onClick={() => void status.run(async () => setUrl(URL.createObjectURL(await sendDocument(locale, "download", { id: a.id }, true) as Blob)))}>{c.preview} / {c.download}</button></li>)}</ul>
+    <ul>{history.map(a => <li key={a.id}>{a.status === "issued" ? locale === "ar" ? "صادر" : "Émis" : locale === "ar" ? "مسودة" : "Brouillon"} · {a.rentalVersion} · <bdi><time dateTime={a.createdAt}>{rentalDateTime(locale, a.createdAt)}</time></bdi><details><summary>SHA-256</summary><bdi>{a.checksum}</bdi></details><button disabled={status.busy} onClick={() => void status.run(async () => setUrl(URL.createObjectURL(await sendDocument(locale, "download", { id: a.id }, true) as Blob)))}>{c.preview} / {c.download}</button></li>)}</ul>
     {url && <Preview url={url} locale={locale} close={() => setUrl("")} />}
-    {signingEnabled&&<AgencySigning locale={locale} rentalId={rentalId} artifacts={history} rentalVersion={rentalVersion} canStart={canGenerate&&!historyPending&&!status.busy&&!retry} deliveryEnabled={deliveryEnabled}/>}
+    </details>
+    {!afterDeparture&&signing}
   </section>;
 }
-export function RentalTemplateChoice({ locale, rentalId }: { locale: Locale; rentalId: string | null }) {
+export function RentalTemplateChoice({ locale, rentalId, choose, frozen=false }: { choose?:(id:string)=>void;frozen?:boolean;locale: Locale; rentalId: string | null }) {
   const c = documentMessages(locale), status = useStatus(locale), [templates, setTemplates] = useState<Template[]>([]), [selected, setSelected] = useState("");
   const [failed,setFailed]=useState(false),[reload,setReload]=useState(0);
   useEffect(() => { let live = true; sendDocument(locale, "list").then(t => { if (live) { const items = (t as Template[]).filter(x => !x.archived); setTemplates(items); setSelected((items.find(x => x.isDefault) ?? items[0])?.versions[0]?.id ?? "");setFailed(false); } }).catch(() => {if(live)setFailed(true);}); return () => { live = false; }; }, [locale,reload]);
-  return <fieldset disabled={status.busy}><legend>{c.template}</legend><label>{c.template}<select value={selected} onChange={e => setSelected(e.target.value)}><option value="">—</option>{templates.flatMap(t => t.versions.map(v => <option key={v.id} value={v.id}>{t.name} · {v.revision}</option>))}</select></label>
-    <p>{locale === "ar" ? "احفظ المسودة ثم اربط إصدار النموذج المختار قبل التأكيد." : "Enregistrez le brouillon, puis associez la version choisie avant confirmation."}</p>
+  useEffect(()=>{choose?.(selected);},[selected,choose]);
+  return <fieldset disabled={status.busy||frozen}><label>{locale==="ar"?"نموذج العقد":"Modèle de contrat"}<select value={selected} onChange={e => setSelected(e.target.value)}><option value="">—</option>{templates.flatMap(t => t.versions.map(v => <option key={v.id} value={v.id}>{t.name} · {v.revision}</option>))}</select></label>
+    {choose?<p>{locale==="ar"?"سيتم ربط النموذج المحدد عند حفظ المسودة.":"Le modèle choisi sera associé à l’enregistrement du brouillon."}</p>:<p>{locale === "ar" ? "احفظ المسودة ثم اربط إصدار النموذج المختار قبل التأكيد." : "Enregistrez le brouillon, puis associez la version choisie avant confirmation."}</p>}
     {failed&&<p role="alert">{c.errors.unavailable}<button type="button" onClick={()=>setReload(v=>v+1)}>{c.retry}</button></p>}
-    <button type="button" disabled={!rentalId || !selected} onClick={() => void status.run(async () => { await sendDocument(locale, "select", { rentalId, templateVersionId: selected }); })}>{locale === "ar" ? "ربط النموذج بالعقد" : "Associer le modèle au contrat"}</button>{status.feedback}
+    {!choose&&<button type="button" disabled={!rentalId || !selected} onClick={() => void status.run(async () => { await sendDocument(locale, "select", { rentalId, templateVersionId: selected }); })}>{locale === "ar" ? "ربط النموذج بالعقد" : "Associer le modèle au contrat"}</button>}{status.feedback}
   </fieldset>;
 }

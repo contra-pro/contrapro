@@ -1,4 +1,5 @@
 "use client";
+import actionStyles from "./vehicle-actions.module.css";
 import { useReducer, useRef, useEffect, useState } from "react";
 import Link from "next/link";
 import type { Locale } from "../i18n/locales";
@@ -61,7 +62,7 @@ export function VehicleDraftForm({ locale, persistence }: { locale: Locale; pers
       <h2 tabIndex={-1} ref={feedback}>{persistence ? copy.reviewSaved : copy.reviewTitle}</h2>
       <VehicleDraftReview locale={locale} value={state.review} {...(persistence ? { attributes } : {})} />
       <button type="button" disabled={frozen} onClick={() => { setStatus(null); dispatch({ type: "back" }); }}>{copy.back}</button>
-      {canSave && <button type="button" disabled={frozen} onClick={() => void save()}>{busy ? copy.busy : copy.save}</button>}
+      {canSave && <button className={actionStyles.primary} type="button" disabled={frozen} onClick={() => void save()}>{busy ? copy.busy : copy.save}</button>}
     </> : <div className="agency-form">
       {Object.keys(state.errors).length > 0 && <p role="alert" tabIndex={-1} ref={summary}>{copy.invalid}</p>}
       <fieldset disabled={frozen} aria-describedby="vehicle-draft-hint"><legend>{copy.prepare}</legend>
@@ -82,9 +83,9 @@ export function VehicleDraftForm({ locale, persistence }: { locale: Locale; pers
         </div>)}</div>
         {persistence && <p>{copy.statusHint}</p>}
       </fieldset>
-      <button type="button" disabled={frozen} onClick={() => { setStatus(null); dispatch({ type: "review", currentYear: new Date().getUTCFullYear() }); }}>{persistence ? copy.confirm : copy.review}</button>
+      <button className={actionStyles.primary} type="button" disabled={frozen} onClick={() => { setStatus(null); dispatch({ type: "review", currentYear: new Date().getUTCFullYear() }); }}>{persistence ? copy.confirm : copy.review}</button>
     </div>}
-    <button type="button" disabled={frozen} onClick={() => { setStatus(null); setAttributes({ ...vehicleAttributeDefaults }); dispatch({ type: "clear" }); }}>{copy.clear}</button>
+    <button className={actionStyles.clear} type="button" disabled={frozen} onClick={() => { setStatus(null); setAttributes({ ...vehicleAttributeDefaults }); dispatch({ type: "clear" }); }}>{copy.clear}</button>
     {archive}
     {persistence && <p><Link prefetch={false} href={`/${locale}/app/vehicles`}>{copy.list}</Link></p>}
   </section>;

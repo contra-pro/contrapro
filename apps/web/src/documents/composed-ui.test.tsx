@@ -78,3 +78,22 @@ it("reloads history after issuance before offering the new PDF for signing witho
    expect(reads).toBe(3);
  }finally{await act(async()=>root.unmount());}
 });
+
+it.each(["fr","ar"] as const)("keeps a signed PDF accessible after departure without promoting an earlier revision in %s",async locale=>{
+ vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);
+ const artifact={id:"issued",rentalId:"local",rentalVersion:2,status:"issued",createdAt:"2026-12-28T02:48:00Z"};
+ send.mockImplementation(async(_locale,action)=>action==="history"?[artifact]:action==="list"?[]:null);
+ vi.stubGlobal("fetch",vi.fn(async()=>Response.json({ok:true,value:[{id:"one",artifactId:"issued",state:"completed",rentalId:"local",version:1}]})));
+ const host=document.createElement("div"),root=createRoot(host),done=vi.fn();
+ try{
+   await act(async()=>root.render(<RentalDocuments afterDeparture rentalId="local" rentalVersion={3} locale={locale} signingEnabled onDone={done}/>));
+   const history=host.querySelector("details:has(ul)") as HTMLDetailsElement;
+   expect(history.open).toBe(false);
+   expect(history.querySelector('[data-guide="next"]')).toBeNull();
+   const article=host.querySelector("article")!;
+   expect(article.textContent).toContain(locale==="ar"?"عرض العقد الموقّع":"Voir le PDF signé");
+   expect(article.compareDocumentPosition(history)&Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+   expect(done).not.toHaveBeenCalledWith("local:3");
+   expect(send.mock.calls.some(call=>call[1]==="generate")).toBe(false);
+ }finally{await act(async()=>root.unmount());}
+});

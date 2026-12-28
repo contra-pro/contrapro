@@ -71,3 +71,17 @@
  .root .rentalRows table tbody td:nth-child(2) { grid-column:1/-1; }
 }
 .root :global(.table-region) table { display: table; width: 100%; }
+
+.root.root button[data-guide="next"]:enabled,.root.root button[data-primary=true]:enabled{background:#1d4ed8!important;color:white!important;border-color:#1d4ed8!important;font-weight:650}
+.root.root .tabs button[aria-current="true"]{background:var(--surface)!important;color:var(--blue)!important;box-shadow:inset 0 -3px var(--blue)}
+.root.root [data-pane]{scroll-margin-top:5rem}
+.root.root [hidden]{display:none!important}
+
+.root .financeCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:.75rem}
+.financeCards>div{padding:1rem;background:rgba(38,101,239,.07);border-radius:12px;border-inline-start:3px solid #2563eb}
+.financeCards>div:nth-child(n+4){background:rgba(16,160,119,.08);border-color:#109675}
+.financeCards>div:nth-child(3){border-color:#d88912}
+.financeCards dd{font-weight:700;margin:6px 0 0}
+.root.root .wizardNav{margin-block-start:1rem}
+.root.root [data-pane] fieldset.grid{display:grid;gap:1rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:720px){.root.root [data-pane] fieldset.grid{grid-template-columns:1fr}}

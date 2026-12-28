@@ -24,3 +24,11 @@ it.each(["fr","ar"] as const)("shows real reference and no invented totals %s",l
  expect(html).not.toContain("MAD");
  expect(html).toContain(locale==="fr"?"En retard":"متأخر");
 });
+
+it("keeps missed pickups out of today's action list",()=>{
+ const off={status:"unavailable"} as const;
+ const html=renderToStaticMarkup(<MorningBoard locale="fr" at={at+86400000} rentals={{items:[r],total:1}} data={{rentals:off,signing:off,delivery:off,sheets:off}} fleet={null} collections={null}/>);
+ expect(html).toContain("Départs manqués");
+ expect(html).toContain("CTR-2026-0005");
+ expect(html).not.toContain("En retard");
+});

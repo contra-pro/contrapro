@@ -62,6 +62,7 @@ function InspectionForm({ locale, rental, data, stage, send, onSaved, onReload, 
   const copy = inspectionCopy(locale), general = rentalMessages(locale), id = useId(), flight = useRef(false), ref = useRef<HTMLParagraphElement>(null);
   const [mileage, setMileage] = useState(String(data.vehicle.mileage)), [fuel, setFuel] = useState(""), [exterior, setExterior] = useState(""), [interior, setInterior] = useState("");
   const [damagePresent, setDamagePresent] = useState(""), [damage, setDamage] = useState(""), [notes, setNotes] = useState("");
+  const [manualTime,setManualTime]=useState(false);
   const [occurredAt, setOccurredAt] = useState(() => new Date().toISOString()), [fit, setFit] = useState(false), [legacy, setLegacy] = useState(false);
   const [returned, setReturned] = useState(false);
   const [review, setReview] = useState<OperationalInspection | null>(null), [pending, setPending] = useState(false), [locked, setLocked] = useState(false), [message, setMessage] = useState("");
@@ -79,8 +80,11 @@ function InspectionForm({ locale, rental, data, stage, send, onSaved, onReload, 
   const [dirty, setDirty] = useState(false);
   function prepare(event: FormEvent) {
     event.preventDefault(); if (flight.current || locked || review) return;
+    const effective=manualTime?occurredAt:new Date().toISOString();
+    if(Date.parse(effective)>Date.now()){setMessage(locale==="ar"?"اختر وقتاً غير مستقبلي.":"L’heure ne peut pas être dans le futur.");return;}
+    if(!manualTime)setOccurredAt(effective);
     const value = { mileage: /^(0|[1-9][0-9]{0,6})$/.test(mileage) ? Number(mileage) : NaN, fuelLevel: fuel === "" ? NaN : Number(fuel), exterior, interior,
-      damagePresent: damagePresent === "yes", damage: damagePresent === "yes" ? damage : "", notes, occurredAt, roadworthy: fit, legacyAcknowledged: legacy };
+      damagePresent: damagePresent === "yes", damage: damagePresent === "yes" ? damage : "", notes, occurredAt:effective, roadworthy: fit, legacyAcknowledged: legacy };
     if (!validOperationalInspection(value) || !damagePresent) { setMessage(copy.errors["inspection-required"]); return; }
     if (stage === "return" && !returned) { setMessage(copy.errors["inspection-required"]); return; }
     if (value.mileage < data.vehicle.mileage) { setMessage(copy.errors["inspection-mileage"]); return; }
@@ -104,7 +108,7 @@ function InspectionForm({ locale, rental, data, stage, send, onSaved, onReload, 
     } finally { flight.current = false; onBusyChange?.(false); if (alive.current) setPending(false); }
   }
   return <form onSubmit={prepare} onChange={() => setDirty(true)} noValidate aria-busy={pending}><UnsavedChanges when={dirty && !locked} locale={locale} />{stage === "return" && <p>{copy.financial}</p>}
-    <fieldset disabled={pending || locked || !!review}><legend>{copy[stage]}</legend>
+    <fieldset className={styles.grid} hidden={!!review} aria-label={copy[stage]} disabled={pending || locked || !!review}>
       <label htmlFor={`${id}-mileage`}>{copy.mileage}<input id={`${id}-mileage`} dir="ltr" inputMode="numeric" maxLength={7} value={mileage} onChange={e => setMileage(e.target.value)} required /></label>
       <label htmlFor={`${id}-fuel`}>{copy.fuel}<select id={`${id}-fuel`} required value={fuel} onChange={e => setFuel(e.target.value)}><option value="">{copy.choose}</option>{[0,1,2,3,4].map(n => <option key={n} value={n}>{n}/4</option>)}</select></label>
       {!review&&fuelNote}
@@ -112,7 +116,8 @@ function InspectionForm({ locale, rental, data, stage, send, onSaved, onReload, 
       <label htmlFor={`${id}-damage-present`}>{copy.damagePresent}<select id={`${id}-damage-present`} required value={damagePresent} onChange={e => setDamagePresent(e.target.value)}><option value="">{copy.choose}</option><option value="yes">{copy.yes}</option><option value="no">{copy.no}</option></select></label>
       {damagePresent === "yes" && <label htmlFor={`${id}-damage`}>{copy.damage}<input id={`${id}-damage`} required maxLength={2000} value={damage} onChange={e => setDamage(e.target.value)} /></label>}
       <label htmlFor={`${id}-notes`}>{copy.notes}<input id={`${id}-notes`} maxLength={2000} value={notes} onChange={e => setNotes(e.target.value)} /></label>
-      <LocalTime initial={occurredAt} label={copy.occurredAt} locale={locale} change={setOccurredAt} />
+      <LocalTime key={review?"review":"entry"} initial={occurredAt} label={copy.occurredAt} locale={locale} change={v=>{setManualTime(true);setOccurredAt(v);}} />
+      {!manualTime&&!review&&<small>{locale==="ar"?"يُحدّث الوقت عند عرض الملخص ما لم تعدّله.":"Heure actualisée au récapitulatif, sauf si vous la modifiez."}</small>}
       <label className={styles.check}><input type="checkbox" checked={fit} onChange={e => setFit(e.target.checked)} />{stage==="departure"?copy.fitDeparture:copy.fit}</label>
       {stage === "return" && <label className={styles.check}><input type="checkbox" checked={returned} onChange={e => setReturned(e.target.checked)} />{general.returnConfirmed}</label>}
       {data.legacyDepartureMissing && <label className={styles.check}><input type="checkbox" checked={legacy} onChange={e => setLegacy(e.target.checked)} />{copy.legacy}</label>}

@@ -30,13 +30,20 @@ export function DraftPreview({locale,rentalId,onReady,checkConfirmation}:{locale
     const [items,input,state,current,selection]=await Promise.all([sendDocument(locale,"list"),sendDocument(locale,"draft-input",{rentalId}),sendDocument(locale,"preview-state",{rentalId}),checkConfirmation?.(),sendDocument(locale,"selection",{rentalId})]);
     setTemplates((items as Template[]).filter(t=>!t.archived));
     if(configurationAttempt.current){if(!configurationMatches(input,configurationAttempt.current)){setWorkflow(null);setConfigurationUnknown(true);setError(w.configurationUnknown);return;}configurationAttempt.current=null;configurationRecovered.current=true;}
-    if(input){const v=input as {templateVersionId:string;custom:Record<string,string>;issueDate:string;revision:number;clauseVersions?:string[]};setSelected(v.templateVersionId);setCustom(v.custom);setDate(v.issueDate);setRevision(v.revision);setOverride(!!v.clauseVersions);setClauses(v.clauseVersions??[]);}else{setSelected(typeof selection==="string"?selection:"");setCustom({});setRevision(0);setOverride(false);setClauses([]);}
+    if(input){const v=input as {templateVersionId:string;custom:Record<string,string>;issueDate:string;revision:number;clauseVersions?:string[]};setSelected(v.templateVersionId);setCustom(v.custom);setDate(v.issueDate);setRevision(v.revision);setOverride(!!v.clauseVersions);setClauses(v.clauseVersions??[]);}else{setSelected(typeof selection==="string"&&selection?selection:(items as Template[]).find(t=>t.isDefault&&!t.archived)?.versions[0]?.id??"");setCustom({});setRevision(0);setOverride(false);setClauses([]);}
     setArtifact(state as PreviewArtifact|null);setWorkflow(current??null);setConfigurationUnknown(false);setDirty(false);setUrl('');
   }
   useEffect(()=>{let live=true;void Promise.all([sendDocument(locale,"list"),sendDocument(locale,"draft-input",{rentalId}),sendDocument(locale,"preview-state",{rentalId}),checkConfirmation?.(),sendDocument(locale,"selection",{rentalId})]).then(([items,input,state,current,selection])=>{
-    if(!live)return;setTemplates((items as Template[]).filter(t=>!t.archived));if(input){const v=input as {templateVersionId:string;custom:Record<string,string>;issueDate:string;revision:number;clauseVersions?:string[]};setSelected(v.templateVersionId);setCustom(v.custom);setDate(v.issueDate);setRevision(v.revision);setOverride(!!v.clauseVersions);setClauses(v.clauseVersions??[]);}else{setSelected(typeof selection==="string"?selection:"");setCustom({});setRevision(0);setOverride(false);setClauses([]);}setArtifact(state as PreviewArtifact|null);setWorkflow(current??null);
+    if(!live)return;setTemplates((items as Template[]).filter(t=>!t.archived));if(input){const v=input as {templateVersionId:string;custom:Record<string,string>;issueDate:string;revision:number;clauseVersions?:string[]};setSelected(v.templateVersionId);setCustom(v.custom);setDate(v.issueDate);setRevision(v.revision);setOverride(!!v.clauseVersions);setClauses(v.clauseVersions??[]);}else{setSelected(typeof selection==="string"&&selection?selection:(items as Template[]).find(t=>t.isDefault&&!t.archived)?.versions[0]?.id??"");setCustom({});setRevision(0);setOverride(false);setClauses([]);}setArtifact(state as PreviewArtifact|null);setWorkflow(current??null);
   }).catch(()=>{if(live){setError(c.errors.unavailable);setWorkflow(null);}});return()=>{live=false;};},[locale,rentalId,c.errors.unavailable,checkConfirmation]);
   useEffect(()=>()=>{if(url)URL.revokeObjectURL(url);},[url]);
+  const autoOpened=useRef("");
+  useEffect(()=>{
+    if(!artifact||artifact.stale||dirty||busy||url||retry||configurationUnknown||error||autoOpened.current===artifact.requestId)return;
+    if(!window.document.getElementById("rental-documents")?.closest('[data-pane="actions"]:not([hidden])'))return;
+    autoOpened.current=artifact.requestId;
+    void run(async()=>setUrl(URL.createObjectURL(await sendDocument(locale,"preview-download",{rentalId,requestId:artifact.requestId},true) as Blob)));
+  });
   async function run(work:()=>Promise<void>){if(flight.current)return;flight.current=true;setBusy(true);setError("");try{await work();}catch(e){const code=e instanceof Error?e.message:"unavailable";if(checkConfirmation)setWorkflow(null);setError(c.errors[code as keyof typeof c.errors]??c.errors.unavailable);}finally{flight.current=false;setBusy(false);}}
   function change(){onReady?.(false);configurationRecovered.current=false;setDirty(true);setUrl("");}
   async function generate(){
@@ -47,7 +54,7 @@ export function DraftPreview({locale,rentalId,onReady,checkConfirmation}:{locale
       }
       configurationRecovered.current=false;requestId=crypto.randomUUID();setRetry(requestId);
     }
-    try{const a=await sendDocument(locale,"preview-generate",{rentalId,requestId}) as PreviewArtifact;setArtifact(a);setDirty(false);setRetry(null);if(checkConfirmation)setWorkflow(await checkConfirmation());setUrl(URL.createObjectURL(await sendDocument(locale,"preview-download",{rentalId,requestId},true) as Blob));}
+    try{const a=await sendDocument(locale,"preview-generate",{rentalId,requestId}) as PreviewArtifact;autoOpened.current=requestId;setArtifact(a);setDirty(false);setRetry(null);if(checkConfirmation)setWorkflow(await checkConfirmation());setUrl(URL.createObjectURL(await sendDocument(locale,"preview-download",{rentalId,requestId},true) as Blob));}
     catch(e){if(!documentOutcomeUncertain(e))setRetry(null);throw e;}
   }
   return <section className={styles.root} dir={ar?"rtl":"ltr"} aria-busy={busy}><h2>{ar?"معاينة المسودة قبل التأكيد":"Aperçu du brouillon avant confirmation"}</h2>
@@ -55,17 +62,18 @@ export function DraftPreview({locale,rentalId,onReady,checkConfirmation}:{locale
     {error&&<p role="alert">{error}</p>}
     {checkConfirmation&&<p role="status" aria-live="polite">{configurationUnknown?w.configurationUnknown:!workflow?w.unknown:workflow.document.mode==='none'?w.noTemplate:workflow.document.templateArchived||workflow.document.reason==='template-unavailable'?w.archived:workflow.document.ready&&!dirty?w.ready:w.required}</p>}
     {(dirty||artifact?.stale)&&<p role="alert">{ar?"المعاينة قديمة. احفظ القيم وأعد إنشاء المعاينة قبل التأكيد.":"Aperçu périmé. Enregistrez les valeurs et régénérez avant confirmation."}</p>}
-    <fieldset disabled={busy||!!retry||configurationUnknown}><legend>{c.template}</legend>
+    <details key={artifact&&!dirty&&!artifact.stale?"ready":"edit"} open={!artifact||dirty||artifact.stale||configurationUnknown}><summary>{ar?"خيارات متقدمة":"Options avancées"}</summary>
+    <fieldset disabled={busy||!!retry||configurationUnknown}>
       <label>{c.template}<select value={selected} onChange={e=>{change();setSelected(e.target.value);setCustom({});}}><option value="">—</option>{templates.flatMap(t=>t.versions.map(v=><option key={v.id} value={v.id}>{t.name} · {v.revision}</option>))}</select></label>
       <label>{c.issueDate}<input type="date" required value={date} onChange={e=>{change();setDate(e.target.value);}}/></label>
       {version?.config.custom.map(k=><label key={k}>{k}<input maxLength={2000} required={version.config.mappings.some(m=>m.field===`custom.${k}`&&m.required)} value={custom[k]??""} onChange={e=>{change();setCustom({...custom,[k]:e.target.value});}}/></label>)}
       <label><input type="checkbox" checked={override} onChange={e=>{change();setOverride(e.target.checked);setClauses(version?.config.clauseVersions??[]);}}/>{ar?"تخصيص اختيار البنود لهذا العقد":"Personnaliser la sélection des clauses pour ce contrat"}</label>
       {override&&<ClauseChoice locale={locale} value={clauses} change={v=>{change();setClauses(v);}}/>}
-      <button type="button" disabled={!selected||!date} onClick={()=>void run(generate)}>{ar?"حفظ وإعادة إنشاء المعاينة":"Enregistrer et régénérer l’aperçu"}</button>
-    </fieldset>
+      <button type="button" data-guide={!artifact||dirty||artifact.stale?"next":undefined} disabled={!selected||!date} onClick={()=>void run(generate)}>{ar?"حفظ وإعادة إنشاء المعاينة":"Enregistrer et régénérer l’aperçu"}</button>
+    </fieldset></details>
     {retry&&<button type="button" disabled={busy} onClick={()=>void run(generate)}>{c.retry}</button>}
     <button type="button" disabled={busy} onClick={()=>void run(load)}>{ar?"تحديث الحالة":"Actualiser l’état"}</button>
-    {artifact&&!artifact.stale&&!dirty&&<button type="button" disabled={busy} onClick={()=>void run(async()=>setUrl(URL.createObjectURL(await sendDocument(locale,"preview-download",{rentalId,requestId:artifact.requestId},true) as Blob)))}>{c.preview}</button>}
+    {artifact&&!artifact.stale&&!dirty&&<button type="button" data-guide={!url?"next":undefined} disabled={busy} onClick={()=>void run(async()=>setUrl(URL.createObjectURL(await sendDocument(locale,"preview-download",{rentalId,requestId:artifact.requestId},true) as Blob)))}>{c.preview}</button>}
     {url&&<section><a href={url} download="apercu-non-final.pdf">{c.download}</a><button type="button" onClick={()=>setUrl("")}>{c.cancel}</button><iframe title={c.preview} src={url} className={styles.preview}/></section>}
   </section>;
 }

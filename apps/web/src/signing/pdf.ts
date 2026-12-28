@@ -27,7 +27,17 @@ export async function signaturePdf(original: Uint8Array, session: Session, names
     if(!a||!b||a.method!=="typed"||b.method!=="typed"||![a.at,b.at].every(t=>Number.isFinite(Date.parse(t))))throw new SigningFault("invalid");
     // Append an execution record; never reflow or replace approved contract pages.
     const page=doc.addPage([595,842]);let y=790;
-    const lines=["ContratPro - simple electronic signature",`Contract reference: ${session.rentalId}`,`Signing reference: ${session.id}`,`Contract version: ${session.original.rentalVersion}`,`Original SHA-256: ${session.original.checksum}`,`Agency UTC: ${new Date(a.at).toISOString()}`,`Client UTC: ${new Date(b.at).toISOString()}`,"Order: agency, then client",`Agency appearance: ${a.drawing?"typed name + drawn-v1":"typed name"}`,`Client appearance: ${b.drawing?"typed name + drawn-v1":"typed name"}`,"Visual appearances; no certificate-based PDF signature."];
+    const lines=session.locale==="fr"?[
+      "SmartRentSign - Annexe de signature simple (1/1)",
+      "Annexe distincte des pages du contrat.",
+      `Référence du contrat : ${session.rentalId}`,`Référence de signature : ${session.id}`,
+      `Version du contrat : ${session.original.rentalVersion}`,`SHA-256 original : ${session.original.checksum}`,
+      `Agence UTC : ${new Date(a.at).toISOString()}`,`Client UTC : ${new Date(b.at).toISOString()}`,
+      "Ordre : agence puis client",
+      `Agence : ${a.drawing?"nom saisi + dessin (drawn-v1)":"nom saisi"}`,
+      `Client : ${b.drawing?"nom saisi + dessin (drawn-v1)":"nom saisi"}`,
+      "Représentations visuelles sans signature PDF par certificat."
+    ]:["SmartRentSign - simple electronic signature - Annex 1/1",`Contract reference: ${session.rentalId}`,`Signing reference: ${session.id}`,`Contract version: ${session.original.rentalVersion}`,`Original SHA-256: ${session.original.checksum}`,`Agency UTC: ${new Date(a.at).toISOString()}`,`Client UTC: ${new Date(b.at).toISOString()}`,"Order: agency, then client",`Agency appearance: ${a.drawing?"typed name + drawn-v1":"typed name"}`,`Client appearance: ${b.drawing?"typed name + drawn-v1":"typed name"}`,"Visual appearances; no certificate-based PDF signature."];
     for(const line of lines){page.drawText(line,{font:await doc.embedFont(StandardFonts.Helvetica),size:9,x:32,y});y-=24;}
   }
   doc.setCreationDate(new Date("2000-01-01T00:00:00Z"));doc.setModificationDate(new Date("2000-01-01T00:00:00Z"));

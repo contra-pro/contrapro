@@ -11,6 +11,7 @@ import {subscribe,theme,empty,language,useHiddenAlerts} from "./account-preferen
 export type MyRole={roles:string[];signer:boolean;eligible:boolean;name:string;manage:boolean};
 export function AccountOptions({locale,role}:{locale:Locale;role:MyRole|null}){
  const ar=locale==="ar",labels=dashboardLabels(locale);
+ const categories=[...overviewModules,"licence"] as const;
  const hidden=useHiddenAlerts(),dark=useSyncExternalStore(subscribe,theme,empty)==="dark";
  const lang=useSyncExternalStore(subscribe,language,empty);
  const [error,setError]=useState(false);
@@ -46,9 +47,9 @@ export function AccountOptions({locale,role}:{locale:Locale;role:MyRole|null}){
      </div>
      <small>{ar?"تطبق اللغة عند فتح الموقع من العنوان الرئيسي.":"La langue s’applique à l’ouverture de la racine du site. Les liens FR et AR restent dans leur langue."}</small>
      <p>{ar?"إظهار في قائمة الإشعارات":"Afficher dans la cloche de notifications"}</p>
-     <div className={css.toggles}>{overviewModules.map(k=><label key={k}>
-       <input type="checkbox" checked={!hidden.includes(k)} onChange={e=>save("contratpro.alerts.hidden",overviewModules.filter(x=>x===k?!e.target.checked:hidden.includes(x)).join(","))}/>
-       {labels[k]}
+     <div className={css.toggles}>{categories.map(k=><label key={k}>
+       <input type="checkbox" checked={!hidden.includes(k)} onChange={e=>save("contratpro.alerts.hidden",categories.filter(x=>x===k?!e.target.checked:hidden.includes(x)).join(","))}/>
+       {k==="licence"?(ar?"رخص السياقة":"Permis de conduire"):labels[k]}
      </label>)}</div>
      {error&&<p role="alert">{ar?"تعذر حفظ التفضيلات.":"Impossible d’enregistrer ce choix dans le navigateur."}</p>}
    </details>

@@ -57,6 +57,7 @@ export function VehicleList({ locale, data, canCreate, recent, reservedIds }: { 
     </div>
     {visible.length ? <ul className="srs-fleet">{visible.map(vehicle => <li key={vehicle.id}>
       <Link prefetch={false} href={`/${locale}/app/vehicles/${vehicle.id}`}><bdi>{vehicle.make} {vehicle.model}</bdi> <small><bdi>{vehicle.registration}</bdi></small></Link>
+      {displayState(vehicle)==="available"&&<Link prefetch={false} className="dashboard-primary-action" href={`/${locale}/app/rentals/new#vehicle=${vehicle.id}`}>{ar?"كراء هذه السيارة":"Créer une location avec ce véhicule"}</Link>}
       <span className="srs-state" data-vehicle={displayState(vehicle)}>{stateLabel(displayState(vehicle))}</span>
     </li>)}</ul> : <p role="status">{page.search||status ? copy.noResults : copy.empty}</p>}
     <nav aria-label={copy.title}>

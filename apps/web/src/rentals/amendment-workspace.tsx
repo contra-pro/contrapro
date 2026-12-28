@@ -1,4 +1,6 @@
 "use client";
+import {casablancaWall} from "./casablanca";
+import {extensionQuote} from "./extension-quote";
 import {useCallback,useEffect,useRef,useState} from 'react';
 import type {Locale} from '../i18n/locales';
 import {rentalDateTime} from '../i18n/presentation';
@@ -18,18 +20,19 @@ const labels={fr:{title:'Avenants contractuels',reload:'Actualiser les avenants'
  ar:{title:'الملاحق التعاقدية',reload:'تحديث الملاحق',prepare:'اقتراح التمديد',apply:'تطبيق الملحق',cancel:'إلغاء الاقتراح',end:'النهاية الجديدة المقترحة',template:'نموذج الملحق',issue:'تاريخ الإصدار',current:'الشروط الحالية',proposed:'الشروط المقترحة',difference:'فرق السعر',hold:'الفترة الإضافية محجوزة مؤقتاً',pinned:'يبقى الحجز بعد موافقة الطرفين دون انتهاء تلقائي.',uncertain:'النتيجة غير مؤكدة: راجع استرداد الأوامر قبل أي محاولة جديدة.',error:'تعذر التحقق من الملاحق. حدّث البيانات.',empty:'لا يوجد ملحق.',preview:'إعداد المعاينة',issueDocument:'إصدار الملحق',history:'راجع الوثائق والتوقيعات أدناه؛ الاقتراح أو التوقيع لا يغيّر الشروط المطبقة.',states:{proposed:'مقترح — غير مطبق',partially_signed:'الوكالة وقعت — في انتظار العميل',consented:'موافقة الطرفين — إنهاء PDF مطلوب',finalized:'PDF نهائي — جاهز للتطبيق',applied:'تم تطبيق الملحق',declined:'مرفوض',cancelled:'ملغى',expired:'منتهي',resolution_required:'الموافقة محفوظة — الحل مطلوب'}}};
 const mad=(s:string)=>`${BigInt(s)/100n}.${(BigInt(s)%100n).toString().padStart(2,'0')}`;
 function createLock(){let held=false;return{acquire(){if(held)return false;held=true;return true;},release(){held=false;}};}
-export function RentalAmendments({visible=true,locale,rentalId,version,send:request=send,documents=sendDocument,onApplied}:{visible?:boolean;locale:Locale;rentalId:string;version:number;send?:Sender;documents?:typeof sendDocument;onApplied?:()=>void}){
- const c=labels[locale],[items,setItems]=useState<Amendment[]|null>(null),[templates,setTemplates]=useState<Template[]>([]),[template,setTemplate]=useState(''),[end,setEnd]=useState(''),[issue,setIssue]=useState(''),[custom,setCustom]=useState<Record<string,string>>({}),[busy,setBusy]=useState(false),[blocked,setBlocked]=useState(false),[status,setStatus]=useState('');
+export function RentalAmendments({currentRental,visible=true,locale,rentalId,version,send:request=send,documents=sendDocument,onApplied}:{currentRental?:{starts_at:string;ends_at:string;daily_rate_minor:string;total_minor:string};visible?:boolean;locale:Locale;rentalId:string;version:number;send?:Sender;documents?:typeof sendDocument;onApplied?:()=>void}){
+ const c=labels[locale],[items,setItems]=useState<Amendment[]|null>(null),[templates,setTemplates]=useState<Template[]>([]),[template,setTemplate]=useState(''),[end,setEnd]=useState(''),[issue,setIssue]=useState(()=>casablancaWall(new Date().toISOString()).slice(0,10)),[custom,setCustom]=useState<Record<string,string>>({}),[busy,setBusy]=useState(false),[blocked,setBlocked]=useState(false),[status,setStatus]=useState('');
  const [lock]=useState(createLock),feedback=useRef<HTMLParagraphElement>(null);
  const [preview,setPreview]=useState<{id:string;version:number;url:string}|null>(null);
  const previewUrl=preview?.url??'';
  useEffect(()=>()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);},[previewUrl]);
  const refresh=useCallback(async()=>{const v=await request(locale,{action:'amendments',id:rentalId});if(!Array.isArray(v))throw Error();const rows=v.map(readAmendment);if(rows.some(a=>a.rentalId!==rentalId))throw Error();setItems(rows);},[request,locale,rentalId]);
  useEffect(()=>{if(!visible)return;let active=true;void Promise.resolve().then(()=>{if(active)setItems(null);});void request(locale,{action:'amendments',id:rentalId}).then(v=>{if(!Array.isArray(v))throw Error();const rows=v.map(readAmendment);if(rows.some(a=>a.rentalId!==rentalId))throw Error();if(active)setItems(rows);}).catch(()=>{if(active)setStatus(c.error);});return()=>{active=false;};},[visible,locale,rentalId,request,c.error]);
- useEffect(()=>{let active=true;void documents(locale,'list').then(v=>{if(active&&Array.isArray(v))setTemplates(v as Template[]);}).catch(()=>{});return()=>{active=false;};},[locale,documents]);
+ useEffect(()=>{let active=true;void documents(locale,'list').then(v=>{if(active&&Array.isArray(v)){const list=v as Template[];setTemplates(list);const options=list.flatMap(t=>t.archived?[]:t.versions);if(options.length===1)setTemplate(old=>old||options[0]!.id);}}).catch(()=>{});return()=>{active=false;};},[locale,documents]);
  useEffect(()=>{if(status)feedback.current?.focus();},[status]);
  const run=async(work:()=>Promise<void>,mutation=false)=>{if(mutation&&blocked||!lock.acquire())return;setBusy(true);setStatus('');try{await work();}catch{if(mutation){setBlocked(true);setStatus(c.uncertain);}else setStatus(c.error);}finally{lock.release();setBusy(false);}};
  const command=async(input:AmendmentInput)=>{const a=readAmendment(await request(locale,{action:'amendment',id:rentalId,version,requestId:crypto.randomUUID(),input}));await refresh();if(a.state==='applied')onApplied?.();};
+ const quote=currentRental&&end?extensionQuote(currentRental,end):null;
  const selected=templates.flatMap(t=>t.archived?[]:t.versions).find(v=>v.id===template);
  const active=items?.some(a=>!['applied','declined','cancelled','expired'].includes(a.state));
  return <section className={`${styles.root} ${styles.panel} ${styles.amendments}`} dir={locale==='ar'?'rtl':'ltr'} aria-label={c.title}><h3>{c.title}</h3><p>{c.history}</p>
@@ -60,9 +63,11 @@ export function RentalAmendments({visible=true,locale,rentalId,version,send:requ
  {!a.pinned&&['proposed','partially_signed'].includes(a.state)&&<button disabled={busy||blocked} onClick={()=>void run(()=>command({action:'cancel',amendmentId:a.id}),true)}>{c.cancel}</button>}
  </article>)}
  {previewUrl&&<section><a href={previewUrl} download="avenant-apercu.pdf">{locale==='ar'?'تنزيل المعاينة':'Télécharger l’aperçu'}</a><button onClick={()=>setPreview(null)}>{locale==='ar'?'إغلاق المعاينة':'Fermer l’aperçu'}</button><iframe title={c.preview} src={previewUrl} className={documentStyles.preview}/></section>}
- <form onSubmit={e=>{e.preventDefault();void run(async()=>{if(!end)throw Error('invalid');await command({action:'propose',end:new Date(end).toISOString(),templateVersionId:template,issueDate:issue,custom});},true);}}><fieldset disabled={busy||blocked||active||items===null}><legend>{c.prepare}</legend>
+ <form onSubmit={e=>{e.preventDefault();void run(async()=>{if(!end||(currentRental&&!quote))throw Error('invalid');await command({action:'propose',end:new Date(end).toISOString(),templateVersionId:template,issueDate:issue,custom});},true);}}><fieldset disabled={busy||blocked||active||items===null}><legend>{c.prepare}</legend>
+ {currentRental&&<p>{locale==="ar"?"موعد الإرجاع الحالي":"Retour actuel"} · <strong>{rentalDateTime(locale,currentRental.ends_at)}</strong></p>}
  <LocalTime label={c.end+" · Casablanca"} initial="" locale={locale} change={setEnd}/><label>{c.template}<select required value={template} onChange={e=>{setTemplate(e.target.value);setCustom({});}}><option value="">—</option>{templates.filter(t=>!t.archived).flatMap(t=>t.versions.map(v=><option key={v.id} value={v.id}>{t.name} · {v.revision}</option>))}</select></label>
  <label>{c.issue}<input type="date" required value={issue} onChange={e=>setIssue(e.target.value)}/></label>
  {selected?.config.custom.map(key=><label key={key}>{key}<input maxLength={2000} value={custom[key]??''} onChange={e=>setCustom({...custom,[key]:e.target.value})}/></label>)}
- <button disabled={!template||!issue||!end} type="submit">{c.prepare}</button></fieldset></form></section>;
+ {currentRental&&end&&<p role="status">{quote?<>{locale==="ar"?"أيام إضافية":"Jours supplémentaires"} · {quote.days} · +{mad(quote.extra)} MAD<br/>{locale==="ar"?"المجموع بعد التطبيق":"Total après application"} · <strong>{mad(quote.total)} MAD</strong> · {locale==="ar"?"الضمان دون تغيير":"Caution inchangée"}</>:(locale==="ar"?"تحقق من تاريخ التمديد.":"Vérifiez la nouvelle fin. Elle doit suivre le retour actuel.")}</p>}
+ <button disabled={!template||!issue||!end||!!(currentRental&&!quote)} type="submit">{c.prepare}</button></fieldset></form></section>;
 }

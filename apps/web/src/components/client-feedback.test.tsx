@@ -129,3 +129,16 @@ it.each(["update", "archive"] as const)("locks an ambiguous %s without another w
   expect(send).toHaveBeenCalledTimes(1);
   expect(navigate).not.toHaveBeenCalled();
 });
+
+it.each(["fr","ar"] as const)("%s focuses the licence on a dashboard deep link without sending data",async locale=>{
+  const original=window.location.href;
+  try{
+    window.history.replaceState(null,"","#client-permis");
+    await mount(locale,record);
+    const area=host.querySelector("#client-permis");
+    expect(area?.querySelector('input[name="licenceNumber"]')).toBeTruthy();
+    expect(area?.querySelectorAll('input[type="date"]')).toHaveLength(2);
+    expect(document.activeElement).toBe(area);
+    expect(send).not.toHaveBeenCalled();
+  }finally{window.history.replaceState(null,"",original);}
+});
