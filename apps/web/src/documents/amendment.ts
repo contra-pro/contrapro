@@ -1,3 +1,4 @@
+import {rentalDateTime} from "../i18n/presentation";
 import {isRecord,isUuid} from '../../../../packages/application/src/agency-management';
 import {DocumentFault,type Configuration} from './model';
 
@@ -17,9 +18,12 @@ export function amendmentConfiguration(config:Configuration,snapshot:unknown):Co
  const label=(group:string,key:string)=>{const p=parties[group];return isRecord(p)&&typeof p[key]==='string'?p[key]:'';};
  const identity=[label('agency','name'),label('primaryDriver','fullName'),label('secondaryDriver','fullName'),label('vehicle','registrationNumber')].filter(Boolean).join(' · ');
  const binding=`${a.reference}\n${a.rootReference}\n${identity}\nSHA-256 original: ${a.rootOriginalChecksum}\nSHA-256 final: ${a.rootFinalChecksum}`;
- const fr=`${binding}\nFin actuelle : ${a.oldEnd}\nFin proposée : ${a.newEnd}\nTotal actuel : ${amount('oldTotalMinor')} MAD\nTotal proposé : ${amount('newTotalMinor')} MAD\nDifférence : ${amount('differenceMinor')} MAD\nLes nouvelles conditions ne sont appliquées qu’après les deux signatures, la finalisation PDF et l’application atomique par un opérateur autorisé. Le contrat original reste conservé.`;
- const ar=`${binding}\nالنهاية الحالية: ${a.oldEnd}\nالنهاية المقترحة: ${a.newEnd}\nالمجموع الحالي: ${amount('oldTotalMinor')} MAD\nالمجموع المقترح: ${amount('newTotalMinor')} MAD\nالفرق: ${amount('differenceMinor')} MAD\nلا تطبق الشروط الجديدة إلا بعد توقيع الطرفين وإنهاء ملف PDF والتطبيق الذري من طرف مستخدم مخول. يبقى العقد الأصلي محفوظاً.`;
- const clause={id:a.id,clauseId:a.id,agencyId:String(snapshot.agencyId),revision:1,title:config.locale==='ar'?'ملحق تعاقدي — شروط التطبيق':'Avenant contractuel — conditions d’application',fr,ar,enabled:true};
+ const terms=isRecord(snapshot.terms)?snapshot.terms:{};
+ const deposit=typeof terms.depositMinor==="string"&&/^\d{1,19}$/.test(terms.depositMinor)?BigInt(terms.depositMinor):null;
+ const caution=deposit===null?"":(deposit/100n)+"."+(deposit%100n).toString().padStart(2,"0")+" MAD";
+ const fr=`${binding}\nFin actuelle : ${rentalDateTime('fr',String(a.oldEnd))} (${a.oldEnd})\nFin proposée : ${rentalDateTime('fr',String(a.newEnd))} (${a.newEnd})\nTotal actuel : ${amount('oldTotalMinor')} MAD\nTotal proposé : ${amount('newTotalMinor')} MAD\nDifférence : ${amount('differenceMinor')} MAD\n${caution?"Caution distincte du loyer : "+caution+"\n":""}Les nouvelles conditions ne sont appliquées qu’après les deux signatures, la finalisation PDF et l’application atomique par un opérateur autorisé. Le contrat original reste conservé.`;
+ const ar=`${binding}\nالنهاية الحالية: ${rentalDateTime('ar',String(a.oldEnd))} (${a.oldEnd})\nالنهاية المقترحة: ${rentalDateTime('ar',String(a.newEnd))} (${a.newEnd})\nالمجموع الحالي: ${amount('oldTotalMinor')} MAD\nالمجموع المقترح: ${amount('newTotalMinor')} MAD\nالفرق: ${amount('differenceMinor')} MAD\n${caution?"الضمان منفصل عن الكراء: "+caution+"\n":""}لا تطبق الشروط الجديدة إلا بعد توقيع الطرفين وإنهاء ملف PDF والتطبيق الذري من طرف مستخدم مخول. يبقى العقد الأصلي محفوظاً.`;
+ const clause={id:a.id,clauseId:a.id,agencyId:String(snapshot.agencyId),revision:1,title:config.locale==='ar'?'ملحق تعاقدي — شروط التطبيق':'Avenant au contrat de location — conditions d’application',fr,ar,enabled:true};
  if((config.clauses?.length??0)>=40)throw new DocumentFault('invalid');
  return {...config,clauses:[...(config.clauses??[]),clause]};
 }

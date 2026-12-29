@@ -9,6 +9,8 @@ import { configuration, fields, type Artifact, type Configuration, type Mapping,
 import { docxLayout } from "./docx-layout";
 import { documentMessages } from "./messages";
 import styles from "./workspace.module.css";
+import {fetchRentalAction} from "../rentals/amendment-workspace";
+import {readAmendment,type Amendment} from "../rentals/amendments";
 import { AgencySigning } from "../signing/workspace";
 import { sendOperation } from "../operations/client";
 import { operationsCopy } from "../operations/copy";
@@ -255,12 +257,23 @@ export function TemplateLibrary({ locale, a1Enabled=false,a2Enabled=false,localR
     </form>
   </div>;
 }
-export function RentalDocuments({ claimIssue, locale, rentalId, rentalVersion, signingEnabled=false,deliveryEnabled=false,a2Enabled=false,canGenerate=true,afterDeparture=false,onDone }: { claimIssue?:()=>boolean; afterDeparture?:boolean; onDone?: (value:string)=>void; locale: Locale; rentalId: string; rentalVersion: number; signingEnabled?:boolean;deliveryEnabled?:boolean;a2Enabled?:boolean;canGenerate?:boolean }) {
+export function RentalDocuments({ amendmentsEnabled=false,contractRef,claimIssue, locale, rentalId, rentalVersion, signingEnabled=false,deliveryEnabled=false,a2Enabled=false,canGenerate=true,afterDeparture=false,onDone }: { amendmentsEnabled?:boolean;contractRef?:string|undefined;claimIssue?:()=>boolean; afterDeparture?:boolean; onDone?: (value:string)=>void; locale: Locale; rentalId: string; rentalVersion: number; signingEnabled?:boolean;deliveryEnabled?:boolean;a2Enabled?:boolean;canGenerate?:boolean }) {
   const c = documentMessages(locale), status = useStatus(locale), [templates, setTemplates] = useState<Template[]>([]), [history, setHistory] = useState<Artifact[]>([]);
   const [selected, setSelected] = useState(""), [date, setDate] = useState(() => casablancaDisplay(Date.now()).toISOString().slice(0, 10)), [custom, setCustom] = useState<Record<string, string>>({}), [url, setUrl] = useState("");
   const [retry, setRetry] = useState<object | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [confirmed,setConfirmed]=useState(false);
+  const [amendments,setAmendments]=useState<Amendment[]>([]);
+  useEffect(()=>{
+    if(!amendmentsEnabled)return;
+    let live=true;
+    void fetchRentalAction(locale,{action:"amendments",id:rentalId}).then(data=>{
+      if(!Array.isArray(data))return;
+      const rows=data.map(readAmendment);
+      if(live&&rows.every(row=>row.rentalId===rentalId))setAmendments(rows);
+    }).catch(()=>{/* Document versions remain available without amendment access. */});
+    return ()=>{live=false;};
+  },[locale,rentalId,amendmentsEnabled]);
   const [historyPending,setHistoryPending]=useState(false);
   const refresh = async () => {
     const items=await sendDocument(locale,"history",{rentalId});
@@ -279,7 +292,7 @@ export function RentalDocuments({ claimIssue, locale, rentalId, rentalVersion, s
     if(!claimIssue()||loadError||!confirmed||!canGenerate||!signingEnabled||alreadyIssued||priorIssue||retry||historyPending||status.busy||!selected||!date)return;
     void status.run(()=>generate("issued",true));
   });
-  const signing=signingEnabled&&(alreadyIssued||history.length>0||!canGenerate)&&<AgencySigning claimSession={(artifactId:string)=>{const match=sessionOnce.current===artifactId;sessionOnce.current="";return match;}} {...(onDone?{onDone}:{})} locale={locale} rentalId={rentalId} artifacts={history} rentalVersion={rentalVersion} canStart={canGenerate&&!historyPending&&!status.busy&&!retry} deliveryEnabled={deliveryEnabled}/>;
+  const signing=signingEnabled&&(alreadyIssued||history.length>0||!canGenerate)&&<AgencySigning contractRef={contractRef} amendments={amendments} claimSession={(artifactId:string)=>{const match=sessionOnce.current===artifactId;sessionOnce.current="";return match;}} {...(onDone?{onDone}:{})} locale={locale} rentalId={rentalId} artifacts={history} rentalVersion={rentalVersion} canStart={canGenerate&&!historyPending&&!status.busy&&!retry} deliveryEnabled={deliveryEnabled}/>;
   async function generate(kind: "draft" | "issued",start=false) { if(!canGenerate||historyPending||loadError||(kind==="issued"&&alreadyIssued))return;const input = retry ?? { rentalId, rentalVersion, templateVersionId: selected, requestId: crypto.randomUUID(), issueDate: date, custom, status: kind };
     setRetry(input); try { const issued=await sendDocument(locale, "generate", input);
       setRetry(null); setHistoryPending(true);
@@ -301,7 +314,7 @@ export function RentalDocuments({ claimIssue, locale, rentalId, rentalVersion, s
       {locale==="ar"?"تم إنشاء المستند. حدّث السجل قبل المتابعة.":"Document généré. Rechargez l’historique avant de continuer."}
       <button type="button" disabled={status.busy} onClick={()=>void status.run(refresh)}>{locale==="ar"?"تحديث السجل":"Recharger l’historique"}</button>
     </p>}
-    <ul>{history.map(a => <li key={a.id}>{a.status === "issued" ? locale === "ar" ? "صادر" : "Émis" : locale === "ar" ? "مسودة" : "Brouillon"} · {a.rentalVersion} · <bdi><time dateTime={a.createdAt}>{rentalDateTime(locale, a.createdAt)}</time></bdi><details><summary>SHA-256</summary><bdi>{a.checksum}</bdi></details><button disabled={status.busy} onClick={() => void status.run(async () => setUrl(URL.createObjectURL(await sendDocument(locale, "download", { id: a.id }, true) as Blob)))}>{c.preview} / {c.download}</button></li>)}</ul>
+    <ul>{history.map(a => <li key={a.id}><strong><bdi>{amendments.find(item=>item.rentalId===rentalId&&item.artifactId===a.id)?.reference??contractRef}</bdi></strong> · {a.status === "issued" ? locale === "ar" ? "صادر" : "Émis" : locale === "ar" ? "مسودة" : "Brouillon"} · {a.rentalVersion} · <bdi><time dateTime={a.createdAt}>{rentalDateTime(locale, a.createdAt)}</time></bdi><details><summary>SHA-256</summary><bdi>{a.checksum}</bdi></details><button disabled={status.busy} onClick={() => void status.run(async () => setUrl(URL.createObjectURL(await sendDocument(locale, "download", { id: a.id }, true) as Blob)))}>{c.preview} / {c.download}</button></li>)}</ul>
     {url && <Preview url={url} locale={locale} close={() => setUrl("")} />}
     </details>
     {!afterDeparture&&signing}

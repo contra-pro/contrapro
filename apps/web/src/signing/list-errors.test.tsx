@@ -15,7 +15,7 @@ it("hides invitation credentials after refreshing a completed session",async()=>
   try{
     await act(async()=>root.render(<AgencySigning rentalId="local" artifacts={[]} locale="fr"/>));
     await click(c.invite);
-    expect(div.querySelector("textarea")?.value).toBe("/fixture");
+    const linkField=div.querySelector<HTMLInputElement>("input[readonly]");expect(linkField?.value).toBe("/fixture");expect(linkField?.type).toBe("password");await click("Afficher le lien");expect(linkField?.type).toBe("text");await click("Masquer le lien");expect(linkField?.type).toBe("password");
     await click(c.reload);
     expect(div.querySelector("textarea,input[readonly]")).toBeNull();
     expect(div.textContent).not.toContain("2026-12-26T");

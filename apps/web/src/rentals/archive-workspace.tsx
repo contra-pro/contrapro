@@ -1,5 +1,6 @@
 "use client";
 import {rentalDateTime} from "../i18n/presentation";
+import {RentalRecordDetails} from "./record-details";
 import Link from "next/link";
 import { useEffect,useRef,useState } from "react";
 import type { Locale } from "../i18n/locales";
@@ -29,13 +30,15 @@ export function ContractArchive({locale}:{locale:Locale}){
    {!data?(!error&&<p role="status">{c.loading}</p>):<><p>{ar?"النتائج":"Résultats"}: {data.total}</p>{!data.items.length&&<p>{ar?"لا عقود مطابقة.":"Aucun contrat correspondant."}</p>}{data.items.length>0&&<div className={css.results}>
     <div className={css.columns} aria-hidden="true"><span>{ar?"العقد":"Contrat"}</span><span>{ar?"العميل والسيارة":"Client et véhicule"}</span><span>{ar?"الفترة":"Période"}</span><span>{ar?"الأداء":"Paiement"}</span><span>{ar?"الأرشفة":"Archivage"}</span></div>
     <ul>{data.items.map(r=><li key={r.id} className={css.columns}>
-     <div><Link href={`/${locale}/app/rentals/${r.id}`} prefetch={false}><bdi>{r.reference??c.draft}</bdi></Link><small>{c.states[r.state as keyof typeof c.states]}</small></div>
+     <div><Link href={`/${locale}/app/rentals/${r.id}`} prefetch={false}><bdi>{r.reference??c.draft}</bdi></Link><small>{c.states[r.state as keyof typeof c.states]}</small>
+       </div>
      <div><bdi>{r.client}</bdi><small><bdi>{r.vehicle}</bdi></small></div>
-     <div><bdi><time dateTime={r.start}>{rentalDateTime(locale,r.start).split(" · ")[0]}</time></bdi><small>{ar?"إلى ":"au "}<bdi><time dateTime={r.end}>{rentalDateTime(locale,r.end).split(" · ")[0]}</time></bdi></small></div>
-     <div>{["annule","brouillon"].includes(r.state)?"—":r.payment==="paid"?(ar?"مؤدى":"Payé"):r.payment==="partial"?(ar?"جزئي":"Partiel"):(ar?"غير مؤدى":"À régler")}</div>
-     <div>{r.archived&&<small>{ar?"مؤرشف":"Archivé"}</small>}
+     <div><bdi><time dateTime={r.start}>{rentalDateTime(locale,r.start).split(" · ")[0]}</time></bdi><small>{ar?"النهاية التعاقدية ":"Fin prévue "}<bdi><time dateTime={r.end}>{rentalDateTime(locale,r.end).split(" · ")[0]}</time></bdi></small></div>
+     <div style={r.payment==="paid"&&r.state!=="annule"?{color:"var(--success, #12815c)",fontWeight:600}:undefined}>{["annule","brouillon"].includes(r.state)?"—":r.payment==="paid"?(ar?"مؤدى":"Payé"):r.payment==="partial"?(ar?"جزئي":"Partiel"):(ar?"غير مؤدى":"À régler")}</div>
+     <div>{r.archived&&<strong>{ar?"مؤرشف":"Archivé"}</strong>}
    {["termine","annule"].includes(r.state)&&<button type="button" disabled={busy} onClick={()=>{if(lock.current)return;lock.current=true;setBusy(true);void sendRental(locale,{action:"archive-mark",input:{rentalId:r.id,archived:!r.archived,requestId:crypto.randomUUID()}}).then(()=>{lock.current=false;return load(applied);}).catch(()=>setError(c.unavailable)).finally(()=>{lock.current=false;setBusy(false);});}}>{r.archived?(ar?"إزالة علامة الأرشفة":"Retirer des archives"):(ar?"وضع علامة الأرشفة":"Marquer comme archivé")}</button>}
-  </div></li>)}</ul></div>}
+  </div>
+  {r.state==="termine"&&<div className={css.archiveDetails}><RentalRecordDetails locale={locale} id={r.id} documents/></div>}</li>)}</ul></div>}
   {data.total>20&&<div className={css.pages}><button type="button" disabled={busy||applied.page<=1} onClick={()=>void load({...applied,page:applied.page-1,asOf:data.asOf})}>{c.previous}</button><span>{applied.page} / {Math.ceil(data.total/20)}</span><button type="button" disabled={busy||applied.page*20>=data.total} onClick={()=>void load({...applied,page:applied.page+1,asOf:data.asOf})}>{c.next}</button></div>}</>}
  </section>;
 }

@@ -1,7 +1,7 @@
 import type { Locale } from "./locales";
 const messages = {
   fr: {
-    persistedHint: "Les cinq champs de la fiche sont obligatoires. L’immatriculation doit être unique dans cette agence, y compris parmi les véhicules archivés.",
+    persistedHint: "L’immatriculation doit être unique dans cette agence, y compris parmi les véhicules archivés.",
     search: "Rechercher par immatriculation, marque ou modèle", searchButton: "Rechercher", reset: "Réinitialiser", noResults: "Aucun véhicule ne correspond à cette recherche.", results: "Résultats", page: "Page",
     archive: "Archiver ce véhicule", archiveQuestion: "Confirmer l’archivage ?", archiveHint: "Le véhicule sera masqué. Son immatriculation restera réservée dans cette agence. Un véhicule indiqué comme loué doit d’abord être restitué.",
     confirmArchive: "Confirmer l’archivage", cancel: "Annuler", statusHint: "Statut de parc renseigné manuellement : ne garantit pas la disponibilité pour une réservation.",
@@ -28,7 +28,7 @@ const messages = {
     errors: { required: "Ce champ est obligatoire.", invalid: "La valeur saisie est invalide.", "too-long": "La valeur saisie est trop longue." },
   },
   ar: {
-    persistedHint: "حقول البطاقة الخمسة إلزامية. يجب أن يكون رقم التسجيل فريداً في الوكالة، بما فيها السيارات المؤرشفة.",
+    persistedHint: "يجب أن يكون رقم التسجيل فريداً في الوكالة، بما فيها السيارات المؤرشفة.",
     search: "البحث برقم التسجيل أو العلامة التجارية أو الطراز", searchButton: "بحث", reset: "إعادة تعيين", noResults: "لا توجد سيارات مطابقة للبحث.", results: "النتائج", page: "الصفحة",
     archive: "أرشفة السيارة", archiveQuestion: "تأكيد الأرشفة؟", archiveHint: "ستُخفى السيارة وسيبقى رقم تسجيلها محجوزاً في الوكالة. يجب تأكيد إرجاع السيارة المسجلة كمؤجرة أولاً.",
     confirmArchive: "تأكيد الأرشفة", cancel: "إلغاء", statusHint: "حالة الأسطول مدخلة يدوياً ولا تضمن توفر السيارة للحجز.",

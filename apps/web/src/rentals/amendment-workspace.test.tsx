@@ -58,3 +58,19 @@ it('reads the finalized amendment when returning from signatures without submitt
  expect(docs).toHaveBeenCalledTimes(1);
  expect(host.textContent).toContain('Appliquer l’avenant');
 });
+
+it("keeps the apply action without a numbered tutorial",async()=>{
+ await act(async()=>root.render(<RentalAmendments locale="fr" rentalId={id} version={2} send={async()=>[a]} documents={async()=>[]}/>));
+ expect(host.textContent).not.toContain("Étape 4 sur 4");
+ expect(host.textContent).toContain("Appliquer l’avenant");
+ expect(host.querySelector("[data-next-step]")).toBeNull();
+});
+
+it.each(["termine","annule"])("keeps amendment history without offering a new extension for %s",async state=>{
+ const docs=vi.fn(async()=>[]);
+ const currentRental={state,starts_at:"2026-12-10T12:00:00Z",ends_at:a.newEnd,daily_rate_minor:"10000",total_minor:"20000"};
+ await act(async()=>root.render(<RentalAmendments currentRental={currentRental} locale="fr" rentalId={id} version={3} send={async()=>[{...a,state:"applied",appliedVersion:3}]} documents={docs}/>));
+ expect(host.textContent).toContain(a.reference);
+ expect(host.querySelector("form")).toBeNull();
+ expect(docs).not.toHaveBeenCalled();
+});

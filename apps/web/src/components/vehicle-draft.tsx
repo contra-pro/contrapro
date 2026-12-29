@@ -85,8 +85,8 @@ export function VehicleDraftForm({ locale, persistence }: { locale: Locale; pers
       </fieldset>
       <button className={actionStyles.primary} type="button" disabled={frozen} onClick={() => { setStatus(null); dispatch({ type: "review", currentYear: new Date().getUTCFullYear() }); }}>{persistence ? copy.confirm : copy.review}</button>
     </div>}
-    <button className={actionStyles.clear} type="button" disabled={frozen} onClick={() => { setStatus(null); setAttributes({ ...vehicleAttributeDefaults }); dispatch({ type: "clear" }); }}>{copy.clear}</button>
-    {archive}
+    <div className={actionStyles.secondary}><button className={actionStyles.clear} type="button" disabled={frozen} onClick={() => { setStatus(null); setAttributes({ ...vehicleAttributeDefaults }); dispatch({ type: "clear" }); }}>{copy.clear}</button>
+    {archive}</div>
     {persistence && <p><Link prefetch={false} href={`/${locale}/app/vehicles`}>{copy.list}</Link></p>}
   </section>;
 }

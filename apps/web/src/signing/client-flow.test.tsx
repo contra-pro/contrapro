@@ -30,6 +30,6 @@ it.each(["fr","ar"] as const)("hides a verified code, requires consent and final
    await act(async()=>{submit.click();submit.click();});
    expect(calls).toEqual(["get","verify","client-sign","finalize"]);
    expect(host.querySelector("form")).toBeNull();
-   expect(host.textContent).toContain(locale==="ar"?"تنزيل عقدي":"Télécharger mon contrat");
+   expect(host.textContent).toContain(locale==="ar"?"تنزيل المستند":"Télécharger le document");
  }finally{await act(async()=>root.unmount());host.remove();vi.unstubAllGlobals();}
 });

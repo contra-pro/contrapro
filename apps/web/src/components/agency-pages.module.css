@@ -32,10 +32,34 @@
  .archive.archive .results li.columns {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.65rem}
  .archive.archive .results li.columns>div:nth-child(2) {grid-column:1/-1}
  .archive.archive .results li.columns>div:nth-child(4){grid-area:1/2;text-align:end}
- .archive.archive .results li.columns>div:last-child{text-align:end}
+ .archive.archive .results li.columns>div:nth-child(5){text-align:end}
  .archive.archive .columns button {min-height:44px}
 }
 @media(max-width:700px){
  .archive.archive form fieldset,.profile.profile form fieldset {grid-template-columns:minmax(0,1fr)}
  .archive.archive fieldset>div {grid-area:3/1;flex-wrap:wrap}
 }
+
+.archive.archive .columns .archiveDetails {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.archive.archive .archiveDetails summary {cursor:pointer; width:fit-content; max-width:100%}
+.archive.archive .archiveDetails details[open] > div {
+  margin-block-start:.6rem;
+  padding:.8rem;
+  border-radius:.65rem;
+  background:var(--surface-soft);
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));
+  align-items:center;
+}
+.archive.archive .columns .archiveDetails button {
+  display:block;
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  word-break:normal;
+  overflow-wrap:normal;
+  white-space:normal;
+}
+.archiveDetails button bdi {display:block;overflow-wrap:anywhere}

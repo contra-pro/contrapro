@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Locale } from "../i18n/locales";
 import type { RentalPage } from "../rentals/data";
 import { rentalMessages } from "../rentals/messages";
-import { dateTime } from "../i18n/presentation";
+import { rentalDateTime as dateTime } from "../i18n/presentation";
 import { EmptyState,StatusBadge } from "./ui";
 export function RentalDashboard({locale,data,now,unavailable=false,compact=false}:{locale:Locale;data:RentalPage|null;now:number;unavailable?:boolean;compact?:boolean}){
  const ar=locale==="ar",c=rentalMessages(locale),items=data?.items??[],due=items.filter(r=>(r.state==="confirme"&&Date.parse(r.starts_at)<=now+86400000)||(r.state==="en_cours"&&Date.parse(r.ends_at)<=now+86400000)),active=items.filter(r=>r.state==="en_cours");

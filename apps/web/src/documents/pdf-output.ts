@@ -20,7 +20,7 @@ export function checkPlacement(document:PDFDocument,config:Configuration){
   }
 }
 
-export async function paintDocument(doc:PDFDocument,config:Configuration,input:{format:"pdf"|"docx";font:Uint8Array;values:Record<string,string>;preview?:boolean}){
+export async function paintDocument(doc:PDFDocument,config:Configuration,input:{format:"pdf"|"docx";font:Uint8Array;values:Record<string,string>;preview?:boolean;standardAmendment?:boolean}){
   doc.registerFontkit(fontkit);
   let font; try { font = input.font.length ? await doc.embedFont(input.font, { subset: true }) : await doc.embedFont(StandardFonts.Helvetica); } catch { throw new DocumentFault("unsupported"); }
   const glyphs = new Set(font.getCharacterSet());
@@ -82,6 +82,11 @@ export async function paintDocument(doc:PDFDocument,config:Configuration,input:{
       draw();
     }
     y -= 17;
+  }
+  if(input.standardAmendment){
+    const footer=await doc.embedFont(StandardFonts.Helvetica);
+    const all=doc.getPages();
+    all.forEach((page,i)=>page.drawText("Page "+(i+1)+" / "+all.length,{font:footer,x:515,y:22,size:8,color:rgb(.27,.31,.4)}));
   }
   if (input.preview) {
     const labelFont = await doc.embedFont(StandardFonts.Helvetica);

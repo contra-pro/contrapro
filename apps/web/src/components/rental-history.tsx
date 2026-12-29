@@ -1,4 +1,5 @@
 import "server-only";
+import {RentalRecordDetails} from "../rentals/record-details";
 import Link from "next/link";
 import type {SupabaseClient} from "@supabase/supabase-js";
 import type {Locale} from "../i18n/locales";
@@ -26,8 +27,8 @@ export async function rentalHistory(scope:Scope,locale:Locale,by:"client_id"|"ve
       {partial&&<p>{ar?"ضمن صفحة عقود الوكالة":"Page des contrats de l’agence"} · <bdi>{items.length} / {total}</bdi></p>}
       {rows.length?<ul>{rows.map(r=><li key={r.id}>
         <Link prefetch={false} href={`/${locale}/app/rentals/${r.id}`}><bdi>{r.contract_number??states.brouillon}</bdi></Link>
-        <bdi>{dateTime(locale,r.starts_at)} → {dateTime(locale,r.ends_at)}</bdi>
-        <span>{states[r.state]}</span>
+        <bdi>{ar?"الفترة التعاقدية":"Période contractuelle"} · {dateTime(locale,r.starts_at)} → {dateTime(locale,r.ends_at)}</bdi>
+        <div>{states[r.state]}{r.state==="termine"&&<RentalRecordDetails locale={locale} id={r.id}/>}</div>
       </li>)}</ul>:<p>{partial?(ar?"لا نتائج في هذه الصفحة":"Aucun résultat sur cette page"):(ar?"لا عقود مرتبطة":"Aucun contrat associé")}</p>}
       {partial&&<nav className="client-pagination" aria-label={ar?"صفحات العقود":"Pages des contrats"}>
         {page>1&&<Link prefetch={false} href={path+"?historyPage="+Math.min(page-1,last)+"#history"}>{ar?"السابقة":"Précédente"}</Link>}

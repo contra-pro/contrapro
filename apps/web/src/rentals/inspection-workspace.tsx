@@ -1,4 +1,5 @@
 "use client";
+import {createPortal} from "react-dom";
 import { LocalTime } from "./local-time";
 import { casablancaWall } from "./casablanca";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
@@ -14,7 +15,7 @@ import { isDriverFailure } from "./driver-eligibility";
 import type { RentalView } from "./data";
 import styles from "./workspace.module.css";
 type Sender = (locale: Locale, body: object) => Promise<unknown>;
-function history(value: unknown): InspectionHistory {
+export function readInspectionHistory(value: unknown): InspectionHistory {
   if (!isRecord(value) || !Array.isArray(value.items) || value.items.length > 2 || !isRecord(value.vehicle)
     || !Number.isInteger(value.vehicle.version) || Number(value.vehicle.version) < 1 || !Number.isInteger(value.vehicle.mileage)
     || typeof value.legacyDepartureMissing !== "boolean" || typeof value.physicallyOut !== "boolean" || !["active", "archived"].includes(String(value.vehicle.state))
@@ -28,17 +29,19 @@ function history(value: unknown): InspectionHistory {
   }
   return value as InspectionHistory;
 }
-export function RentalInspectionPanel({ locale, rental, send, onSaved, onBusyChange }: { locale: Locale; rental: RentalView; send: Sender; onSaved: () => void; onBusyChange?: (busy: boolean) => void }) {
+export function RentalInspectionPanel({ returnHost, locale, rental, send, onSaved, onBusyChange }: { returnHost?:HTMLElement|null; locale: Locale; rental: RentalView; send: Sender; onSaved: () => void; onBusyChange?: (busy: boolean) => void }) {
   const copy = inspectionCopy(locale), general = rentalMessages(locale);
   const [data, setData] = useState<InspectionHistory | null>(null), [failed, setFailed] = useState(false), [generation, reload] = useState(0);
   useEffect(() => { let alive = true; send(locale, { action: "inspections", id: rental.id }).then(value => {
-    if (alive) { setData(history(value)); setFailed(false); }
+    if (alive) { setData(readInspectionHistory(value)); setFailed(false); }
   }).catch(() => { if (alive) setFailed(true); }); return () => { alive = false; }; }, [locale, rental.id, rental.version, send, generation]);
-  if (failed) return <section role="alert"><p>{general.unavailable}</p><button onClick={() => { setFailed(false); reload(x => x + 1); }}>{copy.reload}</button></section>;
-  if (!data) return <p role="status">{general.loading}</p>;
+  const returned=data?.items.find(item=>item.stage==="return")?.payload.occurredAt;
+  const summary=returnHost&&rental.state==="termine"?createPortal(<bdi>{failed?general.unavailable:!data?general.loading:returned?dateTime(locale,returned):"—"}</bdi>,returnHost):null;
+  if (failed) return <section role="alert">{summary}<p>{general.unavailable}</p><button onClick={() => { setFailed(false); reload(x => x + 1); }}>{copy.reload}</button></section>;
+  if (!data) return <p role="status">{summary}{general.loading}</p>;
   const stage = rental.state === "confirme" ? "departure" : rental.state === "en_cours" ? "return" : null;
   const unavailable=stage==="departure"&&(rental.physicalUnavailable||data.physicallyOut||data.vehicle.state!=="active"||data.vehicle.rentalStatus!=="available");
-  return <section className={styles.panel} dir={locale === "ar" ? "rtl" : "ltr"}><h3>{stage?copy[stage]:copy.title}</h3>
+  return <section className={styles.panel} dir={locale === "ar" ? "rtl" : "ltr"}>{summary}<h3>{stage?copy[stage]:copy.title}</h3>
     {stage==="return"&&data.items.some(i=>i.stage==="departure")&&<p>{locale==="ar"?"سُجّل التسليم. أكمل هذا الفحص عند استرجاع السيارة.":"Départ enregistré. Complétez cette inspection quand le client rend le véhicule."}</p>}
     {unavailable&&<p role="alert">{copy.errors["vehicle-operationally-unavailable"]}</p>}
     <p>{copy.operational}: {copy.statuses[data.vehicle.rentalStatus as keyof typeof copy.statuses]}{data.vehicle.state === "archived" ? ` · ${copy.archived}` : ""} · {copy.physical}: {data.physicallyOut ? copy.occupied : copy.returned}</p>
