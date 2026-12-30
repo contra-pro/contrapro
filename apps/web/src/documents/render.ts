@@ -1,3 +1,4 @@
+import {standardContractBase64,standardContractConfig} from "./standard-contract";
 import {standardAmendmentBase64,useStandardAmendment} from "./standard-amendment";
 import type {PDFDocument} from "pdf-lib";
 import {paintDocument} from "./pdf-output";
@@ -53,6 +54,19 @@ export async function renderDocument(input: { original: Uint8Array; format: "pdf
   // Drafts have no allocated official reference. Leave it empty until confirmation.
   if (input.preview) config.mappings = config.mappings.map(m=>m.field==="contract.number"?{...m,required:false}:m);
   requiredValues(config, input.values);
+  // Presentation only. Do not fill draft numbers or change agency-defined fields.
+  if(input.format==="pdf" && config.locale==="fr" && !config.logo &&
+    input.original.byteLength===Buffer.byteLength(standardContractBase64,"base64") &&
+    Buffer.from(input.original).toString("base64")===standardContractBase64){
+    const values={...input.values};
+    for(const m of config.mappings){
+      if(m.required || m.field==="contract.number" || values[m.field]?.trim()) continue;
+      const known=standardContractConfig.mappings.some(k=>k.field===m.field && k.page===m.page &&
+        k.x===m.x && k.y===m.y && k.width===m.width && k.height===m.height && k.fontSize===m.fontSize && k.rtl===m.rtl);
+      if(known) values[m.field]="-";
+    }
+    input={...input,values};
+  }
   let doc: PDFDocument;
   if (input.format === "docx") {
     const filled = fillDocx(input.original, config, input.values);

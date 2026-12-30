@@ -45,3 +45,29 @@ const fontPath=process.env.CONTRATPRO_DOCUMENT_FONT_PATH??"C:/Windows/Fonts/aria
 it("retains the legacy renderer for old pending captures so an existing final stage stays reproducible",async()=>{const h=await setup();if(h.session.agencySignature?.method==='typed')delete h.session.agencySignature.executionRecordVersion;if(h.session.clientSignature?.method==='typed')delete h.session.clientSignature.executionRecordVersion;const s=await h.engine.finalize(aid,sid);expect((await PDFDocument.load(h.objects.get(s.final!.key)!)).getPageCount()).toBe(1);});
 it("renders bound vector appearances and stable execution dates without replacing source bytes",async()=>{const h=await setup(),drawing={version:"drawn-v1" as const,strokes:[[[0,100],[1000,900]]]};const one=await signaturePdf(h.objects.get(h.session.original.key)!,h.session,{agency:"Agency Person",client:"Client Person"},new Uint8Array(),{agency:drawing,client:drawing,final:true});const two=await signaturePdf(h.objects.get(h.session.original.key)!,h.session,{agency:"Agency Person",client:"Client Person"},new Uint8Array(),{agency:drawing,client:drawing,final:true});expect(digest(one)).toBe(digest(two));const doc=await PDFDocument.load(one);expect(doc.getPageCount()).toBe(2);const text=doc.context.enumerateIndirectObjects().flatMap(([,o])=>o instanceof PDFRawStream?[Buffer.from(decodePDFRawStream(o).decode()).toString('latin1')]:[]).join('');expect(text.toLowerCase()).toContain(Buffer.from(h.session.rentalId).toString('hex'));expect(text.toLowerCase()).toContain(Buffer.from('2026-11-24T00:00:00.000Z').toString('hex'));});
 it.skipIf(!existsSync(fontPath))("generates real Arabic typed-signature appearances with a configured font",async()=>{const h=await setup();h.session.locale="ar";const result=await signaturePdf(h.objects.get(h.session.original.key)!,h.session,{agency:"وكالة الكراء",client:"اسم العميل"},new Uint8Array(readFileSync(fontPath)));expect((await PDFDocument.load(result)).getPageCount()).toBe(1);expect(digest(result)).not.toBe(h.session.original.checksum);});
+
+it("prints the original digest and SmartRentSign on a separate final record",async()=>{
+  const h=await setup();
+  const original=h.objects.get(h.session.original.key)!;
+  const out=await signaturePdf(original,h.session,{agency:"Agence",client:"Client"},new Uint8Array(),{final:true});
+  const doc=await PDFDocument.load(out);
+  expect(doc.getPageCount()).toBe(2);
+  const raw=doc.context.enumerateIndirectObjects().flatMap(([,o])=>o instanceof PDFRawStream?
+    [Buffer.from(decodePDFRawStream(o).decode()).toString("latin1")]:[]).join("").toLowerCase();
+  for(const key of ["SmartRentSign","Annexe de signature simple",h.session.original.checksum,h.session.id]){
+    expect(raw).toContain(Buffer.from(key).toString("hex"));
+  }
+  expect(digest(original)).toBe(h.session.original.checksum);
+});
+it.skipIf(!existsSync(fontPath))("renders an Arabic final record with a configured Arabic font",async()=>{
+  const h=await setup();
+  h.session.locale="ar";
+  const bytes=await signaturePdf(h.objects.get(h.session.original.key)!,h.session,
+    {agency:"الوكالة",client:"الزبون"},new Uint8Array(readFileSync(fontPath)),{final:true});
+  const doc=await PDFDocument.load(bytes);
+  expect(doc.getPageCount()).toBe(2);
+  const raw=doc.context.enumerateIndirectObjects().flatMap(([,o])=>o instanceof PDFRawStream?
+    [Buffer.from(decodePDFRawStream(o).decode()).toString("latin1")]:[]).join("").toLowerCase();
+  expect(raw).not.toContain(Buffer.from("Annexe de signature simple").toString("hex"));
+  expect(raw).toContain(Buffer.from(h.session.original.checksum).toString("hex"));
+});

@@ -25,3 +25,14 @@ describe("standard contract", () => {
     expect(displayValue("UI4-LOC-2612")).toBe("UI4-LOC-2612");
   });
 });
+
+it("marks missing optional standard fields only at render time and preserves required checks",async()=>{
+  const values:Record<string,string>={"contract.number":"CTR-TEST","primaryDriver.fullName":"Test",
+    "vehicle.registrationNumber":"ABC","rental.start":"2026-12-27","rental.end":"2026-12-30","rental.totalMinor":"900"};
+  const input={original,format:"pdf" as const,config:standardContractConfig,values,font:new Uint8Array()};
+  const output=await renderDocument(input);
+  expect(values["agency.phone"]).toBeUndefined();
+  const explicit=await renderDocument({...input,values:{...values,"agency.phone":"-"}});
+  expect(Buffer.from(output).equals(Buffer.from(explicit))).toBe(true);
+  await expect(renderDocument({...input,values:{...values,"vehicle.registrationNumber":""}})).rejects.toThrow("missing-values");
+});
