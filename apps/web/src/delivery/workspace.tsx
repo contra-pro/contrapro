@@ -1,5 +1,6 @@
 "use client";
 import {rentalDateTime as displayInstant} from "../i18n/presentation";
+import {manualAvailable,matchingManual} from "./manual-access";
 import {pdfDownload} from "../documents/response";
 import Link from "next/link";
 import { useEffect,useRef,useState } from "react";
@@ -15,9 +16,45 @@ function useAction(locale:Locale){const c=deliveryCopy(locale),[busy,setBusy]=us
   const run=async(work:()=>Promise<void>)=>{if(flight.current)return;flight.current=true;setBusy(true);setError("");try{await work();}catch(e){const code=e instanceof Error?e.message:"unavailable";setError(c.errors[code as keyof typeof c.errors]??c.errors.unavailable);}finally{flight.current=false;setBusy(false);}};return {busy,run,request,feedback:<p role="status" aria-live="polite">{busy?c.loading:error}</p>};}
 type History={jobs:DeliveryJob[];events:{id:string;state:string}[];downloads:{id:string;expiresAt:string;revoked:boolean}[];recoveries?:{jobId:string;reference:string;disposition:string;at:string}[]};
 type Manual={job:DeliveryJob;message:string;link:string|null;code:string|null;whatsappUrl:string|null};
-export function DeliveryPanel({locale,sessionId}:{locale:Locale;sessionId:string}){const c=deliveryCopy(locale),op=useAction(locale),[value,setValue]=useState<History|null>(null),[context,setContext]=useState<{state:string;clientEmail:string;clientPhone:string;hasFinal:boolean;a3Enabled?:boolean}|null>(null),[material,setMaterial]=useState<Manual|null>(null),[linkChannel,setLinkChannel]=useState<Channel>("email"),[codeChannel,setCodeChannel]=useState<Channel>("manual-whatsapp"),[loadError,setLoadError]=useState("");
-  const refresh=async()=>{const [h,ctx]=await Promise.all([sendDelivery(locale,"list",{sessionId}),sendDelivery(locale,"context",{sessionId})]);setValue(h as History);setContext(ctx as typeof context);setLoadError("");};
+export function DeliveryPanel(props:{locale:Locale;sessionId:string}){
+  return <SessionDelivery key={props.locale+":"+props.sessionId} {...props}/>;
+}
+function SessionDelivery({locale,sessionId}:{locale:Locale;sessionId:string}){const c=deliveryCopy(locale),op=useAction(locale),[value,setValue]=useState<History|null>(null),[context,setContext]=useState<{state:string;clientEmail:string;clientPhone:string;hasFinal:boolean;invitationExpiresAt?:string|null;a3Enabled?:boolean}|null>(null),[material,setMaterial]=useState<Manual|null>(null),[linkChannel,setLinkChannel]=useState<Channel>("email"),[codeChannel,setCodeChannel]=useState<Channel>("manual-whatsapp"),[loadError,setLoadError]=useState("");
+  const [now,setNow]=useState(()=>Date.now());
+  const refresh=async()=>{try{const [h,ctx]=await Promise.all([sendDelivery(locale,"list",{sessionId}),sendDelivery(locale,"context",{sessionId})]);setValue(h as History);setContext(ctx as typeof context);setLoadError("");}
+    catch(error){setMaterial(null);setContext(null);setValue(null);setLoadError("unavailable");throw error;}
+  };
   useEffect(()=>{let live=true;Promise.all([sendDelivery(locale,"list",{sessionId}),sendDelivery(locale,"context",{sessionId})]).then(([h,ctx])=>{if(live){setValue(h as History);setContext(ctx as typeof context);setLoadError("");}}).catch(e=>{if(live)setLoadError(e instanceof Error?e.message:"unavailable");});return()=>{live=false;};},[locale,sessionId]);
+  const listed=material?value?.jobs.find(j=>j.id===material.job.id):undefined;
+  const validAt=(time:number)=>!!material&&!loadError&&matchingManual(material.job,listed,sessionId,context,time);
+  const visible=validAt(now);
+  useEffect(()=>{
+    if(!value)return;
+    const deadlines=value.jobs.filter(j=>j.channel!=="email").map(j=>Date.parse(j.expiresAt));
+    if(material)deadlines.push(Date.parse(material.job.expiresAt));
+    if(context?.invitationExpiresAt)deadlines.push(Date.parse(context.invitationExpiresAt));
+    let timer:number|undefined;
+    const check=()=>{
+      window.clearTimeout(timer);
+      const time=Date.now();
+      setNow(time);
+      if(material&&!matchingManual(material.job,listed,sessionId,context,time))setMaterial(null);
+      const next=deadlines.reduce((min,x)=>x>time?Math.min(min,x):min,Infinity);
+      if(Number.isFinite(next))timer=window.setTimeout(check,Math.min(2147483647,next-time+1));
+    };
+    check();
+    window.addEventListener("focus",check);
+    document.addEventListener("visibilitychange",check);
+    return()=>{window.clearTimeout(timer);window.removeEventListener("focus",check);document.removeEventListener("visibilitychange",check);};
+  },[value,material,listed,sessionId,context]);
+  const prepare=async(job:DeliveryJob)=>{
+    setMaterial(null);
+    if(!manualAvailable(job,sessionId,context,Date.now()))throw Error("expired");
+    const result=await sendDelivery(locale,"material",{jobId:job.id}) as Manual;
+    if(!result?.job||!matchingManual(result.job,job,sessionId,context,Date.now()))throw Error("unavailable");
+    setMaterial(result);
+  };
+  const requireCurrent=()=>{if(!validAt(Date.now())){setMaterial(null);throw Error("expired");}};
   const observe=async(action:string)=>{if(material)await sendDelivery(locale,"manual",{jobId:material.job.id,observed:action});await refresh();};
   return <section className={styles.root} dir={locale==="ar"?"rtl":"ltr"}><h3>{c.title}</h3><p>{c.policy}</p>{op.feedback}<button disabled={op.busy} onClick={()=>void op.run(refresh)}>{c.refresh}</button>
     {context?.a3Enabled&&<ReminderSettings locale={locale} sessionId={sessionId}/>}
@@ -29,7 +66,7 @@ export function DeliveryPanel({locale,sessionId}:{locale:Locale;sessionId:string
       {context.hasFinal&&context.a3Enabled&&<button onClick={()=>void op.run(async()=>{await sendDelivery(locale,"recover-final-event",{sessionId});await refresh();})}>{locale==="ar"?"إعادة تجهيز إشعار المستند النهائي":"Reprendre la préparation de livraison finale"}</button>}
     </fieldset>}
     {loadError?<p role="alert">{c.errors[loadError as keyof typeof c.errors]??c.errors.unavailable}</p>:!value?<p role="status">{c.loading}</p>:<>{!value.jobs.length&&<p>{c.empty}</p>}<ul>{value.jobs.map(j=><li key={j.id}><b>{c.purpose[j.purpose]}</b> · {j.channel==="email"?c.states[j.state]:j.state==="cancelled"?c.states.cancelled:c.manual[j.manualStatus]}<p>{c.expires}: <bdi>{displayInstant(locale,j.expiresAt)}</bdi></p>{j.obsolete&&<p>{c.obsolete}</p>}{j.state==="uncertain"&&<p>{c.uncertain}</p>}
-      {j.channel!=="email"&&!j.obsolete&&j.state!=="cancelled"&&<button disabled={op.busy} onClick={()=>void op.run(async()=>setMaterial(await sendDelivery(locale,"material",{jobId:j.id}) as Manual))}>{c.prepare}</button>}
+      {manualAvailable(j,sessionId,context,now)&&<button disabled={op.busy} onClick={()=>void op.run(()=>prepare(j))}>{c.prepare}</button>}
       {j.errorCode&&<p>{locale==="ar"?"تعذر الإرسال أو تأكيد نتيجته. راجع الحالة قبل المحاولة.":"Échec d’envoi ou résultat non confirmé. Vérifiez la disposition avant toute reprise."}</p>}
       {context?.a3Enabled&&j.state==="uncertain"&&<UncertainRecovery locale={locale} jobId={j.id} refresh={refresh}/>}
       {context?.a3Enabled&&j.providerId&&["uncertain","accepted"].includes(j.state)&&<button type="button" disabled={op.busy} onClick={()=>void op.run(async()=>{await sendDelivery(locale,"reconcile",{jobId:j.id});await refresh();})}>{locale==="ar"?"التحقق من الحالة لدى المزود":"Vérifier l’état auprès du fournisseur"}</button>}
@@ -38,10 +75,13 @@ export function DeliveryPanel({locale,sessionId}:{locale:Locale;sessionId:string
       {["queued","failed","processing"].includes(j.state)&&<button disabled={op.busy} onClick={()=>void op.run(async()=>{await sendDelivery(locale,"cancel",{jobId:j.id});setMaterial(null);await refresh();})}>{c.cancel}</button>}
     </li>)}</ul>{value.events.map(e=><p key={e.id}>{e.state==="materialized"?c.materialized:e.state==="failed"?c.eventFailed:c.pending}</p>)}
       {value.downloads.map(d=><p key={d.id}><bdi>{displayInstant(locale,d.expiresAt)}</bdi> · {d.revoked?c.obsolete:<button disabled={op.busy} onClick={()=>void op.run(async()=>{await sendDelivery(locale,"revoke",{sessionId,grantId:d.id});setMaterial(null);await refresh();})}>{c.revoke}</button>}</p>)}</>}
-    {material&&material.job.sessionId===sessionId&&!loadError&&value?.jobs.some(job=>job.id===material.job.id&&!job.obsolete)&&(!["invitation","verification-code","reminder"].includes(material.job.purpose)||context?.state==="awaiting_client")&&<section><h4>{c.purpose[material.job.purpose]}</h4><label>{c.copyMessage}<textarea readOnly value={material.message}/></label>{material.link&&<button disabled={op.busy} onClick={()=>void op.run(async()=>{await navigator.clipboard.writeText(material.link!);await observe("copied-link");})}>{c.copyLink}</button>}
-      <button disabled={op.busy} onClick={()=>void op.run(async()=>{await navigator.clipboard.writeText(material.message);await observe("copied-message");})}>{c.copyMessage}</button>
-      {material.whatsappUrl&&<a href={material.whatsappUrl} target="_blank" rel="noopener noreferrer" onClick={()=>void op.run(()=>observe("whatsapp-open-requested"))}>{c.open}</a>}
-      <button disabled={op.busy} onClick={()=>void op.run(()=>observe("reported-sent"))}>{c.reported}</button><p>{c.policy}</p></section>}
+    {material&&visible&&<section><h4>{c.purpose[material.job.purpose]}</h4><label>{c.copyMessage}<textarea readOnly value={material.message}/></label>{material.link&&<button disabled={op.busy} onClick={()=>void op.run(async()=>{requireCurrent();await navigator.clipboard.writeText(material.link!);await observe("copied-link");})}>{c.copyLink}</button>}
+      <button disabled={op.busy} onClick={()=>void op.run(async()=>{requireCurrent();await navigator.clipboard.writeText(material.message);await observe("copied-message");})}>{c.copyMessage}</button>
+      {material.whatsappUrl&&<a href={material.whatsappUrl} target="_blank" rel="noopener noreferrer" onClick={e=>{
+        if(op.busy||!validAt(Date.now())){e.preventDefault();if(!op.busy)setMaterial(null);return;}
+        void op.run(()=>observe("whatsapp-open-requested"));
+      }}>{c.open}</a>}
+      <button disabled={op.busy} onClick={()=>void op.run(async()=>{requireCurrent();await observe("reported-sent");})}>{c.reported}</button><p>{c.policy}</p></section>}
   </section>;
 }
 export function DeliveryDashboard({locale}:{locale:Locale}){const c=deliveryCopy(locale),op=useAction(locale),[page,setPage]=useState(1),[filter,setFilter]=useState("all"),[value,setValue]=useState<{items:DeliveryJob[];total:number}|null>(null),[selected,setSelected]=useState(""),[loadError,setLoadError]=useState(false);
