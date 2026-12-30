@@ -1,4 +1,5 @@
 "use client";
+import {signedThroughAmendment} from "./applied-amendment";
 import type {Amendment} from "../rentals/amendments";
 import {eligibleSigningArtifacts} from "./model";
 import {actionValue,pdfDownload} from "../documents/response";
@@ -74,7 +75,7 @@ export function AgencySigning({amendments=[],contractRef,claimSession,locale,ren
   const eligible=eligibleSigningArtifacts(artifacts,rentalVersion);
   const currentPdf=eligible.length===1?eligible[0]:undefined;
   const active=currentPdf&&sessions?.find(row=>(row.artifactId??row.original?.id)===currentPdf.id&&!["cancelled","declined","failed","expired"].includes(row.state));
-  const done=active?.state==="completed"?rentalId+":"+rentalVersion:"";
+  const done=(active?.state==="completed"||signedThroughAmendment(amendments,rentalId,rentalVersion,artifacts,sessions))?rentalId+":"+rentalVersion:"";
   useEffect(()=>{onDone?.(done);},[done,onDone]);
   const chosen=currentPdf?.id??selected;
   const related=amendments.filter(a=>a.rentalId===rentalId);

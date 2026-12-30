@@ -10,6 +10,7 @@ import { docxLayout } from "./docx-layout";
 import { documentMessages } from "./messages";
 import styles from "./workspace.module.css";
 import {fetchRentalAction} from "../rentals/amendment-workspace";
+import {appliedFor} from "../signing/applied-amendment";
 import {readAmendment,type Amendment} from "../rentals/amendments";
 import { AgencySigning } from "../signing/workspace";
 import { sendOperation } from "../operations/client";
@@ -263,15 +264,17 @@ export function RentalDocuments({ amendmentsEnabled=false,contractRef,claimIssue
   const [retry, setRetry] = useState<object | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [confirmed,setConfirmed]=useState(false);
+  const [amendmentStatus,setAmendmentStatus]=useState<"loading"|"ready"|"error">("loading");
   const [amendments,setAmendments]=useState<Amendment[]>([]);
   useEffect(()=>{
     if(!amendmentsEnabled)return;
     let live=true;
     void fetchRentalAction(locale,{action:"amendments",id:rentalId}).then(data=>{
-      if(!Array.isArray(data))return;
+      if(!Array.isArray(data))throw Error("unavailable");
       const rows=data.map(readAmendment);
-      if(live&&rows.every(row=>row.rentalId===rentalId))setAmendments(rows);
-    }).catch(()=>{/* Document versions remain available without amendment access. */});
+      if(rows.some(row=>row.rentalId!==rentalId))throw Error("unavailable");
+      if(live){setAmendments(rows);setAmendmentStatus("ready");}
+    }).catch(()=>{if(live)setAmendmentStatus("error");});
     return ()=>{live=false;};
   },[locale,rentalId,amendmentsEnabled]);
   const [historyPending,setHistoryPending]=useState(false);
@@ -284,16 +287,19 @@ export function RentalDocuments({ amendmentsEnabled=false,contractRef,claimIssue
   useEffect(() => { let live = true; Promise.all([sendDocument(locale, "list"), sendDocument(locale, "history", { rentalId }), sendDocument(locale, "selection", { rentalId }),a2Enabled?sendDocument(locale,"confirmed-input",{rentalId}):Promise.resolve(null)]).then(([t, h, selected,binding]) => { if (live) { const items = (t as Template[]).filter(x => !x.archived || !!binding); setTemplates(items); setHistory(h as Artifact[]);setConfirmed(!!binding);if(binding){const input=binding as {templateVersionId:string;custom:Record<string,string>;issueDate:string};setSelected(input.templateVersionId);setCustom(input.custom);setDate(input.issueDate);}else setSelected(typeof selected === "string" && items.some(x => x.versions.some(v => v.id === selected)) ? selected : (items.find(x => x.isDefault) ?? items[0])?.versions[0]?.id ?? ""); } }).catch(() => { if (live) setLoadError(true); }); return () => { live = false; }; }, [locale, rentalId,a2Enabled]);
   const version = templates.flatMap(t => t.versions).find(v => v.id === selected);
   const alreadyIssued=history.some(item=>item.status==="issued"&&item.rentalId===rentalId&&item.rentalVersion===rentalVersion);
+  const covered=appliedFor(amendments,rentalId,rentalVersion).length>0;
+  const unchecked=amendmentsEnabled&&!alreadyIssued&&amendmentStatus!=="ready"&&history.some(d=>d.rentalId===rentalId&&d.status==="issued");
+  const preventPreparation=covered||unchecked;
   const priorIssue=afterDeparture&&history.some(item=>item.rentalId===rentalId&&item.status==="issued");
-  const foldHistory=(alreadyIssued||priorIssue||!canGenerate)&&!retry&&!historyPending;
+  const foldHistory=(preventPreparation||alreadyIssued||priorIssue||!canGenerate)&&!retry&&!historyPending;
   const sessionOnce=useRef("");
   useEffect(()=>{
-    if(!claimIssue||(!confirmed&&!loadError))return;
-    if(!claimIssue()||loadError||!confirmed||!canGenerate||!signingEnabled||alreadyIssued||priorIssue||retry||historyPending||status.busy||!selected||!date)return;
+    if((unchecked&&amendmentStatus==="loading")||!claimIssue||(!confirmed&&!loadError))return;
+    if(!claimIssue()||preventPreparation||loadError||!confirmed||!canGenerate||!signingEnabled||alreadyIssued||priorIssue||retry||historyPending||status.busy||!selected||!date)return;
     void status.run(()=>generate("issued",true));
   });
   const signing=signingEnabled&&(alreadyIssued||history.length>0||!canGenerate)&&<AgencySigning contractRef={contractRef} amendments={amendments} claimSession={(artifactId:string)=>{const match=sessionOnce.current===artifactId;sessionOnce.current="";return match;}} {...(onDone?{onDone}:{})} locale={locale} rentalId={rentalId} artifacts={history} rentalVersion={rentalVersion} canStart={canGenerate&&!historyPending&&!status.busy&&!retry} deliveryEnabled={deliveryEnabled}/>;
-  async function generate(kind: "draft" | "issued",start=false) { if(!canGenerate||historyPending||loadError||(kind==="issued"&&alreadyIssued))return;const input = retry ?? { rentalId, rentalVersion, templateVersionId: selected, requestId: crypto.randomUUID(), issueDate: date, custom, status: kind };
+  async function generate(kind: "draft" | "issued",start=false) { if(preventPreparation||!canGenerate||historyPending||loadError||(kind==="issued"&&alreadyIssued))return;const input = retry ?? { rentalId, rentalVersion, templateVersionId: selected, requestId: crypto.randomUUID(), issueDate: date, custom, status: kind };
     setRetry(input); try { const issued=await sendDocument(locale, "generate", input);
       setRetry(null); setHistoryPending(true);
       if(start&&issued&&typeof issued==="object"&&"id" in issued&&typeof issued.id==="string")sessionOnce.current=issued.id;
@@ -301,9 +307,10 @@ export function RentalDocuments({ amendmentsEnabled=false,contractRef,claimIssue
     catch (error) { if (!documentOutcomeUncertain(error)) setRetry(null); throw error; } }
   return <section className={styles.root} dir={locale === "ar" ? "rtl" : "ltr"}>{status.feedback}
     {loadError&&<p role="alert">{c.errors.unavailable}</p>}
+    {unchecked&&amendmentStatus==="error"&&<p role="alert">{locale==="ar"?"تعذر التحقق من الملاحق. أعد تحميل الصفحة قبل إصدار العقد.":"Impossible de vérifier les avenants. Rechargez la page avant toute émission."}</p>}
     {afterDeparture&&signing}
     <details key={foldHistory?"issued":"prepare"} open={!foldHistory}><summary>{foldHistory?c.history:locale==="ar"?"إعداد العقد":"Préparer le contrat"}</summary><p>{locale==='ar'?'إصدار PDF لا يعني توقيعه. راجع حالة التوقيعات بشكل منفصل.':'Émettre un PDF ne signifie pas le signer. Consultez séparément l’état des signatures.'}</p>
-    <fieldset disabled={status.busy || !!retry || historyPending || !canGenerate} hidden={alreadyIssued||!canGenerate}><legend>{c.template}</legend><label>{c.template}<select disabled={confirmed} value={selected} onChange={e => { setSelected(e.target.value); setCustom({}); }}><option value="">—</option>{templates.flatMap(t => t.versions.map(v => <option key={v.id} value={v.id}>{t.name} · {v.revision}</option>))}</select></label>
+    <fieldset disabled={status.busy || !!retry || historyPending || !canGenerate} hidden={preventPreparation||alreadyIssued||!canGenerate}><legend>{c.template}</legend><label>{c.template}<select disabled={confirmed} value={selected} onChange={e => { setSelected(e.target.value); setCustom({}); }}><option value="">—</option>{templates.flatMap(t => t.versions.map(v => <option key={v.id} value={v.id}>{t.name} · {v.revision}</option>))}</select></label>
       <label>{c.issueDate}<input disabled={confirmed} type="date" value={date} onChange={e => setDate(e.target.value)} required /></label>
       {version?.config.custom.map(k => <label key={k}>{k}<input disabled={confirmed} maxLength={2000} value={custom[k] ?? ""} onChange={e => setCustom({ ...custom, [k]: e.target.value })} /></label>)}
       <details><summary>{locale==="ar"?"خيارات إضافية":"Autres options"}</summary><button disabled={!selected||loadError} onClick={() => void status.run(() => generate("draft"))}>{c.generate}</button></details>
