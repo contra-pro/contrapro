@@ -1,5 +1,7 @@
 "use client";
 import type {BoardRow} from "./board-labels";
+import {ActionIcon} from "../signing/action-icon";
+import compact from "../signing/signed.module.css";
 import board from "./delivery-board.module.css";
 import downloadStyles from "./download.module.css";
 import {rentalDateTime as displayInstant} from "../i18n/presentation";
@@ -91,40 +93,59 @@ function SessionDelivery({locale,sessionId}:{locale:Locale;sessionId:string}){co
     // A code-only copy is neither a message copy nor an assertion of delivery.
     if(kind!=="code")await observe(kind==="link"?"copied-link":"copied-message");
   };
-  return <section className={styles.root} dir={locale==="ar"?"rtl":"ltr"}><h3>{c.title}</h3><p>{policy}</p>{op.feedback}<button disabled={op.busy} onClick={()=>void op.run(refresh)}>{c.refresh}</button>
-    {context?.a3Enabled&&<ReminderSettings locale={locale} sessionId={sessionId}/>}
-    {context&&<fieldset disabled={op.busy}><legend>{c.title}</legend><p><bdi>{context.clientEmail}</bdi> · <bdi>{context.clientPhone}</bdi></p>
+  const current=value?.jobs.filter(j=>j.state!=="cancelled")??[];
+  const cancelled=value?.jobs.filter(j=>j.state==="cancelled")??[];
+  const revoked=value?.downloads.filter(d=>d.revoked)??[];
+  const foldForm=context?.hasFinal&&current.some(j=>j.purpose==="final-document"&&!j.obsolete&&Date.parse(j.expiresAt)>now&&["queued","processing","accepted","delivered"].includes(j.state));
+  const controls=context&&(<fieldset disabled={op.busy}><legend>{context.hasFinal?(ar?"إرسال العقد الموقّع":"Envoi du PDF signé"):c.title}</legend><p><bdi>{context.clientEmail}</bdi> · <bdi>{context.clientPhone}</bdi></p>
       <label>{c.linkChannel}<select value={linkChannel} onChange={e=>{const v=e.target.value as Channel;setLinkChannel(v);if(v==="manual-whatsapp")setCodeChannel("manual-out-of-band");}}><option value="email">{c.email}</option><option value="manual-whatsapp">{c.whatsapp}</option></select></label>
       {context.state==="awaiting_client"&&<><label>{c.codeChannel}<select value={codeChannel} onChange={e=>setCodeChannel(e.target.value as Channel)}><option value="manual-whatsapp" disabled={linkChannel==="manual-whatsapp"}>{c.whatsapp}</option><option value="manual-out-of-band">{c.separate}</option></select></label>
         {(["invitation","reminder"] as const).map(action=><button key={action} onClick={()=>void op.run(async()=>{await sendDelivery(locale,action,op.request({sessionId,linkChannel,codeChannel,action}));await refresh();})}>{action==="reminder"&&context.a3Enabled?(locale==="ar"?"طلب تذكير وفق السياسة":"Demander un rappel selon la politique"):c[action]}</button>)}</>}
       {context.hasFinal&&<button onClick={()=>void op.run(async()=>{await sendDelivery(locale,"final",op.request({sessionId,channel:linkChannel}));await refresh();})}>{c.final}</button>}
       {context.hasFinal&&context.a3Enabled&&<button onClick={()=>void op.run(async()=>{await sendDelivery(locale,"recover-final-event",{sessionId});await refresh();})}>{locale==="ar"?"إعادة تجهيز إشعار المستند النهائي":"Reprendre la préparation de livraison finale"}</button>}
-    </fieldset>}
-    {loadError?<p role="alert">{c.errors[loadError as keyof typeof c.errors]??c.errors.unavailable}</p>:!value?<p role="status">{c.loading}</p>:<>{!value.jobs.length&&<p>{c.empty}</p>}<ul>{value.jobs.map(j=><li key={j.id}><b>{c.purpose[j.purpose]}</b> · {j.channel==="email"?c.states[j.state]:j.state==="cancelled"?c.states.cancelled:c.manual[j.manualStatus]}<p>{c.expires}: <bdi>{displayInstant(locale,j.expiresAt)}</bdi></p>{j.obsolete&&<p>{c.obsolete}</p>}{j.state==="uncertain"&&<p>{c.uncertain}</p>}
+    </fieldset>);
+  const renderJobs=(jobs:DeliveryJob[])=>jobs.length>0?(<ul className={compact.jobs}>{jobs.map(j=><li key={j.id}><div className={compact.line}><span><b>{c.purpose[j.purpose]}</b> · {j.channel==="email"||j.state==="cancelled"||j.state==="failed"||j.state==="uncertain"?c.states[j.state]:Date.parse(j.expiresAt)<=now?(ar?"منتهي الصلاحية":"Expiré"):c.manual[j.manualStatus]}</span><span>{j.channel==="email"?c.email:j.channel==="manual-whatsapp"?c.whatsapp:c.separate}</span></div><p className={compact.date}><ActionIcon name="clock"/>{c.expires}: <bdi>{displayInstant(locale,j.expiresAt)}</bdi></p>{j.obsolete&&<p>{c.obsolete}</p>}{j.state==="uncertain"&&<p>{c.uncertain}</p>}
       {j.purpose==="reminder"&&j.channel!=="email"&&!j.obsolete&&j.state!=="cancelled"&&
         context?.state==="awaiting_client"&&Date.parse(j.expiresAt)>now&&
         (context.invitationExpiresAt===undefined||Date.parse(context.invitationExpiresAt??"")>now)&&
         (!Number.isFinite(Date.parse(j.notBefore))||Date.parse(j.notBefore)>=Math.min(Date.parse(j.expiresAt),context.invitationExpiresAt?Date.parse(context.invitationExpiresAt):Infinity)
           ?<p>{ar?"لا يوجد موعد صالح لهذا التذكير. تحقّق من الدعوة.":"Aucun horaire valide pour ce rappel. Vérifiez l’invitation."}</p>
           :Date.parse(j.notBefore)>now&&<p>{ar?"يمكن مشاركة التذكير يدويًا ابتداءً من":"Partage manuel disponible à partir du"} <bdi>{displayInstant(locale,j.notBefore)}</bdi></p>)}
-      {manualAvailable(j,sessionId,context,now)&&<button disabled={op.busy} onClick={()=>void op.run(()=>prepare(j))}>{c.prepare}</button>}
+      {manualAvailable(j,sessionId,context,now)&&<button data-action="share" data-emphasis="true" className={styles.primary} disabled={op.busy} onClick={()=>void op.run(()=>prepare(j))}><ActionIcon name="share"/>{c.prepare}</button>}
       {j.errorCode&&<p>{locale==="ar"?"تعذر الإرسال أو تأكيد نتيجته. راجع الحالة قبل المحاولة.":"Échec d’envoi ou résultat non confirmé. Vérifiez la disposition avant toute reprise."}</p>}
       {context?.a3Enabled&&j.state==="uncertain"&&<UncertainRecovery locale={locale} jobId={j.id} refresh={refresh}/>}
       {context?.a3Enabled&&j.providerId&&["uncertain","accepted"].includes(j.state)&&<button type="button" disabled={op.busy} onClick={()=>void op.run(async()=>{await sendDelivery(locale,"reconcile",{jobId:j.id});await refresh();})}>{locale==="ar"?"التحقق من الحالة لدى المزود":"Vérifier l’état auprès du fournisseur"}</button>}
-      {value.recoveries?.filter(r=>r.jobId===j.id).map((r,i)=><p key={i}>{locale==="ar"?"مراجعة بشرية غير مؤكدة":"Revue manuelle, livraison non confirmée"} · <bdi>{r.reference}</bdi> · <bdi>{r.at}</bdi></p>)}
+      {value?.recoveries?.filter(r=>r.jobId===j.id).map((r,i)=><p key={i}>{locale==="ar"?"مراجعة بشرية غير مؤكدة":"Revue manuelle, livraison non confirmée"} · <bdi>{r.reference}</bdi> · <bdi>{r.at}</bdi></p>)}
       {j.retryable&&j.state==="failed"&&<button disabled={op.busy} onClick={()=>void op.run(async()=>{await sendDelivery(locale,"retry",{jobId:j.id});await refresh();})}>{c.retry}</button>}
-      {["queued","failed","processing"].includes(j.state)&&<button disabled={op.busy} onClick={()=>void op.run(async()=>{await sendDelivery(locale,"cancel",{jobId:j.id});setMaterial(null);await refresh();})}>{c.cancel}</button>}
-    </li>)}</ul>{value.events.map(e=><p key={e.id}>{e.state==="materialized"?c.materialized:e.state==="failed"?c.eventFailed:c.pending}</p>)}
-      {value.downloads.map(d=><p key={d.id}><bdi>{displayInstant(locale,d.expiresAt)}</bdi> · {d.revoked?c.obsolete:<button disabled={op.busy} onClick={()=>void op.run(async()=>{await sendDelivery(locale,"revoke",{sessionId,grantId:d.id});setMaterial(null);await refresh();})}>{c.revoke}</button>}</p>)}</>}
+      {["queued","failed","processing"].includes(j.state)&&<button className={compact.danger} disabled={op.busy} onClick={()=>void op.run(async()=>{await sendDelivery(locale,"cancel",{jobId:j.id});setMaterial(null);await refresh();})}><ActionIcon name="stop"/>{c.cancel}</button>}
+    </li>)}</ul>):null;
+  const renderAccess=(downloads:History["downloads"])=>(<>{downloads.map(d=><p className={compact.line} key={d.id}><span>{d.revoked?(ar?"تاريخ الانتهاء الأصلي":"Échéance initiale"):ar?"الوصول إلى الملف حتى":"Accès PDF jusqu’au"} <bdi>{displayInstant(locale,d.expiresAt)}</bdi></span>  {d.revoked?c.obsolete:<button className={compact.danger} disabled={op.busy} onClick={()=>void op.run(async()=>{await sendDelivery(locale,"revoke",{sessionId,grantId:d.id});setMaterial(null);await refresh();})}><ActionIcon name="lock"/>{c.revoke}</button>}</p>)}</>);
+  return <section className={styles.root+" "+compact.delivery} dir={ar?"rtl":"ltr"}>
+    <div className={compact.bar}><h3>{c.title}</h3><button disabled={op.busy} onClick={()=>void op.run(refresh)}><ActionIcon name="refresh"/>{c.refresh}</button></div>
+    {op.feedback}
+    {context?.a3Enabled&&<ReminderSettings locale={locale} sessionId={sessionId}/>}
+    <p className={compact.policy}>{policy}</p>{!foldForm&&controls}
+    {loadError?<p role="alert">{c.errors[loadError as keyof typeof c.errors]??c.errors.unavailable}</p>:!value?<p role="status">{c.loading}</p>:<>{!value.jobs.length&&<p>{c.empty}</p>}
+      {renderJobs(current)}
+      {foldForm&&<><details><summary>{ar?"إعداد إرسال جديد":"Préparer un nouvel envoi"}</summary>{controls}</details></>}
+      {value.events.map(e=><p className={compact.event} key={e.id}>{e.state==="materialized"?c.materialized:e.state==="failed"?c.eventFailed:c.pending}</p>)}
+
+      {renderAccess(value.downloads.filter(d=>!d.revoked))}
+      {(cancelled.length>0||revoked.length>0)&&<details className={compact.history}>
+        <summary>{ar?"السجل":"Historique"} · {ar?"عمليات ملغاة":"Envois annulés"} ({cancelled.length}) · {ar?"روابط ملغاة":"Accès révoqués"} ({revoked.length})</summary>
+        {renderJobs(cancelled)}
+        {renderAccess(revoked)}
+      </details>}
+    </>}
     {material&&visible&&<section ref={panel} tabIndex={-1} aria-label={c.purpose[material.job.purpose]} style={{display:"grid",gap:"0.75rem",minWidth:0}}>
       <h4 style={{margin:0}}>{c.purpose[material.job.purpose]}</h4>
       {verification&&<div style={{display:"flex",alignItems:"center",flexWrap:"wrap",gap:"0.75rem"}}>
         <strong dir="ltr" style={{fontSize:"1.5rem",fontVariantNumeric:"tabular-nums",letterSpacing:"0.12em",userSelect:"all"}}>{verification}</strong>
-        <button type="button" className={styles.primary} disabled={op.busy} onClick={()=>void op.run(()=>copy("code"))}>{ar?"نسخ الرمز":"Copier le code"}</button>
+        <button type="button" data-emphasis="true" className={styles.primary} disabled={op.busy} onClick={()=>void op.run(()=>copy("code"))}>{ar?"نسخ الرمز":"Copier le code"}</button>
       </div>}
       <label>{ar?"نص الرسالة":"Texte du message"}<textarea dir="auto" rows={6} style={{minHeight:"9rem",resize:"vertical",boxSizing:"border-box"}} readOnly value={material.message}/></label>
       <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:"0.5rem"}}>
-        {material.link&&<button type="button" className={styles.primary} disabled={op.busy} onClick={()=>void op.run(()=>copy("link"))}>{c.copyLink}</button>}
+        {material.link&&<button type="button" data-emphasis="true" className={styles.primary} disabled={op.busy} onClick={()=>void op.run(()=>copy("link"))}>{c.copyLink}</button>}
         <button type="button" disabled={op.busy} onClick={()=>void op.run(()=>copy("message"))}>{c.copyMessage}</button>
       {material.whatsappUrl&&<a href={material.whatsappUrl} target="_blank" rel="noopener noreferrer" onClick={e=>{
         if(op.busy||!validAt(Date.now())){e.preventDefault();if(!op.busy)setMaterial(null);return;}

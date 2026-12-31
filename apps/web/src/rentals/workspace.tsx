@@ -22,6 +22,7 @@ import { RentalInspectionPanel } from "./inspection-workspace";
 import { RentalCommandResult } from "./command-result";
 import {isDocumentFailure,readWorkflow,workflowCopy,vehicleCanReserve,type Workflow} from "./workflow";
 import {RentalAmendments} from './amendment-workspace';
+import visual from "../signing/signed.module.css";
 import styles from "./workspace.module.css";
 import {sendDocument} from "../documents/client";
 import { RentalDocuments, RentalTemplateChoice } from "../documents/workspace";
@@ -375,9 +376,9 @@ export function RentalDetailScreen({ identity=null, locale, id, send = sendRenta
   }
   const Box=reserved&&!late&&inspectionsEnabled?"details":"section";
   const pane=(key:string)=>({className:styles.pane,hidden:current!==key,"data-pane":key});
-  return <div className={styles.root} dir={locale === "ar" ? "rtl" : "ltr"} aria-busy={pending}><Link href={`/${locale}/app/rentals`}>{copy.back}</Link>
+  return <div className={styles.root+(current==="documents"?" "+visual.view:"")} dir={locale === "ar" ? "rtl" : "ltr"} aria-busy={pending}><Link href={`/${locale}/app/rentals`}>{copy.back}</Link>
     <UnsavedChanges when={!!unresolvedCommand} locale={locale}/>
-    <h2><bdi>{rental.contract_number ?? copy.draft}</bdi></h2><p><StatusBadge tone={rental.state==="termine"?"success":rental.state==="brouillon"?"neutral":"warning"}>{copy.states[rental.state]}</StatusBadge></p>
+    <div className={current==="documents"?visual.title:visual.pass}><h2><bdi>{rental.contract_number ?? copy.draft}</bdi></h2><p><StatusBadge tone={rental.state==="termine"?"success":rental.state==="brouillon"?"neutral":"warning"}>{copy.states[rental.state]}</StatusBadge></p></div>
     {late&&!blocked&&<section className={styles.panel} data-next-step>
       <h3>{ar?"فات موعد التسليم":"Départ manqué"}</h3>
       <p>{ar?"انتهت فترة الكراء دون تسجيل التسليم.":"La période de location est terminée sans remise enregistrée."} <bdi>{dateTime(locale,rental.ends_at)}</bdi></p>
