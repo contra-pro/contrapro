@@ -115,7 +115,16 @@ function InspectionForm({ locale, rental, data, stage, send, onSaved, onReload, 
   return <form onSubmit={prepare} onChange={() => setDirty(true)} noValidate aria-busy={pending}><UnsavedChanges when={dirty && !locked} locale={locale} />{stage === "return" && <p>{copy.financial}</p>}
     <fieldset className={styles.grid} hidden={!!review} aria-label={copy[stage]} disabled={pending || locked || !!review}>
       <label htmlFor={`${id}-mileage`}>{copy.mileage}<input id={`${id}-mileage`} dir="ltr" inputMode="numeric" maxLength={7} value={mileage} onChange={e => setMileage(e.target.value)} required /></label>
-      <label htmlFor={`${id}-fuel`}>{copy.fuel}<select id={`${id}-fuel`} required value={fuel} onChange={e => setFuel(e.target.value)}><option value="">{copy.choose}</option>{[0,1,2,3,4].map(n => <option key={n} value={n}>{n}/4</option>)}</select></label>
+      <div className={trip.tank}>
+        <label htmlFor={`${id}-fuel`}>{copy.fuel}<select id={`${id}-fuel`} required value={fuel} onChange={e => setFuel(e.target.value)}><option value="">{copy.choose}</option>{[0,1,2,3,4].map(n => <option key={n} value={n}>{n}/4</option>)}</select></label>
+        <div role="group" aria-label={locale==="ar"?"تحديد مستوى الوقود":"Sélection rapide du niveau"} dir="ltr">
+          {[0,1,2,3,4].map(n=><button key={n} type="button" aria-pressed={fuel===String(n)}
+            onClick={()=>{setFuel(String(n));setDirty(true);}}>
+            <span aria-hidden="true">{[1,2,3,4].map(q=><i key={q} data-filled={q<=n}/>)}</span>
+            <bdi>{n}/4</bdi>
+          </button>)}
+        </div>
+      </div>
       {!review&&fuelNote}
       {([["exterior",copy.exterior,exterior,setExterior],["interior",copy.interior,interior,setInterior]] as const).map(([key,label,value,set]) => <label key={key} htmlFor={`${id}-${key}`}>{label}<select id={`${id}-${key}`} required value={value} onChange={e => set(e.target.value)}><option value="">{copy.choose}</option><option value="good">{copy.good}</option><option value="needs-attention">{copy.attention}</option></select></label>)}
       <label htmlFor={`${id}-damage-present`}>{copy.damagePresent}<select id={`${id}-damage-present`} required value={damagePresent} onChange={e => setDamagePresent(e.target.value)}><option value="">{copy.choose}</option><option value="yes">{copy.yes}</option><option value="no">{copy.no}</option></select></label>

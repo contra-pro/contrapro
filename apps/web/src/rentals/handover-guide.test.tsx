@@ -26,13 +26,15 @@ it.each(["fr","ar"] as const)("distinguishes unverified and signed versions with
  }finally{await act(async()=>root.unmount());vi.unstubAllGlobals();}
 });
 it.each(["fr","ar"] as const)("separates received rent, outstanding rent and held deposit in %s",async locale=>{
- const host=document.createElement("div"),root=createRoot(document.createElement("div")),open=vi.fn();
+ const view=document.createElement("div"),host=document.createElement("div"),root=createRoot(view),open=vi.fn();
  const data={revision:1,locations:null,signerId:null,payments:[],paidMinor:"10000",remainingMinor:"50000",depositHeldMinor:"30000",depositPlannedMinor:"100000",status:"partial",canPay:true,state:"confirme",eligibleSigners:[]};
  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);
  try{
   await act(async()=>{root.render(<RentalOperationsPanel locale={locale} rentalId="sample" initial={data} balanceHost={host} openFinance={open}/>);});
   expect(Array.from(host.querySelectorAll("dd"),n=>n.textContent)).toEqual([10000n,50000n,30000n].map(n=>formatRentalMad(n)));
   expect(host.querySelector("form")).toBeNull();
+  expect(view.querySelector("progress")?.value).toBe(16);
+  expect(host.querySelector('[data-money="due"] dd')?.textContent).toBe(formatRentalMad(50000n));
   host.querySelector("button")!.click();
   expect(open).toHaveBeenCalledTimes(1);
  }finally{await act(async()=>root.unmount());vi.unstubAllGlobals();}

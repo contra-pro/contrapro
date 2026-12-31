@@ -4,7 +4,7 @@ import trip from "./handover.module.css";
 type GuideProps={locale:Locale;signed:boolean;canReview:boolean;inspecting:boolean;unavailable:boolean;planned:string;navigate:(tab:"documents"|"actions")=>void};
 export function HandoverGuide({locale,signed,canReview,inspecting,unavailable,planned,navigate}:GuideProps){
   const ar=locale==="ar";
-  return <section data-next-step className={trip.guide}>
+  return <section data-next-step data-signed={signed&&!unavailable} className={trip.guide}>
     <div>
       <h3><ActionIcon name={unavailable?"stop":signed?"check":"clock"}/>
         {unavailable?(ar?"السيارة غير متاحة":"Véhicule indisponible"):signed?(ar?"تم توقيع العقد":"Contrat signé"):(ar?"التحضير للتسليم":"Préparation du départ")}</h3>
