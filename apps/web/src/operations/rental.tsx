@@ -65,7 +65,7 @@ export function RentalOperationsPanel({balanceHost,handoverHost,locale,rentalId,
    const input=form.elements.namedItem("amount"),limit=paymentLimit(d,String(new FormData(form).get("kind")));
    if(input instanceof HTMLInputElement&&limit!==null&&BigInt(limit)>0n){input.value=toDirhams(limit);setError(false);input.focus();}
    else setError(true);
- }}>{ar?"تعبئة المبلغ المتبقي للعملية":"Remplir le montant disponible pour cette opération"}</button>}
+ }}>{ar?"تعبئة المبلغ المتاح":"Utiliser le montant disponible"}</button>}
 </div>
  {error&&<p role="alert">{locale==="ar"?"تحقق من المبلغ والرصيد أو الضمان المتاح.":"Vérifiez le montant, le solde ou la caution disponible."}</p>}
  <label>{c.method}<select name="method" defaultValue={reversal?.method??"cash"}>{methods.map(m=><option key={m} value={m}>{c[m]}</option>)}</select></label>

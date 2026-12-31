@@ -1,0 +1,89 @@
+.list.list {
+ container:contracts / inline-size;
+ display:grid;grid-template-columns:minmax(0,1fr);gap:16px!important;max-width:none;min-width:0
+}
+.heading,.heading>div,.list .create,.tools button,.rows tbody th a,.empty {
+ display:flex;align-items:center;gap:9px
+}
+.heading {justify-content:space-between;flex-wrap:wrap}
+.heading>div {flex-wrap:wrap}
+.heading strong {font-size:1.1rem;letter-spacing:-.01em}
+.heading bdi {color:var(--blue);background:color-mix(in srgb,var(--blue) 9%,var(--surface));padding:4px 10px;font-weight:700;font-size:.85rem;border-radius:16px}
+.heading small,.scope,.rows small {color:var(--muted)}
+.list.list .create {justify-content:center;min-height:44px;padding:10px 17px;box-sizing:border-box;border-radius:9px;color:white;background:#2056d7;box-shadow:0 2px 4px #103b9726;text-decoration:none;font-weight:650}
+.list.list .create:hover {background:#1948ba}
+.tools {display:grid;grid-template-columns:minmax(0,2fr) repeat(2,minmax(0,1fr)) auto;align-items:end;gap:12px;background:var(--canvas);padding:14px;border-radius:12px}
+.tools label,.search {min-width:0}
+.tools label {font-size:.85rem}
+.list.list .tools .search {
+ display:grid!important;grid-template-columns:18px minmax(0,1fr);align-items:center;column-gap:8px;
+ box-sizing:border-box;width:100%;min-height:44px;padding-inline:12px 6px;
+ background:var(--surface);border:1px solid var(--line);border-radius:9px;cursor:text
+}
+.list.list .tools .search>svg {
+ position:static!important;transform:none!important;width:18px;height:18px;
+ pointer-events:none;color:var(--muted);grid-column:1;grid-row:1
+}
+.list.list .tools .search:focus-within {outline:2px solid var(--blue);outline-offset:2px}
+.list.list .tools :is(input,select,button),.list .empty button {box-sizing:border-box;height:44px;min-width:0;font-size:.9rem;border:1px solid var(--line);background:var(--surface);border-radius:9px;color:var(--ink);font-weight:500}
+.list.list .tools .search>input[type=search] {
+ grid-column:2;grid-row:1;position:static!important;box-sizing:border-box;width:100%!important;
+ min-width:0!important;min-height:42px!important;height:42px!important;margin:0!important;
+ padding:0 3px!important;border:0!important;background:transparent!important;
+ outline:none!important;box-shadow:none!important;text-align:start;direction:inherit
+}
+.list.list .tools button {justify-content:center;padding-inline:13px}
+.list.list .tools button:disabled {cursor:default;color:var(--muted);opacity:.78}
+.tools button:enabled:hover,.empty button:hover {box-shadow:0 0 0 1px var(--blue)}
+.list.list .rows {border:1px solid var(--line);border-radius:12px;margin:0;min-width:0;max-width:100%}
+.list.list .rows table {display:table;width:100%;table-layout:fixed;border-spacing:0;margin:0;min-width:0}
+.rows table :is(th,td) {vertical-align:middle;line-height:1.5;overflow-wrap:anywhere}
+.list.list .rows :is(th,td) {padding:14px 12px!important}
+.rows thead th {background:var(--canvas);color:var(--muted);font-weight:600;font-size:.82rem}
+.rows thead th:nth-child(1) {width:18%}
+.rows thead th:nth-child(2) {width:25%}
+.rows thead th:nth-child(3) {width:24%}
+.rows thead th:nth-child(4) {width:18%}
+.rows tbody tr:hover,.rows tbody tr:focus-within {background:color-mix(in srgb,var(--blue) 4%,var(--surface))}
+.list .rows tbody th a {color:var(--blue);min-height:44px;font-size:.88rem;gap:6px;text-decoration:none}
+.rows tbody th a:hover {text-decoration:underline}
+.rows svg {flex:none;vertical-align:middle}
+.rows small svg {width:15px;height:15px}
+.rows td:nth-child(2)>bdi,.rows td:nth-child(4)>bdi {font-weight:650}
+.list.list .rows small[data-payment] {display:flex;align-items:baseline;gap:6px;font-size:.8rem}
+.rows small[data-payment]:before {content:"";width:7px;height:7px;flex:none;border-radius:100%;background:var(--muted)}
+.rows small[data-payment=paid]:before {background:#07976c}
+.rows small[data-payment=unpaid]:before {background:#dc7000}
+.rows small[data-payment=partial]:before {background:var(--blue)}
+.empty {padding:30px 10px;flex-direction:column;text-align:center;border:1px dashed var(--line);border-radius:12px}
+.empty svg {color:var(--blue)}
+.list + section:has(>details),.list:has(+section>details) + section {margin-block-start:14px;border-top:1px solid var(--line);padding-block-start:8px}
+.list + section>details>summary {cursor:pointer;min-height:44px;line-height:1.5;padding-block:12px;box-sizing:border-box;font-weight:600}
+.list + section>details[open] {background:var(--canvas);padding:0 14px 14px;border-radius:10px;overflow-wrap:anywhere}
+.list + section>details button {margin-inline-end:6px;margin-block:4px;min-height:40px}
+@container contracts (max-width:880px) {
+ .tools {grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+ .tools label:first-child {grid-column:1/-1}
+ .list.list .rows {border:none;border-radius:0}
+ .list.list .rows table,.list.list .rows tbody {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+ .list .rows thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .list.list .rows tbody tr {display:grid;grid-template-columns:minmax(0,1fr) auto;border:1px solid var(--line);padding:12px;border-radius:12px;align-items:center}
+ .list.list .rows tbody :is(th,td) {min-width:0;padding:5px!important;border:none}
+ .list .rows td:last-child {grid-column:2;grid-row:1;max-width:130px}
+ .list .rows td:nth-child(2) {grid-column:1/-1;border-block:1px solid var(--line)!important}
+ .list .rows td:nth-child(4) {text-align:end}
+ .list .rows td:nth-child(4) small {justify-content:end}
+}
+@container contracts (max-width:540px) {
+ .heading>div,.list .create {width:100%}
+ .tools {grid-template-columns:1fr 1fr;padding:10px;gap:9px}
+ .list.list .tools :is(input,select) {font-size:16px}
+ .tools button {grid-column:1/-1}
+ .list.list .rows td:nth-child(3),.list.list .rows td:nth-child(4) {grid-column:1/-1;text-align:start}
+ .list.list .rows td:nth-child(4) {display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+}
+@container contracts (max-width:360px) {
+ .tools {grid-template-columns:minmax(0,1fr)}
+ .list.list .rows tbody tr {grid-template-columns:minmax(0,1fr)}
+ .list.list .rows tbody td:last-child {grid-column:1;grid-row:2;max-width:none}
+}

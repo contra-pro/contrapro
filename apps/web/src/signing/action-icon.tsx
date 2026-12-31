@@ -1,4 +1,7 @@
 const paths={
+  plus:"M12 5v14M5 12h14",
+  search:"M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6",
+  reset:"M3 4v6h6M3 10a9 9 0 1 1 1 7",
   person:"M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2",
   car:"M3 11l2-6h14l2 6M3 11h18v7H3zM5 18v2m14-2v2M6 14h2m8 0h2",
   card:"M3 5H21V19H3ZM3 10H21M7 15H10",
