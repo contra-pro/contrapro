@@ -1,4 +1,5 @@
 "use client";
+import downloadStyles from "./download.module.css";
 import {rentalDateTime as displayInstant} from "../i18n/presentation";
 import {manualAvailable,matchingManual} from "./manual-access";
 import {pdfDownload} from "../documents/response";
@@ -149,7 +150,75 @@ export function FinalContractAccess({locale}:{locale:Locale}){
   return <FinalDownload key={grant.sequence} locale={locale} token={grant.token}/>;
 }
 function FinalDownload({locale,token}:{locale:Locale;token:string}){
-  const c=deliveryCopy(locale),op=useAction(locale),[blob,setBlob]=useState<Blob|null>(null),link=useRef<HTMLAnchorElement>(null);
-  useEffect(()=>{if(!blob)return;const url=URL.createObjectURL(blob);if(link.current)link.current.href=url;return()=>URL.revokeObjectURL(url);},[blob]);
-  return <main className={styles.root} dir={locale==="ar"?"rtl":"ltr"}><h1>{c.download}</h1>{op.feedback}{!token?<p>{c.missing}</p>:<button disabled={op.busy} onClick={()=>void op.run(async()=>{const response=await fetch(`/${locale}/contract/action`,{method:"POST",redirect:"error",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"download",input:{token}})});if(!response.ok){const e=await response.json();throw Error(e.code??"unavailable");}setBlob(await pdfDownload(response));})}>{c.download}</button>}{blob&&<a ref={link} download="contrat-signe.pdf">{c.download}</a>}</main>;
+  const ar=locale==="ar", ui=downloadStyles;
+  const [phase,setPhase]=useState<"idle"|"busy"|"ready"|"invalid"|"limited"|"error">("idle");
+  const [file,setFile]=useState<Blob|null>(null);
+  const anchor=useRef<HTMLAnchorElement>(null);
+  const flight=useRef<AbortController|null>(null);
+  useEffect(()=>()=>{flight.current?.abort();},[]);
+  useEffect(()=>{
+    if(!file||!anchor.current)return;
+    const url=URL.createObjectURL(file);
+    anchor.current.href=url;
+    // A manual fallback remains available if the browser suppresses the click.
+    try{anchor.current.click();}catch{/* The same link remains usable. */}
+    return()=>URL.revokeObjectURL(url);
+  },[file]);
+  async function download(){
+    if(!token||flight.current||file||window.location.hash)return;
+    const controller=new AbortController();
+    flight.current=controller;
+    setPhase("busy");
+    try{
+      const response=await fetch(`/${locale}/contract/action`,{
+        method:"POST",redirect:"error",credentials:"omit",cache:"no-store",
+        referrerPolicy:"no-referrer",signal:controller.signal,
+        headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"download",input:{token}})
+      });
+      if(!response.ok){
+        const body=await response.json().catch(()=>null);
+        if(!controller.signal.aborted)setPhase(
+          response.status===429||body?.code==="rate-limited"?"limited":
+          [403,404,410].includes(response.status)||["expired","not-found","forbidden"].includes(body?.code)?"invalid":"error");
+        return;
+      }
+      const pdf=await pdfDownload(response);
+      if(controller.signal.aborted||window.location.hash)return;
+      setFile(pdf);
+      setPhase("ready");
+    }catch{
+      if(!controller.signal.aborted)setPhase("error");
+    }finally{flight.current=null;}
+  }
+  const blocked=!token||phase==="invalid", busy=phase==="busy";
+  const label=blocked?(ar?"تعذّر فتح الرابط":"Lien indisponible"):(ar?"عقدك الموقّع":"Votre contrat signé");
+  const message=!token?(ar?"افتح الرابط الأصلي الذي أرسلته لك الوكالة.":"Rouvrez le lien reçu de votre agence."):
+    phase==="invalid"?(ar?"قد تكون صلاحية الرابط قد انتهت أو أُلغي الوصول. اطلب رابطًا جديدًا من الوكالة.":"Ce lien a peut-être expiré ou été révoqué. Demandez un nouveau lien à votre agence."):
+    phase==="limited"?(ar?"طلبات كثيرة. انتظر قليلًا قبل إعادة المحاولة.":"Trop de demandes. Patientez avant de réessayer."):
+    phase==="error"?(ar?"تعذّر تحميل الملف. تحقّق من الاتصال وحاول مجددًا.":"Téléchargement impossible. Vérifiez votre connexion et réessayez."):
+    busy?(ar?"جارٍ تحضير ملف PDF…":"Préparation du PDF…"):
+    file?(ar?"الملف جاهز. إذا لم يبدأ التنزيل، استخدم الرابط أدناه.":"PDF prêt. Si le téléchargement ne démarre pas, utilisez le lien ci-dessous."):
+    (ar?"نزّل نسخة من عقد الإيجار واحتفظ بها.":"Téléchargez votre contrat de location au format PDF et conservez-en une copie.");
+  return <main id="main" className={ui.shell} lang={locale} dir={ar?"rtl":"ltr"}>
+    <div className={ui.brand} dir="ltr">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#2156df"/><path d="M25 5H10L8 13h14l-2 8H5" fill="none" stroke="white" strokeWidth="3.2"/></svg>
+      SmartRentSign
+    </div>
+    <section className={ui.card} aria-labelledby="download-title">
+      <div className={ui.icon} aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6v6h6"/>
+          <path d={blocked?"M12 11v3m0 3h.01":file?"m8 15 2.5 2.5L16 12":"M8 12h6m-6 4h4"}/>
+        </svg>
+      </div>
+      <h1 id="download-title">{label}</h1>
+      <p role="status" aria-live="polite">{message}</p>
+      {file?<a className={ui.action} ref={anchor} download="contrat-signe.pdf">{ar?"تنزيل الملف مجددًا":"Relancer le téléchargement"}</a>:
+        !blocked&&<button className={ui.action} type="button" disabled={busy} aria-busy={busy} onClick={()=>void download()}>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+          {busy?(ar?"جارٍ التحضير…":"Préparation…"):phase==="idle"?(ar?"تنزيل العقد بصيغة PDF":"Télécharger le PDF"):(ar?"إعادة المحاولة":"Réessayer")}
+        </button>}
+      {!blocked&&<footer>{ar?"رابط شخصي. لا تشاركه مع الآخرين.":"Ce lien est personnel. Ne le partagez pas."}</footer>}
+    </section>
+  </main>;
 }

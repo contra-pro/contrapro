@@ -1,0 +1,57 @@
+.shell {
+  width: min(100%, 32rem);
+  margin-inline: auto;
+  padding: clamp(1.5rem, 9vh, 6rem) 1rem 2rem;
+  color: var(--ink);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  margin-bottom: 1.5rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -.035em;
+}
+.card {
+  padding: clamp(1.2rem, 5vw, 2.25rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface, white);
+  box-shadow: 0 8px 30px #16356308;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  margin-inline: auto;
+  width: 4rem;
+  height: 4rem;
+  color: #2056d8;
+  background: #edf3ff;
+  border-radius: 1rem;
+}
+.card h1 {font-size:clamp(1.4rem,5vw,1.8rem);line-height:1.35;margin:1.2rem 0 .6rem}
+.card p {color:var(--muted);line-height:1.65;margin:0 auto;font-size:1rem}
+.card .action {
+  margin-top: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  background: #2056d8;
+  color: white;
+  border: 1px solid transparent;
+  border-radius: .55rem;
+  font-size: 1rem;
+  font-weight: 650;
+  width: 100%;
+  padding: .8rem;
+  min-height: 48px;
+  text-decoration: none;
+}
+.card .action:hover {background:#1745b8}
+.card .action:focus-visible {outline:3px solid var(--blue);outline-offset:4px}
+.card footer {margin-top:1.25rem;font-size:.85rem;color:var(--muted)}
