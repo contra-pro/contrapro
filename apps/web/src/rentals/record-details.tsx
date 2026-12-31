@@ -1,4 +1,5 @@
 "use client";
+import {ActionIcon} from "../signing/action-icon";
 import {useEffect,useState} from "react";
 import type {Locale} from "../i18n/locales";
 import {rentalDateTime} from "../i18n/presentation";
@@ -65,14 +66,15 @@ function RecordContent({id,locale,documents}:{id:string;locale:Locale;documents:
  if(!loaded)return <small role="status">{ar?"تحميل…":"Chargement…"}</small>;
  return <div style={{overflowWrap:"anywhere",display:"grid",gap:6}}>
    {returned&&<span>{ar?"الإرجاع الفعلي":"Retour effectif"} · <bdi>{rentalDateTime(locale,returned.occurredAt)}</bdi></span>}
-   {departure&&returned&&returned.mileage>=departure.mileage&&<span>{returned.mileage-departure.mileage} km</span>}
+   {departure&&returned&&returned.mileage>=departure.mileage&&<span>{documents&&<>{ar?"المسافة المقطوعة":"Distance parcourue"} </>}<bdi dir="ltr">{returned.mileage-departure.mileage} km</bdi></span>}
+   {documents&&departure&&returned&&<span>{ar?"الوقود عند التسليم والإرجاع":"Carburant départ / retour"} · <bdi dir="ltr">{departure.fuelLevel}/4 → {returned.fuelLevel}/4</bdi></span>}
    {finance&&<>
      <span>{ar?"الكراء":"Loyer"} · <bdi>{formatRentalMad(BigInt(finance.totalMinor??(BigInt(finance.paidMinor)+BigInt(finance.remainingMinor))))}</bdi></span>
      <span>{ar?"المتبقي":"Reste à payer"} · <bdi>{formatRentalMad(BigInt(finance.remainingMinor))}</bdi></span>
      <span>{ar?"الضمان المحتفظ به":"Caution détenue"} · <bdi>{formatRentalMad(BigInt(finance.depositHeldMinor))}</bdi></span>
    </>}
    {(!finance||!returned)&&<small>{ar?"بعض التفاصيل غير متاحة":"Certaines données sont indisponibles."}</small>}
-   {files.map(file=><button type="button" key={file.id} disabled={busy} onClick={()=>void download(file)}>{ar?"تنزيل":"Télécharger"} <bdi>{file.label}</bdi></button>)}
+   {files.map(file=><button type="button" key={file.id} disabled={busy} onClick={()=>void download(file)}><ActionIcon name="download"/>{ar?"تنزيل":"Télécharger"} <bdi>{file.label}</bdi></button>)}
    {documents&&!files.length&&<small>{ar?"لا توجد وثائق موقعة متاحة":"Aucun PDF signé accessible."}</small>}
    {failure&&<small role="alert">{ar?"تعذر التنزيل":"Téléchargement indisponible."}</small>}
  </div>;
