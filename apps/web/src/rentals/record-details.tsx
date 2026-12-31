@@ -1,4 +1,5 @@
 "use client";
+import {InspectionReportButton,type ReportInfo} from "./inspection-report";
 import {ActionIcon} from "../signing/action-icon";
 import {useEffect,useState} from "react";
 import type {Locale} from "../i18n/locales";
@@ -12,16 +13,16 @@ import {readAmendment} from "./amendments";
 import {sendSigning} from "../signing/workspace";
 import type {Session} from "../signing/model";
 
-export function RentalRecordDetails({id,locale,documents=false}:{id:string;locale:Locale;documents?:boolean}){
+export function RentalRecordDetails({id,locale,info=null,documents=false}:{id:string;locale:Locale;info?:ReportInfo|null;documents?:boolean}){
  const [open,setOpen]=useState(false);
  const ar=locale==="ar";
  return <details onToggle={e=>setOpen(e.currentTarget.open)}>
    <summary>{documents?(ar?"التفاصيل والوثائق":"Détails et PDF"):(ar?"تفاصيل":"Détails")}</summary>
-   {open&&<RecordContent key={id+locale} id={id} locale={locale} documents={documents}/>}
+   {open&&<RecordContent info={info} key={id+locale} id={id} locale={locale} documents={documents}/>}
  </details>;
 }
 
-function RecordContent({id,locale,documents}:{id:string;locale:Locale;documents:boolean}){
+function RecordContent({id,locale,documents,info}:{info:ReportInfo|null;id:string;locale:Locale;documents:boolean}){
  const ar=locale==="ar";
  const [finance,setFinance]=useState<RentalOperations|null>(null);
  const [inspection,setInspection]=useState<ReturnType<typeof readInspectionHistory>|null>(null);
@@ -75,6 +76,7 @@ function RecordContent({id,locale,documents}:{id:string;locale:Locale;documents:
    </>}
    {(!finance||!returned)&&<small>{ar?"بعض التفاصيل غير متاحة":"Certaines données sont indisponibles."}</small>}
    {files.map(file=><button type="button" key={file.id} disabled={busy} onClick={()=>void download(file)}><ActionIcon name="download"/>{ar?"تنزيل":"Télécharger"} <bdi>{file.label}</bdi></button>)}
+   {documents&&info&&returned&&<InspectionReportButton locale={locale} info={info} start={departure} end={returned}/>}
    {documents&&!files.length&&<small>{ar?"لا توجد وثائق موقعة متاحة":"Aucun PDF signé accessible."}</small>}
    {failure&&<small role="alert">{ar?"تعذر التنزيل":"Téléchargement indisponible."}</small>}
  </div>;

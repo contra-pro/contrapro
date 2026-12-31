@@ -47,7 +47,7 @@ export function ContractArchive({locale}:{locale:Locale}){
      <div className={css.mark}><span data-marked={r.archived}>{r.archived?<><ActionIcon name="check"/>{ar?"مؤرشف":"Archivé"}</>:(ar?"غير مؤرشف":"Non archivé")}</span>
    {["termine","annule"].includes(r.state)&&<button type="button" aria-label={(r.archived?(ar?"إزالة علامة الأرشفة":"Retirer des archives"):(ar?"وضع علامة الأرشفة":"Marquer comme archivé"))+" · "+(r.reference??c.draft)} disabled={busy} onClick={()=>{if(lock.current)return;lock.current=true;setBusy(true);void sendRental(locale,{action:"archive-mark",input:{rentalId:r.id,archived:!r.archived,requestId:crypto.randomUUID()}}).then(()=>{lock.current=false;return load(applied);}).catch(()=>setError(c.unavailable)).finally(()=>{lock.current=false;setBusy(false);});}}>{r.archived?(ar?"إزالة علامة الأرشفة":"Retirer des archives"):(ar?"وضع علامة الأرشفة":"Marquer comme archivé")}</button>}
   </div>
-  {r.state==="termine"&&<div className={css.archiveDetails}><RentalRecordDetails locale={locale} id={r.id} documents/></div>}</li>)}</ul></div>}
+  {r.state==="termine"&&<div className={css.archiveDetails}><RentalRecordDetails locale={locale} id={r.id} info={{reference:r.reference??"",client:r.client,vehicle:r.vehicle}} documents/></div>}</li>)}</ul></div>}
   {data.total>20&&<div className={css.pages}><button type="button" disabled={busy||applied.page<=1} onClick={()=>void load({...applied,page:applied.page-1,asOf:data.asOf})}>{c.previous}</button><span>{applied.page} / {Math.ceil(data.total/20)}</span><button type="button" disabled={busy||applied.page*20>=data.total} onClick={()=>void load({...applied,page:applied.page+1,asOf:data.asOf})}>{c.next}</button></div>}</>}
  </section>;
 }

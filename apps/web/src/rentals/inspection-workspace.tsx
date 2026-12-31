@@ -1,4 +1,5 @@
 "use client";
+import {InspectionReportButton} from "./inspection-report";
 import trip from "./handover.module.css";
 import {ActionIcon} from "../signing/action-icon";
 import {createPortal} from "react-dom";
@@ -31,7 +32,7 @@ export function readInspectionHistory(value: unknown): InspectionHistory {
   }
   return value as InspectionHistory;
 }
-export function RentalInspectionPanel({ departureHost, receiptOnly=false, returnHost, locale, rental, send, onSaved, onBusyChange }: { departureHost?:HTMLElement|null; receiptOnly?:boolean; returnHost?:HTMLElement|null; locale: Locale; rental: RentalView; send: Sender; onSaved: () => void; onBusyChange?: (busy: boolean) => void }) {
+export function RentalInspectionPanel({ reportLabels, departureHost, receiptOnly=false, returnHost, locale, rental, send, onSaved, onBusyChange }: { reportLabels?:{client:string;vehicle:string}|null; departureHost?:HTMLElement|null; receiptOnly?:boolean; returnHost?:HTMLElement|null; locale: Locale; rental: RentalView; send: Sender; onSaved: () => void; onBusyChange?: (busy: boolean) => void }) {
   const copy = inspectionCopy(locale), general = rentalMessages(locale);
   const [data, setData] = useState<InspectionHistory | null>(null), [failed, setFailed] = useState(false), [generation, reload] = useState(0);
   useEffect(() => { let alive = true; send(locale, { action: "inspections", id: rental.id }).then(value => {
@@ -66,6 +67,8 @@ export function RentalInspectionPanel({ departureHost, receiptOnly=false, return
       <div className={trip.finalStatus} data-clear="true"><strong><ActionIcon name="check"/> {ar?"تم تسجيل إرجاع السيارة":"Retour du véhicule enregistré"}</strong><bdi>{dateTime(locale,arrival.occurredAt)}</bdi></div>
       {departure&&<TripComparison locale={locale} start={departure} end={arrival}/>}
     </>}
+    {reportLabels&&rental.contract_number&&((rental.state==="termine"&&arrival)||(rental.state==="en_cours"&&departure))&&
+      <InspectionReportButton locale={locale} info={{...reportLabels,reference:rental.contract_number}} start={departure} end={arrival}/>}
     {stage && !unavailable && <InspectionForm key={`${rental.id}:${rental.version}:${generation}`} locale={locale} rental={rental} data={data} stage={stage} send={send} onSaved={onSaved} {...(onBusyChange ? { onBusyChange } : {})} onReload={() => { setData(null); onSaved(); }} />}
     <details className={styles.optional}><summary>{copy.history} ({data.items.length})</summary>{!data.items.length && <p>{copy.missing}</p>}
     {data.items.map(item => <section key={item.stage}><h5>{copy[item.stage]}</h5>
