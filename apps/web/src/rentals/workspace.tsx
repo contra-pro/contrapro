@@ -22,6 +22,9 @@ import { RentalInspectionPanel } from "./inspection-workspace";
 import { RentalCommandResult } from "./command-result";
 import {isDocumentFailure,readWorkflow,workflowCopy,vehicleCanReserve,type Workflow} from "./workflow";
 import {RentalAmendments} from './amendment-workspace';
+import {ActionIcon} from "../signing/action-icon";
+import trip from "./handover.module.css";
+import {HandoverGuide} from "./handover-guide";
 import visual from "../signing/signed.module.css";
 import styles from "./workspace.module.css";
 import {sendDocument} from "../documents/client";
@@ -284,6 +287,7 @@ export function RentalDetailScreen({ identity=null, locale, id, send = sendRenta
   const displayedVersion=rental?.version,w=workflowCopy(locale);
   const checkWorkflow=useCallback(async()=>{const value=readWorkflow(await send(locale,{action:'workflow',id}));if(value.rentalVersion!==displayedVersion)throw Error('conflict');setWorkflow(value);setWorkflowFailed(false);return value;},[locale,id,send,displayedVersion]);
   useEffect(()=>{if(!workflowEnabled||!displayedVersion)return;let live=true;void send(locale,{action:'workflow',id}).then(value=>{if(live){setWorkflow(readWorkflow(value));setWorkflowFailed(false);}}).catch(()=>{if(live)setWorkflowFailed(true);});return()=>{live=false;};},[workflowEnabled,displayedVersion,locale,id,send,generation]);
+  const [balanceHost,setBalanceHost]=useState<HTMLDivElement|null>(null);
   const [signedFor,setSignedFor]=useState("");
   const [tab,selectTab]=useState("resume");
   function setTab(key:string){
@@ -368,7 +372,8 @@ export function RentalDetailScreen({ identity=null, locale, id, send = sendRenta
     </aside>
   ) : null;
   const late=missed(rental,clock);
-  const signed=signedFor===id+":"+rental.version;
+  const signed=documentsEnabled&&signingEnabled&&signedFor===id+":"+rental.version;
+  const focused=["resume","actions","finance"].includes(current);
   function guideTo(target:string){
     if(target==="actions")setAfterDeparture(false);
     setTab(target);
@@ -376,9 +381,9 @@ export function RentalDetailScreen({ identity=null, locale, id, send = sendRenta
   }
   const Box=reserved&&!late&&inspectionsEnabled?"details":"section";
   const pane=(key:string)=>({className:styles.pane,hidden:current!==key,"data-pane":key});
-  return <div className={styles.root+(current==="documents"?" "+visual.view:"")} dir={locale === "ar" ? "rtl" : "ltr"} aria-busy={pending}><Link href={`/${locale}/app/rentals`}>{copy.back}</Link>
+  return <div className={styles.root+((current==="documents"||focused)?" "+visual.view:"")+(focused?" "+trip.root:"")} dir={locale === "ar" ? "rtl" : "ltr"} aria-busy={pending}><Link href={`/${locale}/app/rentals`}>{copy.back}</Link>
     <UnsavedChanges when={!!unresolvedCommand} locale={locale}/>
-    <div className={current==="documents"?visual.title:visual.pass}><h2><bdi>{rental.contract_number ?? copy.draft}</bdi></h2><p><StatusBadge tone={rental.state==="termine"?"success":rental.state==="brouillon"?"neutral":"warning"}>{copy.states[rental.state]}</StatusBadge></p></div>
+    <div className={current==="documents"||focused?visual.title:visual.pass}><h2><bdi>{rental.contract_number ?? copy.draft}</bdi></h2><p><StatusBadge tone={rental.state==="termine"?"success":rental.state==="brouillon"?"neutral":"warning"}>{copy.states[rental.state]}</StatusBadge></p></div>
     {late&&!blocked&&<section className={styles.panel} data-next-step>
       <h3>{ar?"فات موعد التسليم":"Départ manqué"}</h3>
       <p>{ar?"انتهت فترة الكراء دون تسجيل التسليم.":"La période de location est terminée sans remise enregistrée."} <bdi>{dateTime(locale,rental.ends_at)}</bdi></p>
@@ -388,14 +393,10 @@ export function RentalDetailScreen({ identity=null, locale, id, send = sendRenta
         <button type="button" disabled={pending} onClick={()=>{approve(false);setTab("actions");requestAnimationFrame(()=>window.document.getElementById("rental-workflow")?.scrollIntoView?.({block:"center"}));}}>{ar?"مراجعة الإلغاء":"Examiner l’annulation"}</button>
       </div>
     </section>}
-    {rental.state==="confirme"&&!late&&!blocked&&!["documents","finance","amendments"].includes(current)&&!(signed&&current==="actions")&&<section className={styles.panel} data-next-step>
-      <h3>{ar?"الخطوة التالية":"Prochaine étape"}</h3>
-      {signed?<><p>{ar?"تم توقيع العقد. سجّل حالة السيارة عند تسليمها.":"Contrat signé. Vérifiez l’état du véhicule avant la remise."}</p>
-      <button type="button" className={styles.next} onClick={()=>guideTo("actions")}>{ar?"فحص التسليم":"Préparer la remise du véhicule"}</button></>:current==="documents"?<p>{ar?"تابع التوقيع أدناه.":"Poursuivez la signature ci-dessous."}</p>:<>
-      <p>{ar?"تم تأكيد العقد. اعمل على توقيعه، ثم سجل فحص المغادرة عند تسليم السيارة.":"Contrat confirmé. Faites-le signer, puis enregistrez l’état du véhicule au moment du départ."}</p>
-      <div className={styles.actions}><button type="button" className={styles.next} onClick={()=>guideTo("documents")}>{ar?"1. التوقيع":"1. Faire signer"}</button>
-        <button type="button" onClick={()=>guideTo("actions")}>{ar?"2. مغادرة السيارة":"2. Départ du véhicule"}</button></div></>}
-    </section>}
+    {rental.state==="confirme"&&!late&&!blocked&&(current==="resume"||current==="actions")&&
+      <HandoverGuide locale={locale} signed={!!signed} canReview={!!(signingEnabled&&documentsEnabled)}
+        inspecting={current==="actions"} unavailable={!!rental.physicalUnavailable}
+        planned={dateTime(locale,rental.starts_at)} navigate={guideTo}/>}
     {rental.state==="en_cours"&&!blocked&&current==="resume"&&<section className={styles.panel} data-next-step>
       <h3>{ar?"الخطوة التالية":"Prochaine étape"}</h3>
       <p>{ar?"الكراء جارٍ. سجّل الإرجاع عندما يعيد العميل السيارة.":"Location en cours. Enregistrez le retour quand le client rend le véhicule."}</p>
@@ -412,13 +413,14 @@ export function RentalDetailScreen({ identity=null, locale, id, send = sendRenta
       <h3>{ar?"الخطوة التالية":"Prochaine étape"}</h3>
       <p>{documentsEnabled&&a2Enabled?(ar?"راجع ملف PDF ثم أكد العقد. ما زال العقد مسودة.":"Vérifiez le PDF, puis confirmez le contrat. Pour l’instant, c’est un brouillon."):(ar?"أكد العقد. ما زال العقد مسودة.":"Confirmez le contrat. Pour l’instant, c’est un brouillon.")}</p>
       <button type="button" className={styles.next} onClick={()=>{setTab("actions");requestAnimationFrame(()=>window.document.getElementById(documentsEnabled&&a2Enabled?"rental-documents":"rental-workflow")?.scrollIntoView?.({block:"start"}));}}>{documentsEnabled&&a2Enabled?(ar?"مراجعة PDF":"Vérifier le PDF"):(ar?"الانتقال إلى التأكيد":"Aller à la confirmation")}</button>
-    </section>}<dl id="rental-summary"><dt>{copy.start}</dt><dd><bdi>{dateTime(locale,rental.starts_at)}</bdi></dd><dt>{rental.state==="termine"?(ar?"النهاية المتوقعة":"Fin prévue"):copy.end}</dt><dd><bdi>{dateTime(locale,rental.ends_at)}</bdi></dd>
-      {rental.state==="termine"&&inspectionsEnabled&&<><dt>{ar?"الإرجاع الفعلي":"Retour effectif"}</dt><dd ref={setReturnHost}/></>}
-      <dt>{copy.client}</dt><dd><Link href={`/${locale}/app/clients/${rental.client_id}`}><bdi>{workflowCurrent&&workflow.primaryLabel?workflow.primaryLabel:locale==="ar"?"فتح ملف العميل":"Ouvrir la fiche client"}</bdi></Link></dd>
-      {rental.secondaryClientId && <><dt>{copy.secondary}</dt><dd><Link href={`/${locale}/app/clients/${rental.secondaryClientId}`}><bdi>{workflowCurrent&&workflow.secondaryLabel?workflow.secondaryLabel:locale === "ar" ? "فتح ملف السائق الثاني" : "Ouvrir la fiche du conducteur secondaire"}</bdi></Link></dd></>}
-      <dt>{copy.vehicle}</dt><dd><Link href={`/${locale}/app/vehicles/${rental.vehicle_id}`}><bdi>{workflowCurrent&&workflow.vehicleLabel?workflow.vehicleLabel:locale==="ar"?"فتح ملف المركبة":"Ouvrir la fiche véhicule"}</bdi></Link>{workflowCurrent&&<> · {inspectionCopy(locale).statuses[workflow.vehicleStatus as keyof ReturnType<typeof inspectionCopy>["statuses"]]}{!workflow.vehicleActive?" · "+inspectionCopy(locale).archived:""}</>}</dd>
-      <dt>{copy.days}</dt><dd>{rental.billable_days}</dd><dt>{copy.total}</dt><dd className={styles.amount}><bdi>{formatRentalMad(BigInt(rental.total_minor))}</bdi></dd><dt>{ar?"الضمان المتوقع":"Caution prévue"}</dt><dd className={styles.amount}><bdi>{formatRentalMad(BigInt(rental.deposit_minor))}</bdi></dd></dl>
-    {workflowEnabled&&(!workflowCurrent?<p role="status">{!workflowFailed&&!workflow?(ar?"تحميل تفاصيل العقد…":"Chargement du détail…"):w.unknown}</p>:!draft&&<section aria-label={locale==='ar'?'ملخص قبل العملية':'Récapitulatif avant opération'}><dl><dt>{w.signed}</dt><dd>{workflow.completedSignatures??"—"}</dd><dt>{w.pending}</dt><dd>{workflow.pendingSignatures??"—"}</dd></dl>{reserved&&<p>{w.renewal}</p>}</section>)}</div>
+    </section>}<dl id="rental-summary" className={trip.summary}><div><dt><ActionIcon name="clock"/>{copy.start}</dt><dd><bdi>{dateTime(locale,rental.starts_at)}</bdi></dd></div><div><dt><ActionIcon name="clock"/>{rental.state==="termine"?(ar?"النهاية المتوقعة":"Fin prévue"):copy.end}</dt><dd><bdi>{dateTime(locale,rental.ends_at)}</bdi></dd></div>
+      {rental.state==="termine"&&inspectionsEnabled&&<><div><dt><ActionIcon name="check"/>{ar?"الإرجاع الفعلي":"Retour effectif"}</dt><dd ref={setReturnHost}/></div></>}
+      <div><dt><ActionIcon name="person"/>{copy.client}</dt><dd><Link href={`/${locale}/app/clients/${rental.client_id}`}><bdi>{workflowCurrent&&workflow.primaryLabel?workflow.primaryLabel:locale==="ar"?"فتح ملف العميل":"Ouvrir la fiche client"}</bdi></Link></dd></div>
+      {rental.secondaryClientId && <><div><dt><ActionIcon name="person"/>{copy.secondary}</dt><dd><Link href={`/${locale}/app/clients/${rental.secondaryClientId}`}><bdi>{workflowCurrent&&workflow.secondaryLabel?workflow.secondaryLabel:locale === "ar" ? "فتح ملف السائق الثاني" : "Ouvrir la fiche du conducteur secondaire"}</bdi></Link></dd></div></>}
+      <div><dt><ActionIcon name="car"/>{copy.vehicle}</dt><dd><Link href={`/${locale}/app/vehicles/${rental.vehicle_id}`}><bdi>{workflowCurrent&&workflow.vehicleLabel?workflow.vehicleLabel:locale==="ar"?"فتح ملف المركبة":"Ouvrir la fiche véhicule"}</bdi></Link>{workflowCurrent&&<> · {inspectionCopy(locale).statuses[workflow.vehicleStatus as keyof ReturnType<typeof inspectionCopy>["statuses"]]}{!workflow.vehicleActive?" · "+inspectionCopy(locale).archived:""}</>}</dd></div>
+      <div><dt><ActionIcon name="calendar"/>{copy.days}</dt><dd>{rental.billable_days}</dd></div><div><dt><ActionIcon name="card"/>{copy.total}</dt><dd className={styles.amount}><bdi>{formatRentalMad(BigInt(rental.total_minor))}</bdi></dd></div><div><dt><ActionIcon name="lock"/>{ar?"الضمان المتوقع":"Caution prévue"}</dt><dd className={styles.amount}><bdi>{formatRentalMad(BigInt(rental.deposit_minor))}</bdi></dd></div></dl>
+    {a1Enabled&&!draft&&<div ref={setBalanceHost} className={trip.balance}/>}
+    {workflowEnabled&&(!workflowCurrent?<p role="status">{!workflowFailed&&!workflow?(ar?"تحميل تفاصيل العقد…":"Chargement du détail…"):w.unknown}</p>:!draft&&<section className={trip.record} aria-label={locale==='ar'?'ملخص قبل العملية':'Récapitulatif avant opération'}><dl><dt>{w.signed}</dt><dd>{workflow.completedSignatures??"—"}</dd><dt>{w.pending}</dt><dd>{workflow.pendingSignatures??"—"}</dd></dl>{reserved&&<details><summary>{ar?"التوقيعات والتمديد":"Signatures et prolongation"}</summary><p>{w.renewal}</p></details>}</section>)}</div>
     {rental.physicalUnavailable && <p role="alert">{copy.physical}</p>}
     <div {...pane("actions")} hidden={current!=="actions"||draft||(late&&!pending)}>{inspectionsEnabled&&afterDeparture&&rental.state==="en_cours"&&<section className={styles.panel}>
       <h3>{ar?"تم تسليم السيارة":"Départ enregistré"}</h3>
@@ -429,7 +431,7 @@ export function RentalDetailScreen({ identity=null, locale, id, send = sendRenta
       <button type="button" className={styles.next} onClick={()=>setAfterDeparture(false)}>{ar?"فتح استمارة الإرجاع":"Ouvrir la fiche de retour"}</button>
     </section>}
     {inspectionsEnabled && !(afterDeparture&&rental.state==="en_cours") && <RentalInspectionPanel returnHost={returnHost} key={`inspections:${id}:${rental.version}`} locale={locale} rental={rental} send={send} onBusyChange={busy => { flight.current = busy; setPending(busy); }} onSaved={() => { setAfterDeparture(rental.state==="confirme");setRental(null); setDocument(undefined); approve(false); reload(v => v + 1); }} />}</div>
-    {a1Enabled&&<div {...pane("finance")} id="rental-finance"><RentalOperationsPanel key={`operations:${id}:${rental.version}`} locale={locale} rentalId={id} plannedDeposit={rental.deposit_minor}
+    {a1Enabled&&<div {...pane("finance")} id="rental-finance"><RentalOperationsPanel balanceHost={reserved&&!blocked?balanceHost:null} key={`operations:${id}:${rental.version}`} locale={locale} rentalId={id} plannedDeposit={rental.deposit_minor}
       handoverHost={rental.state==="en_cours"&&afterDeparture?handoverHost:null}
       settlementHost={rental.state==="termine"&&!blocked?settlementHost:null}
       openFinance={()=>{setTab("finance");requestAnimationFrame(()=>window.document.getElementById("rental-finance")?.scrollIntoView?.({block:"start"}));}} onTermsChanged={()=>{setPreviewReady(false);setRental(null);reload(v=>v+1);}}/></div>}
@@ -464,6 +466,6 @@ export function RentalDetailScreen({ identity=null, locale, id, send = sendRenta
         <dt>{copy.vehicle}</dt><dd>{isRecord(document.parties.vehicle) ? String(document.parties.vehicle.registrationNumber ?? "") : copy.none}</dd>
       </dl> : <p>{copy.none}</p>)}
     </details></div>
-    {feedback.element}<button className={styles.reloadDetail} disabled={pending} onClick={() => { setRental(null); if(!command.current)setBlocked(false); setDocument(undefined); approve(false); reload(generation + 1); }}>{copy.reload}</button>
+    {feedback.element}<button className={styles.reloadDetail} disabled={pending} onClick={() => { setRental(null); if(!command.current)setBlocked(false); setDocument(undefined); approve(false); reload(generation + 1); }}><ActionIcon name="refresh"/>{copy.reload}</button>
   </div>;
 }

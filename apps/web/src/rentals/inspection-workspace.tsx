@@ -1,4 +1,6 @@
 "use client";
+import trip from "./handover.module.css";
+import {ActionIcon} from "../signing/action-icon";
 import {createPortal} from "react-dom";
 import { LocalTime } from "./local-time";
 import { casablancaWall } from "./casablanca";
@@ -41,10 +43,10 @@ export function RentalInspectionPanel({ returnHost, locale, rental, send, onSave
   if (!data) return <p role="status">{summary}{general.loading}</p>;
   const stage = rental.state === "confirme" ? "departure" : rental.state === "en_cours" ? "return" : null;
   const unavailable=stage==="departure"&&(rental.physicalUnavailable||data.physicallyOut||data.vehicle.state!=="active"||data.vehicle.rentalStatus!=="available");
-  return <section className={styles.panel} dir={locale === "ar" ? "rtl" : "ltr"}>{summary}<h3>{stage?copy[stage]:copy.title}</h3>
+  return <section className={styles.panel+" "+trip.inspection} dir={locale === "ar" ? "rtl" : "ltr"}>{summary}<h3><ActionIcon name="car"/>{stage?copy[stage]:copy.title}</h3>
     {stage==="return"&&data.items.some(i=>i.stage==="departure")&&<p>{locale==="ar"?"سُجّل التسليم. أكمل هذا الفحص عند استرجاع السيارة.":"Départ enregistré. Complétez cette inspection quand le client rend le véhicule."}</p>}
     {unavailable&&<p role="alert">{copy.errors["vehicle-operationally-unavailable"]}</p>}
-    <p>{copy.operational}: {copy.statuses[data.vehicle.rentalStatus as keyof typeof copy.statuses]}{data.vehicle.state === "archived" ? ` · ${copy.archived}` : ""} · {copy.physical}: {data.physicallyOut ? copy.occupied : copy.returned}</p>
+    <p className={trip.vehicle}>{copy.operational}: {copy.statuses[data.vehicle.rentalStatus as keyof typeof copy.statuses]}{data.vehicle.state === "archived" ? ` · ${copy.archived}` : ""} · {copy.physical}: {data.physicallyOut ? copy.occupied : copy.returned}</p>
     {stage && !unavailable && <InspectionForm key={`${rental.id}:${rental.version}:${generation}`} locale={locale} rental={rental} data={data} stage={stage} send={send} onSaved={onSaved} {...(onBusyChange ? { onBusyChange } : {})} onReload={() => { setData(null); onSaved(); }} />}
     <details className={styles.optional}><summary>{copy.history} ({data.items.length})</summary>{!data.items.length && <p>{copy.missing}</p>}
     {data.items.map(item => <section key={item.stage}><h5>{copy[item.stage]}</h5>
@@ -126,7 +128,7 @@ function InspectionForm({ locale, rental, data, stage, send, onSaved, onReload, 
       {data.legacyDepartureMissing && <label className={styles.check}><input type="checkbox" checked={legacy} onChange={e => setLegacy(e.target.checked)} />{copy.legacy}</label>}
     </fieldset>
     <p ref={ref} tabIndex={-1} role="status" aria-live="polite">{message}</p>
-    {!review ? <button className={styles.next} disabled={locked || pending} type="submit">{copy.review}</button> : <section className={styles.inspectionReview}><h5>{copy.summary}</h5>{fuelNote}<InspectionSummary locale={locale} value={review} />
+    {!review ? <button className={styles.next} disabled={locked || pending} type="submit"><ActionIcon name="eye"/>{copy.review}</button> : <section className={styles.inspectionReview}><h5>{copy.summary}</h5>{fuelNote}<InspectionSummary locale={locale} value={review} />
       <button type="button" disabled={locked || pending} onClick={() => { attempt.current = null; setReview(null); }}>{copy.edit}</button>
       <ConfirmAction label={pending ? copy.pending : actionLabel} title={actionLabel} description={stage === "return" ? copy.financial : copy.operator} confirm={actionLabel} cancel={copy.cancel} disabled={locked || pending} onConfirm={() => void submit()}>{fuelNote}</ConfirmAction></section>}
     {locked && <button type="button" disabled={pending} onClick={onReload}>{copy.reload}</button>}

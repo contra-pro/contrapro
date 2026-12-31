@@ -1,0 +1,70 @@
+.root {container:trip / inline-size;overflow-wrap:anywhere}
+.root.root [data-pane]:not([hidden]) {gap:16px!important;grid-template-columns:minmax(0,1fr)}
+.root :is(.guide,.inspection,.record,.balance,[data-pane=finance]) :is(h2,h3,p,dl) {margin:0!important}
+.root.root :is(.guide,.inspection,.balance,[data-pane=finance]) button {
+ display:inline-flex;justify-content:center;align-items:center;gap:8px;
+ min-height:44px!important;line-height:1.4!important;border-radius:9px!important;
+ padding:10px 15px!important;white-space:normal;transition:box-shadow .15s,transform .15s
+}
+.root.root :is(.guide,.inspection,.balance,[data-pane=finance]) button:enabled:hover {box-shadow:0 3px 10px #15448b22;transform:translateY(-1px)}
+.root.root :is(.guide,.inspection,.balance,[data-pane=finance]) button:disabled {opacity:.58;cursor:not-allowed}
+.root.root :is(.guide,.inspection,.balance,[data-pane=finance]) button:focus-visible {outline:3px solid var(--blue);outline-offset:3px}
+.root svg {flex-shrink:0;vertical-align:middle}
+.guide,.bar,.guide>div+div,.root .record dl {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.guide {padding:16px 18px;border-radius:13px;background:color-mix(in srgb,var(--blue) 5%,var(--surface));border:1px solid color-mix(in srgb,var(--blue) 16%,var(--line))}
+.guide>div+div {justify-content:start;gap:8px}
+.guide h3,.inspection h3,.root .summary dt {display:flex;align-items:center;gap:8px}
+.guide svg,.inspection h3 svg,.summary svg,.bar button svg {color:var(--blue)}
+.guide button[data-guide=next] svg {color:inherit}
+.root.root .guide button[data-guide=next]:enabled,.root.root .inspection form>button[type=submit]:enabled {
+ color:white!important;background:#2056d7!important;border-color:#2056d7!important;box-shadow:0 2px 5px #184db622
+}
+.root.root .guide button:not([data-guide]),.root.root .bar button {color:var(--blue)!important;background:var(--surface)!important;border:1px solid var(--line)!important}
+.guide p,.record p,.inspection small,.root [data-pane=finance] section>p {color:var(--muted);font-size:.875rem;line-height:1.55}
+.root.root .guide h3,.root.root .bar :is(h2,h3),.root.root .inspection h3 {font-size:1.04rem!important;font-weight:700;line-height:1.6}
+.root.root .summary,.root.root .totals {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin:0!important}
+.root.root .summary {grid-template-columns:repeat(6,minmax(0,1fr))!important}
+.root.root .summary>div,.root.root .totals>div {
+ display:grid;gap:5px;align-content:start;min-width:0;
+ border-radius:11px;padding:13px 15px!important;border:1px solid var(--line);background:var(--surface)
+}
+.root .summary>div {grid-column:span 3}
+.root .summary>div:nth-last-child(-n+3) {grid-column:span 2;background:color-mix(in srgb,var(--blue) 4%,var(--surface))}
+.root .summary>div:nth-last-child(4):nth-child(odd) {grid-column:1/-1}
+.root.root :is(.summary,.totals) dt {font-size:.84rem;color:var(--muted);line-height:1.5}
+.root.root :is(.summary,.totals) dd {margin:0!important;line-height:1.45;font-size:.96rem;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.root.root .totals dd,.root.root .summary>div:nth-last-child(-n+3) dd {font-size:1.1rem;font-weight:700}
+.root.root .totals>div {border-inline-start:3px solid var(--blue)}
+.root .balance:empty {display:none}
+.balance>section {display:grid;gap:10px}
+.root .record {border-top:1px solid var(--line);padding-top:12px}
+.root .record dl {justify-content:start;gap:6px 12px}
+.record dd {margin:0 0 0 0;font-weight:700;padding:2px 8px;border-radius:7px;background:var(--canvas)}
+.root :is(.record,.inspection,[data-pane=finance]) summary {cursor:pointer;min-height:44px;padding-block:10px}
+.root.root .inspection,.root.root [data-pane=finance]>section {width:100%;max-width:none;gap:14px!important;min-width:0;grid-template-columns:minmax(0,1fr)}
+.root.root .inspection {padding:clamp(12px,2cqi,22px)!important;border-radius:14px}
+.root.root .inspection .vehicle {padding:10px 12px;border-radius:9px;background:var(--canvas);color:var(--ink);font-size:.9rem}
+.root.root .inspection>form,.root.root [data-pane=finance] form>fieldset {margin:0;padding:0!important;border:0!important;min-width:0}
+.root.root .inspection>form>fieldset {border:0!important;padding:0!important;margin:0}
+.root.root .inspection :is(label,small):has(input[type=checkbox]) {grid-column:1/-1;padding:10px 12px;border-radius:9px;background:color-mix(in srgb,var(--blue) 5%,var(--surface))}
+.root.root .inspection input[type=checkbox] {width:19px!important;height:19px!important;flex-shrink:0;accent-color:var(--blue)}
+.root.root :is(.inspection,[data-pane=finance]) :is(input:not([type=checkbox]),select) {min-width:0;max-width:100%;min-height:44px!important;border-radius:9px!important;font-weight:400}
+.root .inspection small {align-self:center}
+.inspection form>p:empty {margin:0}
+.root.root [data-pane=finance] .totals {grid-template-columns:repeat(auto-fit,minmax(min(100%,158px),1fr))!important}
+.root [data-pane=finance] form {min-width:0;padding:clamp(12px,2cqi,20px)!important}
+.root [data-pane=finance] form fieldset:not([hidden]) {display:grid;gap:12px}
+.root [data-pane=finance] form fieldset>button {justify-self:start}
+.root [data-pane=finance] form fieldset>button:not([type]):enabled {background:#2056d7!important;color:#fff!important}
+.root [data-pane=finance] ol {margin:0;padding-inline-start:20px}
+@container trip (max-width:660px){
+ .root.root .summary,.root.root .totals,.root.root .inspection>form>fieldset:not([hidden]),.root.root [data-pane=finance] form fieldset>div {grid-template-columns:minmax(0,1fr)!important}
+ .root .summary>div,.root .summary>div:nth-last-child(-n+3) {grid-column:1/-1}
+ .guide>div,.guide button,.root.root .inspection form>button,.root.root [data-pane=finance] fieldset>button {width:100%}
+ .guide {padding:12px}
+ .root .record dl {display:grid;grid-template-columns:1fr auto}
+ .root.root :is(.inspection,[data-pane=finance]) :is(input,select) {font-size:16px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .root.root :is(.guide,.inspection,.balance,[data-pane=finance]) button:enabled:hover {transform:none;transition:none}
+}

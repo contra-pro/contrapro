@@ -1,4 +1,6 @@
 "use client";
+import trip from "../rentals/handover.module.css";
+import {ActionIcon} from "../signing/action-icon";
 import { createPortal } from "react-dom";
 import { money } from "../i18n/presentation";
 import { useState } from "react";
@@ -12,7 +14,7 @@ import { kinds, methods } from "./model";
 import { operationsCopy } from "./copy";
 import { useOperations } from "./client";
 import styles from "../rentals/workspace.module.css";
-export function RentalOperationsPanel({handoverHost,locale,rentalId,initial,onTermsChanged,plannedDeposit,settlementHost,openFinance}:{handoverHost?:HTMLDivElement|null;settlementHost?:HTMLDivElement|null;openFinance?:()=>void;locale:Locale;rentalId:string;initial?:RentalOperations;onTermsChanged?:()=>void;plannedDeposit?:string}) {
+export function RentalOperationsPanel({balanceHost,handoverHost,locale,rentalId,initial,onTermsChanged,plannedDeposit,settlementHost,openFinance}:{balanceHost?:HTMLDivElement|null;handoverHost?:HTMLDivElement|null;settlementHost?:HTMLDivElement|null;openFinance?:()=>void;locale:Locale;rentalId:string;initial?:RentalOperations;onTermsChanged?:()=>void;plannedDeposit?:string}) {
  const c=operationsCopy(locale),op=useOperations<RentalOperations>(locale,"rental",{rentalId},initial),[reversal,setReversal]=useState<Payment|null>(null);
  const d=op.data && op.data.depositPlannedMinor===undefined && plannedDeposit!==undefined
    ? {...op.data,depositPlannedMinor:plannedDeposit} : op.data;
@@ -26,7 +28,11 @@ export function RentalOperationsPanel({handoverHost,locale,rentalId,initial,onTe
  const due=settled && /^\d+$/.test(settled.remainingMinor) && BigInt(settled.remainingMinor)>0n;
  const held=settled && /^\d+$/.test(settled.depositHeldMinor) && BigInt(settled.depositHeldMinor)>0n;
  const invoke=(action:string,input:object)=>op.perform(action,{rentalId,revision:d!.revision,...input},()=>{setReversal(null);onTermsChanged?.();});
- return <section className={styles.root} dir={locale==="ar"?"rtl":"ltr"} aria-label={c.rental} aria-busy={op.busy}><UnsavedChanges when={op.uncertain} locale={locale}/><h2>{c.rental}</h2>{op.feedback}<button type="button" disabled={op.busy} onClick={op.refresh}>{c.refresh}</button>
+ return <section className={styles.root} dir={locale==="ar"?"rtl":"ltr"} aria-label={c.rental} aria-busy={op.busy}><UnsavedChanges when={op.uncertain} locale={locale}/><div className={trip.bar}><h2>{c.rental}</h2><button type="button" disabled={op.busy} onClick={op.refresh}><ActionIcon name="refresh"/>{c.refresh}</button></div>{op.feedback}
+ {balanceHost&&d&&!op.locked&&createPortal(<section aria-label={c.rental}>
+  <div className={trip.bar}><h3>{c.rental}</h3>{openFinance&&<button type="button" onClick={openFinance}><ActionIcon name="eye"/>{ar?"عرض الدفعات":"Voir les paiements"}</button>}</div>
+  <dl className={trip.totals}>{([[c.paid,d.paidMinor],[c.remaining,d.remainingMinor],[c.held,d.depositHeldMinor]] as const).map(([label,n])=><div key={label}><dt>{label}</dt><dd><bdi>{formatRentalMad(BigInt(n))}</bdi></dd></div>)}</dl>
+ </section>,balanceHost)}
  {handoverHost&&d?.state==="en_cours"&&!op.locked&&createPortal(<dl className={styles.financeCards}>
    <div><dt>{c.remaining}</dt><dd>{formatRentalMad(BigInt(d.remainingMinor))}</dd></div>
    <div><dt>{c.held}</dt><dd>{formatRentalMad(BigInt(d.depositHeldMinor))}</dd></div>
@@ -41,7 +47,7 @@ export function RentalOperationsPanel({handoverHost,locale,rentalId,initial,onTe
        {due&&settled.canPay&&!reversal?<>{ar?"تحصيل":"Encaisser"} <bdi>{money(locale,settled.remainingMinor)}</bdi></>:held?(ar?"مراجعة الضمان":"Vérifier la caution"):(ar?"عرض الدفعات":"Voir les paiements")}
      </button>
    </section>,settlementHost)}
- {d&&<> <dl className={styles.financeCards}>{([[c.price,d.totalMinor??String(BigInt(d.paidMinor)+BigInt(d.remainingMinor))],[c.paid,d.paidMinor],[c.remaining,d.remainingMinor],[c.held,d.depositHeldMinor]] as const).map(([label,value])=><div key={label}><dt>{label}</dt><dd><bdi>{formatRentalMad(BigInt(value))}</bdi></dd></div>)}<div><dt>{c.plannedDeposit}</dt><dd>{d.depositPlannedMinor===undefined?"—":<bdi>{formatRentalMad(BigInt(d.depositPlannedMinor))}</bdi>}</dd></div></dl><p>{d.status==="paid"?<strong style={{color:"var(--success, #12815c)"}}>{c.complete}</strong>:d.status==="partial"?c.partial:c.unpaid}</p>{refunded&&<p><strong style={{color:"var(--success, #12815c)"}}>{ar?"تم إرجاع الضمان":"Caution restituée"}</strong></p>}
+ {d&&<> <dl className={styles.financeCards+" "+trip.totals}>{([[c.price,d.totalMinor??String(BigInt(d.paidMinor)+BigInt(d.remainingMinor))],[c.paid,d.paidMinor],[c.remaining,d.remainingMinor],[c.held,d.depositHeldMinor]] as const).map(([label,value])=><div key={label}><dt>{label}</dt><dd><bdi>{formatRentalMad(BigInt(value))}</bdi></dd></div>)}<div><dt>{c.plannedDeposit}</dt><dd>{d.depositPlannedMinor===undefined?"—":<bdi>{formatRentalMad(BigInt(d.depositPlannedMinor))}</bdi>}</dd></div></dl><p>{d.status==="paid"?<strong style={{color:"var(--success, #12815c)"}}>{c.complete}</strong>:d.status==="partial"?c.partial:c.unpaid}</p>{refunded&&<p><strong style={{color:"var(--success, #12815c)"}}>{ar?"تم إرجاع الضمان":"Caution restituée"}</strong></p>}
  {!reversal&&(closed||nothingDue)
    ? <p role="status">{closed
        ? (ar?"تمت تسوية الحساب":"Règlement clôturé")
@@ -59,12 +65,12 @@ export function RentalOperationsPanel({handoverHost,locale,rentalId,initial,onTe
    if(input instanceof HTMLInputElement&&limit!==null&&BigInt(limit)>0n){input.value=toDirhams(limit);setError(false);input.focus();}
    else setError(true);
  }}>{ar?"تعبئة المبلغ المتبقي للعملية":"Remplir le montant disponible pour cette opération"}</button>}
- <button className={styles.next}>{c.save}</button>{reversal&&<button type="button" onClick={()=>setReversal(null)}>{c.revoke}</button>}</fieldset></form></>}
+ <button className={styles.next}><ActionIcon name="check"/>{c.save}</button>{reversal&&<button type="button" onClick={()=>setReversal(null)}>{c.revoke}</button>}</fieldset></form></>}
  <h3>{c.ledger}</h3>{!d.payments.length&&<p>{c.empty}</p>}<ol>{d.payments.map(p=><li key={p.id}><strong>{c[p.kind]}</strong> · <bdi>{formatRentalMad(BigInt(p.amountMinor))}</bdi> · {c[p.method]} · <time dateTime={p.date}><bdi>{new Intl.DateTimeFormat(locale==="ar"?"ar-MA":"fr-MA",{dateStyle:"medium",timeZone:"UTC"}).format(new Date(p.date))}</bdi></time><p><bdi>{p.reference}</bdi> {p.reason}</p>
  {d.canPay&&p.kind!=="reversal"&&!d.payments.some(x=>x.reverses===p.id)&&<button type="button" disabled={op.locked} onClick={()=>setReversal(p)}>{c.reverse}</button>}</li>)}</ol>
  <details><summary>{ar?"الأماكن والموقّع":"Lieux et signataire autorisé"}</summary><p>{c.locationsHint}</p><form key={`locations:${d.revision}`} onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void invoke("locations",{locations:{pickup:f.get("pickup"),returnLocation:f.get("returnLocation")}});}}><fieldset disabled={op.locked||d.state!=="brouillon"}><legend>{c.terms}</legend><div className={styles.grid}>
  <label>{c.pickup}<input name="pickup" required maxLength={400} defaultValue={d.locations?.pickup??""}/></label><label>{c.returnLocation}<input name="returnLocation" required maxLength={400} defaultValue={d.locations?.returnLocation??""}/></label></div>
- <button className={styles.next}>{c.save}</button></fieldset></form>
+ <button className={styles.next}><ActionIcon name="check"/>{c.save}</button></fieldset></form>
  <form key={`signer:${d.revision}`} onSubmit={e=>{e.preventDefault();void invoke("signer-select",{membershipId:new FormData(e.currentTarget).get("signer")});}}><fieldset disabled={op.locked||!["brouillon","confirme"].includes(d.state)}><legend>{c.signer}</legend><label>{c.signer}<select name="signer" defaultValue={d.signerId??""} required><option value="">{c.none}</option>{d.eligibleSigners.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>{!d.eligibleSigners.length&&<p>{c.empty}</p>}<button disabled={!d.eligibleSigners.length}>{c.assign}</button></fieldset></form>
 </details>
  </>}
