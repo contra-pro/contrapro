@@ -1,4 +1,5 @@
 import "server-only";
+import {boardLabels} from "./board-labels";
 import { matchesAppOrigin } from "../auth/request-origin";
 import { NextRequest,NextResponse } from "next/server";
 import { serverAuthClient } from "../auth/server";
@@ -36,7 +37,7 @@ export async function handleDelivery(request:NextRequest,locale:string,download=
       if(process.env.CONTRATPRO_A3_VERIFIED!=="true")throw new DeliveryFault("unavailable");
       value=await repo.call(aid,body.action,body.action==="reminder-policy-save"?reminderPolicy(p):p);
     }
-    else if(body.action==="dashboard")value=await repo.call(aid,"dashboard",{page:p.page,filter:p.filter});
+    else if(body.action==="dashboard")value=await boardLabels(client,aid,await repo.call<{items:DeliveryJob[];total:number}>(aid,"dashboard",{page:p.page,filter:p.filter}));
     else if(body.action==="list")value=await service.list(aid,String(p.sessionId));
     else if(body.action==="context"){const c=await service.context(aid,String(p.sessionId));value={state:c.state,clientEmail:c.clientEmail,clientPhone:c.clientPhone,invitationExpiresAt:c.invitation?.expiresAt??null,hasFinal:!!c.final,a3Enabled:process.env.CONTRATPRO_A3_VERIFIED==="true"};}
     else if(body.action==="invitation"||body.action==="reminder")value=await service.invitation(aid,String(p.sessionId),{linkChannel:String(p.linkChannel) as Channel,codeChannel:String(p.codeChannel) as Channel,requestId:String(p.requestId),reminder:body.action==="reminder"});

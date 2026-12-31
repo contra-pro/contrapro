@@ -1,4 +1,5 @@
 "use client";
+import type {BoardRow} from "./board-labels";
 import board from "./delivery-board.module.css";
 import downloadStyles from "./download.module.css";
 import {rentalDateTime as displayInstant} from "../i18n/presentation";
@@ -134,8 +135,12 @@ function SessionDelivery({locale,sessionId}:{locale:Locale;sessionId:string}){co
       <button disabled={op.busy} onClick={()=>void op.run(async()=>{requireCurrent();await observe("reported-sent");})}>{c.reported}</button><p>{policy}</p></section>}
   </section>;
 }
-export function DeliveryDashboard({locale}:{locale:Locale}){const c=deliveryCopy(locale),[page,setPage]=useState(1),[filter,setFilter]=useState("all"),[value,setValue]=useState<{items:DeliveryJob[];total:number}|null>(null),[selected,setSelected]=useState(""),[loadError,setLoadError]=useState(false);
+export function DeliveryDashboard({locale}:{locale:Locale}){const c=deliveryCopy(locale),[page,setPage]=useState(1),[filter,setFilter]=useState("all"),[value,setValue]=useState<{items:BoardRow[];total:number}|null>(null),[selected,setSelected]=useState(""),[loadError,setLoadError]=useState(false);
   const [refreshCount,refresh]=useState(0);
+  const [query,setQuery]=useState("");
+  const normalize=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f\u064b-\u065f\u0640]/g,"").toLowerCase().trim().replace(/\s+/g," ");
+  const term=normalize(query);
+  const rows=(value?.items??[]).filter(j=>!term||normalize([j.contractNumber,j.customerName].join(" ")).includes(term));
   function clearPage(){setSelected("");setLoadError(false);setValue(null);}
   useEffect(()=>{let live=true;sendDelivery(locale,"dashboard",{page,filter}).then(v=>{if(live){const result=v as NonNullable<typeof value>;if(!result||!Array.isArray(result.items)||!Number.isSafeInteger(result.total)||result.total<result.items.length||result.items.some(j=>!j||!j.id||typeof j.purpose!=="string"))throw Error("unavailable");setValue(result);setLoadError(false);}}).catch(()=>{if(live)setLoadError(true);});return()=>{live=false;};},[locale,page,filter,refreshCount]);
   const ar=locale==="ar";
@@ -157,6 +162,10 @@ export function DeliveryDashboard({locale}:{locale:Locale}){const c=deliveryCopy
   },[value]);
   return <div className={board.root} dir={ar?"rtl":"ltr"}>
     <div className={board.tools}>
+      <label>{ar?"بحث في هذه الصفحة":"Rechercher sur cette page"}
+        <input type="search" dir="auto" placeholder={ar?"رقم العقد أو اسم الزبون":"N° de contrat ou nom du client"}
+          value={query} onChange={e=>{setSelected("");setQuery(e.target.value);}}/>
+      </label>
       <label>{ar?"تصفية حسب الحالة":"Filtrer par état"}<select value={filter} onChange={e=>{clearPage();setFilter(e.target.value);setPage(1);}}>
         <option value="all">{c.all}</option>
         {Object.entries(c.states).map(([key,text])=><option key={key} value={key}>{text}</option>)}
@@ -165,16 +174,20 @@ export function DeliveryDashboard({locale}:{locale:Locale}){const c=deliveryCopy
     </div>
     {loadError?<p role="alert">{c.errors.unavailable}</p>:!value?<p role="status">{c.loading}</p>:<>
       <div className={board.summary} role="status">
-        <strong>{ar?"عدد النتائج":"Résultats"} · {value.total}</strong>
+        <strong>{ar?"عدد النتائج":"Résultats"} · {term?rows.length:value.total}{term&&(ar?" في هذه الصفحة":" sur cette page")}</strong>
         <span>{ar?"نسخ الرابط لا يؤكد استلامه.":"La copie d’un lien ne confirme pas sa réception."}</span>
       </div>
-      {!value.items.length?<p>{c.empty}</p>:<ul className={board.list}>
-        {value.items.map(j=>{
+      {!rows.length?<p>{term?(ar?"لا توجد نتيجة في هذه الصفحة.":"Aucun résultat sur cette page."):c.empty}</p>:<ul className={board.list}>
+        {rows.map(j=>{
           const manual=j.channel!=="email";
           const state=(["cancelled","failed","bounced","uncertain","processing","delivered","accepted"] as string[]).includes(j.state)||!manual
             ?c.states[j.state]:c.manual[j.manualStatus]??c.states[j.state];
           const scheduled=j.purpose==="reminder"&&j.state==="queued"&&!j.obsolete&&Date.parse(j.notBefore)>now&&Date.parse(j.notBefore)<Date.parse(j.expiresAt);
           const expired=Date.parse(j.expiresAt)<=now;
+          const blocked=j.state==="cancelled"||j.obsolete||expired;
+          const hint=blocked||scheduled||j.state!=="queued"||!manual?null:
+            j.manualStatus==="not-shared"?(ar?"افتح التفاصيل لتحضير المشاركة.":"Ouvrez les détails pour préparer le partage."):
+            j.manualStatus==="reported-sent"?null:(ar?"تحقق من الإرسال قبل التصريح به.":"Vérifiez l’envoi avant de le déclarer.");
           const channel=j.channel==="email"?c.email:j.channel==="manual-whatsapp"?c.whatsapp:c.separate;
           const tone=j.state==="cancelled"||j.obsolete||expired?board.inactive:
             ["failed","bounced","uncertain"].includes(j.state)?board.warning:board.normal;
@@ -184,12 +197,17 @@ export function DeliveryDashboard({locale}:{locale:Locale}){const c=deliveryCopy
             <div className={board.row}>
               <div className={board.info}>
                 <strong>{c.purpose[j.purpose]??(ar?"دعوة الفريق":"Invitation équipe")}</strong>
+                {(j.contractNumber||j.customerName)&&<span className={board.who}>
+                  <bdi dir="ltr">{j.contractNumber}</bdi>{j.contractNumber&&j.customerName?" · ":""}<bdi>{j.customerName}</bdi>
+                </span>}
                 <span>{channel}</span>
                 {scheduled&&<span>{ar?"موعد التذكير":"Rappel prévu"} · <bdi>{displayInstant(locale,j.notBefore)}</bdi></span>}
                 {j.state!=="cancelled"&&j.obsolete?<span>{c.obsolete}</span>:
                   j.state!=="cancelled"&&Number.isFinite(Date.parse(j.expiresAt))&&<span>{expired?(ar?"انتهت الصلاحية":"Expiré le"):c.expires} · <bdi>{displayInstant(locale,j.expiresAt)}</bdi></span>}
+                {hint&&j.sessionId&&<span className={board.hint}>{hint}</span>}
               </div>
-              <span className={tone}>{scheduled?(ar?"مجدول":"Programmé"):state}</span>
+              <span className={tone}>{manual&&j.state==="queued"&&expired?(ar?"منتهي الصلاحية":"Expiré"):
+                manual&&j.state==="queued"&&j.obsolete?(ar?"غير متاح":"Indisponible"):scheduled?(ar?"مجدول":"Programmé"):state}</span>
               <div className={board.actions}>
                 {j.rentalId&&<Link href={`/${locale}/app/rentals/${j.rentalId}#documents`} prefetch={false}>{ar?"فتح العقد":"Voir le contrat"}{ref&&<> · <bdi>{ref}</bdi></>}</Link>}
                 {j.sessionId&&<button type="button" aria-expanded={open} onClick={()=>setSelected(open?"":j.id)}>
