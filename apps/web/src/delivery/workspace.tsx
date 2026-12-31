@@ -20,6 +20,17 @@ export function DeliveryPanel(props:{locale:Locale;sessionId:string}){
   return <SessionDelivery key={props.locale+":"+props.sessionId} {...props}/>;
 }
 function SessionDelivery({locale,sessionId}:{locale:Locale;sessionId:string}){const c=deliveryCopy(locale),op=useAction(locale),[value,setValue]=useState<History|null>(null),[context,setContext]=useState<{state:string;clientEmail:string;clientPhone:string;hasFinal:boolean;invitationExpiresAt?:string|null;a3Enabled?:boolean}|null>(null),[material,setMaterial]=useState<Manual|null>(null),[linkChannel,setLinkChannel]=useState<Channel>("email"),[codeChannel,setCodeChannel]=useState<Channel>("manual-whatsapp"),[loadError,setLoadError]=useState("");
+  const ar=locale==="ar";
+  const [notice,setNotice]=useState("");
+  const panel=useRef<HTMLElement>(null);
+  const finalPolicy=ar?"شارك رابط تحميل النسخة الموقعة مع العميل فقط. فتح واتساب لا يرسل الرسالة تلقائيًا.":"Partagez le lien du PDF signé uniquement avec le client. Ouvrir WhatsApp n’envoie pas le message.";
+  const policy=context?.hasFinal?finalPolicy:c.policy;
+  useEffect(()=>{
+    if(material&&panel.current&&!panel.current.closest("[hidden]")){
+      panel.current.focus({preventScroll:true});
+      panel.current.scrollIntoView?.({block:"nearest"});
+    }
+  },[material]);
   const [now,setNow]=useState(()=>Date.now());
   const refresh=async()=>{try{const [h,ctx]=await Promise.all([sendDelivery(locale,"list",{sessionId}),sendDelivery(locale,"context",{sessionId})]);setValue(h as History);setContext(ctx as typeof context);setLoadError("");}
     catch(error){setMaterial(null);setContext(null);setValue(null);setLoadError("unavailable");throw error;}
@@ -48,6 +59,7 @@ function SessionDelivery({locale,sessionId}:{locale:Locale;sessionId:string}){co
     return()=>{window.clearTimeout(timer);window.removeEventListener("focus",check);document.removeEventListener("visibilitychange",check);};
   },[value,material,listed,sessionId,context]);
   const prepare=async(job:DeliveryJob)=>{
+    setNotice("");
     setMaterial(null);
     if(!manualAvailable(job,sessionId,context,Date.now()))throw Error("expired");
     const result=await sendDelivery(locale,"material",{jobId:job.id}) as Manual;
@@ -56,7 +68,24 @@ function SessionDelivery({locale,sessionId}:{locale:Locale;sessionId:string}){co
   };
   const requireCurrent=()=>{if(!validAt(Date.now())){setMaterial(null);throw Error("expired");}};
   const observe=async(action:string)=>{if(material)await sendDelivery(locale,"manual",{jobId:material.job.id,observed:action});await refresh();};
-  return <section className={styles.root} dir={locale==="ar"?"rtl":"ltr"}><h3>{c.title}</h3><p>{c.policy}</p>{op.feedback}<button disabled={op.busy} onClick={()=>void op.run(refresh)}>{c.refresh}</button>
+  const verification=material?.job.purpose==="verification-code"&&material.code&&/^[0-9]{8}$/.test(material.code)?material.code:null;
+  const copy=async(kind:"code"|"link"|"message")=>{
+    setNotice("");
+    requireCurrent();
+    if(!material)return;
+    const text=kind==="code"?verification:kind==="link"?material.link:material.message;
+    if(!text)throw Error("invalid");
+    try{await navigator.clipboard.writeText(text);}
+    catch{
+      setNotice(ar?"تعذّر النسخ. حدّد النص وانسخه يدويًا.":"Copie impossible. Sélectionnez le texte et copiez-le manuellement.");
+      return;
+    }
+    requireCurrent();
+    setNotice(kind==="code"?(ar?"تم نسخ الرمز":"Code copié"):kind==="link"?(ar?"تم نسخ الرابط":"Lien copié"):(ar?"تم نسخ الرسالة":"Message copié"));
+    // A code-only copy is neither a message copy nor an assertion of delivery.
+    if(kind!=="code")await observe(kind==="link"?"copied-link":"copied-message");
+  };
+  return <section className={styles.root} dir={locale==="ar"?"rtl":"ltr"}><h3>{c.title}</h3><p>{policy}</p>{op.feedback}<button disabled={op.busy} onClick={()=>void op.run(refresh)}>{c.refresh}</button>
     {context?.a3Enabled&&<ReminderSettings locale={locale} sessionId={sessionId}/>}
     {context&&<fieldset disabled={op.busy}><legend>{c.title}</legend><p><bdi>{context.clientEmail}</bdi> · <bdi>{context.clientPhone}</bdi></p>
       <label>{c.linkChannel}<select value={linkChannel} onChange={e=>{const v=e.target.value as Channel;setLinkChannel(v);if(v==="manual-whatsapp")setCodeChannel("manual-out-of-band");}}><option value="email">{c.email}</option><option value="manual-whatsapp">{c.whatsapp}</option></select></label>
@@ -75,13 +104,23 @@ function SessionDelivery({locale,sessionId}:{locale:Locale;sessionId:string}){co
       {["queued","failed","processing"].includes(j.state)&&<button disabled={op.busy} onClick={()=>void op.run(async()=>{await sendDelivery(locale,"cancel",{jobId:j.id});setMaterial(null);await refresh();})}>{c.cancel}</button>}
     </li>)}</ul>{value.events.map(e=><p key={e.id}>{e.state==="materialized"?c.materialized:e.state==="failed"?c.eventFailed:c.pending}</p>)}
       {value.downloads.map(d=><p key={d.id}><bdi>{displayInstant(locale,d.expiresAt)}</bdi> · {d.revoked?c.obsolete:<button disabled={op.busy} onClick={()=>void op.run(async()=>{await sendDelivery(locale,"revoke",{sessionId,grantId:d.id});setMaterial(null);await refresh();})}>{c.revoke}</button>}</p>)}</>}
-    {material&&visible&&<section><h4>{c.purpose[material.job.purpose]}</h4><label>{c.copyMessage}<textarea readOnly value={material.message}/></label>{material.link&&<button disabled={op.busy} onClick={()=>void op.run(async()=>{requireCurrent();await navigator.clipboard.writeText(material.link!);await observe("copied-link");})}>{c.copyLink}</button>}
-      <button disabled={op.busy} onClick={()=>void op.run(async()=>{requireCurrent();await navigator.clipboard.writeText(material.message);await observe("copied-message");})}>{c.copyMessage}</button>
+    {material&&visible&&<section ref={panel} tabIndex={-1} aria-label={c.purpose[material.job.purpose]} style={{display:"grid",gap:"0.75rem",minWidth:0}}>
+      <h4 style={{margin:0}}>{c.purpose[material.job.purpose]}</h4>
+      {verification&&<div style={{display:"flex",alignItems:"center",flexWrap:"wrap",gap:"0.75rem"}}>
+        <strong dir="ltr" style={{fontSize:"1.5rem",fontVariantNumeric:"tabular-nums",letterSpacing:"0.12em",userSelect:"all"}}>{verification}</strong>
+        <button type="button" className={styles.primary} disabled={op.busy} onClick={()=>void op.run(()=>copy("code"))}>{ar?"نسخ الرمز":"Copier le code"}</button>
+      </div>}
+      <label>{ar?"نص الرسالة":"Texte du message"}<textarea dir="auto" rows={6} style={{minHeight:"9rem",resize:"vertical",boxSizing:"border-box"}} readOnly value={material.message}/></label>
+      <div style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:"0.5rem"}}>
+        {material.link&&<button type="button" className={styles.primary} disabled={op.busy} onClick={()=>void op.run(()=>copy("link"))}>{c.copyLink}</button>}
+        <button type="button" disabled={op.busy} onClick={()=>void op.run(()=>copy("message"))}>{c.copyMessage}</button>
       {material.whatsappUrl&&<a href={material.whatsappUrl} target="_blank" rel="noopener noreferrer" onClick={e=>{
         if(op.busy||!validAt(Date.now())){e.preventDefault();if(!op.busy)setMaterial(null);return;}
         void op.run(()=>observe("whatsapp-open-requested"));
       }}>{c.open}</a>}
-      <button disabled={op.busy} onClick={()=>void op.run(async()=>{requireCurrent();await observe("reported-sent");})}>{c.reported}</button><p>{c.policy}</p></section>}
+      </div>
+      <div role="status" aria-live="polite">{notice}</div>
+      <button disabled={op.busy} onClick={()=>void op.run(async()=>{requireCurrent();await observe("reported-sent");})}>{c.reported}</button><p>{policy}</p></section>}
   </section>;
 }
 export function DeliveryDashboard({locale}:{locale:Locale}){const c=deliveryCopy(locale),op=useAction(locale),[page,setPage]=useState(1),[filter,setFilter]=useState("all"),[value,setValue]=useState<{items:DeliveryJob[];total:number}|null>(null),[selected,setSelected]=useState(""),[loadError,setLoadError]=useState(false);
