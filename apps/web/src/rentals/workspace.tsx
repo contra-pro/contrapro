@@ -1,4 +1,5 @@
 "use client";
+import {detailTab,rememberDetailTab} from "./detail-tab";
 import {ClientForm} from "../components/client-form";
 import type {ClientPermissions} from "../../../../packages/application/src/clients";
 import Link from "next/link";
@@ -283,12 +284,22 @@ export function RentalDetailScreen({ identity=null, locale, id, send = sendRenta
   const checkWorkflow=useCallback(async()=>{const value=readWorkflow(await send(locale,{action:'workflow',id}));if(value.rentalVersion!==displayedVersion)throw Error('conflict');setWorkflow(value);setWorkflowFailed(false);return value;},[locale,id,send,displayedVersion]);
   useEffect(()=>{if(!workflowEnabled||!displayedVersion)return;let live=true;void send(locale,{action:'workflow',id}).then(value=>{if(live){setWorkflow(readWorkflow(value));setWorkflowFailed(false);}}).catch(()=>{if(live)setWorkflowFailed(true);});return()=>{live=false;};},[workflowEnabled,displayedVersion,locale,id,send,generation]);
   const [signedFor,setSignedFor]=useState("");
-  const [tab,setTab]=useState("resume");
+  const [tab,selectTab]=useState("resume");
+  function setTab(key:string){
+    selectTab(key);
+    rememberDetailTab(key);
+  }
   const [documentEpoch,refreshDocuments]=useState(0);
   const [quick,setQuick]=useState(false);
   const issueOnce=useRef("");
   const [afterDeparture,setAfterDeparture]=useState(false);
-  useEffect(()=>{if(window.location.hash==="#documents"){window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search);void Promise.resolve().then(()=>setTab("documents"));}else if(window.location.hash==="#review"){window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search);void Promise.resolve().then(()=>setTab("actions"));}},[id]);
+  useEffect(()=>{
+    let live=true;
+    const restore=()=>{if(live)selectTab(detailTab(window.location.hash));};
+    void Promise.resolve().then(restore);
+    window.addEventListener("hashchange",restore);
+    return ()=>{live=false;window.removeEventListener("hashchange",restore);};
+  },[id]);
   const command=useRef<object|null>(null);
   const [unresolvedCommand,setUnresolvedCommand]=useState<object|null>(null);
   const [document, setDocument] = useState<unknown>(undefined); const flight = useRef(false); const alive = useRef(true);

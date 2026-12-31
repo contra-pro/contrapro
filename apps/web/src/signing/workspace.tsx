@@ -86,11 +86,15 @@ export function AgencySigning({amendments=[],contractRef,claimSession,locale,ren
     return contractRef??(locale==="ar"?"وثيقة":"Document");
   }
   const sequence=useRef(0);
+  const host=useRef<HTMLElement>(null);
+  const follow=useRef("");
+  const accepted=useRef(new Set<string>());
   const refresh=useCallback(()=>{
     const current=++sequence.current;
     return sendSigning(locale,"list",{rentalId}).then(result=>{
       if(current!==sequence.current)return;
       if(!Array.isArray(result)||result.some(s=>!s||s.rentalId!==rentalId))throw Error("unavailable");
+      if(result.some(s=>s.state==="awaiting_agency"&&accepted.current.has(s.id)))throw Error("unavailable");
       setInvite(old=>old&&old.rentalId===rentalId&&result.some(row=>row.id===old.sessionId&&row.state==="awaiting_client")?old:null);
       setSessions(result);setLoadError(null);
     }).catch((error:unknown)=>{
@@ -100,30 +104,67 @@ export function AgencySigning({amendments=[],contractRef,claimSession,locale,ren
     });
   },[locale,rentalId]);
   useEffect(()=>{const counter=sequence;void refresh();return()=>{counter.current++;};},[refresh]);
+  const waiting=sessions?.some(s=>s.state==="awaiting_client");
   useEffect(()=>{
-    if(!active||active.state!=="awaiting_client")return;
-    const refreshWhenVisible=()=>{if(document.visibilityState==="visible"&&!op.busy)void refresh();};
-    window.addEventListener("focus",refreshWhenVisible);
-    return()=>window.removeEventListener("focus",refreshWhenVisible);
-  },[active,op.busy,refresh]);
-  async function command(action:string,input:object){if(action==="create"&&(!canStart||!eligible.some(a=>a.id===(input as {artifactId?:unknown}).artifactId)))throw Error("modified-document");const value=await sendSigning(locale,action,op.command(action,input));await refresh();return value;}
+    if(!waiting||op.busy)return;
+    let reading=false,live=true;
+    const check=()=>{
+      const element=host.current;
+      if(!live||reading||!element||element.closest("[hidden]")||document.visibilityState!=="visible")return;
+      reading=true;
+      void refresh().finally(()=>{reading=false;});
+    };
+    const timer=window.setInterval(check,15000);
+    window.addEventListener("focus",check);
+    document.addEventListener("visibilitychange",check);
+    return()=>{live=false;window.clearInterval(timer);window.removeEventListener("focus",check);document.removeEventListener("visibilitychange",check);};
+  },[waiting,op.busy,refresh]);
+  useEffect(()=>{
+    if(op.busy||!follow.current||!host.current)return;
+    const id=follow.current;
+    const el=Array.from(host.current.querySelectorAll<HTMLElement>("[data-sign-next]")).find(node=>node.dataset.signNext===id);
+    if(!el)return;
+    follow.current="";
+    if(el.closest("[hidden]"))return;
+    el.focus({preventScroll:true});
+    el.scrollIntoView?.({block:"center"});
+  },[op.busy,sessions]);
+  async function command(action:string,input:object){
+    if(action==="create"&&(!canStart||!eligible.some(a=>a.id===(input as {artifactId?:unknown}).artifactId)))throw Error("modified-document");
+    const id="sessionId" in input&&typeof input.sessionId==="string"?input.sessionId:"";
+    if(action==="agency-sign"&&accepted.current.has(id))return refresh();
+    // Discard any list request that started before the mutation.
+    ++sequence.current;
+    const value=await sendSigning(locale,action,op.command(action,input));
+    if(id&&["agency-sign","invite","renew"].includes(action)){
+      if(action==="agency-sign"){
+        accepted.current.add(id);
+        setSessions(null);
+      }
+      setBlob(null);
+      follow.current=id;
+    }
+    await refresh();
+    return value;
+  }
   useEffect(()=>{
     if(!claimSession||!currentPdf||!canStart||op.busy||(!sessions&&!loadError))return;
     if(!claimSession(currentPdf.id)||loadError||!sessions||sessions.length||active||assurance!=="simple")return;
     void op.run(async()=>{await command("create",{artifactId:currentPdf.id,assurance:"simple",providerId:null});});
   });
-  return <section className={styles.root} dir={locale==="ar"?"rtl":"ltr"}><h2>{related.length?(locale==="ar"?"الوثائق والتوقيعات":"Documents et signatures"):c.title}</h2>{op.feedback}{loadError&&<p role="alert">{c.errors[loadError]}</p>}
+  return <section ref={host} className={styles.root} dir={locale==="ar"?"rtl":"ltr"}><h2>{related.length?(locale==="ar"?"الوثائق والتوقيعات":"Documents et signatures"):c.title}</h2>{op.feedback}{loadError&&<p role="alert">{c.errors[loadError]}</p>}
     <fieldset hidden={!!active||!eligible.length} disabled={op.busy||!canStart||!!loadError||sessions===null}><legend>{c.start}</legend>{chosen&&<strong><bdi>{documentName(chosen)}</bdi></strong>}<details open={eligible.length>1||!chosen}><summary>{locale==="ar"?"خيارات التوقيع":"Options de signature"}</summary><label>{c.artifact}<select value={chosen} onChange={e=>setSelected(e.target.value)}><option value="">—</option>{eligible.map(a=><option key={a.id} value={a.id}>{a.rentalVersion} · {dateTime(locale,a.createdAt)}</option>)}</select></label>
       <label>{c.assurance}<select value={assurance} onChange={e=>setAssurance(e.target.value as Assurance)}><option value="simple">{c.simple}</option><option disabled value="external-advanced">{c.advanced}</option><option disabled value="external-qualified-requested">{c.qualified}</option></select></label></details>
       <button className={styles.primary} disabled={!chosen||!eligible.some(a=>a.id===chosen)} onClick={()=>void op.run(async()=>{await command("create",{artifactId:chosen,assurance,providerId:null});requestAnimationFrame(()=>window.document.querySelector<HTMLElement>("[data-sign-active]")?.scrollIntoView?.({block:"center"}));})}>{locale==="ar"?"بدء التوقيع":"Commencer la signature"}</button>
-    </fieldset><button disabled={op.busy} onClick={()=>void op.run(refresh)}>{c.reload}</button>{blob&&<FilePreview blob={blob} locale={locale} close={()=>setBlob(null)}/>}{loadError?null:!sessions?<p role="status">{c.loading}</p>:!sessions.length?<p>{c.empty}</p>:[...sessions].sort((a,b)=>Number(b.id===active?.id)-Number(a.id===active?.id)).map(s=><article key={s.id}>
+    </fieldset><button disabled={op.busy} onClick={()=>void op.run(refresh)}>{c.reload}</button>{blob&&<FilePreview blob={blob} locale={locale} close={()=>setBlob(null)}/>}{loadError?null:!sessions?<p role="status">{c.loading}</p>:!sessions.length?<p>{c.empty}</p>:[...sessions].sort((a,b)=>Number(b.id===active?.id)-Number(a.id===active?.id)).map(s=><article key={s.id+":"+s.state+":"+s.version}>
       <h3><bdi>{documentName(s.artifactId??s.original?.id,s.id)}</bdi></h3>
       <p><StatusBadge tone={s.state==="completed"?"success":"neutral"}>{c.states[s.state]}</StatusBadge></p>
       {s.original?.createdAt&&<p>{locale==="ar"?"نسخة الوثيقة":"Version du document"} <bdi>{s.original.rentalVersion}</bdi> · <bdi>{dateTime(locale,s.original.createdAt)}</bdi></p>}
       {s.clientSignature?.at&&<p>{locale==="ar"?"توقيع العميل":"Signature client"} · <bdi>{dateTime(locale,s.clientSignature.at)}</bdi></p>}{s.state!=="completed"&&<SignatureSteps locale={locale} state={s.state}/>}{s.state!=="completed"&&<p>{c.expires}: <bdi>{dateTime(locale,s.expiresAt)}</bdi></p>}
       {s.state!=="completed"&&<button data-sign-active={s.state==="awaiting_agency"?true:undefined} className={s.state==="awaiting_agency"?styles.primary:undefined} disabled={op.busy} onClick={()=>void op.run(async()=>setBlob(await sendSigning(locale,"document",{sessionId:s.id},undefined,true) as Blob))}>{c.preview}</button>}
       {s.state==="awaiting_agency"&&<SignatureCapture key={`${s.id}:${s.version}`} locale={locale} documentLocale={s.locale} checksum={s.original.checksum} disabled={op.busy} onSign={value=>void op.run(async()=>{await command("agency-sign",{sessionId:s.id,version:s.version,capture:value});})}/>}
-      {s.state==="agency_signed"&&<button data-primary={s.state==="agency_signed"} disabled={op.busy} onClick={()=>void op.run(async()=>{const v=await command(s.state==="agency_signed"?"invite":"renew",{sessionId:s.id,version:s.version}) as {url:string;code:string};if(!deliveryEnabled)setInvite({...v,sessionId:s.id,rentalId});})}>{s.state==="agency_signed"?c.invite:c.renew}</button>}
+      {s.state==="agency_signed"&&<p role="status">{locale==="ar"?"وقّعت الوكالة. حضّر الآن دعوة العميل.":"Signature de l’agence enregistrée. Préparez maintenant l’invitation du client."}</p>}
+      {s.state==="agency_signed"&&<button data-sign-next={s.id} data-primary={s.state==="agency_signed"} disabled={op.busy} onClick={()=>void op.run(async()=>{const v=await command(s.state==="agency_signed"?"invite":"renew",{sessionId:s.id,version:s.version}) as {url:string;code:string};if(!deliveryEnabled)setInvite({...v,sessionId:s.id,rentalId});})}>{s.state==="agency_signed"?c.invite:c.renew}</button>}
       {s.recoveryAvailable&&s.state==="awaiting_client"&&<button disabled={op.busy} onClick={()=>void op.run(async()=>{await command("revoke-invitation",{sessionId:s.id,version:s.version});setInvite(null);})}>{locale==="ar"?"إبطال الدعوة الحالية":"Révoquer l’invitation actuelle"}</button>}
       {["client_signed","finalization_pending","reconciliation_required"].includes(s.state)&&<button className={styles.primary} disabled={op.busy} onClick={()=>void op.run(async()=>{await sendSigning(locale,"finalize",{sessionId:s.id});await refresh();})}>{c.finalize}</button>}
       {s.state==="completed"&&<><p role="status">{c.complete}</p><button className={styles.primary} disabled={op.busy} onClick={()=>void op.run(async()=>{
@@ -137,6 +178,9 @@ export function AgencySigning({amendments=[],contractRef,claimSession,locale,ren
         {s.state==="completed"&&<button disabled={op.busy} onClick={()=>void op.run(async()=>setBlob(await sendSigning(locale,"document",{sessionId:s.id},undefined,true) as Blob))}>{c.preview}</button>}
       {!["completed","expired","declined","cancelled","failed"].includes(s.state)&&<button disabled={op.busy} onClick={()=>void op.run(async()=>{await command("cancel",{sessionId:s.id,version:s.version});setInvite(null);})}>{c.cancel}</button>}
       <button disabled={op.busy} onClick={()=>void op.run(async()=>setBlob(await sendSigning(locale,"evidence",{sessionId:s.id},undefined,true) as Blob))}>{c.evidence}</button></details>
+      {s.state==="awaiting_client"&&<p tabIndex={-1} role="status" data-sign-next={s.id}>{deliveryEnabled
+        ?(locale==="ar"?"بانتظار توقيع العميل. راجع عمليات التسليم أدناه وأرسل الرابط والرمز بشكل منفصل.":"En attente de la signature du client. Vérifiez les livraisons ci-dessous et transmettez le lien et le code séparément.")
+        :(locale==="ar"?"بانتظار توقيع العميل. شارك الرابط والرمز بشكل منفصل.":"En attente de la signature du client. Partagez le lien et le code séparément.")}</p>}
       {deliveryEnabled&&<DeliveryPanel key={`${s.id}:${s.version}`} locale={locale} sessionId={s.id}/>}
     </article>)}{invite&&invite.rentalId===rentalId&&sessions?.some(row=>row.id===invite.sessionId&&row.state==="awaiting_client")&&<ManualInvitation key={invite.url} locale={locale} url={invite.url} code={invite.code}/>}</section>;
 }
