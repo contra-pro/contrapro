@@ -1,4 +1,5 @@
 "use client";
+import board from "./delivery-board.module.css";
 import downloadStyles from "./download.module.css";
 import {rentalDateTime as displayInstant} from "../i18n/presentation";
 import {manualAvailable,matchingManual} from "./manual-access";
@@ -43,6 +44,9 @@ function SessionDelivery({locale,sessionId}:{locale:Locale;sessionId:string}){co
   useEffect(()=>{
     if(!value)return;
     const deadlines=value.jobs.filter(j=>j.channel!=="email").map(j=>Date.parse(j.expiresAt));
+    for(const job of value.jobs){
+      if(job.purpose==="reminder"&&job.channel!=="email")deadlines.push(Date.parse(job.notBefore));
+    }
     if(material)deadlines.push(Date.parse(material.job.expiresAt));
     if(context?.invitationExpiresAt)deadlines.push(Date.parse(context.invitationExpiresAt));
     let timer:number|undefined;
@@ -96,6 +100,12 @@ function SessionDelivery({locale,sessionId}:{locale:Locale;sessionId:string}){co
       {context.hasFinal&&context.a3Enabled&&<button onClick={()=>void op.run(async()=>{await sendDelivery(locale,"recover-final-event",{sessionId});await refresh();})}>{locale==="ar"?"إعادة تجهيز إشعار المستند النهائي":"Reprendre la préparation de livraison finale"}</button>}
     </fieldset>}
     {loadError?<p role="alert">{c.errors[loadError as keyof typeof c.errors]??c.errors.unavailable}</p>:!value?<p role="status">{c.loading}</p>:<>{!value.jobs.length&&<p>{c.empty}</p>}<ul>{value.jobs.map(j=><li key={j.id}><b>{c.purpose[j.purpose]}</b> · {j.channel==="email"?c.states[j.state]:j.state==="cancelled"?c.states.cancelled:c.manual[j.manualStatus]}<p>{c.expires}: <bdi>{displayInstant(locale,j.expiresAt)}</bdi></p>{j.obsolete&&<p>{c.obsolete}</p>}{j.state==="uncertain"&&<p>{c.uncertain}</p>}
+      {j.purpose==="reminder"&&j.channel!=="email"&&!j.obsolete&&j.state!=="cancelled"&&
+        context?.state==="awaiting_client"&&Date.parse(j.expiresAt)>now&&
+        (context.invitationExpiresAt===undefined||Date.parse(context.invitationExpiresAt??"")>now)&&
+        (!Number.isFinite(Date.parse(j.notBefore))||Date.parse(j.notBefore)>=Math.min(Date.parse(j.expiresAt),context.invitationExpiresAt?Date.parse(context.invitationExpiresAt):Infinity)
+          ?<p>{ar?"لا يوجد موعد صالح لهذا التذكير. تحقّق من الدعوة.":"Aucun horaire valide pour ce rappel. Vérifiez l’invitation."}</p>
+          :Date.parse(j.notBefore)>now&&<p>{ar?"يمكن مشاركة التذكير يدويًا ابتداءً من":"Partage manuel disponible à partir du"} <bdi>{displayInstant(locale,j.notBefore)}</bdi></p>)}
       {manualAvailable(j,sessionId,context,now)&&<button disabled={op.busy} onClick={()=>void op.run(()=>prepare(j))}>{c.prepare}</button>}
       {j.errorCode&&<p>{locale==="ar"?"تعذر الإرسال أو تأكيد نتيجته. راجع الحالة قبل المحاولة.":"Échec d’envoi ou résultat non confirmé. Vérifiez la disposition avant toute reprise."}</p>}
       {context?.a3Enabled&&j.state==="uncertain"&&<UncertainRecovery locale={locale} jobId={j.id} refresh={refresh}/>}
@@ -124,14 +134,80 @@ function SessionDelivery({locale,sessionId}:{locale:Locale;sessionId:string}){co
       <button disabled={op.busy} onClick={()=>void op.run(async()=>{requireCurrent();await observe("reported-sent");})}>{c.reported}</button><p>{policy}</p></section>}
   </section>;
 }
-export function DeliveryDashboard({locale}:{locale:Locale}){const c=deliveryCopy(locale),op=useAction(locale),[page,setPage]=useState(1),[filter,setFilter]=useState("all"),[value,setValue]=useState<{items:DeliveryJob[];total:number}|null>(null),[selected,setSelected]=useState(""),[loadError,setLoadError]=useState(false);
+export function DeliveryDashboard({locale}:{locale:Locale}){const c=deliveryCopy(locale),[page,setPage]=useState(1),[filter,setFilter]=useState("all"),[value,setValue]=useState<{items:DeliveryJob[];total:number}|null>(null),[selected,setSelected]=useState(""),[loadError,setLoadError]=useState(false);
   const [refreshCount,refresh]=useState(0);
   function clearPage(){setSelected("");setLoadError(false);setValue(null);}
   useEffect(()=>{let live=true;sendDelivery(locale,"dashboard",{page,filter}).then(v=>{if(live){const result=v as NonNullable<typeof value>;if(!result||!Array.isArray(result.items)||!Number.isSafeInteger(result.total)||result.total<result.items.length||result.items.some(j=>!j||!j.id||typeof j.purpose!=="string"))throw Error("unavailable");setValue(result);setLoadError(false);}}).catch(()=>{if(live)setLoadError(true);});return()=>{live=false;};},[locale,page,filter,refreshCount]);
-  return <div className={styles.root} dir={locale==="ar"?"rtl":"ltr"}>{op.feedback}<label>{c.title}<select value={filter} onChange={e=>{clearPage();setFilter(e.target.value);setPage(1);}}><option value="all">{c.all}</option>{Object.entries(c.states).map(([key,text])=><option key={key} value={key}>{text}</option>)}</select></label>
-    <button disabled={op.busy} onClick={()=>{clearPage();refresh(n=>n+1);}}>{c.refresh}</button>
-    {loadError?<p role="alert">{c.errors.unavailable}</p>:!value?<p role="status">{c.loading}</p>:<><ul>{value.items.map(j=><li key={j.id}>{c.purpose[j.purpose]} · {j.channel==="email"?c.states[j.state]:c.manual[j.manualStatus]}{j.sessionId&&<button onClick={()=>setSelected(j.sessionId)}>{c.details}</button>}{j.rentalId&&<Link href={`/${locale}/app/rentals/${j.rentalId}`} prefetch={false}>{j.rentalId}</Link>}</li>)}</ul>{!value.items.length&&<p>{c.empty}</p>}<button disabled={page===1} onClick={()=>{clearPage();setPage(page-1);}}>{c.previous}</button><button disabled={page*20>=value.total} onClick={()=>{clearPage();setPage(page+1);}}>{c.next}</button></>}
-    {selected&&<DeliveryPanel key={selected} locale={locale} sessionId={selected}/>}</div>;
+  const ar=locale==="ar";
+  const [now,setNow]=useState(()=>Date.now());
+  useEffect(()=>{
+    if(!value)return;
+    let timer:number|undefined;
+    const check=()=>{
+      window.clearTimeout(timer);
+      const time=Date.now();
+      setNow(time);
+      const next=value.items.flatMap(j=>[Date.parse(j.notBefore),Date.parse(j.expiresAt)])
+        .reduce((min,t)=>t>time?Math.min(min,t):min,Infinity);
+      if(Number.isFinite(next))timer=window.setTimeout(check,Math.min(2147483647,next-time+1));
+    };
+    check();
+    window.addEventListener("focus",check);
+    return()=>{window.removeEventListener("focus",check);window.clearTimeout(timer);};
+  },[value]);
+  return <div className={board.root} dir={ar?"rtl":"ltr"}>
+    <div className={board.tools}>
+      <label>{ar?"تصفية حسب الحالة":"Filtrer par état"}<select value={filter} onChange={e=>{clearPage();setFilter(e.target.value);setPage(1);}}>
+        <option value="all">{c.all}</option>
+        {Object.entries(c.states).map(([key,text])=><option key={key} value={key}>{text}</option>)}
+      </select></label>
+      <button type="button" onClick={()=>{clearPage();refresh(n=>n+1);}}>{c.refresh}</button>
+    </div>
+    {loadError?<p role="alert">{c.errors.unavailable}</p>:!value?<p role="status">{c.loading}</p>:<>
+      <div className={board.summary} role="status">
+        <strong>{ar?"عدد النتائج":"Résultats"} · {value.total}</strong>
+        <span>{ar?"نسخ الرابط لا يؤكد استلامه.":"La copie d’un lien ne confirme pas sa réception."}</span>
+      </div>
+      {!value.items.length?<p>{c.empty}</p>:<ul className={board.list}>
+        {value.items.map(j=>{
+          const manual=j.channel!=="email";
+          const state=(["cancelled","failed","bounced","uncertain","processing","delivered","accepted"] as string[]).includes(j.state)||!manual
+            ?c.states[j.state]:c.manual[j.manualStatus]??c.states[j.state];
+          const scheduled=j.purpose==="reminder"&&j.state==="queued"&&!j.obsolete&&Date.parse(j.notBefore)>now&&Date.parse(j.notBefore)<Date.parse(j.expiresAt);
+          const expired=Date.parse(j.expiresAt)<=now;
+          const channel=j.channel==="email"?c.email:j.channel==="manual-whatsapp"?c.whatsapp:c.separate;
+          const tone=j.state==="cancelled"||j.obsolete||expired?board.inactive:
+            ["failed","bounced","uncertain"].includes(j.state)?board.warning:board.normal;
+          const open=selected===j.id;
+          const ref=j.rentalId&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(j.rentalId)?j.rentalId:null;
+          return <li key={j.id}>
+            <div className={board.row}>
+              <div className={board.info}>
+                <strong>{c.purpose[j.purpose]??(ar?"دعوة الفريق":"Invitation équipe")}</strong>
+                <span>{channel}</span>
+                {scheduled&&<span>{ar?"موعد التذكير":"Rappel prévu"} · <bdi>{displayInstant(locale,j.notBefore)}</bdi></span>}
+                {j.state!=="cancelled"&&j.obsolete?<span>{c.obsolete}</span>:
+                  j.state!=="cancelled"&&Number.isFinite(Date.parse(j.expiresAt))&&<span>{expired?(ar?"انتهت الصلاحية":"Expiré le"):c.expires} · <bdi>{displayInstant(locale,j.expiresAt)}</bdi></span>}
+              </div>
+              <span className={tone}>{scheduled?(ar?"مجدول":"Programmé"):state}</span>
+              <div className={board.actions}>
+                {j.rentalId&&<Link href={`/${locale}/app/rentals/${j.rentalId}#documents`} prefetch={false}>{ar?"فتح العقد":"Voir le contrat"}{ref&&<> · <bdi>{ref}</bdi></>}</Link>}
+                {j.sessionId&&<button type="button" aria-expanded={open} onClick={()=>setSelected(open?"":j.id)}>
+                  {open?(ar?"إغلاق التفاصيل":"Fermer"):(ar?"التفاصيل":"Détails")}
+                </button>}
+              </div>
+            </div>
+            {open&&j.sessionId&&<DeliveryPanel key={j.sessionId} locale={locale} sessionId={j.sessionId}/>}
+          </li>;
+        })}
+      </ul>}
+      {(value.total>20||page>1)&&<div className={board.pages}>
+        <button type="button" disabled={page===1} onClick={()=>{clearPage();setPage(page-1);}}>{c.previous}</button>
+        <span>{ar?"الصفحة":"Page"} {page}</span>
+        <button type="button" disabled={page*20>=value.total} onClick={()=>{clearPage();setPage(page+1);}}>{c.next}</button>
+      </div>}
+    </>}
+  </div>;
 }
 export function FinalContractAccess({locale}:{locale:Locale}){
   const [grant,setGrant]=useState({token:"",sequence:0});
