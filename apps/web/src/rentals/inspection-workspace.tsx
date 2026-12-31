@@ -31,20 +31,34 @@ export function readInspectionHistory(value: unknown): InspectionHistory {
   }
   return value as InspectionHistory;
 }
-export function RentalInspectionPanel({ returnHost, locale, rental, send, onSaved, onBusyChange }: { returnHost?:HTMLElement|null; locale: Locale; rental: RentalView; send: Sender; onSaved: () => void; onBusyChange?: (busy: boolean) => void }) {
+export function RentalInspectionPanel({ departureHost, receiptOnly=false, returnHost, locale, rental, send, onSaved, onBusyChange }: { departureHost?:HTMLElement|null; receiptOnly?:boolean; returnHost?:HTMLElement|null; locale: Locale; rental: RentalView; send: Sender; onSaved: () => void; onBusyChange?: (busy: boolean) => void }) {
   const copy = inspectionCopy(locale), general = rentalMessages(locale);
   const [data, setData] = useState<InspectionHistory | null>(null), [failed, setFailed] = useState(false), [generation, reload] = useState(0);
   useEffect(() => { let alive = true; send(locale, { action: "inspections", id: rental.id }).then(value => {
     if (alive) { setData(readInspectionHistory(value)); setFailed(false); }
   }).catch(() => { if (alive) setFailed(true); }); return () => { alive = false; }; }, [locale, rental.id, rental.version, send, generation]);
+  const departure=data?.items.find(item=>item.stage==="departure")?.payload;
+  const ar=locale==="ar";
+  const record=departure ? <div className={trip.readings} data-departure-record="">
+    <div>{ar?"وقت التسليم الفعلي":"Départ effectif"}<strong><bdi>{dateTime(locale,departure.occurredAt)}</bdi></strong></div>
+    <div>{ar?"العداد عند التسليم":"Kilométrage au départ"}<strong><bdi dir="ltr">{departure.mileage} km</bdi></strong></div>
+    <div>{ar?"الوقود عند التسليم":"Carburant au départ"}<strong><bdi dir="ltr">{departure.fuelLevel}/4</bdi></strong></div>
+  </div> : <p>{ar?"بيانات فحص التسليم غير متاحة":"Relevé de départ indisponible"}</p>;
+  const destination=rental.state==="en_cours"?departureHost:null;
   const returned=data?.items.find(item=>item.stage==="return")?.payload.occurredAt;
   const summary=returnHost&&rental.state==="termine"?createPortal(<bdi>{failed?general.unavailable:!data?general.loading:returned?dateTime(locale,returned):"—"}</bdi>,returnHost):null;
+  if (destination && (failed||!data)) return createPortal(failed
+    ? <div role="alert"><p>{ar?"تعذر تحميل بيانات التسليم":"Impossible de charger le relevé de départ"}</p>
+      <button type="button" onClick={()=>{setFailed(false);reload(x=>x+1);}}>{copy.reload}</button></div>
+    : <p role="status">{general.loading}</p>,destination);
   if (failed) return <section role="alert">{summary}<p>{general.unavailable}</p><button onClick={() => { setFailed(false); reload(x => x + 1); }}>{copy.reload}</button></section>;
   if (!data) return <p role="status">{summary}{general.loading}</p>;
+  if (receiptOnly && rental.state==="en_cours") return destination?createPortal(record,destination):record;
   const stage = rental.state === "confirme" ? "departure" : rental.state === "en_cours" ? "return" : null;
   const unavailable=stage==="departure"&&(rental.physicalUnavailable||data.physicallyOut||data.vehicle.state!=="active"||data.vehicle.rentalStatus!=="available");
-  return <section className={styles.panel+" "+trip.inspection} dir={locale === "ar" ? "rtl" : "ltr"}>{summary}<h3><ActionIcon name="car"/>{stage?copy[stage]:copy.title}</h3>
+  return <section className={styles.panel+" "+trip.inspection} dir={locale === "ar" ? "rtl" : "ltr"}>{summary}{destination&&createPortal(record,destination)}<h3><ActionIcon name="car"/>{stage?copy[stage]:copy.title}</h3>
     {stage==="return"&&data.items.some(i=>i.stage==="departure")&&<p>{locale==="ar"?"سُجّل التسليم. أكمل هذا الفحص عند استرجاع السيارة.":"Départ enregistré. Complétez cette inspection quand le client rend le véhicule."}</p>}
+    {stage==="return"&&departure&&record}
     {unavailable&&<p role="alert">{copy.errors["vehicle-operationally-unavailable"]}</p>}
     <p className={trip.vehicle}>{copy.operational}: {copy.statuses[data.vehicle.rentalStatus as keyof typeof copy.statuses]}{data.vehicle.state === "archived" ? ` · ${copy.archived}` : ""} · {copy.physical}: {data.physicallyOut ? copy.occupied : copy.returned}</p>
     {stage && !unavailable && <InspectionForm key={`${rental.id}:${rental.version}:${generation}`} locale={locale} rental={rental} data={data} stage={stage} send={send} onSaved={onSaved} {...(onBusyChange ? { onBusyChange } : {})} onReload={() => { setData(null); onSaved(); }} />}

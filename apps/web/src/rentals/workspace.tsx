@@ -292,6 +292,7 @@ export function RentalDetailScreen({ identity=null, locale, id, send = sendRenta
   const [approved, approve] = useState(false), [returned, returnVehicle] = useState(false), [end, setEnd] = useState(""), [driver, setDriver] = useState("");
   const [previewReady,setPreviewReady]=useState(false),[workflow,setWorkflow]=useState<Workflow|null>(null),[workflowFailed,setWorkflowFailed]=useState(false);
   const [handoverHost,setHandoverHost]=useState<HTMLDivElement|null>(null);
+  const [departureHost,setDepartureHost]=useState<HTMLElement|null>(null);
   const [returnHost,setReturnHost]=useState<HTMLElement|null>(null);
   const [settlementHost,setSettlementHost]=useState<HTMLDivElement|null>(null);
   const displayedVersion=rental?.version,w=workflowCopy(locale);
@@ -407,10 +408,13 @@ export function RentalDetailScreen({ identity=null, locale, id, send = sendRenta
       <HandoverGuide locale={locale} signed={!!signed} canReview={!!(signingEnabled&&documentsEnabled)}
         inspecting={current==="actions"} unavailable={!!rental.physicalUnavailable}
         planned={dateTime(locale,rental.starts_at)} navigate={guideTo}/>}
-    {rental.state==="en_cours"&&!blocked&&current==="resume"&&<section className={styles.panel} data-next-step>
-      <h3>{ar?"الخطوة التالية":"Prochaine étape"}</h3>
-      <p>{ar?"الكراء جارٍ. سجّل الإرجاع عندما يعيد العميل السيارة.":"Location en cours. Enregistrez le retour quand le client rend le véhicule."}</p>
-      <button type="button" className={styles.next} onClick={()=>guideTo("actions")}>{ar?"فتح استمارة الإرجاع":"Ouvrir la fiche de retour"}</button>
+    {rental.state==="en_cours"&&!blocked&&current==="resume"&&<section className={trip.ongoing} data-next-step>
+      <div className={trip.tripHead}>
+        <div><h3><ActionIcon name="car"/>{ar?"الكراء جارٍ":"Location en cours"}</h3>
+        <p>{ar?"الإرجاع المتوقع":"Retour prévu"} · <bdi>{dateTime(locale,rental.ends_at)}</bdi></p></div>
+        <button type="button" className={styles.next} onClick={()=>guideTo("actions")}>{ar?"فتح استمارة الإرجاع":"Ouvrir la fiche de retour"}</button>
+      </div>
+      {inspectionsEnabled&&<div ref={setDepartureHost}/>}
     </section>}
     {rental.state==="termine"&&a1Enabled&&!blocked&&<div ref={setSettlementHost} hidden={current==="finance"} className={styles.settlement}/>}
     <nav className={`detail-navigation ${styles.tabs}`} aria-label={locale==="ar"?"أقسام العقد":"Sections du contrat"}>{tabs.map(([key,label])=><button key={key} type="button" aria-current={current===key?"true":undefined} onClick={()=>{issueOnce.current="";setTab(key);if(feedback.message===copy.saved)feedback.setMessage("");}}>{label}</button>)}</nav>
@@ -432,15 +436,20 @@ export function RentalDetailScreen({ identity=null, locale, id, send = sendRenta
     {a1Enabled&&!draft&&<div ref={setBalanceHost} className={trip.balance}/>}
     {workflowEnabled&&(!workflowCurrent?<p role="status">{!workflowFailed&&!workflow?(ar?"تحميل تفاصيل العقد…":"Chargement du détail…"):w.unknown}</p>:!draft&&<section className={trip.record} aria-label={locale==='ar'?'ملخص قبل العملية':'Récapitulatif avant opération'}><dl><dt>{w.signed}</dt><dd>{workflow.completedSignatures??"—"}</dd><dt>{w.pending}</dt><dd>{workflow.pendingSignatures??"—"}</dd></dl>{reserved&&<details><summary>{ar?"التوقيعات والتمديد":"Signatures et prolongation"}</summary><p>{w.renewal}</p></details>}</section>)}</div>
     {rental.physicalUnavailable && <p role="alert">{copy.physical}</p>}
-    <div {...pane("actions")} hidden={current!=="actions"||draft||(late&&!pending)}>{inspectionsEnabled&&afterDeparture&&rental.state==="en_cours"&&<section className={styles.panel}>
-      <h3>{ar?"تم تسليم السيارة":"Départ enregistré"}</h3>
-      {workflowCurrent&&<p>{workflow.primaryLabel} · {workflow.vehicleLabel}</p>}
-      <p>{ar?"الإرجاع المتوقع":"Retour prévu"} · {dateTime(locale,rental.ends_at)}</p>
+    <div {...pane("actions")} hidden={current!=="actions"||draft||(late&&!pending)}>{inspectionsEnabled&&afterDeparture&&rental.state==="en_cours"&&<section className={trip.ongoing}>
+      <div className={trip.tripHead}>
+        <div><h3 role="status"><ActionIcon name="check"/>{ar?"تم تسليم السيارة":"Départ enregistré"}</h3>
+        {workflowCurrent&&<p><bdi>{workflow.primaryLabel}</bdi> · <bdi>{workflow.vehicleLabel}</bdi></p>}</div>
+        <div>{ar?"الإرجاع المتوقع":"Retour prévu"}<br/><strong><bdi>{dateTime(locale,rental.ends_at)}</bdi></strong></div>
+      </div>
+      <div ref={current==="actions"?setDepartureHost:null}/>
       {a1Enabled&&<div ref={setHandoverHost}/>}
-      {a1Enabled&&<button type="button" onClick={()=>guideTo("finance")}>{ar?"الدفعات والضمان":"Consulter le solde et la caution"}</button>}
-      <button type="button" className={styles.next} onClick={()=>setAfterDeparture(false)}>{ar?"فتح استمارة الإرجاع":"Ouvrir la fiche de retour"}</button>
+      <div className={trip.tripButtons}>
+        {a1Enabled&&<button type="button" onClick={()=>guideTo("finance")}>{ar?"الدفعات والضمان":"Consulter le solde et la caution"}</button>}
+        <button type="button" className={styles.next} onClick={()=>setAfterDeparture(false)}>{ar?"فتح استمارة الإرجاع":"Ouvrir la fiche de retour"}</button>
+      </div>
     </section>}
-    {inspectionsEnabled && !(afterDeparture&&rental.state==="en_cours") && <RentalInspectionPanel returnHost={returnHost} key={`inspections:${id}:${rental.version}`} locale={locale} rental={rental} send={send} onBusyChange={busy => { flight.current = busy; setPending(busy); }} onSaved={() => { setAfterDeparture(rental.state==="confirme");setRental(null); setDocument(undefined); approve(false); reload(v => v + 1); }} />}</div>
+    {inspectionsEnabled && <RentalInspectionPanel departureHost={current==="resume"||current==="actions"?departureHost:null} receiptOnly={afterDeparture&&rental.state==="en_cours"} returnHost={returnHost} key={`inspections:${id}:${rental.version}`} locale={locale} rental={rental} send={send} onBusyChange={busy => { flight.current = busy; setPending(busy); }} onSaved={() => { setAfterDeparture(rental.state==="confirme");setRental(null); setDocument(undefined); approve(false); reload(v => v + 1); }} />}</div>
     {a1Enabled&&<div {...pane("finance")} id="rental-finance"><RentalOperationsPanel balanceHost={reserved&&!blocked?balanceHost:null} key={`operations:${id}:${rental.version}`} locale={locale} rentalId={id} plannedDeposit={rental.deposit_minor}
       handoverHost={rental.state==="en_cours"&&afterDeparture?handoverHost:null}
       settlementHost={rental.state==="termine"&&!blocked?settlementHost:null}

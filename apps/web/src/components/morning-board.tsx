@@ -38,8 +38,8 @@ export function MorningBoard({contacts={},carLabels={},locale,at,data,rentals,fl
   const drafts=data.rentals.status==="ready"?data.rentals.groups.drafts:undefined;
   const amount=collections?.dueMinor;
   const stats=[
-    {label:t("Départs du jour","تسليمات اليوم"),value:today?.filter(x=>x.pickup&&!missed.has(x.id)).length,icon:"out",href:"#day-agenda"},
-    {label:t("Retours du jour","إرجاعات اليوم"),value:today?.filter(x=>!x.pickup).length,icon:"back",href:"#day-agenda"},
+    {label:t("Départs à faire aujourd’hui","تسليمات اليوم المتبقية"),value:today?.filter(x=>x.pickup&&!missed.has(x.id)).length,icon:"out",href:"#day-agenda"},
+    {label:t("Retours à faire aujourd’hui","إرجاعات اليوم المتبقية"),value:today?.filter(x=>!x.pickup).length,icon:"back",href:"#day-agenda"},
     {label:t("Disponibles","سيارات متاحة"),value:fleet?.available,icon:"car",href:base+"/vehicles"},
     {label:t("À encaisser","المتبقي للتحصيل"),value:amount===undefined?undefined:formatRentalMad(BigInt(amount)),icon:"wallet",href:base+"/archive"}
   ] as const;
