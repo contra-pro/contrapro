@@ -45,7 +45,8 @@ export function RentalInspectionPanel({ departureHost, receiptOnly=false, return
     <div>{ar?"الوقود عند التسليم":"Carburant au départ"}<strong><bdi dir="ltr">{departure.fuelLevel}/4</bdi></strong></div>
   </div> : <p>{ar?"بيانات فحص التسليم غير متاحة":"Relevé de départ indisponible"}</p>;
   const destination=rental.state==="en_cours"?departureHost:null;
-  const returned=data?.items.find(item=>item.stage==="return")?.payload.occurredAt;
+  const arrival=data?.items.find(item=>item.stage==="return")?.payload;
+  const returned=arrival?.occurredAt;
   const summary=returnHost&&rental.state==="termine"?createPortal(<bdi>{failed?general.unavailable:!data?general.loading:returned?dateTime(locale,returned):"—"}</bdi>,returnHost):null;
   if (destination && (failed||!data)) return createPortal(failed
     ? <div role="alert"><p>{ar?"تعذر تحميل بيانات التسليم":"Impossible de charger le relevé de départ"}</p>
@@ -61,6 +62,10 @@ export function RentalInspectionPanel({ departureHost, receiptOnly=false, return
     {stage==="return"&&departure&&record}
     {unavailable&&<p role="alert">{copy.errors["vehicle-operationally-unavailable"]}</p>}
     <p className={trip.vehicle}>{copy.operational}: {copy.statuses[data.vehicle.rentalStatus as keyof typeof copy.statuses]}{data.vehicle.state === "archived" ? ` · ${copy.archived}` : ""} · {copy.physical}: {data.physicallyOut ? copy.occupied : copy.returned}</p>
+    {rental.state==="termine"&&arrival&&<>
+      <div className={trip.finalStatus} data-clear="true"><strong><ActionIcon name="check"/> {ar?"تم تسجيل إرجاع السيارة":"Retour du véhicule enregistré"}</strong><bdi>{dateTime(locale,arrival.occurredAt)}</bdi></div>
+      {departure&&<TripComparison locale={locale} start={departure} end={arrival}/>}
+    </>}
     {stage && !unavailable && <InspectionForm key={`${rental.id}:${rental.version}:${generation}`} locale={locale} rental={rental} data={data} stage={stage} send={send} onSaved={onSaved} {...(onBusyChange ? { onBusyChange } : {})} onReload={() => { setData(null); onSaved(); }} />}
     <details className={styles.optional}><summary>{copy.history} ({data.items.length})</summary>{!data.items.length && <p>{copy.missing}</p>}
     {data.items.map(item => <section key={item.stage}><h5>{copy[item.stage]}</h5>
@@ -70,6 +75,19 @@ export function RentalInspectionPanel({ departureHost, receiptOnly=false, return
     </section>)}</details>
   </section>;
 }
+export function TripComparison({locale,start,end}:{locale:Locale;start:OperationalInspection;end:OperationalInspection}){
+  const ar=locale==="ar",distance=end.mileage-start.mileage,delta=end.fuelLevel-start.fuelLevel;
+  return <section className={trip.comparison}>
+    <h4>{ar?"مقارنة التسليم والإرجاع":"Comparaison départ et retour"}</h4>
+    <div className={trip.readings}>
+      <div>{ar?"عند التسليم":"Au départ"}<strong><bdi dir="ltr">{start.mileage} km · {start.fuelLevel}/4</bdi></strong></div>
+      <div>{ar?"عند الإرجاع":"Au retour"}<strong><bdi dir="ltr">{end.mileage} km · {end.fuelLevel}/4</bdi></strong></div>
+      <div>{ar?"المسافة المقطوعة":"Distance parcourue"}<strong>{distance>=0?<bdi dir="ltr">{distance} km</bdi>:ar?"تحقق من العداد":"Vérifier le compteur"}</strong></div>
+    </div>
+    <p data-loss={delta<0}>{delta===0?(ar?"نفس مستوى الوقود":"Niveau de carburant inchangé"):<>{delta<0?(ar?"انخفاض الوقود":"Baisse de carburant"):(ar?"زيادة الوقود":"Hausse de carburant")} · <bdi dir="ltr">{Math.abs(delta)}/4</bdi> {ar?"من الخزان":"du réservoir"}</>}</p>
+  </section>;
+}
+
 function InspectionSummary({ locale, value }: { locale: Locale; value: OperationalInspection }) {
   const copy = inspectionCopy(locale);
   return <dl><dt>{copy.mileage}</dt><dd><bdi>{value.mileage}</bdi></dd><dt>{copy.fuel}</dt><dd><bdi>{value.fuelLevel}/4</bdi></dd>
@@ -89,7 +107,8 @@ function InspectionForm({ locale, rental, data, stage, send, onSaved, onReload, 
   const alive = useRef(true); useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const attempt = useRef<object | null>(null);
   const actionLabel=stage==="departure"?copy.confirm:copy.confirmReturn;
-  const departureFuel=data.items.find(i=>i.stage==="departure")?.payload.fuelLevel;
+  const startReading=data.items.find(i=>i.stage==="departure")?.payload;
+  const departureFuel=startReading?.fuelLevel;
   const fuelLoss=stage==="return" && departureFuel!==undefined && fuel!=="" && Number(fuel)<departureFuel;
   const fuelNote=fuelLoss?<p role="status" className={styles.fuelNotice}>
     <strong>{locale==="ar"?"انخفض مستوى الوقود":"Niveau de carburant en baisse"}</strong>
@@ -151,7 +170,7 @@ function InspectionForm({ locale, rental, data, stage, send, onSaved, onReload, 
       {data.legacyDepartureMissing && <label className={styles.check}><input type="checkbox" checked={legacy} onChange={e => setLegacy(e.target.checked)} />{copy.legacy}</label>}
     </fieldset>
     <p ref={ref} tabIndex={-1} role="status" aria-live="polite">{message}</p>
-    {!review ? <button className={styles.next} disabled={locked || pending} type="submit"><ActionIcon name="eye"/>{copy.review}</button> : <section className={styles.inspectionReview}><h5>{copy.summary}</h5>{fuelNote}<InspectionSummary locale={locale} value={review} />
+    {!review ? <button className={styles.next} disabled={locked || pending} type="submit"><ActionIcon name="eye"/>{copy.review}</button> : <section className={styles.inspectionReview}><h5>{copy.summary}</h5>{stage==="return"&&startReading&&<TripComparison locale={locale} start={startReading} end={review}/>}{fuelNote}<InspectionSummary locale={locale} value={review} />
       <button type="button" disabled={locked || pending} onClick={() => { attempt.current = null; setReview(null); }}>{copy.edit}</button>
       <ConfirmAction label={pending ? copy.pending : actionLabel} title={actionLabel} description={stage === "return" ? copy.financial : copy.operator} confirm={actionLabel} cancel={copy.cancel} disabled={locked || pending} onConfirm={() => void submit()}>{fuelNote}</ConfirmAction></section>}
     {locked && <button type="button" disabled={pending} onClick={onReload}>{copy.reload}</button>}
