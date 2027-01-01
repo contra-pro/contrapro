@@ -93,3 +93,22 @@
   .root.root .tabs button { width: 100%; }
   .root.root .tabs button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
+
+/* E7-024: consistent contract header and section controls, regardless of selected section. */
+.root.detail {min-width:0;max-width:none;grid-template-columns:minmax(0,1fr)}
+.root.detail .backLink {display:inline-flex;align-items:center;justify-self:start;min-height:36px;gap:8px;color:var(--blue);text-decoration:none;font-size:.9rem;font-weight:600}
+.root.detail .backLink:hover {text-decoration:underline}
+.root.detail .backLink::before {content:"‹";font-size:1.35em;line-height:1}
+.root.detail[dir=rtl] .backLink::before {content:"›"}
+.root.detail .detailHeading {padding-block:0 3px;min-width:0;overflow-wrap:anywhere}
+.root.detail .detailSections {border-bottom:1px solid var(--line);gap:5px!important}
+.root.detail .detailSections button {display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:normal!important;font-size:.86rem!important;line-height:1.4!important;text-align:center}
+.root.detail .detailSections button svg {flex:none;width:16px;height:16px}
+.root.detail .detailSections button[aria-current=true] {font-weight:700}
+.root.detail .overdueLabel {font-weight:650;color:color-mix(in srgb,#c36a0c 75%,var(--ink))!important}
+.root.detail .detailHeading:is([data-rental-state=confirme],[data-rental-state=en_cours]) :global(.status-badge) {background:color-mix(in srgb,var(--blue) 8%,var(--surface));border-color:color-mix(in srgb,var(--blue) 50%,var(--line));color:var(--blue)}
+.root.detail .detailHeading[data-rental-state=en_cours] :global(.status-badge) {background:color-mix(in srgb,#0a9c83 11%,var(--surface));border-color:#0a9c83;color:color-mix(in srgb,#07876b 70%,var(--ink))}
+@media(max-width:600px){
+ .root.detail .detailSections button {justify-content:flex-start;text-align:start;padding:8px!important;font-size:.81rem!important}
+ .root.detail .detailHeading h2 {font-size:1.1rem!important}
+}

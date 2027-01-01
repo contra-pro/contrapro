@@ -127,3 +127,24 @@ it.each(["not-found","forbidden"])("does not reveal other agencies or retry %s",
  expect(host.querySelector("a")?.getAttribute("href")).toBe("/fr/app/rentals");
  expect(send).toHaveBeenCalledTimes(1);
 });
+
+it.each(["fr","ar"] as const)("keeps section navigation local and keyboard accessible %s",async locale=>{
+ const previous=window.location.pathname+window.location.search+window.location.hash;
+ window.history.replaceState(null,"","/#actions");
+ const send=vi.fn(async()=>({...rental,state:"termine"}));
+ try{
+  await act(async()=>root.render(<RentalDetailScreen locale={locale} id={id} send={send}/>));
+  const buttons=Array.from(host.querySelectorAll<HTMLButtonElement>("button[data-section]"));
+  expect(buttons.map(b=>b.dataset.section)).toEqual(["resume","actions","documents"]);
+  expect(buttons[1]?.getAttribute("aria-current")).toBe("true");
+  buttons[1]!.focus();
+  await act(async()=>{buttons[1]!.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true}));});
+  const next=locale==="ar"?0:2;
+  expect(document.activeElement).toBe(buttons[next]);
+  await act(async()=>buttons[next]!.click());
+  expect(buttons[next]?.getAttribute("aria-current")).toBe("true");
+  expect(window.location.hash).toBe(locale==="ar"?"":"#documents");
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(host.querySelector("form")).toBeNull();
+ }finally{window.history.replaceState(null,"",previous);}
+});

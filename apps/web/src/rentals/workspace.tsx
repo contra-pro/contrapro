@@ -4,7 +4,7 @@ import {detailTab,rememberDetailTab} from "./detail-tab";
 import {ClientForm} from "../components/client-form";
 import type {ClientPermissions} from "../../../../packages/application/src/clients";
 import Link from "next/link";
-import {displayRows,missed} from "./list-display";
+import {displayRows,missed,overdueReturn,paymentState} from "./list-display";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { Locale } from "../i18n/locales";
 import { isRecord, isUuid } from "../../../../packages/application/src/agency-management";
@@ -58,44 +58,61 @@ function useFeedback(locale: Locale) {
 }
 
 export function RentalListScreen({ locale, send = sendRental }: { locale: Locale; send?: Sender }) {
- const copy=rentalMessages(locale),ar=locale==='ar';const [page,setPage]=useState(1),[value,setValue]=useState<RentalPage|null>(null),[failed,setFailed]=useState(false),[query,setQuery]=useState(''),[state,setState]=useState(''),[sort,setSort]=useState('');
- useEffect(()=>{let alive=true;send(locale,{action:'list',page}).then(data=>{if(alive){setValue(data as RentalPage);setFailed(false);}}).catch(()=>{if(alive)setFailed(true);});return()=>{alive=false;};},[locale,page,send]);
+ const copy=rentalMessages(locale),ar=locale==='ar',t=(fr:string,a:string)=>ar?a:fr;
+ const [page,setPage]=useState(1),[value,setValue]=useState<RentalPage|null>(null),[failed,setFailed]=useState(false),[revision,refresh]=useState(0);
+ const [query,setQuery]=useState(''),[state,setState]=useState(''),[payment,setPayment]=useState(''),[sort,setSort]=useState('');
  const [now,setNow]=useState(()=>Date.now());
+ useEffect(()=>{let alive=true;send(locale,{action:'list',page}).then(data=>{if(alive){setValue(data as RentalPage);setNow(Date.now());setFailed(false);}}).catch(()=>{if(alive)setFailed(true);});return()=>{alive=false;};},[locale,page,send,revision]);
  useEffect(()=>{
-   const next=Math.min(...(value?.items??[]).filter(row=>row.state==="confirme").map(row=>Date.parse(row.ends_at)).filter(t=>t>now));
-   if(!Number.isFinite(next))return;
-   const timer=setTimeout(()=>setNow(Date.now()),Math.min(86400000,Math.max(1,next-Date.now()+1)));
-   return ()=>clearTimeout(timer);
+   const next=Math.min(...(value?.items??[]).filter(row=>row.state==="confirme"||row.state==="en_cours").map(row=>Date.parse(row.ends_at)+(row.state==="en_cours"?1:0)).filter(t=>t>now));
+   const tick=()=>setNow(Date.now());
+   const timer=Number.isFinite(next)?setTimeout(tick,Math.min(86400000,Math.max(1,next-Date.now()+1))):undefined;
+   window.addEventListener("focus",tick);document.addEventListener("visibilitychange",tick);
+   return ()=>{if(timer!==undefined)clearTimeout(timer);window.removeEventListener("focus",tick);document.removeEventListener("visibilitychange",tick);};
  },[value,now]);
- const items=displayRows(value?.items??[],query,state,sort,now);
- const filtered=!!(query.trim()||state);
- const clear=()=>{setQuery("");setState("");setSort("");};
+ const rows=value?.items??[],items=displayRows(rows,query,state,sort,now,payment);
+ const filtered=!!(query.trim()||state||payment);
+ const clear=()=>{setQuery("");setState("");setPayment("");setSort("");};
+ const count=(key:string)=>displayRows(rows,"",key,"",now).length;
+ const states:[string,string][]=[["",t("Tous", "الكل")],...Object.entries(copy.states),...(count("missed")||state==="missed"?[["missed",t("Départs manqués","تسليمات فائتة")] as [string,string]]:[]),...(count("overdue")||state==="overdue"?[["overdue",t("Retours en retard","إرجاعات متأخرة")] as [string,string]]:[])];
+ const payments={paid:t("Payé","مؤدى"),partial:t("Partiel","أداء جزئي"),unpaid:t("À régler","غير مؤدى"),unknown:t("Non renseigné","غير محدد"),"not-applicable":t("Sans objet","غير معني")};
  return <div className={styles.root+" "+board.list} dir={ar?'rtl':'ltr'}>
  <div className={board.heading}><div aria-live="polite">{value&&!failed&&<>
-   <strong>{filtered?(ar?"نتائج البحث":"Résultats"):(ar?"كل العقود":"Tous les contrats")}</strong>
+   <strong>{filtered?t("Résultats","نتائج البحث"):t("Tous les contrats","كل العقود")}</strong>
    <bdi>{filtered?items.length:value.total}</bdi>
-   {filtered&&<small>{ar?"من أصل":"sur"} {value.items.length}{value.total>20?(ar?" في هذه الصفحة":" sur cette page"):""}</small>}
+   {filtered&&<small>{t("sur","من أصل")} {rows.length} {t("sur cette page","في هذه الصفحة")}</small>}
  </>}</div>
  <Link className={`dashboard-primary-action ${styles.cta} ${board.create}`} href={`/${locale}/app/rentals/new`}><ActionIcon name="plus"/>{copy.create}</Link></div>
- {failed?<ErrorState title={copy.unavailable}><button type="button" onClick={()=>window.location.reload()}>{copy.reload}</button></ErrorState>:!value?<LoadingState label={copy.loading}/>:<>
- <div className={board.tools}><label>{ar?'العقد أو العميل أو السيارة':'Contrat, client ou véhicule'}<span className={board.search}><ActionIcon name="search"/><input type="search" placeholder={ar?"رقم العقد، الاسم أو الترقيم":"N° de contrat, nom ou immatriculation"} value={query} maxLength={100} onChange={e=>setQuery(e.target.value)}/></span></label><label>{ar?'الحالة':'État'}<select value={state} onChange={e=>setState(e.target.value)}><option value="">{ar?'كل الحالات':'Tous les états'}</option><option value="missed">{ar?"فات موعد التسليم":"Départ manqué"}</option>{Object.entries(copy.states).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label><label>{ar?'الترتيب':'Trier'}<select value={sort} onChange={e=>setSort(e.target.value)}><option value="">{ar?'الترتيب الافتراضي':'Par défaut'}</option><option value="start-asc">{ar?'التسليم تصاعدياً':'Départ croissant'}</option><option value="start-desc">{ar?'التسليم تنازلياً':'Départ décroissant'}</option><option value="reference">{ar?'رقم العقد':'Référence'}</option></select></label><button type="button" disabled={!query&&!state&&!sort} onClick={clear}><ActionIcon name="reset"/>{ar?'إعادة الضبط':'Réinitialiser'}</button></div>
- {value.total>20&&<small className={board.scope}>{ar?"البحث والتصفية والترتيب في الصفحة الحالية فقط":"Recherche, filtres et tri sur cette page uniquement"}</small>}
- {!items.length?<div className={board.empty} role="status"><ActionIcon name="search"/><strong>{filtered?(ar?"لا توجد عقود مطابقة في هذه الصفحة":"Aucun contrat correspondant sur cette page"):copy.empty}</strong>
- {filtered&&<button type="button" onClick={clear}>{ar?"عرض كل العقود":"Effacer les filtres"}</button>}</div>:<div className={`table-region ${styles.rentalRows} ${board.rows}`} role="region" tabIndex={0} aria-label={copy.title}>
+ {failed?<ErrorState title={copy.unavailable}><button type="button" onClick={()=>{setFailed(false);setValue(null);refresh(n=>n+1);}}>{copy.reload}</button></ErrorState>:!value?<LoadingState label={copy.loading}/>:<>
+ <div className={board.filterBar}>
+  <div className={board.stateFilters} role="group" aria-label={t("Filtrer par état","تصفية حسب الحالة")}>
+   {states.map(([key,label])=><button type="button" key={key} data-state-filter={key||"all"} aria-pressed={state===key} onClick={()=>setState(key)}><span>{label}</span><bdi>{count(key)}</bdi></button>)}
+  </div>
+  <small className={board.scope}>{t("Compteurs, recherche et filtres : cette page uniquement.","العدادات والبحث والتصفية: هذه الصفحة فقط.")}{(count("missed")>0||count("overdue")>0)&&t(" Les retards sont inclus dans leur état de contrat."," التأخر محسوب أيضاً ضمن حالة العقد.")}</small>
+ </div>
+ <div className={board.tools}>
+  <label>{t("Contrat, client ou véhicule","العقد أو العميل أو السيارة")}<span className={board.search}><ActionIcon name="search"/><input type="search" placeholder={t("N° de contrat, nom ou immatriculation","رقم العقد، الاسم أو الترقيم")} value={query} maxLength={100} onChange={e=>setQuery(e.target.value)}/></span></label>
+  <label>{t("Paiement du loyer","أداء الكراء")}<select data-payment-filter value={payment} onChange={e=>setPayment(e.target.value)}><option value="">{t("Tous","الكل")}</option>{Object.entries(payments).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
+  <label>{t("Trier","الترتيب")}<select value={sort} onChange={e=>setSort(e.target.value)}><option value="">{t("Par défaut","الترتيب الافتراضي")}</option><option value="start-asc">{t("Départ croissant","التسليم تصاعدياً")}</option><option value="start-desc">{t("Départ décroissant","التسليم تنازلياً")}</option><option value="end-asc">{t("Retour croissant","الإرجاع تصاعدياً")}</option><option value="end-desc">{t("Retour décroissant","الإرجاع تنازلياً")}</option><option value="reference">{t("Référence","رقم العقد")}</option></select></label>
+  <button type="button" disabled={!query&&!state&&!payment&&!sort} onClick={clear}><ActionIcon name="reset"/>{t("Réinitialiser","إعادة الضبط")}</button>
+ </div>
+ {!items.length?<div className={board.empty} role="status"><ActionIcon name={filtered?"search":"file"}/><strong>{filtered?t("Aucun contrat correspondant sur cette page","لا توجد عقود مطابقة في هذه الصفحة"):copy.empty}</strong>
+ {filtered&&<button type="button" onClick={clear}>{t("Effacer les filtres","مسح عوامل التصفية")}</button>}</div>:<div className={`table-region ${styles.rentalRows} ${board.rows}`} role="region" tabIndex={0} aria-label={copy.title}>
  <table><caption>{copy.title}</caption><thead><tr>
- <th scope="col">{ar?"العقد":"Contrat"}</th><th scope="col">{ar?"العميل والسيارة":"Client et véhicule"}</th>
- <th scope="col">{ar?"الفترة":"Période"}</th><th scope="col">{ar?"الإيجار والأداء":"Loyer et paiement"}</th><th scope="col">{ar?"الحالة":"État"}</th>
+ <th scope="col">{t("Contrat","العقد")}</th><th scope="col">{t("Client et véhicule","العميل والسيارة")}</th><th scope="col">{t("Période prévue","الفترة المبرمجة")}</th><th scope="col">{t("Loyer et paiement","الإيجار والأداء")}</th><th scope="col">{t("État","الحالة")}</th>
  </tr></thead><tbody>{items.map(item=>{
-   const info=item.info,late=missed(item,now);
+   const info=item.info,late=missed(item,now),overdue=overdueReturn(item,now),paid=paymentState(item);
    const stamp=(s:string)=>dateTime(locale,s).split(" · ")[0];
-   return <tr key={item.id}>
-     <th scope="row"><Link href={`/${locale}/app/rentals/${item.id}`}><ActionIcon name="file"/><bdi>{item.contract_number??copy.draft}</bdi></Link></th>
+   return <tr key={item.id} data-rental-state={item.state}>
+     <th scope="row"><Link href={`/${locale}/app/rentals/${item.id}`} prefetch={false}><ActionIcon name="file"/><bdi>{item.contract_number??copy.draft}</bdi></Link></th>
      <td><bdi>{info?.customer||"—"}</bdi><small><ActionIcon name="car"/> <bdi>{info?.car||"—"}</bdi></small></td>
-     <td><bdi>{stamp(item.starts_at)}</bdi><small>{ar?"إلى ":"au "}<bdi>{stamp(item.ends_at)}</bdi></small></td>
+     <td><time dateTime={item.starts_at}><bdi>{stamp(item.starts_at)}</bdi></time><small>{t("au ","إلى ")}<time dateTime={item.ends_at}><bdi>{stamp(item.ends_at)}</bdi></time></small></td>
      <td><bdi dir="ltr">{info?.amount&&/^\d{1,19}$/.test(info.amount)?formatRentalMad(BigInt(info.amount)):"—"}</bdi>
-       {item.state!=="annule"&&item.state!=="brouillon"&&<small data-payment={info?.payment??"unknown"}>{info?.payment==="paid"?(ar?"مؤدى":"Payé"):info?.payment==="partial"?(ar?"أداء جزئي":"Partiel"):info?.payment==="unpaid"?(ar?"غير مؤدى":"À régler"):"—"}</small>}</td>
-     <td><StatusBadge tone={item.state==='termine'?'success':item.state==='annule'?'neutral':'warning'}>{copy.states[item.state]}</StatusBadge>
-     {late&&<small className={styles.missed}>{ar?"فات موعد التسليم":"Départ manqué"}</small>}</td>
+       {paid!=="not-applicable"&&<small data-payment={paid}>{payments[paid]}</small>}</td>
+     <td><StatusBadge tone={item.state==='termine'?'success':item.state==='confirme'||item.state==='en_cours'?'warning':'neutral'}>{copy.states[item.state]}</StatusBadge>
+     {late&&<small className={board.exception}>{t("Départ manqué","فات موعد التسليم")}</small>}
+     {overdue&&<small className={board.exception}>{t("Retour en retard","إرجاع متأخر")}</small>}
+     {(late||overdue||item.state==="confirme"||item.state==="en_cours"||item.state==="brouillon")&&<Link prefetch={false} className={board.rowAction} href={`/${locale}/app/rentals/${item.id}#actions`}>{t("Voir les actions","عرض الإجراءات")}</Link>}</td>
    </tr>;
  })}</tbody></table></div>}
  {(page>1||value.total>20)&&<Pagination page={page} total={value.total} previous={copy.previous} next={copy.next} label={copy.page} onPage={p=>{setValue(null);setPage(p);}}/>}</>}
@@ -323,13 +340,13 @@ export function RentalDetailScreen({ identity=null, locale, id, send = sendRenta
   useEffect(() => { let active = true; send(locale, { action: "detail", id }).then(value => { if (active) { setRental(value as RentalView); setDriver((value as RentalView).secondaryClientId ?? ""); setEnd(""); setFailed(false); } }).catch(error => { if (active) setFailed(error instanceof Error && ["not-found","forbidden"].includes(error.message)?"denied":"temporary"); }); return () => { active = false; }; }, [locale, id, send, generation]);
   const [clock,setClock]=useState(()=>Date.now());
   useEffect(()=>{
-    if(rental?.state!=="confirme" || inspectionsEnabled)return;
+    if(rental?.state!=="confirme"&&rental?.state!=="en_cours")return;
     let timer:ReturnType<typeof setTimeout>;
     const tick=()=>{
       clearTimeout(timer);
       const now=Date.now();
       setClock(now);
-      const next=now<Date.parse(rental.starts_at)?Date.parse(rental.starts_at):Date.parse(rental.ends_at);
+      const next=rental.state==="confirme"&&now<Date.parse(rental.starts_at)?Date.parse(rental.starts_at):Date.parse(rental.ends_at)+(rental.state==="en_cours"?1:0);
       if(next>now)timer=setTimeout(tick,Math.min(next-now,86400000));
     };
     tick();
@@ -382,7 +399,7 @@ export function RentalDetailScreen({ identity=null, locale, id, send = sendRenta
       <span>{ar?"راجع العقد قبل التأكيد.":"Vérifiez le contrat avant de confirmer."}</span>
     </aside>
   ) : null;
-  const late=missed(rental,clock);
+  const late=missed(rental,clock),returnLate=overdueReturn(rental,clock);
   const signed=documentsEnabled&&signingEnabled&&signedFor===id+":"+rental.version;
   const focused=["resume","actions","finance"].includes(current);
   function guideTo(target:string){
@@ -392,9 +409,9 @@ export function RentalDetailScreen({ identity=null, locale, id, send = sendRenta
   }
   const Box=reserved&&!late&&inspectionsEnabled?"details":"section";
   const pane=(key:string)=>({className:styles.pane,hidden:current!==key,"data-pane":key});
-  return <div className={styles.root+((current==="documents"||focused)?" "+visual.view:"")+(focused?" "+trip.root:"")} dir={locale === "ar" ? "rtl" : "ltr"} aria-busy={pending}><Link href={`/${locale}/app/rentals`}>{copy.back}</Link>
+  return <div className={styles.root+" "+visual.view+" "+styles.detail+(focused?" "+trip.root:"")} dir={locale === "ar" ? "rtl" : "ltr"} aria-busy={pending}><Link className={styles.backLink} href={`/${locale}/app/rentals`}>{copy.back}</Link>
     <UnsavedChanges when={!!unresolvedCommand} locale={locale}/>
-    <div className={current==="documents"||focused?visual.title:visual.pass}><h2><bdi>{rental.contract_number ?? copy.draft}</bdi></h2><p><StatusBadge tone={rental.state==="termine"?"success":rental.state==="brouillon"?"neutral":"warning"}>{copy.states[rental.state]}</StatusBadge></p></div>
+    <div className={visual.title+" "+styles.detailHeading} data-rental-state={rental.state}><h2><bdi>{rental.contract_number ?? copy.draft}</bdi></h2><p><StatusBadge tone={rental.state==="termine"?"success":rental.state==="brouillon"||rental.state==="annule"?"neutral":"warning"}>{copy.states[rental.state]}</StatusBadge></p></div>
     {late&&!blocked&&<section className={styles.panel} data-next-step>
       <h3>{ar?"فات موعد التسليم":"Départ manqué"}</h3>
       <p>{ar?"انتهت فترة الكراء دون تسجيل التسليم.":"La période de location est terminée sans remise enregistrée."} <bdi>{dateTime(locale,rental.ends_at)}</bdi></p>
@@ -411,13 +428,20 @@ export function RentalDetailScreen({ identity=null, locale, id, send = sendRenta
     {rental.state==="en_cours"&&!blocked&&current==="resume"&&<section className={trip.ongoing} data-next-step>
       <div className={trip.tripHead}>
         <div><h3><ActionIcon name="car"/>{ar?"الكراء جارٍ":"Location en cours"}</h3>
-        <p>{ar?"الإرجاع المتوقع":"Retour prévu"} · <bdi>{dateTime(locale,rental.ends_at)}</bdi></p></div>
+        <p>{ar?"الإرجاع المتوقع":"Retour prévu"} · <bdi>{dateTime(locale,rental.ends_at)}</bdi></p>{returnLate&&<p className={styles.overdueLabel}>{ar?"تجاوز موعد الإرجاع المتوقع":"Retour prévu dépassé"}</p>}</div>
         <button type="button" className={styles.next} onClick={()=>guideTo("actions")}>{ar?"فتح استمارة الإرجاع":"Ouvrir la fiche de retour"}</button>
       </div>
       {inspectionsEnabled&&<div ref={setDepartureHost}/>}
     </section>}
     {rental.state==="termine"&&a1Enabled&&!blocked&&<div ref={setSettlementHost} hidden={current==="finance"} className={styles.settlement}/>}
-    <nav className={`detail-navigation ${styles.tabs}`} aria-label={locale==="ar"?"أقسام العقد":"Sections du contrat"}>{tabs.map(([key,label])=><button key={key} type="button" aria-current={current===key?"true":undefined} onClick={()=>{issueOnce.current="";setTab(key);if(feedback.message===copy.saved)feedback.setMessage("");}}>{label}</button>)}</nav>
+    <nav className={`detail-navigation ${styles.tabs} ${styles.detailSections}`} aria-label={locale==="ar"?"أقسام العقد":"Sections du contrat"} onKeyDown={e=>{
+      const buttons=[...e.currentTarget.querySelectorAll<HTMLButtonElement>("button[data-section]")];
+      const pos=buttons.indexOf(e.target as HTMLButtonElement);
+      if(pos<0)return;
+      const direction=ar?-1:1,idx=e.key==="ArrowRight"?(pos+direction+buttons.length)%buttons.length:e.key==="ArrowLeft"?(pos-direction+buttons.length)%buttons.length:e.key==="Home"?0:e.key==="End"?buttons.length-1:-1;
+      if(idx<0)return;
+      e.preventDefault();buttons[idx]?.focus();
+    }}>{tabs.map(([key,label])=><button data-section={key} key={key} type="button" aria-current={current===key?"true":undefined} onClick={()=>{issueOnce.current="";setTab(key);if(feedback.message===copy.saved)feedback.setMessage("");}}><ActionIcon name={key==="actions"?"check":key==="finance"?"card":key==="amendments"?"calendar":key==="sheets"?"share":key==="documents"?"file":"eye"}/>{label}</button>)}</nav>
     {rental.state==="confirme"&&rental.physicalUnavailable&&<p role="alert">
       {rental.overdueConflict
         ? (locale==="ar"?"تأخر إرجاع المركبة في عقد آخر. لا يمكن تسليمها قبل تسجيل الإرجاع.":"Retour en retard sur un autre contrat. Enregistrez le retour avant de remettre le véhicule.")
@@ -427,7 +451,7 @@ export function RentalDetailScreen({ identity=null, locale, id, send = sendRenta
       <h3>{ar?"الخطوة التالية":"Prochaine étape"}</h3>
       <p>{documentsEnabled&&a2Enabled?(ar?"راجع ملف PDF ثم أكد العقد. ما زال العقد مسودة.":"Vérifiez le PDF, puis confirmez le contrat. Pour l’instant, c’est un brouillon."):(ar?"أكد العقد. ما زال العقد مسودة.":"Confirmez le contrat. Pour l’instant, c’est un brouillon.")}</p>
       <button type="button" className={styles.next} onClick={()=>{setTab("actions");requestAnimationFrame(()=>window.document.getElementById(documentsEnabled&&a2Enabled?"rental-documents":"rental-workflow")?.scrollIntoView?.({block:"start"}));}}>{documentsEnabled&&a2Enabled?(ar?"مراجعة PDF":"Vérifier le PDF"):(ar?"الانتقال إلى التأكيد":"Aller à la confirmation")}</button>
-    </section>}<dl id="rental-summary" className={trip.summary}><div><dt><ActionIcon name="clock"/>{copy.start}</dt><dd><bdi>{dateTime(locale,rental.starts_at)}</bdi></dd></div><div><dt><ActionIcon name="clock"/>{rental.state==="termine"?(ar?"النهاية المتوقعة":"Fin prévue"):copy.end}</dt><dd><bdi>{dateTime(locale,rental.ends_at)}</bdi></dd></div>
+    </section>}<dl id="rental-summary" className={trip.summary}><div><dt><ActionIcon name="clock"/>{ar?"التسليم المتوقع":"Départ prévu"}</dt><dd><bdi>{dateTime(locale,rental.starts_at)}</bdi></dd></div><div><dt><ActionIcon name="clock"/>{ar?"الإرجاع المتوقع":"Retour prévu"}</dt><dd><bdi>{dateTime(locale,rental.ends_at)}</bdi></dd></div>
       {rental.state==="termine"&&inspectionsEnabled&&<><div><dt><ActionIcon name="check"/>{ar?"الإرجاع الفعلي":"Retour effectif"}</dt><dd ref={setReturnHost}/></div></>}
       <div><dt><ActionIcon name="person"/>{copy.client}</dt><dd><Link href={`/${locale}/app/clients/${rental.client_id}`}><bdi>{workflowCurrent&&workflow.primaryLabel?workflow.primaryLabel:locale==="ar"?"فتح ملف العميل":"Ouvrir la fiche client"}</bdi></Link></dd></div>
       {rental.secondaryClientId && <><div><dt><ActionIcon name="person"/>{copy.secondary}</dt><dd><Link href={`/${locale}/app/clients/${rental.secondaryClientId}`}><bdi>{workflowCurrent&&workflow.secondaryLabel?workflow.secondaryLabel:locale === "ar" ? "فتح ملف السائق الثاني" : "Ouvrir la fiche du conducteur secondaire"}</bdi></Link></dd></div></>}

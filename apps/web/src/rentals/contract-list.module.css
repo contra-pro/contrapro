@@ -87,3 +87,33 @@
  .list.list .rows tbody tr {grid-template-columns:minmax(0,1fr)}
  .list.list .rows tbody td:last-child {grid-column:1;grid-row:2;max-width:none}
 }
+
+/* E7-024: page-local state counters and filters. */
+.filterBar {display:grid;gap:8px;min-width:0}
+.stateFilters {display:flex;flex-wrap:wrap;gap:7px;align-items:stretch}
+.list.list .stateFilters button {
+ display:inline-flex!important;align-items:center;justify-content:space-between;gap:8px;
+ border:1px solid var(--line)!important;background:var(--surface)!important;color:var(--muted)!important;
+ padding:8px 12px!important;min-height:44px!important;border-radius:9px!important;
+ font-size:.84rem!important;line-height:1.4!important;font-weight:600;min-width:0;white-space:normal!important
+}
+.stateFilters button bdi {padding:2px 7px;border-radius:6px;background:var(--canvas);color:var(--ink);font-weight:750;font-variant-numeric:tabular-nums}
+.list.list .stateFilters button[aria-pressed=true] {border-color:var(--blue)!important;background:color-mix(in srgb,var(--blue) 8%,var(--surface))!important;color:var(--blue)!important}
+.list.list .stateFilters button[aria-pressed=true] bdi {background:var(--surface);color:var(--blue)}
+.list.list .stateFilters button:is([data-state-filter=overdue],[data-state-filter=missed]):not([aria-pressed=true]) {color:color-mix(in srgb,#c36a0c 75%,var(--ink))!important}
+.filterBar .scope {margin:0!important;font-size:.8rem;line-height:1.45}
+.rows td:last-child .exception {color:color-mix(in srgb,#c36a0c 70%,var(--ink));font-weight:650}
+.list.list .rows .rowAction {display:inline-flex;align-items:center;min-height:36px;margin-block-start:3px;color:var(--blue);font-size:.8rem;font-weight:600;text-decoration:none}
+.list.list .rows .rowAction:hover {text-decoration:underline}
+.list.list .rows tr:is([data-rental-state=confirme],[data-rental-state=en_cours]) :global(.status-badge) {
+ background:color-mix(in srgb,var(--blue) 8%,var(--surface));border-color:color-mix(in srgb,var(--blue) 55%,var(--line));color:var(--blue)
+}
+.list.list .rows tr[data-rental-state=en_cours] :global(.status-badge) {background:color-mix(in srgb,#0a9c83 11%,var(--surface));border-color:#0a9c83;color:color-mix(in srgb,#07876b 70%,var(--ink))}
+@container contracts (max-width:540px) {
+ .stateFilters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .list.list .stateFilters button {font-size:.8rem!important;padding:7px 9px!important}
+ .list.list .rows .rowAction {min-height:44px}
+}
+@container contracts (max-width:270px) {
+ .stateFilters {grid-template-columns:minmax(0,1fr)}
+}
