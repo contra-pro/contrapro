@@ -8,7 +8,7 @@ import { rentalWeek, type FleetSummary } from "./fleet-summary";
 import { casablancaDisplay } from "../rentals/casablanca-zone";
 import Link from "next/link";
 import {DashboardActions} from "./dashboard-actions";
-import {DailyPriorities} from "./daily-priorities";
+import {DailyPriorities,priorityCount} from "./daily-priorities";
 import {OperationalVisualizations} from './operational-visualizations';
 import {operationalRows,latestActivity} from './dashboard-projection';
 import {RentalDashboard} from './rental-dashboard';
@@ -32,7 +32,7 @@ export function OperationalDashboard({ contacts={},carLabels={},locale, data, at
     failed: "Échec", bounced: "E-mail rejeté", uncertain: "Résultat incertain", pending: "En attente", processing: "En traitement", paused: "En pause", "reconciliation-required": "Synchronisation à réconcilier",
     brouillon: "Brouillon", confirme: "Confirmé", en_cours: "En cours", termine: "Terminé", annule: "Annulé",
   };
-  const groups=operationalRows(data),recent=latestActivity(data);
+  const groups=operationalRows(data),recent=latestActivity(data),alerts=priorityCount(data);
   const week = rentalWeek(unavailable ? null : rentals, at);
   const events=(date:string,pickup:boolean)=>{
     const rows=rentals?.items.filter(r=>(r.state==="confirme"||(!pickup&&r.state==="en_cours"))&&casablancaDisplay(Date.parse(pickup?r.starts_at:r.ends_at)).toISOString().slice(0,10)===date)??[];
@@ -54,7 +54,7 @@ export function OperationalDashboard({ contacts={},carLabels={},locale, data, at
         module.status !== "ready" || Object.values(module.groups).every(rows => !rows.length))) {
     return <section className="v41-dashboard" aria-labelledby="operations-title">
       <div className="sr-heading"><h1 id="operations-title">{ar ? "أول عقد كراء" : "Votre première location"}</h1></div>
-      <section className="op-panel">
+      <section className="op-panel" id="suivi">
         <ol>
           <li>{ar ? "أضف سيارة إلى أسطولك." : "Ajoutez votre premier véhicule."}</li>
           <li>{ar ? "سجّل بيانات العميل ورخصة القيادة." : "Renseignez la fiche client et le permis du conducteur."}</li>
@@ -69,7 +69,7 @@ export function OperationalDashboard({ contacts={},carLabels={},locale, data, at
     <div className={css.heading}><div><h1 id="day-title">{ar?"اليوم":"Aujourd’hui"}</h1><p>{date} · {ar?"الدار البيضاء":"Casablanca"}</p></div>{rentals && <div className="mp-actions">
       <Link className="dashboard-primary-action sr-new" href={`/${locale}/app/rentals/new`} prefetch={false}><PremiumIcon n="add"/>{ar?'كراء جديد':'Nouvelle location'}</Link>
     </div>}</div>
-    <AgencyViews ar={ar} alerts={data.delivery.status==="ready"?(data.delivery.groups.delivery?.length??0):0} home={<>
+    <AgencyViews ar={ar} alerts={alerts.count} alertsMore={alerts.more} home={<>
       <MorningBoard contacts={contacts} carLabels={carLabels} locale={locale} at={at} rentals={unavailable?null:rentals} data={data} fleet={fleet} collections={collections}/>
       {week?<AgencyWeek ar={ar} days={week.map(row=>({...row,
         label:new Intl.DateTimeFormat(ar?"ar-MA":"fr-FR",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}).format(new Date(row.date+"T00:00:00Z")),
@@ -89,7 +89,7 @@ export function OperationalDashboard({ contacts={},carLabels={},locale, data, at
       <section>
         <header><h2>{ar?"تحصيل الكراء":"Encaissements"}</h2><Link href={`/${locale}/app/archive`} prefetch={false}>{ar?"الأرشيف":"Archives"}</Link></header>
         {collections ? <>
-          <p>{ar?"حصيلة العقود المؤكدة والجارية والمنتهية دون الضمان":"Cumul des contrats confirmés, en cours et terminés, hors cautions"}</p>
+          <p>{ar?"مجموع الوكالة · العقود المؤكدة والجارية والمنتهية دون الضمان":"Cumul de l’agence · contrats confirmés, en cours et terminés, hors cautions"}</p>
           <div className={css.balance}>
             <div>{ar?"المحصّل":"Encaissé"}<strong><bdi dir="ltr">{collections.receivedMinor===undefined?"—":formatRentalMad(BigInt(collections.receivedMinor))}</bdi></strong></div>
             <div>{ar?"المتبقي":"Reste à encaisser"}<strong><bdi dir="ltr">{collections.dueMinor===undefined?"—":formatRentalMad(BigInt(collections.dueMinor))}</bdi></strong></div>
@@ -107,7 +107,7 @@ export function OperationalDashboard({ contacts={},carLabels={},locale, data, at
         </>:<p>{ar?"بيانات الأسطول غير متاحة":"Occupation indisponible"}</p>}
       </section>
     </div>
-    <OperationalVisualizations locale={locale} rows={rentals?.items??null} data={data} at={at}/>
+    <OperationalVisualizations locale={locale} rows={!unavailable&&rentals?rentals.items:null} data={data} at={at}/>
     </>}/>
   </section>;
 }

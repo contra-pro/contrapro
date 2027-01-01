@@ -24,7 +24,7 @@
 .shell.shell .heading a:hover,.shell.shell .buttons .primary:hover {background:#1743b4!important}
 .shell .nav {display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px}
 .shell .nav button {background:transparent!important;border-color:transparent!important;color:var(--muted)!important}
-.shell .nav button[aria-pressed=true],.shell .nav button:hover,.shell .days button:hover {background:var(--soft)!important;color:var(--blue)!important}
+.shell .nav button[aria-selected=true],.shell .nav button:hover,.shell .days button:hover {background:var(--soft)!important;color:var(--blue)!important}
 .nav b {border-radius:10px;color:#962e12;background:#ffebd8;padding:1px 6px}
 .shell .panel[hidden] {display:none!important}
 .panel:not([hidden]),.board,.side,.events {display:grid;min-width:0;gap:15px;grid-template-columns:minmax(0,1fr)}
@@ -75,7 +75,7 @@
 .fleet svg {color:var(--blue)}
 .week header span {font-size:.81rem;color:var(--muted)}
 .week i {width:8px;height:8px;border-radius:50%;background:var(--blue)}
-.week i+i {background:var(--green);margin-inline-start:8px}
+.week header i:nth-of-type(2) {background:var(--green);margin-inline-start:8px}
 .days {grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:14px}
 .shell .days button {flex-direction:column;font-size:.83rem!important;padding:11px 4px!important;gap:8px;background:var(--canvas)!important}
 .shell .days button[aria-current=date] {border-color:var(--blue)!important;color:var(--blue)!important}
@@ -198,4 +198,45 @@
 .shell .panel[data-view="3"] :global(.op-section-title) {margin-block-end:14px!important}
 @container agency (max-width:490px){
  .shell .panel .summaryGrid section > footer > span {flex:1 1 100%;justify-content:space-between}
+}
+
+/* E7-023: operational dashboard, using the existing theme tokens. */
+.agendaEmpty {flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center;gap:10px 14px;padding:16px;border-radius:12px;background:var(--canvas);border:1px solid var(--line)}
+.emptySymbol svg {width:42px;height:42px;padding:10px;background:var(--soft);color:var(--blue);border-radius:12px}
+.agendaEmpty p {font-size:.87rem;line-height:1.6;color:var(--muted)}
+.agendaEmpty a {grid-column:2;justify-self:start;color:var(--blue);font-size:.87rem;font-weight:650;display:inline-flex;align-items:center;gap:6px;padding-block:6px}
+.week {scroll-margin-top:85px}
+.shell .events[hidden] {display:none!important}
+.shell .days button[data-movements=true] {background:var(--soft)!important;border-color:color-mix(in srgb,var(--blue) 32%,var(--line))!important}
+.priorityHeading {display:flex;justify-content:space-between;align-items:start;gap:10px 18px;flex-wrap:wrap}
+.priorityTotal {color:var(--ink);background:var(--soft);border-radius:8px;padding:8px 11px;font-size:.83rem;font-weight:650}
+.priorityTitle {display:flex;align-items:center;gap:9px;font-size:1rem!important}
+.priorityTitle svg {width:32px;height:32px;padding:7px;color:var(--blue);background:var(--soft);border-radius:8px}
+.priorityEmpty,.analyticsEmpty {background:var(--canvas);color:var(--muted);border:1px solid var(--line);border-radius:9px;padding:13px!important;font-size:.86rem;line-height:1.55}
+.priorityLink {display:inline-flex;align-items:center;gap:6px;margin-top:10px;color:var(--blue)!important;font-size:.85rem;font-weight:650}
+.inactiveModules {margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 15px;font-size:.86rem}
+.inactiveModules summary {cursor:pointer;color:var(--muted);font-weight:600}
+.inactiveModules>div {border-top:1px solid var(--line);padding-block:10px;margin-top:8px}
+.inactiveModules p {margin:4px 0;color:var(--muted)}
+.panel :global(.cpv41-priority-grid)>div[data-priority=error] {border-color:color-mix(in srgb,#ba620b 35%,var(--line))}
+.panel :global(.cpv41-priority-grid) summary {padding:8px 0}
+.panel :global(.cpv41-priority-grid) summary b {font-variant-numeric:tabular-nums}
+.analyticsScope {color:var(--muted);font-size:.84rem;line-height:1.6;margin:6px 0 16px}
+.periodPresets {display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:9px}
+.shell .periodPresets button {border:1px solid var(--line)!important;border-radius:8px!important;background:var(--surface)!important;color:var(--ink)!important;padding:8px 12px!important;min-height:38px;font-size:.82rem;cursor:pointer}
+.shell .periodPresets button[aria-pressed=true] {background:var(--soft)!important;color:var(--blue)!important;border-color:var(--blue)!important}
+.chartTotals {display:flex;gap:12px;flex-wrap:wrap;margin:4px 0 12px;color:var(--muted);font-size:.83rem}
+.chartTotals span {display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.chartTotals b {color:var(--ink);font-size:1.13rem;font-variant-numeric:tabular-nums}
+.chartScroll {overflow:auto;max-width:100%;min-width:0;overscroll-behavior-inline:contain;padding-bottom:5px}
+.chartScroll svg {display:block;width:100%;max-height:210px}
+.chartScroll:focus-visible,.panel:focus-visible {outline:2px solid var(--blue);outline-offset:2px}
+.activityScroll :global(.op-timeline) {display:grid!important;grid-template-columns:repeat(var(--activity-days),minmax(28px,1fr))!important;gap:4px!important;padding:8px 0 4px!important;margin:0!important;overflow:visible!important;width:100%;box-sizing:border-box}
+.activityScroll :global(.op-timeline) li {min-width:0!important;gap:4px!important}
+.activityScroll :global(.op-timeline) time {font-size:.68rem;white-space:nowrap}
+@container agency (max-width:470px){
+ .agendaEmpty {grid-template-columns:auto minmax(0,1fr);padding:12px;gap:8px}
+ .emptySymbol svg {width:32px;height:32px;padding:7px}
+ .priorityHeading {align-items:stretch}
+ .priorityTotal {width:fit-content}
 }

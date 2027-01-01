@@ -77,9 +77,14 @@ export function MorningBoard({contacts={},carLabels={},locale,at,data,rentals,fl
         <header><h2>{t("À faire aujourd’hui","مهام اليوم")}</h2>
           {rentals&&<Link prefetch={false} href={base+"/rentals"}>{t("Toutes les locations","كل عمليات الكراء")}<PremiumIcon n={ar?"left":"right"}/></Link>}</header>
         {!schedule?<p role="status">{t("Liste du jour incomplète. Consultez les locations accessibles.","قائمة اليوم غير مكتملة. راجع عمليات الكراء المتاحة.")}</p>:
-         !agenda.length?<p>{t("Aucun départ ni retour à traiter.","لا توجد عمليات تسليم أو إرجاع مطلوبة.")}</p>:
+         !agenda.length?<div className={css.agendaEmpty}>
+           <span className={css.emptySymbol} aria-hidden="true"><PremiumIcon n="date"/></span>
+           <div><strong>{old.length?t("Départs manqués à examiner","تسليمات فائتة للمراجعة"):t("Aucun départ ni retour à traiter.","لا توجد عمليات تسليم أو إرجاع مطلوبة.")}</strong>
+           <p>{old.length?t("Consultez les départs manqués ci-dessous.","راجع التسليمات الفائتة أدناه."):t("Consultez les prochains mouvements dans le planning.","راجع العمليات المقبلة في الجدول.")}</p></div>
+           <a href="#week-planning">{t("Voir le planning","عرض الجدول")}<PremiumIcon n={ar?"left":"right"}/></a>
+         </div>:
          <>{agenda.slice(0,3).map(detail)}{agenda.length>3&&<details><summary>{t("Voir les autres opérations","باقي العمليات")} · {agenda.length-3}</summary>{agenda.slice(3).map(detail)}</details>}</>}
-        {!!old.length&&<details><summary>{t("Départs manqués","تسليمات فائتة")} · {old.length}</summary>
+        {!!old.length&&<details open={!agenda.length}><summary>{t("Départs manqués","تسليمات فائتة")} · {old.length}</summary>
         {old.map(row=><Link key={row.id} className={css.row} prefetch={false} href={base+"/rentals/"+row.id}><bdi>{row.ref}</bdi><bdi>{new Intl.DateTimeFormat(ar?"ar-MA":"fr-FR",{timeZone:"UTC",dateStyle:"medium"}).format(casablancaDisplay(row.time))}</bdi></Link>)}</details>}
         <div className={css.links}>
         {([ [t("Signatures à suivre","متابعة التوقيعات"),signing,"#documents"],[t("Brouillons","المسودات"),drafts,""] ] as const).map(([label,items,hash])=>

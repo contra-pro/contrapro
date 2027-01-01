@@ -32,3 +32,14 @@ it("keeps missed pickups out of today's action list",()=>{
  expect(html).toContain("CTR-2026-0005");
  expect(html).not.toContain("En retard");
 });
+
+it.each(["fr","ar"] as const)("shows a planning link only for a known empty agenda %s",locale=>{
+ const off={status:"unavailable"} as const;
+ const props={locale,at,data:{rentals:off,signing:off,delivery:off,sheets:off},fleet:null,collections:null};
+ const empty=renderToStaticMarkup(<MorningBoard {...props} rentals={{items:[],total:0}}/>);
+ expect(empty).toContain('href="#week-planning"');
+ expect(empty).toContain(locale==="fr"?"Aucun départ ni retour à traiter.":"لا توجد عمليات تسليم أو إرجاع مطلوبة.");
+ const partial=renderToStaticMarkup(<MorningBoard {...props} rentals={{items:[],total:1}}/>);
+ expect(partial).not.toContain('href="#week-planning"');
+ expect(partial).not.toContain(locale==="fr"?"Aucun départ ni retour à traiter.":"لا توجد عمليات تسليم أو إرجاع مطلوبة.");
+});
