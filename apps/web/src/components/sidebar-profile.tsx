@@ -10,7 +10,7 @@ export function displayName(value:unknown){
  if(parts.some(x=>!x||x.length>100||/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/u.test(x)))return null;
  return {name:parts.join(" "),initials:parts.map(x=>Array.from(x)[0]).join("").toUpperCase()};
 }
-export function SidebarProfile({locale,scope}:{locale:Locale;scope:string}){
+export function SidebarProfile({locale,scope,roleSlot}:{locale:Locale;scope:string;roleSlot?:React.ReactNode}){
  const [person,setPerson]=useState<ReturnType<typeof displayName>>(null);
  const role=useContext(RoleLabel);
  const label=locale==="ar"?"ملفي الشخصي":"Mon profil personnel";
@@ -27,5 +27,5 @@ export function SidebarProfile({locale,scope}:{locale:Locale;scope:string}){
    return ()=>controller.abort();
  },[locale,scope]);
  return <><b aria-hidden="true">{person?<bdi>{person.initials}</bdi>:<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg>}</b>
- <span><bdi>{person?.name||label}</bdi>{(role||person)&&<small>{role||label}</small>}</span></>;
+ <span><bdi>{person?.name||label}</bdi>{(role||person)&&<small>{role||roleSlot||label}</small>}</span></>;
 }

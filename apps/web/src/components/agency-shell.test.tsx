@@ -88,3 +88,31 @@ for(const locale of ["fr","ar"] as const){
    expect(document.activeElement).toBe(host.querySelector("summary"));
  });
 }
+
+import {WorkspaceNotifications} from "./workspace-notifications";
+for(const locale of ["fr","ar"] as const){
+ it(locale+" omits inactive Sheets but keeps actual failures visible",async()=>{
+   let status="unavailable";
+   const data=()=>({rentals:{status:"unavailable"},signing:{status:"restricted"},delivery:{status:"unavailable"},sheets:{status}});
+   vi.stubGlobal("fetch",vi.fn(async()=>({ok:true,json:async()=>({ok:true,data:data()})})));
+   await act(async()=>root.render(<WorkspaceNotifications locale={locale}/>));
+   const toggle=()=>act(async()=>button("button[aria-controls='workspace-alerts']").click());
+   await toggle();
+   expect(host.querySelector("[data-notices]")?.childElementCount).toBe(0);
+   expect(host.querySelector("[data-quiet]")?.textContent).toContain(locale==="ar"?"لا توجد":"Aucune");
+   await toggle();
+   status="error";
+   await toggle();
+   expect(host.querySelector("[data-notices]")?.textContent).toContain("Google Sheets");
+   expect(host.querySelector("[data-notices]")?.textContent).toContain(locale==="ar"?"تعذر":"Chargement impossible");
+ });
+}
+
+it("displays the server-confirmed role next to the personal name",async()=>{
+ const read=vi.fn(async()=>({ok:true,json:async()=>({ok:true,value:{profile:{firstName:"Test",lastName:"User"}}})}));
+ vi.stubGlobal("fetch",read);
+ await act(async()=>root.render(<SidebarProfile locale="fr" scope="a:u" roleSlot={<bdi>Propriétaire</bdi>}/>));
+ expect(host.textContent).toContain("Test User");
+ expect(host.textContent).toContain("Propriétaire");
+ expect(read).toHaveBeenCalledTimes(1);
+});

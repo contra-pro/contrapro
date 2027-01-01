@@ -234,3 +234,25 @@
  .frame.frame[data-area] :global(.workspace-alert-panel){animation:revealMenu .16s ease-out}
 }
 @keyframes revealMenu{from{opacity:.45;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+
+@media screen {
+ .frame.frame[data-area] :global(.sidebar)>div:nth-child(2),
+ .frame.frame[data-area] [data-finder] ul{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+ .frame.frame[data-expanded=true] :global(.sidebar .navigation-group>div a){padding-inline:6px;gap:8px}
+ .frame.frame[data-area] [data-notices]:not(:empty)+[data-quiet]{display:none}
+ .frame.frame[data-area] [data-notices]:empty{display:none}
+ .frame.frame[data-area] [data-quiet]{margin:16px 0;padding:18px 10px;text-align:center;background:var(--canvas);border-radius:10px;color:var(--muted);font-size:14px}
+ .frame.frame[data-area] [data-notices]>div{padding-block:10px}
+ .frame.frame[data-area] [data-notices]>div+div{border-top:1px solid var(--line)}
+ .frame.frame[data-area] [data-notices] h3{margin:4px 0;font-size:14px}
+ .frame.frame[data-area] [data-notices] [data-count]{background:var(--wash);color:var(--blue);padding:4px 8px;border-radius:8px}
+ .frame.frame[data-area] :global(.workspace-alert-panel) [data-priorities]{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--blue);font-weight:600;border-top:1px solid var(--line)}
+}
+@media screen and (max-height:700px) and (min-width:1024px){
+ .frame.frame[data-area] :global(.navigation-group) [data-section]{margin:9px 6px 3px}
+ .frame.frame[data-expanded=true] :global(.sidebar .navigation-group>div a){font-size:13px;min-height:40px}
+}
+@media (hover:hover) and (forced-colors:none){
+ .frame.frame[data-area] :global(.sidebar)>div:nth-child(2):not(:hover):not(:focus-within){scrollbar-color:transparent transparent}
+ .frame.frame[data-area] :global(.sidebar)>div:nth-child(2):is(:hover,:focus-within){scrollbar-color:color-mix(in srgb,var(--muted) 55%,transparent) transparent}
+}
