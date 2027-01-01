@@ -87,3 +87,9 @@
 @media(max-width:720px){.root.root [data-pane] fieldset.grid{grid-template-columns:1fr}}
 .root button.guide { background: var(--blue) !important; border-color: var(--blue) !important; color: #fff !important; font-weight: 700; }
 .guideText { border-inline-start: 4px solid var(--blue); background: var(--surface-soft); color: var(--ink); padding: .6rem .8rem; font-weight: 600; }
+/* Phone: every section stays visible, two per row. */
+@media (max-width: 600px) {
+  .root.root .tabs { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px !important; }
+  .root.root .tabs button { width: 100%; }
+  .root.root .tabs button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}

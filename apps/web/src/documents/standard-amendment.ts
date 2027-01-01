@@ -1,7 +1,7 @@
 // Derived from the bundled two-page FR background. No signature zone is moved.
 import type { Configuration } from "./model";
 import {standardContractBase64} from "./standard-contract";
-export function useStandardAmendment(original:Uint8Array,config:Configuration,values:Record<string,string>){
+export function isStandardAmendment(original:Uint8Array,config:Configuration,values:Record<string,string>){
  return !!values["amendment.reference"]&&config.locale==="fr"&&!config.logo&&
   config.mappings.every(m=>m.page===1&&m.y>=30&&m.y+m.height<=586&&
     (m.y>=75||m.x>=340))&&config.signatures.every(z=>z.page===2&&z.y+z.height<800)&&

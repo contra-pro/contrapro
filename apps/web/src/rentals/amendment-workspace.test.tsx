@@ -31,7 +31,7 @@ it.each(['fr','ar'] as const)('shows signed but unapplied terms, actions and dir
  const send=vi.fn(async()=>[a]),docs=vi.fn(async()=>[]);
  await act(async()=>root.render(<RentalAmendments locale={locale} rentalId={id} version={2} send={send} documents={docs}/>));
  expect(host.querySelector(`[dir=${locale==='ar'?'rtl':'ltr'}]`)).not.toBeNull();
- expect(host.textContent).toContain('AV-SYNTHETIC-1');expect(host.textContent).toContain('700.00');
+ expect(host.textContent).toContain('AV-SYNTHETIC-1');expect(host.textContent).toContain('700,00');
  const apply=[...host.querySelectorAll('button')].find(b=>b.textContent===(locale==='fr'?'Appliquer l’avenant':'تطبيق الملحق'));
  expect(apply).toBeDefined();expect(apply!.disabled).toBe(false);expect(send).toHaveBeenCalledTimes(1);
 });

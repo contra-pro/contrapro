@@ -18,14 +18,35 @@ export function AgencyNavigation({locale}:{locale:Locale}){
  const settings=["/templates","/deliveries","/sheets","/settings","/profile","/team","/branding","/billing","/select","/onboarding"];
  const inSettings=settings.some(suffix=>path.startsWith(`/${locale}/app${suffix}`));
  return <nav className="agency-navigation" aria-label={copy.dashboard}>
+ <div data-section="">{ar?"مساحة العمل":"Espace de travail"}</div>
  {link("",copy.dashboard,0)}
  {permissions.rentals&&link("/rentals",ar?"الكراءات":"Locations",1)}
  {permissions.vehicles&&link("/vehicles",vehicleMessages(locale).title,3)}
  {permissions.clients&&link("/clients",copy.clients,2)}
  {permissions.archive&&link("/archive",ar?"الأرشيف":"Archives",6)}
- <details className="navigation-group" open={inSettings}><summary aria-label={ar?"الإعدادات":"Paramètres"}><NavigationIcon index={4}/><span className="navigation-copy">{ar?"الإعدادات":"Paramètres"}</span></summary><div>
- {permissions.templates&&link("/templates",ar?"نماذج العقود":"Modèles de contrat",4)}{permissions.delivery&&link("/deliveries",ar?"التسليم والتذكيرات":"Livraisons et rappels",5)}{permissions.sheets&&link("/sheets","Google Sheets",4)}
- {link("/settings",ar?"إعدادات الوكالة":"Réglages de l’agence",4)}{link("/profile",copy.profile,2)}{permissions.team&&link("/team",ar?"الفريق والموقعون":"Équipe et signataires",2)}{permissions.branding&&link("/branding",ar?"هوية الوكالة":"Identité et marque",4)}{permissions.billing&&link("/billing",ar?"الاشتراك والفوترة":"Abonnement et facturation",4)}{link("/select",copy.select,0)}{link("/onboarding",copy.create,0)}
- </div></details>
+ <details key={path} className="navigation-group" open={inSettings}
+   onToggle={e=>{const t=e.currentTarget;t.querySelector("summary")?.setAttribute("aria-label",t.open?(ar?"العودة إلى القائمة":"Retour au menu"):(ar?"الإعدادات":"Paramètres"));const viewport=e.currentTarget.closest("aside")?.children.item(1);if(viewport)viewport.scrollTop=0;}}
+   onKeyDown={e=>{if(!e.defaultPrevented&&e.key==="Escape"&&e.currentTarget.open){
+     e.preventDefault();e.currentTarget.open=false;e.currentTarget.querySelector("summary")?.focus();
+   }}}>
+   <summary aria-label={inSettings?(ar?"العودة إلى القائمة":"Retour au menu"):(ar?"الإعدادات":"Paramètres")}><NavigationIcon index={7}/><span className="navigation-copy">{ar?"الإعدادات":"Paramètres"}</span>
+    <span data-back="">{ar?"العودة إلى القائمة":"Retour au menu"}</span>
+   </summary>
+   <div>
+    <div data-section="">{ar?"الوكالة":"Agence"}</div>
+    {link("/profile",copy.profile,8)}
+    {permissions.team&&link("/team",ar?"الفريق والموقعون":"Équipe et signataires",13)}
+    {permissions.branding&&link("/branding",ar?"هوية الوكالة":"Identité et marque",14)}
+    {link("/settings",ar?"إعدادات الوكالة":"Réglages de l’agence",7)}
+    {(permissions.templates||permissions.delivery||permissions.sheets)&&<div data-section="">{ar?"العقود والتكاملات":"Contrats et intégrations"}</div>}
+    {permissions.templates&&link("/templates",ar?"نماذج العقود":"Modèles de contrat",4)}
+    {permissions.delivery&&link("/deliveries",ar?"التسليم والتذكيرات":"Livraisons et rappels",5)}
+    {permissions.sheets&&link("/sheets","Google Sheets",11)}
+    <div data-section="">{ar?"إدارة الوكالات":"Gestion des agences"}</div>
+    {permissions.billing&&link("/billing",ar?"الاشتراك والفوترة":"Abonnement et facturation",12)}
+    {link("/select",copy.select,9)}
+    {link("/onboarding",copy.create,10)}
+   </div>
+ </details>
  </nav>;
 }

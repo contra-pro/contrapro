@@ -1,5 +1,5 @@
 import {standardContractBase64,standardContractConfig} from "./standard-contract";
-import {standardAmendmentBase64,useStandardAmendment} from "./standard-amendment";
+import {standardAmendmentBase64,isStandardAmendment} from "./standard-amendment";
 import type {PDFDocument} from "pdf-lib";
 import {paintDocument} from "./pdf-output";
 import { strFromU8, strToU8, zipSync } from "fflate";
@@ -72,7 +72,7 @@ export async function renderDocument(input: { original: Uint8Array; format: "pdf
     const filled = fillDocx(input.original, config, input.values);
     if (!input.converter) throw new DocumentFault("unsupported");
     try { doc = await pdf(await input.converter.convert(filled)); } catch { throw new DocumentFault("conversion-failed"); }
-  } else if(useStandardAmendment(input.original,config,input.values)){
+  } else if(isStandardAmendment(input.original,config,input.values)){
     doc=await pdf(Buffer.from(standardAmendmentBase64,"base64"));
     const fields:[string,number,number,number][]=[
       ["rootReference",155,617,387],["oldEnd",46,658,244],["newEnd",310,658,234],

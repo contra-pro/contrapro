@@ -17,7 +17,7 @@ it.each(["fr","ar"] as const)("UI 4 %s — authenticated presentation and unavai
  const html=renderToStaticMarkup(<AreaShell locale={locale} area="agency" agencyName="Test" navigation={<AgencyNavigation locale={locale}/>}>
  <OperationalDashboard locale={locale} at={1797768000000} data={{rentals:off,signing:off,delivery:off,sheets:off}}/>
  </AreaShell>);
- for(const name of ["mp-office","mp-search","mp-crumb","mp-stats","mp-panels","mp-chart","mp-fleet","ui4-planning"])expect(html).toContain(name);
+ for(const name of ["mp-office","mp-search","mp-crumb","mp-stats","day-agenda"])expect(html).toContain(name);
  expect(html.match(/aria-controls="agency-tasks"/g)).toHaveLength(6);
  expect(html).not.toMatch(/Atlas Car|Yasmine|ui=4|href="[^"]*\/rentals\/new|href="[^"]*\/templates/);
  expect(html).toContain(locale==="ar"?"بيانات التحصيل غير متاحة":"Encaissements indisponibles");

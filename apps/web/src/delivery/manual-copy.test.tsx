@@ -9,7 +9,7 @@ it.each(["fr","ar"] as const)("copies only the code, handles denial and switches
   const host=document.createElement("div"),root=createRoot(host),c=deliveryCopy(locale);
   const expiresAt=new Date(Date.now()+90000).toISOString();
   const code="00123456",link="https://example.invalid/contract",message="Test "+code;
-  const writeText=vi.fn(async(_text:string)=>{});
+  const writeText=vi.fn<(text:string)=>Promise<void>>(async()=>{});
   const observations:string[]=[];
   let final=false;
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);

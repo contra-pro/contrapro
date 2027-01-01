@@ -19,6 +19,6 @@ it.each(['fr','ar'] as const)('first rental guide requires confirmed empty fleet
 });
 it('isolates the two MAD totals within their own Arabic labels',()=>{
   const html=renderToStaticMarkup(<OperationalDashboard locale="ar" data={data} at={Date.now()} collections={{paid:2,partial:0,unpaid:0,receivedMinor:"120000",dueMinor:"0"}}/>);
-  expect(html).toMatch(/<bdi dir="rtl">المحصّل <bdi dir="ltr">1\s?200,00 MAD<\/bdi><\/bdi>/);
-  expect(html).toContain('<bdi dir="rtl">المتبقي <bdi dir="ltr">0,00 MAD</bdi></bdi>');
+  expect(html).toMatch(/<div>المحصّل<strong><bdi dir="ltr">1\s?200,00 MAD<\/bdi><\/strong><\/div>/);
+  expect(html).toContain('<div>المتبقي<strong><bdi dir="ltr">0,00 MAD</bdi></strong></div>');
 });

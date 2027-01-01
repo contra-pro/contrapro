@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import {useState,useSyncExternalStore} from "react";
+import {ProfileRoles} from "./sidebar-profile";
+import {useContext,useEffect,useState,useSyncExternalStore} from "react";
 import type {Locale} from "../i18n/locales";
 import {overviewModules} from "./operational-model";
 import {SignOutForm} from "./sign-out-form";
@@ -10,6 +11,8 @@ import css from "./account-options.module.css";
 import {subscribe,theme,empty,language,useHiddenAlerts} from "./account-preferences";
 export type MyRole={roles:string[];signer:boolean;eligible:boolean;name:string;manage:boolean};
 export function AccountOptions({locale,role}:{locale:Locale;role:MyRole|null}){
+ const publish=useContext(ProfileRoles),label=role?.roles.join(" · ")??"";
+ useEffect(()=>{publish(label);return ()=>publish("");},[publish,label]);
  const ar=locale==="ar",labels=dashboardLabels(locale);
  const categories=[...overviewModules,"licence"] as const;
  const hidden=useHiddenAlerts(),dark=useSyncExternalStore(subscribe,theme,empty)==="dark";

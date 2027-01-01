@@ -1,6 +1,8 @@
 import {casablancaDisplay} from "../rentals/casablanca-zone";
 import type { Locale } from "./locales";
 const language=(locale:Locale)=>locale==="ar"?"ar-MA":"fr-MA";
+// Dates use the same French month names as the rest of the app ("janv.", not "jan.").
+const dateLanguage=(locale:Locale)=>locale==="ar"?"ar-MA":"fr-FR";
 /** Exact minor units; never round a bigint through Number. */
 export function money(locale:Locale,minor:string|bigint,currency="MAD"){
  if(!/^-?\d+$/.test(String(minor))||!/^[A-Z]{3}$/.test(currency))return "—";
@@ -10,13 +12,13 @@ export function money(locale:Locale,minor:string|bigint,currency="MAD"){
 }
 export function dateTime(locale:Locale,value:string,timeZone="UTC"){
  const date=new Date(value);if(!Number.isFinite(date.getTime()))return "—";
- return `${new Intl.DateTimeFormat(language(locale),{dateStyle:"medium",timeStyle:"short",timeZone}).format(date)} ${timeZone}`;
+ return `${new Intl.DateTimeFormat(dateLanguage(locale),{dateStyle:"medium",timeStyle:"short",timeZone}).format(date)} ${timeZone}`;
 }
 
 export function rentalDateTime(locale: Locale,value: string) {
  const ms=Date.parse(value);
  if(!Number.isFinite(ms))return "—";
  const civil=casablancaDisplay(ms);
- const stamp=new Intl.DateTimeFormat(language(locale),{dateStyle:"medium",timeStyle:"short",timeZone:"UTC",hourCycle:"h23"}).format(civil);
+ const stamp=new Intl.DateTimeFormat(dateLanguage(locale),{dateStyle:"medium",timeStyle:"short",timeZone:"UTC",hourCycle:"h23"}).format(civil);
  return stamp+" · "+(locale==="ar"?"الدار البيضاء":"Casablanca");
 }

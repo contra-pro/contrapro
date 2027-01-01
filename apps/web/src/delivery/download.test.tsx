@@ -10,7 +10,7 @@ it.each(["fr","ar"] as const)("downloads once, retries locally and rejects stale
   const create=vi.fn(()=>"blob:contract"), revoke=vi.fn();
   const RealURL=URL;
   vi.stubGlobal("URL",class extends RealURL{
-    static createObjectURL=(_file:Blob|MediaSource)=>create();
+    static createObjectURL=()=>create();
     static revokeObjectURL=(url:string)=>revoke(url);
   });
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT",true);

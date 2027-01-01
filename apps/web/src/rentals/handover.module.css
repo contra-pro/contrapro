@@ -179,3 +179,7 @@
  .root .comparison .readings {grid-template-columns:minmax(0,1fr)}
  .finalStatus button {width:100%!important}
 }
+/* Phone: days, total and deposit read as one line each. */
+@media (max-width: 600px) {
+  .root.root.root .summary>div:nth-last-child(-n+3) { display: flex !important; flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding-block: 10px; }
+}

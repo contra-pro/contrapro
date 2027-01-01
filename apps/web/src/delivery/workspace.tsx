@@ -16,6 +16,8 @@ import styles from "../signing/workspace.module.css";
 import { sendDelivery } from "./client";
 export { sendDelivery } from "./client";
 import { ReminderSettings,UncertainRecovery } from "./recovery-workspace";
+/** Read inside click handlers only, never while rendering. */
+const currentTime=()=>Date.now();
 function useAction(locale:Locale){const c=deliveryCopy(locale),[busy,setBusy]=useState(false),[error,setError]=useState("");const flight=useRef(false),ids=useRef(new Map<string,string>());
   const request=(input:object)=>{const k=JSON.stringify(input);if(!ids.current.has(k))ids.current.set(k,crypto.randomUUID());return {...input,requestId:ids.current.get(k)!};};
   const run=async(work:()=>Promise<void>)=>{if(flight.current)return;flight.current=true;setBusy(true);setError("");try{await work();}catch(e){const code=e instanceof Error?e.message:"unavailable";setError(c.errors[code as keyof typeof c.errors]??c.errors.unavailable);}finally{flight.current=false;setBusy(false);}};return {busy,run,request,feedback:<p role="status" aria-live="polite">{busy?c.loading:error}</p>};}
@@ -69,9 +71,9 @@ function SessionDelivery({locale,sessionId}:{locale:Locale;sessionId:string}){co
   const prepare=async(job:DeliveryJob)=>{
     setNotice("");
     setMaterial(null);
-    if(!manualAvailable(job,sessionId,context,Date.now()))throw Error("expired");
+    if(!manualAvailable(job,sessionId,context,currentTime()))throw Error("expired");
     const result=await sendDelivery(locale,"material",{jobId:job.id}) as Manual;
-    if(!result?.job||!matchingManual(result.job,job,sessionId,context,Date.now()))throw Error("unavailable");
+    if(!result?.job||!matchingManual(result.job,job,sessionId,context,currentTime()))throw Error("unavailable");
     setMaterial(result);
   };
   const requireCurrent=()=>{if(!validAt(Date.now())){setMaterial(null);throw Error("expired");}};

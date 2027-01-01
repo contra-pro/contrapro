@@ -73,7 +73,7 @@ it.each(["fr","ar"] as const)("compares fuel with recorded departure only in %s"
 
 it.each(["fr","ar"] as const)("shows saved departure without opening return in %s",async locale=>{
   const payload={mileage:10000,fuelLevel:0,exterior:"good",interior:"good",damagePresent:false,damage:"",notes:"",occurredAt:rental.starts_at,roadworthy:true,legacyAcknowledged:false};
-  const send=vi.fn(async(_locale:unknown,_body:object)=>({...history,physicallyOut:true,items:[{stage:"departure",actorMembershipId:id,recordedAt:rental.starts_at,rentalVersion:2,legacyDepartureMissing:false,payload}]}));
+  const send=vi.fn<(locale:unknown,body:object)=>Promise<unknown>>(async()=>({...history,physicallyOut:true,items:[{stage:"departure",actorMembershipId:id,recordedAt:rental.starts_at,rentalVersion:2,legacyDepartureMissing:false,payload}]}));
   await act(async()=>root.render(<RentalInspectionPanel receiptOnly locale={locale} rental={{...rental,state:"en_cours"}} send={send} onSaved={()=>{}}/>));
   expect(host.textContent).toContain("10000 km");
   expect(host.textContent).toContain("0/4");
