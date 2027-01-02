@@ -142,3 +142,13 @@ it.each(["fr","ar"] as const)("%s focuses the licence on a dashboard deep link w
     expect(send).not.toHaveBeenCalled();
   }finally{window.history.replaceState(null,"",original);}
 });
+
+it.each(["fr","ar"] as const)("%s cancels unsaved edits locally and preserves stored licence status",async locale=>{
+  await mount(locale,record);
+  const first=host.querySelector<HTMLInputElement>('input[name="firstName"]')!;
+  first.value="Unsaved";
+  await act(async()=>{host.querySelector<HTMLButtonElement>('button[type="reset"]')!.click();});
+  expect(first.value).toBe(record.firstName);
+  expect(host.querySelector('[data-level="missing"]')).not.toBeNull();
+  expect(send).not.toHaveBeenCalled();
+});

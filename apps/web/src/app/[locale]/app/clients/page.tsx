@@ -20,9 +20,9 @@ export default async function ClientsPage({ params }: { params: Promise<{ locale
   const feedback = page ? await readListMutationFeedback((await cookies()).get(mutationFeedbackCookie("clients"))?.value,
     locale, scope.agencyScope, id => clientDetail(scope.client, scope.agencyId, id)) : null;
   const recent = feedback?.kind === "created" ? feedback.record : null;
-  return <AgencyWorkspace locale={locale} agencyName={scope.agencyName} agencyScope={scope.agencyScope} title={copy.title} description={copy.intro}>
+  return <AgencyWorkspace locale={locale} agencyName={scope.agencyName} agencyScope={scope.agencyScope} title={copy.title}>
     {feedback && <MutationFeedbackNotice message={copy[feedback.kind]} />}
-    {page ? <ClientList key={scope.agencyScope} locale={locale} initial={page} canCreate={scope.permissions.create} recent={recent && {
+    {page ? <ClientList key={scope.agencyScope} locale={locale} initial={page} canCreate={scope.permissions.create} agencyScope={scope.agencyScope} recent={recent && {
       id: recent.id, firstName: recent.firstName, lastName: recent.lastName, phone: recent.phone, email: recent.email, city: recent.city,
       identityType: recent.identityType,
     }} /> : <p role="alert">{copy.unavailable}</p>}

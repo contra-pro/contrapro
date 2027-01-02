@@ -1,5 +1,6 @@
 "use client";
-import {casablancaDisplay} from "../rentals/casablanca-zone";
+import {clientLicencePresentation} from "./client-licence-presentation";
+import styles from "./client-workspace.module.css";
 import Link from "next/link";
 import licenceStyles from "./client-permis.module.css";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -20,7 +21,17 @@ export function ClientForm({ locale, permissions, initial, requestId, onCreated 
   const [status, setStatus] = useState<ClientMessageCode | "archiveUncertain" | null>(null);
   const [confirmed, setConfirmed] = useState<{ kind: MutationFeedback; path: string } | null>(null);
   const [confirm, setConfirm] = useState(false);
-  const [today] = useState(() => casablancaDisplay(Date.now()).toISOString().slice(0, 10));
+  const [at, setAt] = useState(() => Date.now());
+  useEffect(() => {
+    if (!initial?.id) return;
+    const update = () => setAt(Date.now());
+    window.addEventListener("focus", update);
+    document.addEventListener("visibilitychange", update);
+    const timer = window.setInterval(update, 60000);
+    return () => { window.removeEventListener("focus", update); document.removeEventListener("visibilitychange", update); window.clearInterval(timer); };
+  }, [initial?.id]);
+  const licence = initial ? clientLicencePresentation(initial, at) : null;
+  const ar = locale === "ar";
   const flight = useRef(false);
   const version = initial?.version ?? 1;
   const frozen = busy || confirmed !== null || (initial !== undefined && status === "uncertain") || status === "archiveUncertain" || status === "conflict";
@@ -108,16 +119,32 @@ export function ClientForm({ locale, permissions, initial, requestId, onCreated 
       : copy.licenceHint },
     { title: copy.additional, fields: ["address", "city", "notes"] },
   ];
-  return <div>
+  const licenceStatus = licence ? ({
+    missing: ar?"الرخصة غير مسجلة":"Permis non renseigné",
+    unknown: ar?"بيانات الرخصة تتطلب المراجعة":"Informations du permis à vérifier",
+    expired: copy.expired,
+    today: ar?"تنتهي صلاحية الرخصة المسجلة اليوم.":"Le permis enregistré expire aujourd’hui.",
+    soon: ar?"رخصة تنتهي قريباً":"Échéance du permis à surveiller",
+    later: ar?"تاريخ الانتهاء المسجل يتجاوز 30 يوماً":"Échéance enregistrée à plus de 30 jours"
+  })[licence.level] : null;
+  return <div className={styles.formBody}>
     {status && <p role="alert" className="form-feedback">{copy[status]}</p>}
-    {initial?.licenceExpiryDate && initial.licenceExpiryDate < today && <p role="status">{copy.expired}</p>}
+    {licence && <div className={styles.licenceStatus} data-level={licence.level}>
+      <div><small>{ar?"رخصة السياقة المسجلة":"Permis de conduire enregistré"}</small><strong>{licenceStatus}</strong>
+        {"date" in licence && licence.date && <span>{copy.fields.licenceExpiryDate} : <bdi>{new Intl.DateTimeFormat(locale,{dateStyle:"medium",timeZone:"UTC"}).format(new Date(licence.date+"T00:00:00Z"))}</bdi>
+          {licence.level==="soon"&&<> · <bdi>{new Intl.NumberFormat(locale).format(licence.days!)}</bdi> {ar?"يوماً متبقياً":"jours restants"}</>}
+        </span>}
+        <small>{ar?"المؤشر مبني على المعلومات المسجلة، وليس إثباتاً لصلاحية الرخصة.":"Indicateur basé sur les données enregistrées, sans vérification de l’authenticité du permis."}</small>
+      </div>
+      <a href="#client-permis">{copy.licence}</a>
+    </div>}
     {!editable ? <section><p>{copy.readOnly}</p><dl className="client-details">{clientFields.map(field => <div key={field} {...(field === "licenceNumber" ? licenceTarget : {})}>
       <dt>{copy.fields[field]}</dt><dd dir="auto">{field === "identityType" ? copy[values.identityType] : values[field] || "—"}</dd>
-    </div>)}</dl></section> : <form onSubmit={save} noValidate className="agency-form client-form" aria-busy={busy}>
+    </div>)}</dl></section> : <form onSubmit={save} noValidate className={`agency-form client-form ${styles.form}`} aria-busy={busy}>
       {errors.form && <p role="alert">{copy.errors[errors.form]}</p>}
       {groups.map((group, index) => <fieldset key={group.title} disabled={frozen} {...(group.fields[0] === "licenceNumber" ? licenceTarget : {})}>
         <legend>{group.title}</legend>{group.hint && <p id={`client-hint-${index}`}>{group.hint}</p>}
-        <div className="agency-grid">{group.fields.map(field => {
+        <div className={styles.fieldGrid}>{group.fields.map(field => {
           const required = ["firstName", "lastName", "phone"].includes(field);
           const properties = { id: `client-${field}`, name: field, defaultValue: values[field], required,
             "aria-invalid": !!errors[field], "aria-describedby": errors[field] ? `client-error-${field}` : group.hint ? `client-hint-${index}` : undefined };
@@ -132,9 +159,12 @@ export function ClientForm({ locale, permissions, initial, requestId, onCreated 
           </div>;
         })}</div>
       </fieldset>)}
-      <button type="submit" disabled={frozen}>{busy ? copy.busy : initial ? copy.save : status === "uncertain" ? copy.retryCreate : copy.create}</button>
+      <div className={styles.formActions}>
+        <button type="submit" disabled={frozen}>{busy ? copy.busy : initial ? copy.save : status === "uncertain" ? copy.retryCreate : copy.create}</button>
+        {initial && <button type="reset" disabled={frozen} onClick={()=>{setStatus(null);setErrors({});}}>{ar?"إلغاء التعديلات غير المحفوظة":"Annuler les modifications non enregistrées"}</button>}
+      </div>
     </form>}
-    {initial && permissions.archive && <section className="client-archive" aria-label={copy.archive}>
+    {initial && permissions.archive && <section className={`client-archive ${styles.archive}`} aria-label={copy.archive}>
       {!confirm ? <button type="button" disabled={frozen} onClick={() => setConfirm(true)}>{copy.archive}</button> :
         <div role="group" aria-labelledby="archive-question"><h2 id="archive-question">{copy.archiveQuestion}</h2><p>{copy.archiveHint}</p>
           <button type="button" disabled={frozen} onClick={() => void archive()}>{busy ? copy.busy : copy.confirmArchive}</button>{" "}
