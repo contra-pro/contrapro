@@ -1,0 +1,112 @@
+/* Fleet screens share the existing SmartRentSign design tokens. */
+.fleet.fleet {container:fleet / inline-size;display:grid;gap:16px;min-width:0}
+.heading,.heading>div,.detailHeader,.identity {display:flex;align-items:center;gap:12px}
+.heading,.detailHeader {justify-content:space-between;flex-wrap:wrap}
+.heading>div,.identity {min-width:0}
+.fleet .heading h2,.detail .identity h2 {margin:0;font-size:1.15rem;overflow-wrap:anywhere}
+.count {display:inline-flex;align-items:center;justify-content:center;min-width:30px;min-height:30px;border-radius:16px;background:color-mix(in srgb,var(--blue) 10%,var(--surface));color:var(--blue);font-weight:750}
+.fleet.fleet .create {min-height:44px;border-radius:9px;background:#2056d7;color:#fff;box-shadow:0 2px 4px #103b9726;padding-inline:16px}
+.fleet .create:hover {background:#1948ba}
+.filters {display:grid;gap:8px}
+.filters small,.hint,.muted,.resultLine,.mobileLabel {color:var(--muted);font-size:.83rem}
+.states {display:flex;gap:7px;flex-wrap:wrap;align-items:stretch}
+.fleet.fleet .states button {display:flex;align-items:center;justify-content:space-between;min-height:44px;gap:8px;background:var(--surface);color:var(--muted);border:1px solid var(--line);font-weight:600;border-radius:9px;padding-inline:10px}
+.states button bdi {padding:2px 7px;border-radius:6px;background:var(--canvas);color:var(--ink);font-weight:750}
+.fleet.fleet .states button[aria-pressed=true] {color:var(--blue);border-color:var(--blue);background:color-mix(in srgb,var(--blue) 7%,var(--surface))}
+.fleet.fleet .states button:hover {border-color:var(--blue);color:var(--blue)}
+.fleet.fleet .tools {display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:end;gap:12px;background:var(--canvas);padding:14px;border-radius:12px;margin:0;border:0;box-shadow:none}
+.tools .search {min-width:0}
+.attributes {grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.fleet.fleet .tools :is(input,select,button) {min-height:44px;border-radius:9px;box-sizing:border-box;min-width:0;width:100%;margin:0}
+.fleet.fleet .tools :is(input,select) {margin-block-start:8px}
+.fleet.fleet .tools .searchButton {background:#2056d7;color:white;border-color:#2056d7}
+.fleet.fleet .tools .searchButton:enabled:hover {background:#1948ba}
+.resultLine {display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap}
+.resultLine bdi {font-weight:700;color:var(--ink)}
+.applied {overflow-wrap:anywhere}
+.tableWrap {border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.fleet.fleet .table {width:100%;border-collapse:collapse;table-layout:fixed;margin:0;line-height:1.5;font-size:.88rem;color:var(--ink)}
+.fleet.fleet .table :is(th,td) {padding:14px 12px;vertical-align:middle;text-align:start;border:0;border-block-end:1px solid var(--line);overflow-wrap:anywhere}
+.fleet.fleet .table thead th {background:var(--canvas);font-size:.82rem;font-weight:600;color:var(--muted)}
+.table thead th:nth-child(1) {width:28%}
+.table thead th:nth-child(2) {width:24%}
+.table thead th:nth-child(3) {width:17%}
+.table thead th:nth-child(4) {width:15%}
+.fleet.fleet .table tr:last-child :is(th,td) {border-block-end:0}
+.fleet.fleet .table thead tr :is(th,td) {border-block-end:1px solid var(--line)}
+.table tbody tr:is(:hover,:focus-within) {background:color-mix(in srgb,var(--blue) 4%,var(--surface))}
+.fleet .vehicleLink {display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;min-width:0;color:var(--blue)}
+.vehicleLink>span:last-child {min-width:0}
+.vehicleName {font-weight:650;display:block}
+.vehicleIcon,.detailIcon {display:grid;place-items:center;flex:none;width:38px;height:38px;background:color-mix(in srgb,var(--blue) 8%,var(--surface));border-radius:10px;color:var(--blue)}
+.registration,.table td>small {display:block;color:var(--muted);font-weight:500;font-size:.8rem}
+.registration {margin-block-start:3px}
+.table td>.mobileLabel {display:none}
+.badge {--fleet-tone:var(--muted);display:inline-flex;align-items:center;gap:6px;width:fit-content;max-width:100%;white-space:normal;overflow-wrap:anywhere;font-size:.8rem;font-weight:650;line-height:1.4;padding:5px 9px;border:1px solid color-mix(in srgb,var(--fleet-tone) 65%,var(--surface));border-radius:20px;color:var(--fleet-tone);background:color-mix(in srgb,var(--fleet-tone) 8%,var(--surface))}
+.badge[data-fleet-state=available] {--fleet-tone:var(--green)}
+.badge[data-fleet-state=rented],.badge[data-fleet-state=reserved] {--fleet-tone:var(--blue)}
+.badge[data-fleet-state=maintenance] {--fleet-tone:var(--amber)}
+.badge[data-fleet-state=unavailable] {--fleet-tone:var(--red)}
+.fleet .rowAction {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:5px 8px;text-align:center;border-radius:8px;border:1px solid var(--line);font-size:.81rem;text-decoration:none}
+.fleet .rowAction:hover {border-color:var(--blue);background:var(--surface-soft)}
+.empty {border:1px dashed var(--line);border-radius:12px;padding:24px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.empty svg {color:var(--blue)}
+.fleet .empty button,.fleet .pagination button {min-height:44px}
+.pagination {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted)}
+.detail.detail {display:grid;gap:14px}
+.detail .back {width:fit-content;min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+.detailIcon {width:56px;height:56px;border-radius:12px}
+.detailIcon svg {width:28px;height:28px}
+.plate {display:inline-block;padding:3px 9px;border:1px solid var(--line);border-radius:6px;background:var(--canvas);color:var(--muted);font-weight:600;margin-block-start:5px}
+.metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.metrics>div {border:1px solid var(--line);border-radius:10px;background:var(--canvas);padding:12px;min-width:0;display:grid;gap:5px}
+.metrics span {font-size:.8rem;color:var(--muted)}
+.metrics strong {font-size:1rem;color:var(--ink);overflow-wrap:anywhere}
+.detailNav {display:flex;gap:8px;flex-wrap:wrap;border-block-start:1px solid var(--line);padding-block-start:10px}
+.detailNav a {display:inline-flex;align-items:center;min-height:44px;border:1px solid var(--line);border-radius:8px;padding-inline:12px;text-decoration:none}
+.detailForm,.history {scroll-margin-block-start:86px;min-width:0}
+.draft.draft {min-width:0}
+.draft.draft .formFields {padding:14px;border-radius:12px;background:var(--canvas)}
+.formGrid,.attributeGrid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.formGrid>div:last-child {grid-column:auto}
+.attributeGrid {grid-template-columns:repeat(4,minmax(0,1fr))}
+.draft .subheading {font-size:.95rem;margin:18px 0 10px;border-block-start:1px solid var(--line);padding-block-start:14px}
+.draft.draft :is(input,select,button) {min-height:44px}
+.draft .archiveArea {border-block-start:1px solid var(--line);padding-block-start:12px;margin-block-start:12px}
+.archiveArea button {color:var(--red);border-color:var(--line)}
+.history :global(.srs-history) {min-width:0}
+.history :global(.srs-history) li {gap:8px;border:1px solid var(--line);border-radius:9px;padding:10px;margin-block:8px;min-width:0}
+@container fleet (max-width:820px) {
+ .fleet.fleet .tools {grid-template-columns:minmax(0,1fr) auto auto}
+ .attributes {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fleet .tableWrap {border:none;border-radius:0;overflow:visible}
+ .fleet.fleet .table,.fleet.fleet .table tbody {display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ .fleet .table thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .fleet.fleet .table tbody tr {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px}
+ .fleet.fleet .table tbody :is(th,td) {border:none;padding:4px;min-width:0}
+ .fleet.fleet .table td[data-column=state] {grid-column:2;grid-row:1}
+ .fleet.fleet .table td[data-column=specifications] {grid-column:1/-1;border-block:1px solid var(--line);padding-block:8px}
+ .fleet.fleet .table td[data-column=action] {text-align:end}
+ .fleet .table td>.mobileLabel {display:block}
+ .fleet .rowAction {max-width:100%}
+}
+@container fleet (max-width:520px) {
+ .fleet.fleet .tools {grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:9px}
+ .tools .search {grid-column:1/-1}
+ .fleet.fleet .tools :is(input,select) {font-size:16px}
+ .fleet.fleet .heading .create {width:100%}
+ .fleet.fleet .table tbody tr {grid-template-columns:minmax(0,1fr)}
+ .fleet.fleet .table td[data-column=state] {grid-column:1;grid-row:auto}
+ .fleet.fleet .table td[data-column=action] {text-align:start}
+ .fleet .states button {flex:1 1 110px}
+}
+@media(max-width:950px) {
+ .formGrid,.attributeGrid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:550px) {
+ .metrics,.formGrid,.attributeGrid {grid-template-columns:minmax(0,1fr)}
+ .detailNav a {flex:1 1 100%}
+ .draft.draft .formFields {padding:10px}
+ .draft.draft :is(input,select) {font-size:16px}
+}
+.draft.draft .restore {color:var(--muted);border-color:var(--line)}

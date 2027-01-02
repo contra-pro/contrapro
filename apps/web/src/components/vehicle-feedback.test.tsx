@@ -178,3 +178,22 @@ it("keeps the stale archive locked and offers an Arabic reload", async () => {
   expect(send).toHaveBeenCalledTimes(1);
   expect(navigate).not.toHaveBeenCalled();
 });
+
+it.each(["fr", "ar"] as const)("%s cancels unsaved vehicle edits locally and restores recorded attributes", async locale => {
+  await act(async () => root.render(<VehicleDraftForm locale={locale} persistence={{ permissions, requestId, initial }} />));
+  const mileage = host.querySelector<HTMLInputElement>("#vehicle-mileage")!;
+  const status = host.querySelector<HTMLSelectElement>("#vehicle-rentalStatus")!;
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(mileage, "999");
+    mileage.dispatchEvent(new Event("input", { bubbles: true }));
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(status, "maintenance");
+    status.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  expect(mileage.value).toBe("999");
+  expect(status.value).toBe("maintenance");
+  await act(async () => button(locale === "ar" ? "إلغاء التعديلات غير المحفوظة" : "Annuler les modifications non enregistrées").click());
+  expect(mileage.value).toBe(initial.mileage);
+  expect(status.value).toBe(initial.rentalStatus);
+  expect(send).not.toHaveBeenCalled();
+  expect(navigate).not.toHaveBeenCalled();
+});

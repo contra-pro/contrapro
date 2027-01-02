@@ -1,4 +1,5 @@
 "use client";
+import styles from "./vehicle-workspace.module.css";
 import actionStyles from "./vehicle-actions.module.css";
 import { useReducer, useRef, useEffect, useState } from "react";
 import Link from "next/link";
@@ -51,9 +52,16 @@ export function VehicleDraftForm({ locale, persistence }: { locale: Locale; pers
     setConfirmed({ path, kind: persistence.initial ? "saved" : "created" });
     navigateAfterMutation(path);
   }
+  function resetDraft() {
+    setStatus(null);
+    const initial = persistence?.initial;
+    setAttributes(initial ? Object.fromEntries(vehicleAttributeFields.map(field => [field, initial[field]])) as VehicleAttributes : { ...vehicleAttributeDefaults });
+    dispatch({ type: "clear" });
+    if (initial) for (const field of vehicleDraftFields) dispatch({ type: "edit", field, value: initial[field] });
+  }
   const archive = persistence?.initial && persistence.permissions.archive ? <VehicleArchive locale={locale} id={persistence.initial.id} version={version} disabled={frozen || persistence.initial.rentalStatus === "rented"} /> : null;
-  if (persistence && !canSave) return <section><VehicleDraftReview locale={locale} value={persistence.initial ?? state.values} attributes={attributes} /><p role="status">{copy.forbidden}</p>{archive}</section>;
-  return <section aria-label={copy.prepare} aria-busy={busy}>
+  if (persistence && !canSave) return <section className={styles.draft}><VehicleDraftReview locale={locale} value={persistence.initial ?? state.values} attributes={attributes} /><p role="status">{copy.forbidden}</p>{archive}</section>;
+  return <section className={styles.draft} aria-label={copy.prepare} aria-busy={busy}>
     {!persistence && <p role="status">{copy.notice}</p>}
     {status && <p role="alert">{copy[status]}</p>}
     {status === "stale-version" && <button type="button" onClick={() => window.location.reload()}>{copy.reloadRecord}</button>}
@@ -65,9 +73,9 @@ export function VehicleDraftForm({ locale, persistence }: { locale: Locale; pers
       {canSave && <button className={actionStyles.primary} type="button" disabled={frozen} onClick={() => void save()}>{busy ? copy.busy : copy.save}</button>}
     </> : <div className="agency-form">
       {Object.keys(state.errors).length > 0 && <p role="alert" tabIndex={-1} ref={summary}>{copy.invalid}</p>}
-      <fieldset disabled={frozen} aria-describedby="vehicle-draft-hint"><legend>{copy.prepare}</legend>
+      <fieldset className={styles.formFields} disabled={frozen} aria-describedby="vehicle-draft-hint"><legend>{persistence?.initial ? (locale === "ar" ? "تعديل معلومات السيارة" : "Modifier les informations du véhicule") : copy.prepare}</legend>
         <p id="vehicle-draft-hint">{persistence ? copy.persistedHint : copy.hint}</p>
-        <div className="agency-grid">{vehicleDraftFields.map(field => <div key={field}>
+        <div className={styles.formGrid}>{vehicleDraftFields.map(field => <div key={field}>
           <label htmlFor={`vehicle-${field}`}>{copy.fields[field]}</label>
           <input id={`vehicle-${field}`} value={state.values[field]} required maxLength={vehicleDraftLimits[field]}
             autoComplete="off" type="text" inputMode={field === "year" || field === "mileage" ? "numeric" : "text"}
@@ -75,18 +83,19 @@ export function VehicleDraftForm({ locale, persistence }: { locale: Locale; pers
             aria-describedby={state.errors[field] ? `vehicle-error-${field}` : undefined}
             onChange={event => dispatch({ type: "edit", field, value: event.target.value })} />
           {state.errors[field] && <p className="field-error" id={`vehicle-error-${field}`}>{copy.errors[state.errors[field]!]}</p>}
-        </div>)}{persistence && vehicleAttributeFields.map(field => <div key={field}>
+        </div>)}</div>
+        {persistence && <><h3 className={styles.subheading}>{locale === "ar" ? "المواصفات وحالة الأسطول" : "Caractéristiques et état du parc"}</h3>
+        <div className={styles.attributeGrid}>{vehicleAttributeFields.map(field => <div key={field}>
           <label htmlFor={`vehicle-${field}`}>{copy.attributes[field]}</label>
           <select id={`vehicle-${field}`} value={attributes[field]} onChange={event => { setStatus(null); setAttributes(value => ({ ...value, [field]: event.target.value })); }}>
             {vehicleAttributeOptions[field].map(option => <option key={option} value={option}>{copy.options[option]}</option>)}
           </select>
-        </div>)}</div>
-        {persistence && <p>{copy.statusHint}</p>}
+        </div>)}</div><p className={styles.hint}>{copy.statusHint}</p></>}
       </fieldset>
       <button className={actionStyles.primary} type="button" disabled={frozen} onClick={() => { setStatus(null); dispatch({ type: "review", currentYear: new Date().getUTCFullYear() }); }}>{persistence ? copy.confirm : copy.review}</button>
     </div>}
-    <div className={actionStyles.secondary}><button className={actionStyles.clear} type="button" disabled={frozen} onClick={() => { setStatus(null); setAttributes({ ...vehicleAttributeDefaults }); dispatch({ type: "clear" }); }}>{copy.clear}</button>
-    {archive}</div>
+    <div className={actionStyles.secondary}><button className={persistence?.initial ? styles.restore : actionStyles.clear} type="button" disabled={frozen} onClick={resetDraft}>{persistence?.initial ? (locale === "ar" ? "إلغاء التعديلات غير المحفوظة" : "Annuler les modifications non enregistrées") : copy.clear}</button></div>
+    {archive && <div className={styles.archiveArea}>{archive}</div>}
     {persistence && <p><Link prefetch={false} href={`/${locale}/app/vehicles`}>{copy.list}</Link></p>}
   </section>;
 }
